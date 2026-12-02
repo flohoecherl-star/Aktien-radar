@@ -24,6 +24,7 @@ def parse(ticker: str, payload: list[dict]) -> list[NewsItem]:
             NewsItem(
                 uid=f"finnhub:{a.get('id') or a.get('url')}",
                 ticker=ticker,
+                market="US",
                 source=f"Finnhub/{a.get('source') or 'unbekannt'}",
                 headline=headline,
                 summary=(a.get("summary") or "").strip(),

@@ -14,6 +14,7 @@ class NewsItem(BaseModel):
     uid: str  # eindeutige ID (Quelle + Original-ID oder URL)
     ticker: str
     source: str
+    market: str = ""  # DE oder US; leer nur bei Altbeständen
     headline: str
     summary: str = ""
     url: str = ""

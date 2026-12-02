@@ -68,6 +68,11 @@ def _migrate(conn: sqlite3.Connection) -> None:
     cols = {r[1] for r in conn.execute("PRAGMA table_info(rankings)")}
     if "trend_200" not in cols:
         conn.execute("ALTER TABLE rankings ADD COLUMN trend_200 REAL")
+    news_cols = {r[1] for r in conn.execute("PRAGMA table_info(news)")}
+    if "market" not in news_cols:
+        conn.execute("ALTER TABLE news ADD COLUMN market TEXT")
+    # Finnhub liefert US-Meldungen. Altbestände ohne Markt (z. B. MRK = Merck & Co, nicht Merck KGaA) zuordnen
+    conn.execute("UPDATE news SET market='US' WHERE (market IS NULL OR market='') AND uid LIKE 'finnhub:%'")
 
 
 @contextmanager
@@ -88,8 +93,8 @@ def insert_news(conn: sqlite3.Connection, items: list[NewsItem]) -> int:
     """Speichert neue Meldungen, Duplikate werden ignoriert. Gibt die Zahl neuer Zeilen zurück."""
     before = conn.total_changes
     conn.executemany(
-        "INSERT OR IGNORE INTO news(uid,ticker,source,headline,summary,url,published_at) VALUES (?,?,?,?,?,?,?)",
-        [(n.uid, n.ticker, n.source, n.headline, n.summary, n.url, n.published_at.isoformat()) for n in items],
+        "INSERT OR IGNORE INTO news(uid,ticker,market,source,headline,summary,url,published_at) VALUES (?,?,?,?,?,?,?,?)",
+        [(n.uid, n.ticker, n.market, n.source, n.headline, n.summary, n.url, n.published_at.isoformat()) for n in items],
     )
     return conn.total_changes - before
 

@@ -68,7 +68,7 @@ def test_ranking_saved_and_briefing_built(tmp_path):
         assert db.latest_ranking_date(conn) == "2026-12-02"
         today = pd.read_sql_query("SELECT * FROM rankings WHERE datum='2026-12-02'", conn)
     themes = pd.DataFrame([{"ticker": "T1", "market": "DE", "thema": "Raumfahrt", "staerke": 8}])
-    warnings = pd.DataFrame([{"ticker": "T1", "headline": "Gewinnwarnung", "url": "u", "published_at": "x",
+    warnings = pd.DataFrame([{"ticker": "T1", "market": "DE", "headline": "Gewinnwarnung", "url": "u", "published_at": "x",
                               "relevanz": 8, "begruendung": "Prognose gesenkt."}])
     md = build_markdown("2026-12-02", today, today, themes, warnings, {("T1", "DE"): "Firma 1"})
     assert "## Top 10 Deutschland" in md and "## Top 10 USA" in md and "200-T-Linie" in md
@@ -97,3 +97,69 @@ def test_old_database_gets_trend_column(tmp_path):
     with db.connect(path) as conn:
         cols = {r[1] for r in conn.execute("PRAGMA table_info(rankings)")}
     assert "trend_200" in cols
+
+
+def test_news_market_separates_same_ticker(tmp_path):
+    """MRK in den USA (Merck & Co) darf keinen Warnhinweis bei MRK in Deutschland (Merck KGaA) auslösen."""
+    from datetime import datetime, timezone
+
+    from aktien_radar.models import NewsItem
+
+    today = pd.DataFrame({"ticker": ["MRK", "MRK"], "market": ["DE", "US"], "sector": ["Health", "Health"],
+                          "rang": [1, 1], "score": [90, 90], "bewertung": 1, "qualitaet": 1, "momentum": 1,
+                          "risiko": 1, "daten_luecken": 0, "trend_200": 0.1})
+    warnings = pd.DataFrame([{"ticker": "MRK", "market": "US", "headline": "FDA lehnt ab", "url": "u",
+                              "published_at": "x", "relevanz": 8, "begruendung": "b"}])
+    md = build_markdown("2026-12-02", today, None, pd.DataFrame(), warnings,
+                        {("MRK", "DE"): "Merck KGaA", ("MRK", "US"): "Merck & Co"})
+    de_part = md.split("## Top 10 USA")[0]
+    us_part = md.split("## Top 10 USA")[1].split("##")[0]
+    assert "negative News" not in de_part and "negative News" in us_part
+    assert "Merck & Co (MRK, US)" in md
+
+    with db.connect(tmp_path / "n.db") as conn:  # Altbestand ohne Markt wird Finnhub = US zugeordnet
+        conn.execute("INSERT INTO news(uid,ticker,source,headline,published_at) VALUES ('finnhub:1','MRK','F','h','2026')")
+    with db.connect(tmp_path / "n.db") as conn:
+        assert conn.execute("SELECT market FROM news WHERE uid='finnhub:1'").fetchone()[0] == "US"
+        db.insert_news(conn, [NewsItem(uid="rss:1", ticker="MRK", market="DE", source="EQS", headline="h",
+                                       published_at=datetime.now(timezone.utc))])
+        assert conn.execute("SELECT market FROM news WHERE uid='rss:1'").fetchone()[0] == "DE"
+
+
+def test_gappy_values_hidden_from_top_lists():
+    from aktien_radar.briefing import MAX_LUECKEN
+
+    today = pd.DataFrame({"ticker": ["FI", "GOOD"], "market": ["US", "US"], "sector": ["Fin", "Tech"],
+                          "rang": [1, 2], "score": [95, 80], "bewertung": 1, "qualitaet": 1, "momentum": 1,
+                          "risiko": 1, "daten_luecken": [MAX_LUECKEN, 0], "trend_200": 0.1})
+    md = build_markdown("2026-12-02", today, None, pd.DataFrame(), None, {})
+    assert "(GOOD)" in md and "(FI)" not in md
+    assert "Ausgeblendet wegen Datenlücken" in md and "besserem Rang: FI" in md
+
+
+def test_collect_skips_finnhub_for_german_tickers(monkeypatch, tmp_path):
+    from aktien_radar import collect
+    from aktien_radar.config import Settings
+
+    asked = []
+    monkeypatch.setattr(collect, "load_settings", lambda: Settings(anthropic_api_key=None, finnhub_api_key="k"))
+    monkeypatch.setattr(collect, "load_watchlist", lambda: [])
+    monkeypatch.setattr(collect.finnhub, "fetch", lambda t, *a, **k: asked.append(t) or [])
+    monkeypatch.setattr(collect.time, "sleep", lambda s: None)
+    _orig = db.connect
+    monkeypatch.setattr(collect.db, "connect", lambda: _orig(tmp_path / "c.db"))
+    collect.run([("MRK", "Merck KGaA", "DE"), ("MRK", "Merck & Co", "US")])
+    assert asked == ["MRK"]  # nur einmal, für den US-Wert
+
+
+def test_retry_missing_info(monkeypatch):
+    from aktien_radar import rank
+    from aktien_radar.factors import fundamental_metrics
+
+    rows = [{"ticker": "A", "market": "US", "sector": None, **fundamental_metrics({})},
+            {"ticker": "B", "market": "US", "sector": "Tech", **fundamental_metrics({})}]
+    monkeypatch.setattr(rank.time, "sleep", lambda s: None)
+    calls = []
+    monkeypatch.setattr(rank.yahoo, "fetch_info", lambda s: calls.append(s) or {"sector": "Health", "grossMargins": 0.5})
+    rank.retry_missing_info(rows, {"A": {"ticker": "A", "market": "US"}, "B": {"ticker": "B", "market": "US"}})
+    assert calls == ["A"] and rows[0]["sector"] == "Health"

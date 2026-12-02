@@ -23,6 +23,9 @@ log = logging.getLogger("aktien_radar")
 BRIEFING_DIR = DATA_DIR / "briefings"
 TOP_N = 10
 MAX_PER_SECTOR = 2  # Streuung: höchstens 2 Werte je Sektor in der Top-Liste
+# Ab so vielen fehlenden Kennzahlen (von 9) ist der Score zu sehr aus neutralen Ersatzwerten gebaut:
+# Der Wert bleibt im Ranking, erscheint aber nicht in Top-Listen und bekommt keine News-Bewertung.
+MAX_LUECKEN = 4
 
 
 def diversified_top(df: pd.DataFrame, n: int = TOP_N, per_sector: int = MAX_PER_SECTOR) -> pd.DataFrame:
@@ -53,9 +56,9 @@ def load_frames(conn):
     prev = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(prev_date,)) if prev_date else None
     themes = pd.read_sql_query("SELECT ticker, market, thema, staerke FROM company_themes", conn)
     warnings = pd.read_sql_query(
-        """SELECT n.ticker, n.headline, n.url, n.published_at, s.relevanz, s.begruendung
+        """SELECT n.ticker, n.market, n.headline, n.url, n.published_at, s.relevanz, s.begruendung
            FROM news n JOIN news_scores s USING (uid)
-           WHERE s.richtung='negativ' AND s.relevanz >= 6 AND n.published_at >= datetime('now','-3 days')
+           WHERE s.richtung='negativ' AND s.relevanz >= 6 AND COALESCE(n.market,'') != '' AND n.published_at >= datetime('now','-3 days')
            ORDER BY s.relevanz DESC""",
         conn,
     )
@@ -103,10 +106,13 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
              "Momentum und niedrigem Risiko, jeweils im Vergleich zu Sektor und Markt.", ""]
     theme_map = (themes.sort_values("staerke", ascending=False).groupby(["ticker", "market"])["thema"]
                  .apply(lambda s: ", ".join(s.head(2))).to_dict()) if not themes.empty else {}
-    warn_set = set(warnings["ticker"]) if warnings is not None and not warnings.empty else set()
+    warn_set = (set(zip(warnings["ticker"], warnings["market"])) if warnings is not None and not warnings.empty
+                else set())
+    reliable = today[today["daten_luecken"] < MAX_LUECKEN]
 
     for market, label in (("DE", "Deutschland"), ("US", "USA")):
-        top = diversified_top(today[today["market"] == market])
+        top = diversified_top(reliable[reliable["market"] == market])
+        hidden = today[(today["market"] == market) & (today["daten_luecken"] >= MAX_LUECKEN)]
         if top.empty:
             continue
         lines += [f"## Top {TOP_N} {label} (höchstens {MAX_PER_SECTOR} je Sektor)", "",
@@ -114,7 +120,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                   "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in top.itertuples():
             hints = []
-            if r.ticker in warn_set:
+            if (r.ticker, r.market) in warn_set:
                 hints.append("⚠ negative News")
             trend = getattr(r, "trend_200", None)
             if trend is not None and not pd.isna(trend) and trend < 0:
@@ -125,15 +131,21 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                          f"{_fmt(r.qualitaet)} | {_fmt(r.momentum)} | {_fmt(r.risiko)} | {_fmt(trend, pct=True)} | "
                          f"{r.daten_luecken} | {theme_map.get((r.ticker, r.market), '')} | {hint} |")
         if prev is not None and not prev.empty:
-            old_top = set(diversified_top(prev[prev["market"] == market])["ticker"])
+            prev_ok = prev[(prev["market"] == market) & (prev["daten_luecken"] < MAX_LUECKEN)]
+            old_top = set(diversified_top(prev_ok)["ticker"])
             new = [t for t in top["ticker"] if t not in old_top]
             if new:
                 lines += ["", f"Neu in den Top {TOP_N}: " + ", ".join(new)]
+        if not hidden.empty:
+            better = hidden[hidden["rang"] < top["rang"].max()]
+            lines += ["", f"Ausgeblendet wegen Datenlücken (≥ {MAX_LUECKEN} von 9 Kennzahlen fehlen): {len(hidden)} Werte"
+                      + (", darunter mit eigentlich besserem Rang: " + ", ".join(better.sort_values("rang")["ticker"].head(8))
+                         if not better.empty else "") + "."]
         lines.append("")
 
     if not themes.empty:
         lines += ["## Beste Werte pro Thema (Themenstärke ≥ 6)", ""]
-        merged = themes[themes["staerke"] >= 6].merge(today, on=["ticker", "market"])
+        merged = themes[themes["staerke"] >= 6].merge(reliable, on=["ticker", "market"])
         for thema, grp in merged.sort_values("score", ascending=False).groupby("thema", sort=True):
             best = ", ".join(f"{names.get((r.ticker, r.market), r.ticker)} ({_fmt(r.score)})" for r in grp.head(3).itertuples())
             lines.append(f"- **{thema}:** {best}")
@@ -142,7 +154,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
     if warnings is not None and not warnings.empty:
         lines += ["## Warnhinweise aus Nachrichten (letzte 3 Tage)", ""]
         for w in warnings.head(15).itertuples():
-            lines.append(f"- **{w.ticker}** (Relevanz {w.relevanz}): [{w.headline}]({w.url}). {w.begruendung}")
+            lines.append(f"- **{names.get((w.ticker, w.market), w.ticker)} ({w.ticker}, {w.market})** (Relevanz {w.relevanz}): [{w.headline}]({w.url}). {w.begruendung}")
         lines.append("")
     lines += usage_section(usage)
     return "\n".join(lines)

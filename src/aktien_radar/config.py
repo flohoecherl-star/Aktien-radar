@@ -20,6 +20,7 @@ class WatchItem:
     ticker: str
     name: str
     keywords: tuple[str, ...]
+    market: str = ""
 
     def matches(self, text: str) -> bool:
         """True, wenn eines der Stichwörter im Text vorkommt (Groß/klein egal)."""
