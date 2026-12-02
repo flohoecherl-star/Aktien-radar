@@ -90,6 +90,48 @@ def fetch_rd_intensity(symbol: str) -> float | None:
     return float(rd.iloc[0] / revenue.iloc[0]) if not rd.empty else 0.0
 
 
+STATEMENT_ROWS = {
+    "umsatz": ["Total Revenue"],
+    "ebit": ["EBIT", "Operating Income"],
+    "gewinn": ["Net Income", "Net Income Common Stockholders"],
+    "eps": ["Diluted EPS", "Basic EPS"],
+}
+BALANCE_ROWS = {
+    "aktiva": ["Total Assets"],
+    "passiva": ["Total Liabilities Net Minority Interest", "Total Liabilities"],
+}
+
+
+def _rows(df, mapping) -> dict[str, list[float]]:
+    """Jahreswerte je Kennzahl, älteste zuerst. Leere Liste, wenn die Zeile fehlt."""
+    out = {}
+    for key, names in mapping.items():
+        out[key] = []
+        if df is None or df.empty:
+            continue
+        for name in names:
+            if name in df.index:
+                s = df.loc[name].dropna().sort_index()
+                out[key] = [float(v) for v in s.values]
+                break
+    return out
+
+
+def fetch_statements(symbol: str) -> dict | None:
+    """Jahresabschlüsse (bis 4 Jahre) für das catCapital-ähnliche Profil:
+    Umsatz, EBIT, Nettogewinn, EPS sowie Aktiva und Verbindlichkeiten. None bei Fehler."""
+    import yfinance as yf
+
+    try:
+        t = yf.Ticker(symbol)
+        data = _rows(t.income_stmt, STATEMENT_ROWS)
+        data.update(_rows(t.balance_sheet, BALANCE_ROWS))
+    except Exception as e:
+        log.warning("Jahresabschlüsse %s nicht verfügbar: %s", symbol, e)
+        return None
+    return data if any(data.values()) else None
+
+
 def search_xetra_symbol(name: str) -> str | None:
     """Sucht das Xetra-Kürzel (ohne .DE) zu einem Firmennamen. None, wenn nichts Eindeutiges gefunden wird."""
     import yfinance as yf

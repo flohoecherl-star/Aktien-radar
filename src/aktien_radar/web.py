@@ -19,7 +19,7 @@ from .sources import yahoo
 log = logging.getLogger("aktien_radar")
 WEB_DIR = DATA_DIR / "web"
 CHART_TOP_SCORE = 15   # je Markt die besten nach Score
-CHART_TOP_CHANCE = 5   # je Markt die besten nach Chancen-Profil
+CHART_TOP_CHANCE = 5   # je Markt die besten nach Chancen-Profil und nach catCapital-ähnlichem Profil
 
 
 def _num(v, n=1):
@@ -34,6 +34,8 @@ def chart_auswahl(today: pd.DataFrame) -> list[tuple[str, str]]:
         teile = [m.sort_values("score", ascending=False).head(CHART_TOP_SCORE)]
         if "chance" in m:
             teile.append(m.dropna(subset=["chance"]).sort_values("chance", ascending=False).head(CHART_TOP_CHANCE))
+        if "cc_score" in m:
+            teile.append(m.dropna(subset=["cc_score"]).sort_values("cc_score", ascending=False).head(CHART_TOP_CHANCE))
         for r in pd.concat(teile).itertuples():
             if (r.ticker, r.market) not in picked:
                 picked.append((r.ticker, r.market))
@@ -84,6 +86,9 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "l": int(r.daten_luecken), "tr": _num(r.trend_200 * 100 if r.trend_200 is not None else None),
             "ch": _num(getattr(r, "chance", None)), "cr": None if pd.isna(getattr(r, "chance_rang", None)) else int(r.chance_rang),
             "rm": getattr(r, "risiko_marken", None) or "",
+            "cc": [_num(getattr(r, c, None), 2) for c in ("cc_score", "cc_qualitaet", "cc_wachstum", "cc_momentum",
+                                                         "cc_risiko", "cc_bewertung")],
+            "ccr": None if pd.isna(getattr(r, "cc_rang", None)) else int(r.cc_rang),
             "th": [[t, int(s)] for t, s in th.get(k, [])], "w": w.get(k, []),
         })
     return rows
