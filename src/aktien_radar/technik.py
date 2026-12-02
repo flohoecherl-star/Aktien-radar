@@ -10,6 +10,10 @@ Deshalb ist die Kaufzone eine feste, nachprüfbare Regel und keine Prognose:
 Nur im intakten Aufwärtstrend (Kurs und 50-Tage-Linie über der steigenden 200-Tage-Linie) gilt der
 Bereich von 50-Tage-Linie minus 1 ATR bis 50-Tage-Linie plus 0,5 ATR als Kaufzone, also ein
 Rücksetzer an die 50-Tage-Linie. Ob diese Regel einen Vorteil bringt, misst `backtest`.
+
+Ergebnis vom 2. Dezember 2026 (5 Jahre, 638 Aktien, nach Kosten): kein messbarer Vorteil gegenüber „im
+Aufwärtstrend“ (20 Tage −0,04 Pp, 60 Tage +0,21 Pp). Die Zone ist deshalb nur ein Hinweis zum Einstiegszeitpunkt,
+kein Renditesignal.
 """
 
 from __future__ import annotations
@@ -100,7 +104,7 @@ def analyse(ohlc: pd.DataFrame) -> dict | None:
     if trend == "Aufwärtstrend":
         lo, hi = float(last["zone_lo"]), float(last["zone_hi"])
         if kurs > hi:
-            status = f"über der Kaufzone ({(kurs / hi - 1) * 100:.0f} % darüber)"
+            status = f"über der Kaufzone ({(kurs / hi - 1) * 100:.1f} % darüber)"
         elif kurs >= lo:
             status = "in der Kaufzone"
         else:
