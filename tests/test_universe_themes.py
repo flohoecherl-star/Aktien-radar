@@ -100,3 +100,18 @@ def test_missing_indices():
     rows = [{"ticker": "A", "indices": "DAX;MDAX"}]
     missing = universe.missing_indices(rows)
     assert "SDAX" in missing and "DAX" not in missing and "TecDAX" not in missing
+
+
+def test_nasdaq_changes_table_skipped():
+    from aktien_radar.universe import SOURCES, extract_constituents
+
+    src = next(s for s in SOURCES if s.index == "Nasdaq 100")
+    changes = "".join(f"<tr><td>d{i}</td><td>T{i}</td><td>Co {i}</td><td>R{i}</td><td>Old {i}</td><td>x</td></tr>"
+                      for i in range(100))  # gleiche Größenordnung wie die echte Liste
+    cons = "".join(f"<tr><td>S{i}</td><td>Comp {i}</td><td>Tech</td><td>Soft</td></tr>" for i in range(101))
+    html = (f"<table><tr><th rowspan=2>Date</th><th colspan=2>Added</th><th colspan=2>Removed</th>"
+            f"<th rowspan=2>Reason</th></tr><tr><th>Ticker</th><th>Security</th><th>Ticker</th><th>Security</th></tr>"
+            f"{changes}</table><table><tr><th>Ticker</th><th>Company</th><th>ICB Industry</th>"
+            f"<th>ICB Subsector</th></tr>{cons}</table>")
+    rows = extract_constituents(html, src)
+    assert len(rows) == 101 and rows[0]["ticker"] == "S0"

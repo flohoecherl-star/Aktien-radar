@@ -76,6 +76,8 @@ def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict
     for t in tables:
         cols = [_clean_col(c) for c in t.columns]
         seen.append(cols)
+        if len(set(cols)) < len(cols):  # z. B. Tabelle der Indexänderungen (Added/Removed: Ticker, Security doppelt)
+            continue
         sym = next((c for c in cols if SYMBOL_COL.match(c)), None)
         name = next((c for c in cols if NAME_COL.match(c)), None)
         if not name or (not sym and not (src.lookup_names and resolve)):
