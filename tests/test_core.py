@@ -85,3 +85,24 @@ def test_scorer_handles_refusal():
     fake = FakeMessages(SimpleNamespace(stop_reason="refusal", parsed_output=None))
     scorer = NewsScorer("claude-opus-5-5", client=SimpleNamespace(messages=fake))
     assert scorer.score("SAP", "SAP", "x", "", "Test") is None
+
+
+def test_score_two_stage_escalates_only_notable():
+    from types import SimpleNamespace
+
+    from aktien_radar.collect import score_two_stage
+    from aktien_radar.models import NewsScore
+
+    def mk(rel, richt):
+        return NewsScore(relevanz=rel, richtung=richt, ueberraschung=1, quellenqualitaet=5, kategorie="x", begruendung="b")
+
+    calls = []
+    main = SimpleNamespace(model="opus", score=lambda *a: calls.append("opus") or mk(7, "negativ"))
+    for pre_result, expect_model in [(mk(1, "neutral"), "haiku"), (mk(4, "positiv"), "opus"),
+                                     (mk(2, "negativ"), "opus"), (None, "opus")]:
+        pre = SimpleNamespace(model="haiku", score=lambda *a, r=pre_result: r)
+        _, model = score_two_stage(("T",), main, pre, 4)
+        assert model == expect_model
+    assert len(calls) == 3
+    _, model = score_two_stage(("T",), main, None, 4)
+    assert model == "opus"

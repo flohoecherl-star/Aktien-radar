@@ -61,18 +61,35 @@ def run(tickers: list[tuple] | None = None) -> int:
         if not settings.anthropic_api_key:
             log.warning("Kein Claude-Key gesetzt (AKTIENRADAR_CLAUDE_KEY), Bewertung wird übersprungen")
             return 0
-        scorer = NewsScorer(settings.scoring_model, settings.scoring_effort, api_key=settings.anthropic_api_key)
-        done = 0
+        main = NewsScorer(settings.scoring_model, settings.scoring_effort, api_key=settings.anthropic_api_key)
+        pre = (NewsScorer(settings.prefilter_model, settings.scoring_effort, api_key=settings.anthropic_api_key)
+               if settings.prefilter_model and settings.prefilter_model != settings.scoring_model else None)
+        done = escalated = 0
         for row in db.unscored_news(conn, limit=200):
             key = (row["ticker"], row["market"] or "")
-            score = scorer.score(row["ticker"], names.get(key, row["ticker"]),
-                                 row["headline"], row["summary"] or "", row["source"])
+            args = (row["ticker"], names.get(key, row["ticker"]), row["headline"], row["summary"] or "", row["source"])
+            score, model = score_two_stage(args, main, pre, settings.escalate_min_relevanz)
+            if model == settings.scoring_model and pre:
+                escalated += 1
             if score:
-                db.save_score(conn, row["uid"], settings.scoring_model, score)
+                db.save_score(conn, row["uid"], model, score)
                 conn.commit()
                 done += 1
-        log.info("%d Meldungen bewertet", done)
+        log.info("%d Meldungen bewertet, davon %d mit %s nachbewertet", done, escalated, settings.scoring_model)
     return 0
+
+
+def score_two_stage(args: tuple, main: NewsScorer, pre: NewsScorer | None, escalate_min: int):
+    """Vorbewertung mit dem günstigen Modell. Auffällige Meldungen (Relevanz ab escalate_min oder negativ)
+    bewertet das Hauptmodell neu, denn nur dort entstehen Warnhinweise. Gibt (Bewertung, Modell) zurück."""
+    if pre is None:
+        return main.score(*args), main.model
+    first = pre.score(*args)
+    if first is None or first.relevanz >= escalate_min or first.richtung.value == "negativ":
+        second = main.score(*args)
+        if second is not None:
+            return second, main.model
+    return first, pre.model
 
 
 if __name__ == "__main__":
