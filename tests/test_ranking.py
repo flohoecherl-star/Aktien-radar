@@ -146,10 +146,13 @@ def test_collect_skips_finnhub_for_german_tickers(monkeypatch, tmp_path):
     monkeypatch.setattr(collect, "load_watchlist", lambda: [])
     monkeypatch.setattr(collect.finnhub, "fetch", lambda t, *a, **k: asked.append(t) or [])
     monkeypatch.setattr(collect.time, "sleep", lambda s: None)
+    gnews = []
+    monkeypatch.setattr(collect.googlenews, "fetch", lambda t, n, *a, **k: gnews.append(n) or [])
     _orig = db.connect
     monkeypatch.setattr(collect.db, "connect", lambda: _orig(tmp_path / "c.db"))
     collect.run([("MRK", "Merck KGaA", "DE"), ("MRK", "Merck & Co", "US")])
     assert asked == ["MRK"]  # nur einmal, für den US-Wert
+    assert gnews == ["Merck KGaA"]  # deutsche Werte über Google News
 
 
 def test_retry_missing_info(monkeypatch):

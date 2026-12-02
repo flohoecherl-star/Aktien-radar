@@ -39,6 +39,7 @@ class Settings:
     escalate_min_relevanz: int = 4
     scoring_effort: str = "low"
     rss_feeds: tuple[str, ...] = field(default_factory=tuple)
+    google_news_de: bool = True  # deutsche Werte über Google-News-RSS (Finnhub gratis liefert nur US)
     news_lookback_days: int = 3
 
 
@@ -54,6 +55,7 @@ def load_settings() -> Settings:
         escalate_min_relevanz=int(os.getenv("ESCALATE_MIN_RELEVANZ") or 4),
         scoring_effort=os.getenv("SCORING_EFFORT") or "low",
         rss_feeds=feeds,
+        google_news_de=(os.getenv("GOOGLE_NEWS_DE") or "1") != "0",
         news_lookback_days=int(os.getenv("NEWS_LOOKBACK_DAYS") or 3),
     )
 

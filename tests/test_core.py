@@ -106,3 +106,17 @@ def test_score_two_stage_escalates_only_notable():
     assert len(calls) == 3
     _, model = score_two_stage(("T",), main, None, 4)
     assert model == "opus"
+
+
+def test_google_news_de():
+    from aktien_radar.sources import googlenews
+
+    assert googlenews.search_term("Merck KGaA") == '"Merck" Aktie'
+    url = googlenews.build_url("Hannover Rück SE", 3)
+    assert "hl=de" in url and "when%3A3d" in url and "Hannover+R%C3%BCck" in url
+    feed = """<?xml version="1.0"?><rss version="2.0"><channel><title>t</title>
+    <item><title>Merck KGaA senkt Prognose - Handelsblatt</title><link>https://x/1</link>
+    <pubDate>Wed, 02 Dec 2026 08:00:00 GMT</pubDate><source url="https://h">Handelsblatt</source></item>
+    </channel></rss>"""
+    items = googlenews.parse("MRK", feed)
+    assert len(items) == 1 and items[0].market == "DE" and items[0].source == "Google News/Handelsblatt"

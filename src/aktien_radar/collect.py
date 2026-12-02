@@ -9,7 +9,7 @@ import time
 from . import db
 from .config import DATA_DIR, WatchItem, load_settings, load_watchlist
 from .scoring import NewsScorer
-from .sources import finnhub, rss
+from .sources import finnhub, googlenews, rss
 
 log = logging.getLogger("aktien_radar")
 
@@ -47,6 +47,16 @@ def run(tickers: list[tuple] | None = None) -> int:
             time.sleep(1.1)  # Gratis-Limit: 60 Abfragen pro Minute
     else:
         log.warning("Kein FINNHUB_API_KEY gesetzt, Finnhub wird übersprungen")
+
+    if settings.google_news_de:
+        for w in watchlist:
+            if w.market != "DE":
+                continue
+            try:
+                collected += googlenews.fetch(w.ticker, w.name, settings.news_lookback_days)
+            except Exception as e:
+                log.error("Google News %s fehlgeschlagen: %s", w.ticker, e)
+            time.sleep(1.0)
 
     for url in settings.rss_feeds:
         try:
