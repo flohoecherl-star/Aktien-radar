@@ -3,6 +3,10 @@
 Jede Cloud-Sitzung startet leer. Damit Datenbank, Themen und Tagesprotokoll erhalten bleiben,
 liegen sie auf dem Branch `daten` (nur Daten, kein Code).
 
+0. Pakete installieren (immer, auch wenn sie da zu sein scheinen; jede Cloud-Sitzung startet leer):
+   ```
+   pip install -q -r requirements.txt
+   ```
 1. Daten vom Vortag holen (beim allerersten Lauf gibt es den Branch noch nicht, dann überspringen):
    ```
    git fetch --depth=1 origin daten && git checkout origin/daten -- data/ config/universe.csv || true
