@@ -6,7 +6,7 @@
 set -euo pipefail
 
 BRANCH=daten
-FILES=(data/aktien_radar.db data/history data/briefings data/logs/collect.log config/universe.csv config/ticker_lookup.csv)
+FILES=(data/aktien_radar.db data/history data/briefings data/web data/logs/collect.log config/universe.csv config/ticker_lookup.csv)
 REPO=$(pwd)
 TMP=$(mktemp -d)
 trap 'git -C "$REPO" worktree remove --force "$TMP" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT

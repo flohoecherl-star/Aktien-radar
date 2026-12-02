@@ -59,6 +59,13 @@ CREATE TABLE IF NOT EXISTS rd_cache (   -- F&E-Quote ändert sich nur jährlich,
     PRIMARY KEY (ticker, market)
 );
 
+CREATE TABLE IF NOT EXISTS technik (    -- Charttechnik der besten Werte, je Tag
+    datum TEXT NOT NULL, ticker TEXT NOT NULL, market TEXT NOT NULL,
+    kurs REAL, trend TEXT, status TEXT, zone_lo REAL, zone_hi REAL, stop REAL,
+    rsi REAL, abstand_hoch52_pct REAL, kurztext TEXT,
+    PRIMARY KEY (datum, ticker, market)
+);
+
 CREATE TABLE IF NOT EXISTS api_usage (
     lauf TEXT NOT NULL,              -- Zeitpunkt des Laufs (UTC, ISO)
     task TEXT NOT NULL,              -- themen | news | keine
@@ -182,3 +189,13 @@ def rd_cache(conn: sqlite3.Connection, max_age_days: int = 90) -> dict[tuple[str
 def save_rd(conn: sqlite3.Connection, ticker: str, market: str, value: float | None) -> None:
     conn.execute("INSERT OR REPLACE INTO rd_cache(ticker,market,rd_intensity,updated) VALUES (?,?,?,date('now'))",
                  (ticker, market, value))
+
+
+def save_technik(conn: sqlite3.Connection, datum: str, ticker: str, market: str, a: dict, text: str) -> None:
+    z = a.get("zone") or {}
+    conn.execute(
+        """INSERT OR REPLACE INTO technik (datum, ticker, market, kurs, trend, status, zone_lo, zone_hi, stop,
+           rsi, abstand_hoch52_pct, kurztext) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (datum, ticker, market, a["kurs"], a["trend"], a["status"], z.get("lo"), z.get("hi"), z.get("stop"),
+         a["rsi"], a["abstand_hoch52_pct"], text),
+    )

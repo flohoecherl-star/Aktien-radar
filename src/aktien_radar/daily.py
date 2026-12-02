@@ -4,7 +4,8 @@
 2. Themen für neue Firmen zuordnen (nur mit AKTIENRADAR_CLAUDE_KEY)
 3. Faktor-Ranking für alle Aktien
 4. Nachrichten für die besten 30 holen und bewerten
-5. Briefing-Datengrundlage schreiben
+5. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
+6. Briefing-Datengrundlage schreiben
 Ein fehlgeschlagener Schritt stoppt nur, wenn ohne ihn nichts Sinnvolles mehr entstehen kann.
 """
 
@@ -15,7 +16,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-from . import briefing, collect, db, rank, themes, universe
+from . import briefing, collect, db, rank, themes, universe, web
 from .collect import setup_logging
 from .config import load_settings
 from .usage import EUR_PER_USD, TRACKER
@@ -55,6 +56,11 @@ def run() -> int:
         ).fetchall()
     names = {(u["ticker"], u["market"]): u["name"] for u in universe.load_universe()}
     collect.run([(r["ticker"], names.get((r["ticker"], r["market"]), r["ticker"]), r["market"]) for r in top])
+
+    try:  # Charttechnik und Seiten-Daten; ein Fehler hier darf das Briefing nicht verhindern
+        web.run()
+    except Exception as e:
+        log.error("Charttechnik/Webdaten fehlgeschlagen: %s", e)
 
     save_usage()
     return briefing.run()

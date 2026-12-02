@@ -21,7 +21,12 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
    bash scripts/daten_sichern.sh
    ```
+3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
+   Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
+   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json"}`.
+   Die Seite selbst nicht verändern, nur die beiden Datendateien neu mitschicken.
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
    (Top-Werte je Markt, Neueinsteiger, auffällige Themen, Warnhinweise, Datenlücken) und am Ende eine Zeile „KI-Kosten dieses Laufs: ca. X €“ aus dem Abschnitt „KI-Kosten (Schätzung)“; liegt der Lauf über dem Tagesbudget, das deutlich sagen. Regeln:
-   keine Kaufempfehlungen, keine erfundenen Zahlen, nur was in der Datei steht. Einstiegszonen nur als
-   Risikomarken (z. B. Abstand zur 200-Tage-Linie), nie als Prognose.
+   keine Kaufempfehlungen, keine erfundenen Zahlen, nur was in der Datei steht. Die Kaufzone aus dem
+   Abschnitt „Charttechnik“ nur als feste Regel wiedergeben (z. B. „liegt in der Kaufzone 131,89–136,88“), nie als
+   Prognose oder Kursziel.

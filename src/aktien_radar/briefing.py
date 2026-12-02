@@ -3,7 +3,7 @@
 Regeln aus der Recherche:
 - Die Rangliste kommt nur aus dem Faktor-Score. News heben eine Aktie nie nach oben,
   sie erscheinen nur als Warnhinweis.
-- Die Charttechnik liefert Risikomarken (200-Tage-Linie), keine Kursprognosen.
+- Die Charttechnik liefert Risikomarken und eine regelbasierte Kaufzone, keine Kursprognosen.
 """
 
 from __future__ import annotations
@@ -128,9 +128,23 @@ def chance_section(today: pd.DataFrame, names: dict, theme_map: dict, warn_set: 
     return lines
 
 
+def technik_section(technik: pd.DataFrame | None, names: dict) -> list[str]:
+    if technik is None or technik.empty:
+        return []
+    lines = ["## Charttechnik der besten Werte (Regel, keine Prognose)", "",
+             "Kaufzone nur im intakten Aufwärtstrend: 50-Tage-Linie minus 1 ATR bis plus 0,5 ATR. "
+             "Unterstützungen und RSI sind kaum belegte Orientierungsmarken.", ""]
+    for r in technik.sort_values(["market", "ticker"]).itertuples():
+        lines.append(f"- **{names.get((r.ticker, r.market), r.ticker)} ({r.ticker}, {r.market}):** {r.kurztext}")
+    zone = technik[technik["status"] == "in der Kaufzone"]
+    lines += ["", f"In der Kaufzone: {len(zone)} von {len(technik)} Werten"
+              + (" (" + ", ".join(zone["ticker"]) + ")" if not zone.empty else "") + ".", ""]
+    return lines
+
+
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
-                   usage: pd.DataFrame | None = None) -> str:
+                   usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None) -> str:
     lines = [f"# Aktien-Radar · Datengrundlage {datum}", "",
              "Persönliches Analysewerkzeug, keine Anlageberatung. Score 0–100 aus Bewertung, Qualität, "
              "Momentum und niedrigem Risiko, jeweils im Vergleich zu Sektor und Markt.", ""]
@@ -173,6 +187,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                          if not better.empty else "") + "."]
         lines.append("")
 
+    lines += technik_section(technik, names)
     lines += chance_section(today, names, theme_map, warn_set)
 
     if not themes.empty:
@@ -204,10 +219,11 @@ def run() -> int:
     with db.connect() as conn:
         datum, today, prev, themes, warnings = load_frames(conn)
         usage = pd.read_sql_query("SELECT * FROM api_usage", conn)
+        technik = pd.read_sql_query("SELECT * FROM technik WHERE datum=?", conn, params=(datum,)) if datum else None
     if datum is None:
         log.error("Noch kein Ranking vorhanden. Zuerst 'python -m aktien_radar.rank' ausführen")
         return 1
-    md = build_markdown(datum, today, prev, themes, warnings, names, usage)
+    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik)
     BRIEFING_DIR.mkdir(parents=True, exist_ok=True)
     path = BRIEFING_DIR / f"briefing_{datum}.md"
     path.write_text(md, encoding="utf-8")
