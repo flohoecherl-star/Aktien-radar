@@ -13,14 +13,21 @@ Später kommen Fundamental-Screener, Charttechnik mit Backtest und Ranglisten-Pr
 4. Die Datei **`.env`** im Projektordner mit dem Editor öffnen und eintragen:
    - `ANTHROPIC_API_KEY` von https://console.anthropic.com
    - `FINNHUB_API_KEY` von https://finnhub.io (kostenlos)
-5. In **`config/watchlist.csv`** deine Aktien eintragen (Ticker, Name, Stichwörter mit `;` getrennt).
+5. Doppelklick auf **`universum_aktualisieren.bat`**: lädt alle Werte aus DAX, MDAX, TecDAX, SDAX, S&P 500 und Nasdaq 100 (ca. 700).
+6. Doppelklick auf **`themen_zuordnen.bat`**: Claude ordnet jeder Firma Themen zu (KI, Raumfahrt, Gesundheit …). Einmalig, dauert eine Weile, kostet wenige Euro.
 
 ## Benutzen
 
-- **`nachrichten_holen.bat`**: holt neue Meldungen und lässt sie bewerten.
+- **`nachrichten_holen.bat`**: holt neue Meldungen zur Fokusliste `config/watchlist.csv` und lässt sie bewerten. Ab Schritt 3 füllt das Screening diese Liste automatisch mit den besten Werten.
+- **`universum_aktualisieren.bat`**: etwa einmal im Monat, wenn sich Indizes ändern.
+- **`themen_zuordnen.bat`**: ordnet neue Firmen zu. Alle neu: `python -m aktien_radar.themes --alle` (etwa vierteljährlich).
 - **`dashboard_starten.bat`**: öffnet das Dashboard im Browser.
 
 Fehler landen in `data/logs/collect.log`.
+
+## Themen
+
+Jede Firma bekommt bis zu 5 Themen mit einer Stärke von 1 bis 10. Maßgeblich ist der Umsatzanteil, nicht wie oft eine Firma ein Schlagwort benutzt. Grundlage ist das Wissen des KI-Modells, aktuelle Geschäftsänderungen kann es übersehen.
 
 ## Bewertungsschema einer Nachricht
 
