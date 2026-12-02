@@ -1,0 +1,81 @@
+from types import SimpleNamespace
+
+import pytest
+
+from aktien_radar import db, universe
+from aktien_radar.themes import CompanyThemes, ThemeExposure, ThemeTagger
+from aktien_radar.universe import IndexSource, extract_constituents, merge
+
+
+def html_table(header, rows):
+    head = "".join(f"<th>{h}</th>" for h in header)
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    other = "<table><tr><th>Jahr</th><th>Wert</th></tr><tr><td>2020</td><td>1</td></tr></table>"
+    return f"<html>{other}<table><tr>{head}</tr>{body}</table></html>"
+
+
+def test_extract_us_symbols_normalised():
+    rows = [("BRK.B", "Berkshire"), ("AAPL", "Apple"), ("MSFT", "Microsoft")]
+    src = IndexSource("Test", "x", "US", (3, 3))
+    out = extract_constituents(html_table(["Symbol", "Security", "GICS Sector"], [r + ("X",) for r in rows]), src)
+    assert [r["ticker"] for r in out] == ["BRK-B", "AAPL", "MSFT"]
+
+
+def test_extract_de_strips_exchange_suffix():
+    rows = [("ADS.DE", "Adidas"), ("XETRA: SAP", "SAP")]
+    src = IndexSource("DAX", "x", "DE", (2, 2))
+    out = extract_constituents(html_table(["Company", "Ticker"], [(n, t) for t, n in rows]), src)
+    assert [r["ticker"] for r in out] == ["ADS", "SAP"]
+
+
+def test_extract_rejects_implausible_row_count():
+    src = IndexSource("DAX", "x", "DE", (38, 42))
+    with pytest.raises(ValueError):
+        extract_constituents(html_table(["Company", "Ticker"], [("Adidas", "ADS")]), src)
+
+
+def test_merge_deduplicates_across_indices():
+    out = merge({
+        "Nasdaq 100": [{"ticker": "AAPL", "name": "Apple", "market": "US"}],
+        "S&P 500": [{"ticker": "AAPL", "name": "Apple", "market": "US"}, {"ticker": "KO", "name": "Coca-Cola", "market": "US"}],
+    })
+    assert len(out) == 2
+    assert next(r for r in out if r["ticker"] == "AAPL")["indices"] == "Nasdaq 100;S&P 500"
+
+
+class FailingSession:
+    def get(self, *a, **k):
+        raise ConnectionError("offline")
+
+
+def test_update_keeps_old_list_when_offline(tmp_path, monkeypatch):
+    monkeypatch.setattr(universe, "UNIVERSE_PATH", tmp_path / "u.csv")
+    universe.save_universe([{"ticker": "SAP", "name": "SAP", "market": "DE", "indices": "DAX"}])
+    rows = universe.update(session=FailingSession())
+    assert [r["ticker"] for r in rows] == ["SAP"]
+
+
+def fake_client(result):
+    return SimpleNamespace(messages=SimpleNamespace(parse=lambda **k: result))
+
+
+def test_tagger_drops_unknown_themes():
+    parsed = CompanyThemes(beschreibung="Chips.", themen=[
+        ThemeExposure(thema="Halbleiter", staerke=10, begruendung="Kern"),
+        ThemeExposure(thema="Zeitreisen", staerke=9, begruendung="erfunden"),
+    ])
+    tagger = ThemeTagger("m", client=fake_client(SimpleNamespace(stop_reason="end_turn", parsed_output=parsed)))
+    out = tagger.tag("NVDA", "Nvidia", "US")
+    assert [t.thema for t in out.themen] == ["Halbleiter"]
+
+
+def test_save_themes_replaces(tmp_path):
+    path = tmp_path / "t.db"
+    first = CompanyThemes(beschreibung="a", themen=[ThemeExposure(thema="Raumfahrt", staerke=8, begruendung="x")])
+    second = CompanyThemes(beschreibung="b", themen=[ThemeExposure(thema="Verteidigung", staerke=6, begruendung="y")])
+    with db.connect(path) as conn:
+        db.save_themes(conn, "RKLB", "US", "m", first)
+        db.save_themes(conn, "RKLB", "US", "m", second)
+        themes = [r["thema"] for r in conn.execute("SELECT thema FROM company_themes")]
+        assert themes == ["Verteidigung"]
+        assert db.tagged_tickers(conn) == {("US", "RKLB")}

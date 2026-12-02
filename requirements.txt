@@ -3,6 +3,7 @@ pydantic>=2.7
 requests>=2.32
 feedparser>=6.0
 streamlit>=1.40
+lxml>=5.0
 pandas>=2.2
 python-dotenv>=1.0
 pytest>=8.0

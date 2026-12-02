@@ -30,6 +30,19 @@ CREATE TABLE IF NOT EXISTS news_scores (
     kategorie TEXT, begruendung TEXT, signal REAL,
     scored_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS companies (
+    ticker TEXT NOT NULL, market TEXT NOT NULL,
+    beschreibung TEXT, model TEXT,
+    tagged_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (ticker, market)
+);
+CREATE TABLE IF NOT EXISTS company_themes (
+    ticker TEXT NOT NULL, market TEXT NOT NULL,
+    thema TEXT NOT NULL, staerke INTEGER NOT NULL, begruendung TEXT,
+    PRIMARY KEY (ticker, market, thema)
+);
+CREATE INDEX IF NOT EXISTS idx_themes_thema ON company_themes(thema, staerke);
 """
 
 
@@ -71,4 +84,21 @@ def save_score(conn: sqlite3.Connection, uid: str, model: str, score: NewsScore)
            VALUES (?,?,?,?,?,?,?,?,?)""",
         (uid, model, score.relevanz, score.richtung.value, score.ueberraschung,
          score.quellenqualitaet, score.kategorie, score.begruendung, score.signal),
+    )
+
+
+def tagged_tickers(conn: sqlite3.Connection) -> set[tuple[str, str]]:
+    return {(r["market"], r["ticker"]) for r in conn.execute("SELECT ticker, market FROM companies")}
+
+
+def save_themes(conn: sqlite3.Connection, ticker: str, market: str, model: str, result) -> None:
+    """Ersetzt die Themen einer Firma (result ist ein themes.CompanyThemes)."""
+    conn.execute(
+        "INSERT OR REPLACE INTO companies(ticker, market, beschreibung, model) VALUES (?,?,?,?)",
+        (ticker, market, result.beschreibung, model),
+    )
+    conn.execute("DELETE FROM company_themes WHERE ticker=? AND market=?", (ticker, market))
+    conn.executemany(
+        "INSERT INTO company_themes(ticker, market, thema, staerke, begruendung) VALUES (?,?,?,?,?)",
+        [(ticker, market, t.thema, t.staerke, t.begruendung) for t in result.themen],
     )
