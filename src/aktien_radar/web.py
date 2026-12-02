@@ -1,0 +1,123 @@
+"""Daten für die Ranglisten-Seite: data/web/ranking.json (alle Aktien) und data/web/charts.json
+(Charttechnik der besten Werte). Aufruf: python -m aktien_radar.web
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import sys
+
+import pandas as pd
+
+from . import db, technik
+from .briefing import MAX_LUECKEN
+from .collect import setup_logging
+from .config import DATA_DIR
+from .sources import yahoo
+
+log = logging.getLogger("aktien_radar")
+WEB_DIR = DATA_DIR / "web"
+CHART_TOP_SCORE = 15   # je Markt die besten nach Score
+CHART_TOP_CHANCE = 5   # je Markt die besten nach Chancen-Profil
+
+
+def _num(v, n=1):
+    return None if v is None or pd.isna(v) else round(float(v), n)
+
+
+def chart_auswahl(today: pd.DataFrame) -> list[tuple[str, str]]:
+    ok = today[today["daten_luecken"] < MAX_LUECKEN]
+    picked: list[tuple[str, str]] = []
+    for market in ("DE", "US"):
+        m = ok[ok["market"] == market]
+        teile = [m.sort_values("score", ascending=False).head(CHART_TOP_SCORE)]
+        if "chance" in m:
+            teile.append(m.dropna(subset=["chance"]).sort_values("chance", ascending=False).head(CHART_TOP_CHANCE))
+        for r in pd.concat(teile).itertuples():
+            if (r.ticker, r.market) not in picked:
+                picked.append((r.ticker, r.market))
+    return picked
+
+
+def charts(datum: str, auswahl: list[tuple[str, str]]) -> dict[str, dict]:
+    """Holt Kerzen, rechnet die Charttechnik und speichert die Kurzfassung in der Datenbank."""
+    symbole = {yahoo.yahoo_symbol(t, m): (t, m) for t, m in auswahl}
+    kerzen = yahoo.fetch_ohlc(list(symbole))
+    out: dict[str, dict] = {}
+    with db.connect() as conn:
+        for sym, (t, m) in symbole.items():
+            if sym not in kerzen:
+                continue
+            try:
+                a = technik.analyse(kerzen[sym])
+            except Exception as e:  # eine kaputte Kursreihe darf den Lauf nicht stoppen
+                log.error("Charttechnik %s fehlgeschlagen: %s", sym, e)
+                continue
+            if a is None:
+                log.info("Zu wenig Kurshistorie für %s", sym)
+                continue
+            text = technik.kurztext(a)
+            db.save_technik(conn, datum, t, m, a, text)
+            out[f"{m}:{t}"] = a
+    log.info("Charttechnik: %d von %d Werten", len(out), len(auswahl))
+    return out
+
+
+def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
+    today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
+    themes = pd.read_sql_query("SELECT ticker, market, thema, staerke FROM company_themes ORDER BY staerke DESC", conn)
+    th = {k: g[["thema", "staerke"]].values.tolist() for k, g in themes.groupby(["ticker", "market"], sort=False)}
+    warn = pd.read_sql_query(
+        """SELECT n.ticker, n.market, n.headline, n.url FROM news n JOIN news_scores s USING (uid)
+           WHERE s.richtung='negativ' AND s.relevanz >= 6 AND COALESCE(n.market,'') != ''
+             AND n.published_at >= datetime('now','-3 days') ORDER BY s.relevanz DESC""", conn)
+    w = {k: [{"h": r.headline, "u": r.url} for r in g.head(3).itertuples()]
+         for k, g in warn.groupby(["ticker", "market"], sort=False)}
+    rows = []
+    for r in today.itertuples():
+        k = (r.ticker, r.market)
+        rows.append({
+            "t": r.ticker, "n": names.get(k, r.ticker), "m": r.market, "i": indices.get(k, ""),
+            "s": r.sector or "Unbekannt", "sc": _num(r.score), "r": int(r.rang),
+            "b": _num(r.bewertung), "q": _num(r.qualitaet), "mo": _num(r.momentum), "ri": _num(r.risiko),
+            "l": int(r.daten_luecken), "tr": _num(r.trend_200 * 100 if r.trend_200 is not None else None),
+            "ch": _num(getattr(r, "chance", None)), "cr": None if pd.isna(getattr(r, "chance_rang", None)) else int(r.chance_rang),
+            "rm": getattr(r, "risiko_marken", None) or "",
+            "th": [[t, int(s)] for t, s in th.get(k, [])], "w": w.get(k, []),
+        })
+    return rows
+
+
+def export(datum: str, chart_daten: dict[str, dict] | None = None) -> None:
+    from .universe import load_universe
+
+    uni = load_universe()
+    names = {(u["ticker"], u["market"]): u["name"] for u in uni}
+    indices = {(u["ticker"], u["market"]): u.get("indices", "") for u in uni}
+    with db.connect() as conn:
+        rows = ranking_rows(conn, datum, names, indices)
+    WEB_DIR.mkdir(parents=True, exist_ok=True)
+    (WEB_DIR / "ranking.json").write_text(
+        json.dumps({"datum": datum, "rows": rows}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if chart_daten is not None:
+        (WEB_DIR / "charts.json").write_text(
+            json.dumps({"datum": datum, "charts": chart_daten}, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8")
+    log.info("Webdaten geschrieben: %d Aktien, %s Charts", len(rows), len(chart_daten or {}))
+
+
+def run() -> int:
+    with db.connect() as conn:
+        datum = db.latest_ranking_date(conn)
+        if not datum:
+            log.error("Noch kein Ranking vorhanden")
+            return 1
+        today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
+    export(datum, charts(datum, chart_auswahl(today)))
+    return 0
+
+
+if __name__ == "__main__":
+    setup_logging()
+    sys.exit(run())

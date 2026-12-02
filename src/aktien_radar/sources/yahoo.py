@@ -31,6 +31,30 @@ def fetch_prices(symbols: list[str], period: str = "14mo") -> pd.DataFrame:
     return pd.concat(frames, axis=1) if frames else pd.DataFrame()
 
 
+def fetch_ohlc(symbols: list[str], period: str = "2y") -> dict[str, pd.DataFrame]:
+    """Tageskerzen (Open/High/Low/Close/Volume) je Symbol, für die Charttechnik."""
+    import yfinance as yf
+
+    out: dict[str, pd.DataFrame] = {}
+    for i in range(0, len(symbols), 50):
+        chunk = symbols[i : i + 50]
+        try:
+            data = yf.download(chunk, period=period, interval="1d", auto_adjust=True, progress=False,
+                               threads=True, group_by="ticker")
+        except Exception as e:
+            log.error("Kerzenabruf Block %d fehlgeschlagen: %s", i // 50, e)
+            continue
+        for sym in chunk:
+            try:
+                df = data[sym] if isinstance(data.columns, pd.MultiIndex) else data
+                df = df.dropna(subset=["Close"])
+                if not df.empty:
+                    out[sym] = df
+            except KeyError:
+                log.warning("Keine Kerzen für %s", sym)
+    return out
+
+
 def fetch_info(symbol: str, retries: int = 2) -> dict:
     import yfinance as yf
 
