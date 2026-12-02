@@ -1,15 +1,29 @@
 ticker,name,market,indices
 8TRA,Traton,DE,MDAX
+<<<<<<< Updated upstream
 ADS,Adidas,DE,DAX
 AFX,Carl Zeiss Meditec,DE,MDAX
 AIR.PA,Airbus,DE,DAX
 AIXA,Aixtron,DE,MDAX
 ALV,Allianz,DE,DAX
+=======
+AAD,Amadeus FiRe AG,DE,SDAX
+ACT0,Alzchem Group,DE,SDAX
+ADN1,Adesso SE,DE,SDAX
+ADS,Adidas,DE,DAX
+ADV,Adtran Networks SE,DE,SDAX
+AFX,Carl Zeiss Meditec,DE,MDAX
+AIR,Airbus,DE,DAX
+AIXA,Aixtron,DE,MDAX
+ALV,Allianz,DE,DAX
+AOF,Atoss Software AG,DE,SDAX
+>>>>>>> Stashed changes
 AT1,Aroundtown,DE,MDAX
 BAS,BASF,DE,DAX
 BAYN,Bayer,DE,DAX
 BC8,Bechtle,DE,MDAX
 BEI,Beiersdorf,DE,DAX
+<<<<<<< Updated upstream
 BFSA,Befesa,DE,MDAX
 BMW,BMW,DE,DAX
 BNR,Brenntag,DE,DAX
@@ -23,44 +37,121 @@ DHL,Deutsche Post,DE,DAX
 DTE,Deutsche Telekom,DE,DAX
 DTG,Daimler Truck,DE,DAX
 ECV,Encavis,DE,MDAX
+=======
+BFSA,Befesa,DE,MDAX;SDAX
+BMW,BMW,DE,DAX
+BNR,Brenntag,DE,DAX
+BOSS,Hugo Boss,DE,MDAX
+BVB,Borussia Dortmund,DE,SDAX
+CBK,Commerzbank,DE,DAX
+COK,Cancom SE,DE,SDAX
+CON,Continental,DE,DAX
+CWC,Cewe Stiftung & Co. KGaA,DE,SDAX
+DB1,Deutsche Börse,DE,DAX
+DBAN,Deutsche Beteiligungs AG,DE,SDAX
+DBK,Deutsche Bank,DE,DAX
+DEQ,Deutsche Euroshop,DE,SDAX
+DEZ,Deutz AG,DE,SDAX
+DHER,Delivery Hero,DE,MDAX
+DHL,Deutsche Post,DE,DAX
+DMP,Dermapharm Holding SE,DE,SDAX
+DOU,Douglas,DE,SDAX
+DTE,Deutsche Telekom,DE,DAX
+DTG,Daimler Truck,DE,DAX
+ECV,Encavis,DE,MDAX
+EKT,Energiekontor AG,DE,SDAX
+ELG,Elmos Semiconductor SE,DE,SDAX
+>>>>>>> Stashed changes
 ENR,Siemens Energy,DE,DAX
 EOAN,E.ON,DE,DAX
 EVD,CTS Eventim,DE,MDAX
 EVK,Evonik,DE,MDAX
+<<<<<<< Updated upstream
 EVT,Evotec,DE,MDAX
+=======
+EVT,Evotec,DE,MDAX;SDAX
+F3C,SFC Energy AG,DE,SDAX
+>>>>>>> Stashed changes
 FME,Fresenius Medical Care,DE,DAX
 FNTN,Freenet,DE,MDAX
 FPE3,Fuchs Petrolub,DE,MDAX
 FRA,Fraport,DE,MDAX
 FRE,Fresenius,DE,DAX;MDAX
+<<<<<<< Updated upstream
 G1A,GEA Group,DE,DAX;MDAX
 G24,Scout24,DE,DAX;MDAX
 GBF,Bilfinger,DE,MDAX
 GXI,Gerresheimer,DE,MDAX
 HAG,Hensoldt,DE,MDAX
+=======
+FYB,Formycon,DE,SDAX
+G1A,GEA Group,DE,DAX;MDAX
+G24,Scout24,DE,DAX;MDAX
+GBF,Bilfinger,DE,MDAX
+GFT,GFT Technologies SE,DE,SDAX
+GLJ,Grenke AG,DE,SDAX
+GXI,Gerresheimer,DE,MDAX
+GYC,Grand City Properties S.A.,DE,SDAX
+HABA,Hamborner Reit AG,DE,SDAX
+HAG,Hensoldt,DE,MDAX
+HBH,Hornbach Holding AG,DE,SDAX
+HDD,Heidelberger Druckmaschinen AG,DE,SDAX
+>>>>>>> Stashed changes
 HEI,Heidelberg Materials,DE,DAX
 HEN3,Henkel,DE,DAX
 HFG,HelloFresh,DE,MDAX
 HLE,Hella,DE,MDAX
 HNR1,Hannover Re,DE,DAX
 HOT,Hochtief,DE,MDAX
+<<<<<<< Updated upstream
 IFX,Infineon Technologies,DE,DAX
 JEN,Jenoptik,DE,MDAX
+=======
+HYQ,Hypoport SE,DE,SDAX
+IFX,Infineon Technologies,DE,DAX
+ILM1,Medios,DE,SDAX
+INH,Indus Holding AG,DE,SDAX
+JEN,Jenoptik,DE,MDAX;SDAX
+JST,Jost Werke AG,DE,SDAX
+>>>>>>> Stashed changes
 JUN3,Jungheinrich,DE,MDAX
 KBX,Knorr-Bremse,DE,MDAX
 KGX,KION Group,DE,MDAX
 KRN,Krones,DE,MDAX
+<<<<<<< Updated upstream
 LEG,LEG Immobilien,DE,MDAX
 LHA,Lufthansa,DE,MDAX
 LXS,Lanxess,DE,MDAX
+=======
+KTN,Kontron AG,DE,SDAX
+LEG,LEG Immobilien,DE,MDAX
+LHA,Lufthansa,DE,MDAX
+LPK,LPKF Laser Electronics,DE,SDAX
+LXS,Lanxess,DE,MDAX
+MBB,MBB,DE,SDAX
+>>>>>>> Stashed changes
 MBG,Mercedes-Benz Group,DE,DAX
 MRK,Merck,DE,DAX
 MTX,MTU Aero Engines,DE,DAX
 MUV2,Munich Re,DE,DAX
+<<<<<<< Updated upstream
 NDA,Aurubis,DE,MDAX
 NDX1,Nordex,DE,MDAX
 NEM,Nemetschek,DE,MDAX
 PAH3,Porsche SE,DE,DAX
+=======
+NA9,Nagarro SE,DE,SDAX
+NDA,Aurubis,DE,MDAX
+NDX1,Nordex,DE,MDAX
+NEM,Nemetschek,DE,MDAX
+NOEJ,Norma Group SE,DE,SDAX
+PAH3,Porsche SE,DE,DAX
+PAT,Patrizia SE,DE,SDAX
+PBB,PBB AG,DE,SDAX
+PCZ,ProCredit,DE,SDAX
+PNE3,PNE AG,DE,SDAX
+PSM,ProSiebenSat.1 Media SE,DE,SDAX
+>>>>>>> Stashed changes
 PUM,Puma,DE,MDAX
 QIA,Qiagen,DE,DAX
 RAA,Rational,DE,MDAX
@@ -68,6 +159,7 @@ RDC,Redcare Pharmacy,DE,MDAX
 RHM,Rheinmetall,DE,DAX
 RRTL,RTL Group,DE,MDAX
 RWE,RWE,DE,DAX
+<<<<<<< Updated upstream
 SAP,SAP,DE,DAX
 SAX,Ströer,DE,MDAX
 SDF,K+S,DE,MDAX
@@ -75,16 +167,46 @@ SHL,Siemens Healthineers,DE,DAX
 SIE,Siemens,DE,DAX
 STM,Stabilus,DE,MDAX
 SY1,Symrise,DE,DAX
+=======
+S92,SMA Solar,DE,SDAX
+SAP,SAP,DE,DAX
+SAX,Ströer,DE,MDAX
+SBS,Stratec SE,DE,SDAX
+SDF,K+S,DE,MDAX
+SFQ,SAF-Holland SE,DE,SDAX
+SHA0,Schaeffler AG,DE,SDAX
+SHL,Siemens Healthineers,DE,DAX
+SIE,Siemens,DE,DAX
+SIX2,Sixt,DE,SDAX
+SPG,Springer Nature,DE,SDAX
+STM,Stabilus,DE,MDAX;SDAX
+SY1,Symrise,DE,DAX
+SZG,Salzgitter AG,DE,SDAX
+>>>>>>> Stashed changes
 TEG,TAG Tegernsee Immobilien und Beteiligung,DE,MDAX
 TKA,ThyssenKrupp,DE,MDAX
 TLX,Talanx,DE,MDAX
 TMV,TeamViewer,DE,MDAX
+<<<<<<< Updated upstream
 TUI1,TUI,DE,MDAX
 UTDI,United Internet,DE,MDAX
 VNA,Vonovia,DE,DAX
 VOW3,Volkswagen Group,DE,DAX
 WAF,Siltronic,DE,MDAX
 WCH,Wacker Chemie,DE,MDAX
+=======
+TPE,PVA TePla AG,DE,SDAX
+TUI1,TUI,DE,MDAX
+UTDI,United Internet,DE,MDAX
+VNA,Vonovia,DE,DAX
+VOS,Vossloh AG,DE,SDAX
+VOW3,Volkswagen Group,DE,DAX
+VRV,Verve Group SE,DE,SDAX
+WAC,Wacker Neuson SE,DE,SDAX
+WAF,Siltronic,DE,MDAX;SDAX
+WCH,Wacker Chemie,DE,MDAX
+YSN,Secunet Security Networks,DE,SDAX
+>>>>>>> Stashed changes
 ZAL,Zalando,DE,DAX
 A,Agilent Technologies,US,S&P 500
 AAPL,Apple Inc.,US,S&P 500
