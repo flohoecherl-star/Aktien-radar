@@ -1,4 +1,9 @@
-"""Aktien-Universum: Bestandteile von DAX, MDAX, TecDAX, SDAX, S&P 500 und Nasdaq 100.
+"""Aktien-Universum: Bestandteile von DAX, MDAX, SDAX, S&P 500 und Nasdaq 100.
+
+TecDAX wird nicht eigens geladen: Seine Werte sind Teil von DAX, MDAX oder SDAX, und die
+englische Wikipedia-Seite führt sie nur als Namensliste ohne Kürzel.
+Für Tabellen ohne Kürzel (SDAX) wird das Kürzel über die Yahoo-Suche ermittelt und in
+config/ticker_lookup.csv zwischengespeichert.
 
 Quelle sind die Index-Listen auf Wikipedia (frei nutzbar, CC BY-SA). Die Seiten ändern
 gelegentlich ihr Tabellenformat. Deshalb sucht der Code die passende Tabelle anhand der
@@ -32,17 +37,18 @@ class IndexSource:
     url: str
     market: str  # "US" oder "DE"
     expected: tuple[int, int]  # plausible Anzahl Werte (min, max)
+    lookup_names: bool = False  # Tabelle hat keine Kürzel, nur Namen
 
 
 SOURCES = [
     IndexSource("S&P 500", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "US", (490, 510)),
-    IndexSource("Nasdaq 100", "https://en.wikipedia.org/wiki/Nasdaq-100", "US", (95, 105)),
+    IndexSource("Nasdaq 100", "https://en.wikipedia.org/wiki/Nasdaq-100", "US", (95, 110)),
     IndexSource("DAX", "https://en.wikipedia.org/wiki/DAX", "DE", (38, 42)),
     IndexSource("MDAX", "https://en.wikipedia.org/wiki/MDAX", "DE", (45, 55)),
-    IndexSource("TecDAX", "https://en.wikipedia.org/wiki/TecDAX", "DE", (28, 32)),
-    IndexSource("SDAX", "https://en.wikipedia.org/wiki/SDAX", "DE", (65, 75)),
+    IndexSource("SDAX", "https://en.wikipedia.org/wiki/SDAX", "DE", (50, 75), lookup_names=True),
 ]
 
+LOOKUP_PATH = ROOT / "config" / "ticker_lookup.csv"
 SYMBOL_COL = re.compile(r"^(symbol|ticker|ticker symbol|kürzel)$", re.I)
 NAME_COL = re.compile(r"^(security|company|name|unternehmen)$", re.I)
 FIELDS = ["ticker", "name", "market", "indices"]
@@ -53,30 +59,40 @@ def _clean_symbol(raw: str, market: str) -> str:
     s = re.sub(r"\[.*?\]", "", s)  # Fußnoten wie [1]
     s = s.split(":")[-1].strip()  # "XETRA: ADS" -> "ADS"
     if market == "DE":
-        s = re.sub(r"\.(DE|F|XETRA)$", "", s)
+        s = re.sub(r"\.[A-Z]{1,5}$", "", s)  # ADS.DE -> ADS, AIR.PA -> AIR (Xetra-Kürzel)
     return s.replace(".", "-") if market == "US" else s  # BRK.B -> BRK-B
 
 
-def extract_constituents(html: str, src: IndexSource) -> list[dict]:
-    """Findet in einer Wikipedia-Seite die Tabelle der Indexwerte."""
+def _clean_col(c) -> str:
+    c = str(c[-1] if isinstance(c, tuple) else c)
+    return re.sub(r"\[.*?\]|\^.*", "", c).replace("\xa0", " ").strip()
+
+
+def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict]:
+    """Findet in einer Wikipedia-Seite die Tabelle der Indexwerte.
+    resolve(name) -> Kürzel oder None; nur für Tabellen ohne Kürzelspalte."""
     tables = pd.read_html(io.StringIO(html))
+    seen = []
     for t in tables:
-        cols = [str(c[-1] if isinstance(c, tuple) else c).strip() for c in t.columns]
+        cols = [_clean_col(c) for c in t.columns]
+        seen.append(cols)
         sym = next((c for c in cols if SYMBOL_COL.match(c)), None)
         name = next((c for c in cols if NAME_COL.match(c)), None)
-        if not sym or not name:
+        if not name or (not sym and not (src.lookup_names and resolve)):
             continue
         t.columns = cols
-        rows = [
-            {"ticker": _clean_symbol(r[sym], src.market), "name": str(r[name]).strip(), "market": src.market}
-            for _, r in t.iterrows()
-            if str(r[sym]).strip() and str(r[sym]).lower() != "nan"
-        ]
+        rows = []
+        for _, r in t.iterrows():
+            n = re.sub(r"\[.*?\]", "", str(r[name])).strip()
+            raw = r[sym] if sym else resolve(n)
+            if not n or n.lower() == "nan" or raw is None or str(raw).strip().lower() in ("", "nan"):
+                continue
+            rows.append({"ticker": _clean_symbol(raw, src.market), "name": n, "market": src.market})
         lo, hi = src.expected
         if lo <= len(rows) <= hi:
             return rows
         log.warning("%s: Tabelle mit %d Zeilen passt nicht zu erwarteten %d-%d", src.index, len(rows), lo, hi)
-    raise ValueError(f"{src.index}: keine passende Tabelle gefunden")
+    raise ValueError(f"{src.index}: keine passende Tabelle gefunden, Spalten: {seen[:6]}")
 
 
 def merge(per_index: dict[str, list[dict]]) -> list[dict]:
@@ -89,6 +105,12 @@ def merge(per_index: dict[str, list[dict]]) -> list[dict]:
             entry["indices"].append(index)
     out = [{**e, "indices": ";".join(e["indices"])} for e in merged.values()]
     return sorted(out, key=lambda e: (e["market"], e["ticker"]))
+
+
+def missing_indices(rows: list[dict]) -> list[str]:
+    """Indizes, die in der gespeicherten Liste fehlen."""
+    present = {i for r in rows for i in r.get("indices", "").split(";")}
+    return [s.index for s in SOURCES if s.index not in present]
 
 
 def load_universe() -> list[dict]:
@@ -106,22 +128,56 @@ def save_universe(rows: list[dict]) -> None:
         w.writerows({k: r[k] for k in FIELDS} for r in rows)
 
 
-def update(session: requests.Session | None = None) -> list[dict]:
+def load_lookup() -> dict[str, str]:
+    if not LOOKUP_PATH.exists():
+        return {}
+    with open(LOOKUP_PATH, newline="", encoding="utf-8") as f:
+        return {r["name"]: r["ticker"] for r in csv.DictReader(f)}
+
+
+def save_lookup(cache: dict[str, str]) -> None:
+    with open(LOOKUP_PATH, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["name", "ticker"])
+        w.writerows(sorted(cache.items()))
+
+
+def make_resolver(cache: dict[str, str]):
+    """Kürzel für einen deutschen Firmennamen über die Yahoo-Suche, mit Zwischenspeicher."""
+    from .sources.yahoo import search_xetra_symbol
+
+    def resolve(name: str) -> str | None:
+        if name not in cache:
+            sym = search_xetra_symbol(name)
+            if sym:
+                cache[name] = sym
+            else:
+                log.warning("Kein Xetra-Kürzel gefunden für %s", name)
+        return cache.get(name)
+
+    return resolve
+
+
+def update(session: requests.Session | None = None, resolve=None) -> list[dict]:
     """Lädt alle Indizes neu. Fällt ein Index aus, bleiben seine Werte aus der alten Liste erhalten."""
     http = session or requests.Session()
+    cache = load_lookup()
+    resolve = resolve or make_resolver(cache)
     old = load_universe()
     per_index: dict[str, list[dict]] = {}
     for src in SOURCES:
         try:
             resp = http.get(src.url, headers={"User-Agent": USER_AGENT}, timeout=30)
             resp.raise_for_status()
-            per_index[src.index] = extract_constituents(resp.text, src)
+            per_index[src.index] = extract_constituents(resp.text, src, resolve)
             log.info("%s: %d Werte", src.index, len(per_index[src.index]))
         except Exception as e:
             kept = [r for r in old if src.index in r.get("indices", "").split(";")]
             log.error("%s nicht aktualisiert (%s), behalte %d Werte aus der alten Liste", src.index, e, len(kept))
             if kept:
                 per_index[src.index] = [{k: r[k] for k in ("ticker", "name", "market")} for r in kept]
+    if cache:
+        save_lookup(cache)
     rows = merge(per_index)
     if rows:
         save_universe(rows)

@@ -41,7 +41,8 @@ def load_settings() -> Settings:
     load_dotenv(ROOT / ".env")
     feeds = tuple(u.strip() for u in os.getenv("RSS_FEEDS", "").split(",") if u.strip())
     return Settings(
-        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY") or None,
+        # AKTIENRADAR_CLAUDE_KEY zuerst: In Claude-Cloud-Sitzungen ist ANTHROPIC_API_KEY reserviert und kommt nicht an
+        anthropic_api_key=os.getenv("AKTIENRADAR_CLAUDE_KEY") or os.getenv("ANTHROPIC_API_KEY") or None,
         finnhub_api_key=os.getenv("FINNHUB_API_KEY") or None,
         scoring_model=os.getenv("SCORING_MODEL") or "claude-opus-5-5",
         scoring_effort=os.getenv("SCORING_EFFORT") or "low",

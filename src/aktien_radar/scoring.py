@@ -29,10 +29,10 @@ def build_user_message(ticker: str, name: str, headline: str, summary: str, sour
 
 
 class NewsScorer:
-    def __init__(self, model: str, effort: str = "low", client: anthropic.Anthropic | None = None):
+    def __init__(self, model: str, effort: str = "low", client: anthropic.Anthropic | None = None, api_key: str | None = None):
         self.model = model
         self.effort = effort
-        self.client = client or anthropic.Anthropic()
+        self.client = client or anthropic.Anthropic(api_key=api_key)
 
     def score(self, ticker: str, name: str, headline: str, summary: str, source: str) -> NewsScore | None:
         try:

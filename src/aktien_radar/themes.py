@@ -52,10 +52,10 @@ Regeln:
 
 
 class ThemeTagger:
-    def __init__(self, model: str, client: anthropic.Anthropic | None = None, effort: str = "low"):
+    def __init__(self, model: str, client: anthropic.Anthropic | None = None, effort: str = "low", api_key: str | None = None):
         self.model = model
         self.effort = effort
-        self.client = client or anthropic.Anthropic()
+        self.client = client or anthropic.Anthropic(api_key=api_key)
 
     def tag(self, ticker: str, name: str, market: str) -> CompanyThemes | None:
         try:
@@ -83,13 +83,13 @@ class ThemeTagger:
 def run(all_companies: bool = False) -> int:
     settings = load_settings()
     if not settings.anthropic_api_key:
-        log.error("Kein ANTHROPIC_API_KEY gesetzt")
+        log.error("Kein Claude-Key gesetzt (AKTIENRADAR_CLAUDE_KEY)")
         return 1
     universe = load_universe()
     if not universe:
         log.error("Universum leer. Zuerst 'python -m aktien_radar.universe' ausführen")
         return 1
-    tagger = ThemeTagger(settings.scoring_model)
+    tagger = ThemeTagger(settings.scoring_model, api_key=settings.anthropic_api_key)
     with db.connect() as conn:
         done = db.tagged_tickers(conn) if not all_companies else set()
         todo = [u for u in universe if (u["market"], u["ticker"]) not in done]

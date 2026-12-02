@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 
 import pandas as pd
@@ -42,3 +43,20 @@ def fetch_info(symbol: str, retries: int = 2) -> dict:
                 return {}
             time.sleep(2 * (attempt + 1))
     return {}
+
+
+def search_xetra_symbol(name: str) -> str | None:
+    """Sucht das Xetra-Kürzel (ohne .DE) zu einem Firmennamen. None, wenn nichts Eindeutiges gefunden wird."""
+    import yfinance as yf
+
+    query = re.sub(r"\b(AG|SE|KGaA|GmbH|& Co\.?|N\.V\.|S\.A\.)\b", "", name).strip(" ,")
+    try:
+        quotes = yf.Search(query, max_results=8).quotes
+    except Exception as e:
+        log.warning("Yahoo-Suche für %s fehlgeschlagen: %s", name, e)
+        return None
+    for q in quotes:
+        sym = q.get("symbol", "")
+        if sym.endswith(".DE") and q.get("quoteType") == "EQUITY":
+            return sym[:-3]
+    return None

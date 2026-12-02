@@ -1,7 +1,7 @@
 """Kompletter Tageslauf für das Morgenbriefing. Aufruf: python -m aktien_radar.daily
 
 1. Universum auffrischen (wenn älter als 7 Tage)
-2. Themen für neue Firmen zuordnen (nur mit ANTHROPIC_API_KEY)
+2. Themen für neue Firmen zuordnen (nur mit AKTIENRADAR_CLAUDE_KEY)
 3. Faktor-Ranking für alle Aktien
 4. Nachrichten für die besten 30 holen und bewerten
 5. Briefing-Datengrundlage schreiben
@@ -25,7 +25,11 @@ NEWS_TOP_N = 30
 def run() -> int:
     settings = load_settings()
     path = universe.UNIVERSE_PATH
-    if not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400:
+    stale = not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400
+    missing = universe.missing_indices(universe.load_universe())
+    if stale or missing:
+        if missing:
+            log.info("Fehlende Indizes, lade neu: %s", ", ".join(missing))
         rows = universe.update()
         log.info("Universum: %d Aktien", len(rows))
     if not universe.load_universe():
@@ -35,7 +39,7 @@ def run() -> int:
     if settings.anthropic_api_key:
         themes.run()
     else:
-        log.warning("Kein ANTHROPIC_API_KEY: Themen und News-Bewertung werden übersprungen")
+        log.warning("Kein Claude-Key (AKTIENRADAR_CLAUDE_KEY): Themen und News-Bewertung werden übersprungen")
 
     if rank.run() != 0:
         return 1
