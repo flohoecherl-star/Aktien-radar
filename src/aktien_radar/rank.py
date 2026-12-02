@@ -36,7 +36,30 @@ def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
         if i % 100 == 0:
             log.info("Kennzahlen %d/%d", i, len(symbols))
         time.sleep(pause)
+    retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
+
+
+def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait: float = 30.0) -> None:
+    """Yahoo antwortet zeitweise mit Fehler 401 (abgelaufenes Sitzungs-Cookie). Werte ohne Sektor
+    und ohne Kennzahlen werden nach einer Pause ein zweites Mal abgefragt."""
+    failed = [i for i, r in enumerate(rows) if not r.get("sector") and all(
+        pd.isna(r.get(k)) for k in fundamental_metrics({}))]
+    if not failed:
+        return
+    log.info("%d Aktien ohne Kennzahlen, zweiter Versuch in %.0f s", len(failed), wait)
+    time.sleep(wait)
+    by_ticker = {(u["ticker"], u["market"]): sym for sym, u in symbols.items()}
+    recovered = 0
+    for i in failed:
+        r = rows[i]
+        info = yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])])
+        if info:
+            r["sector"] = info.get("sector")
+            r.update(fundamental_metrics(info))
+            recovered += 1
+        time.sleep(pause)
+    log.info("Zweiter Versuch: %d von %d nachgeladen", recovered, len(failed))
 
 
 def run(today: date | None = None) -> int:

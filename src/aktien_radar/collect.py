@@ -24,17 +24,22 @@ def setup_logging() -> None:
     )
 
 
-def run(tickers: list[tuple[str, str]] | None = None) -> int:
-    """tickers: Liste aus (Ticker, Name). Ohne Angabe wird die Fokusliste config/watchlist.csv genutzt."""
+def run(tickers: list[tuple] | None = None) -> int:
+    """tickers: Liste aus (Ticker, Name, Markt). Ohne Angabe wird die Fokusliste config/watchlist.csv genutzt.
+
+    Finnhub wird nur für US-Werte gefragt: Ein deutsches Kürzel ohne Börsenzusatz trifft dort
+    sonst eine US-Firma (MRK ist bei Finnhub Merck & Co, nicht Merck KGaA)."""
     settings = load_settings()
     watchlist = load_watchlist()
     if tickers:
-        watchlist = [WatchItem(t, n, (n,)) for t, n in tickers]
-    names = {w.ticker: w.name for w in watchlist}
+        watchlist = [WatchItem(t[0], t[1], (t[1],), t[2] if len(t) > 2 else "") for t in tickers]
+    names = {(w.ticker, w.market): w.name for w in watchlist}
     collected = []
 
     if settings.finnhub_api_key:
         for w in watchlist:
+            if w.market == "DE":
+                continue
             try:
                 collected += finnhub.fetch(w.ticker, settings.finnhub_api_key, settings.news_lookback_days)
             except Exception as e:  # eine kaputte Abfrage darf den Lauf nicht stoppen
@@ -59,7 +64,8 @@ def run(tickers: list[tuple[str, str]] | None = None) -> int:
         scorer = NewsScorer(settings.scoring_model, settings.scoring_effort, api_key=settings.anthropic_api_key)
         done = 0
         for row in db.unscored_news(conn, limit=200):
-            score = scorer.score(row["ticker"], names.get(row["ticker"], row["ticker"]),
+            key = (row["ticker"], row["market"] or "")
+            score = scorer.score(row["ticker"], names.get(key, row["ticker"]),
                                  row["headline"], row["summary"] or "", row["source"])
             if score:
                 db.save_score(conn, row["uid"], settings.scoring_model, score)

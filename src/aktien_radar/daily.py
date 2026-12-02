@@ -50,10 +50,11 @@ def run() -> int:
     with db.connect() as conn:
         datum = db.latest_ranking_date(conn)
         top = conn.execute(
-            "SELECT ticker, market FROM rankings WHERE datum=? ORDER BY score DESC LIMIT ?", (datum, NEWS_TOP_N)
+            "SELECT ticker, market FROM rankings WHERE datum=? AND daten_luecken < ? ORDER BY score DESC LIMIT ?",
+            (datum, briefing.MAX_LUECKEN, NEWS_TOP_N)
         ).fetchall()
     names = {(u["ticker"], u["market"]): u["name"] for u in universe.load_universe()}
-    collect.run([(r["ticker"], names.get((r["ticker"], r["market"]), r["ticker"])) for r in top])
+    collect.run([(r["ticker"], names.get((r["ticker"], r["market"]), r["ticker"]), r["market"]) for r in top])
 
     save_usage()
     return briefing.run()

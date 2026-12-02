@@ -37,7 +37,7 @@ def parse(feed_text_or_url: str, watchlist: list[WatchItem], source_name: str | 
         for w in watchlist:
             if w.matches(text):
                 key = e.get("id") or link or title
-                uid = "rss:" + hashlib.sha1(f"{key}|{w.ticker}".encode()).hexdigest()
-                items.append(NewsItem(uid=uid, ticker=w.ticker, source=name, headline=title,
+                uid = "rss:" + hashlib.sha1(f"{key}|{w.ticker}|{w.market}".encode()).hexdigest()
+                items.append(NewsItem(uid=uid, ticker=w.ticker, market=w.market, source=name, headline=title,
                                       summary=summary, url=link, published_at=_published(e)))
     return items
