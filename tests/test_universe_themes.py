@@ -79,3 +79,24 @@ def test_save_themes_replaces(tmp_path):
         themes = [r["thema"] for r in conn.execute("SELECT thema FROM company_themes")]
         assert themes == ["Verteidigung"]
         assert db.tagged_tickers(conn) == {("US", "RKLB")}
+
+
+def test_extract_by_name_lookup_for_sdax_style_table():
+    rows = [("", "1&1 AG", "Telecom", "Montabaur"), ("", "Adesso SE", "IT", "Dortmund"), ("", "Unbekannt AG", "x", "y")]
+    lookup = {"1&1 AG": "1U1", "Adesso SE": "ADN1"}
+    src = IndexSource("SDAX", "x", "DE", (2, 3), lookup_names=True)
+    out = extract_constituents(html_table(["Logo", "Name", "Industry", "Location"], rows), src, lookup.get)
+    assert [r["ticker"] for r in out] == ["1U1", "ADN1"]
+
+
+def test_non_german_suffix_stripped_and_footnote_headers():
+    rows = [("AIR.PA", "Airbus"), ("ADS.DE", "Adidas")]
+    src = IndexSource("DAX", "x", "DE", (2, 2))
+    out = extract_constituents(html_table(["Ticker[1]", "Company"], rows), src)
+    assert [r["ticker"] for r in out] == ["AIR", "ADS"]
+
+
+def test_missing_indices():
+    rows = [{"ticker": "A", "indices": "DAX;MDAX"}]
+    missing = universe.missing_indices(rows)
+    assert "SDAX" in missing and "DAX" not in missing and "TecDAX" not in missing

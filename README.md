@@ -11,7 +11,7 @@ Später kommen Fundamental-Screener, Charttechnik mit Backtest und Ranglisten-Pr
 2. Den Projektordner herunterladen (GitHub: grüner Button „Code“ → „Download ZIP“, entpacken).
 3. Doppelklick auf **`einrichten.bat`**.
 4. Die Datei **`.env`** im Projektordner mit dem Editor öffnen und eintragen:
-   - `ANTHROPIC_API_KEY` von https://console.anthropic.com
+   - `AKTIENRADAR_CLAUDE_KEY` (Claude-Key) von https://console.anthropic.com
    - `FINNHUB_API_KEY` von https://finnhub.io (kostenlos)
 5. Doppelklick auf **`universum_aktualisieren.bat`**: lädt alle Werte aus DAX, MDAX, TecDAX, SDAX, S&P 500 und Nasdaq 100 (ca. 700).
 6. Doppelklick auf **`themen_zuordnen.bat`**: Claude ordnet jeder Firma Themen zu (KI, Raumfahrt, Gesundheit …). Einmalig, dauert eine Weile, kostet wenige Euro.

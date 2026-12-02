@@ -48,10 +48,17 @@ CREATE INDEX IF NOT EXISTS idx_themes_thema ON company_themes(thema, staerke);
 CREATE TABLE IF NOT EXISTS rankings (
     datum TEXT NOT NULL, ticker TEXT NOT NULL, market TEXT NOT NULL,
     sector TEXT, bewertung REAL, qualitaet REAL, momentum REAL, risiko REAL,
-    score REAL, rang INTEGER, daten_luecken INTEGER,
+    score REAL, rang INTEGER, daten_luecken INTEGER, trend_200 REAL,
     PRIMARY KEY (datum, ticker, market)
 );
 """
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Ergänzt Spalten, die in älteren Datenbanken fehlen."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(rankings)")}
+    if "trend_200" not in cols:
+        conn.execute("ALTER TABLE rankings ADD COLUMN trend_200 REAL")
 
 
 @contextmanager
@@ -61,6 +68,7 @@ def connect(path: Path = DB_PATH) -> Iterator[sqlite3.Connection]:
     conn.row_factory = sqlite3.Row
     try:
         conn.executescript(SCHEMA)
+        _migrate(conn)
         yield conn
         conn.commit()
     finally:
@@ -112,7 +120,7 @@ def save_themes(conn: sqlite3.Connection, ticker: str, market: str, model: str, 
     )
 
 
-RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang", "daten_luecken"]
+RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang", "daten_luecken", "trend_200"]
 
 
 def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
@@ -120,7 +128,7 @@ def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
     conn.execute("DELETE FROM rankings WHERE datum=?", (datum,))
     conn.executemany(
         f"INSERT INTO rankings(datum,{','.join(RANKING_COLS)}) VALUES (?{',?' * len(RANKING_COLS)})",
-        [(datum, *[None if v != v else v for v in row]) for row in ranked[RANKING_COLS].itertuples(index=False)],
+        [(datum, *[None if v != v else v for v in row]) for row in ranked.reindex(columns=RANKING_COLS).itertuples(index=False)],
     )
 
 

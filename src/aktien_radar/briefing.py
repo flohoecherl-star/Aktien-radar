@@ -21,6 +21,20 @@ from .config import DATA_DIR
 log = logging.getLogger("aktien_radar")
 BRIEFING_DIR = DATA_DIR / "briefings"
 TOP_N = 10
+MAX_PER_SECTOR = 2  # Streuung: höchstens 2 Werte je Sektor in der Top-Liste
+
+
+def diversified_top(df: pd.DataFrame, n: int = TOP_N, per_sector: int = MAX_PER_SECTOR) -> pd.DataFrame:
+    """Beste n nach Rang, aber höchstens per_sector je Sektor. Das Ranking selbst bleibt unverändert."""
+    picked, counts = [], {}
+    for r in df.sort_values("rang").itertuples():
+        sector = r.sector or "Unbekannt"
+        if counts.get(sector, 0) < per_sector:
+            picked.append(r.Index)
+            counts[sector] = counts.get(sector, 0) + 1
+        if len(picked) == n:
+            break
+    return df.loc[picked]
 
 
 def _fmt(v, pct=False):
@@ -57,19 +71,26 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
     warn_set = set(warnings["ticker"]) if warnings is not None and not warnings.empty else set()
 
     for market, label in (("DE", "Deutschland"), ("US", "USA")):
-        top = today[today["market"] == market].sort_values("rang").head(TOP_N)
+        top = diversified_top(today[today["market"] == market])
         if top.empty:
             continue
-        lines += [f"## Top {TOP_N} {label}", "",
-                  "| Rang | Aktie | Score | Bew. | Qual. | Mom. | Risiko | Lücken | Themen | Hinweis |",
-                  "|---|---|---|---|---|---|---|---|---|---|"]
+        lines += [f"## Top {TOP_N} {label} (höchstens {MAX_PER_SECTOR} je Sektor)", "",
+                  "| Rang | Aktie | Sektor | Score | Bew. | Qual. | Mom. | Risiko | 200-T-Linie | Lücken | Themen | Hinweis |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in top.itertuples():
-            hint = "⚠ negative News" if r.ticker in warn_set else ""
+            hints = []
+            if r.ticker in warn_set:
+                hints.append("⚠ negative News")
+            trend = getattr(r, "trend_200", None)
+            if trend is not None and not pd.isna(trend) and trend < 0:
+                hints.append("unter 200-T-Linie")
+            hint = ", ".join(hints)
             name = names.get((r.ticker, r.market), r.ticker)
-            lines.append(f"| {r.rang} | {name} ({r.ticker}) | {_fmt(r.score)} | {_fmt(r.bewertung)} | {_fmt(r.qualitaet)} | "
-                         f"{_fmt(r.momentum)} | {_fmt(r.risiko)} | {r.daten_luecken} | {theme_map.get((r.ticker, r.market), '')} | {hint} |")
-        if prev is not None:
-            old_top = set(prev[(prev["market"] == market) & (prev["rang"] <= TOP_N)]["ticker"])
+            lines.append(f"| {r.rang} | {name} ({r.ticker}) | {r.sector or '–'} | {_fmt(r.score)} | {_fmt(r.bewertung)} | "
+                         f"{_fmt(r.qualitaet)} | {_fmt(r.momentum)} | {_fmt(r.risiko)} | {_fmt(trend, pct=True)} | "
+                         f"{r.daten_luecken} | {theme_map.get((r.ticker, r.market), '')} | {hint} |")
+        if prev is not None and not prev.empty:
+            old_top = set(diversified_top(prev[prev["market"] == market])["ticker"])
             new = [t for t in top["ticker"] if t not in old_top]
             if new:
                 lines += ["", f"Neu in den Top {TOP_N}: " + ", ".join(new)]

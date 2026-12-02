@@ -71,6 +71,29 @@ def test_ranking_saved_and_briefing_built(tmp_path):
     warnings = pd.DataFrame([{"ticker": "T1", "headline": "Gewinnwarnung", "url": "u", "published_at": "x",
                               "relevanz": 8, "begruendung": "Prognose gesenkt."}])
     md = build_markdown("2026-12-02", today, today, themes, warnings, {("T1", "DE"): "Firma 1"})
-    assert "## Top 10 Deutschland" in md and "## Top 10 USA" in md
+    assert "## Top 10 Deutschland" in md and "## Top 10 USA" in md and "200-T-Linie" in md
     assert "Raumfahrt" in md and "Gewinnwarnung" in md
     assert "Neu in den Top" not in md  # gleiche Rangliste wie am Vortag
+
+
+def test_diversified_top_caps_sectors():
+    from aktien_radar.briefing import diversified_top
+
+    df = pd.DataFrame({"ticker": [f"T{i}" for i in range(6)], "rang": range(1, 7),
+                       "sector": ["Fin", "Fin", "Fin", "Tech", "Util", "Fin"]})
+    out = diversified_top(df, n=4, per_sector=2)
+    assert list(out["ticker"]) == ["T0", "T1", "T3", "T4"]
+
+
+def test_old_database_gets_trend_column(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE rankings (datum TEXT, ticker TEXT, market TEXT, sector TEXT, bewertung REAL, "
+                "qualitaet REAL, momentum REAL, risiko REAL, score REAL, rang INTEGER, daten_luecken INTEGER, "
+                "PRIMARY KEY (datum, ticker, market))")
+    con.commit(); con.close()
+    with db.connect(path) as conn:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(rankings)")}
+    assert "trend_200" in cols

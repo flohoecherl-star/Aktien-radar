@@ -54,9 +54,9 @@ def run(tickers: list[tuple[str, str]] | None = None) -> int:
         log.info("%d Meldungen geholt, davon %d neu", len(collected), new)
 
         if not settings.anthropic_api_key:
-            log.warning("Kein ANTHROPIC_API_KEY gesetzt, Bewertung wird übersprungen")
+            log.warning("Kein Claude-Key gesetzt (AKTIENRADAR_CLAUDE_KEY), Bewertung wird übersprungen")
             return 0
-        scorer = NewsScorer(settings.scoring_model, settings.scoring_effort)
+        scorer = NewsScorer(settings.scoring_model, settings.scoring_effort, api_key=settings.anthropic_api_key)
         done = 0
         for row in db.unscored_news(conn, limit=200):
             score = scorer.score(row["ticker"], names.get(row["ticker"], row["ticker"]),
