@@ -12,7 +12,7 @@ import pandas as pd
 from . import db
 from .collect import setup_logging
 from .config import DATA_DIR
-from .factors import fundamental_metrics, price_metrics, score
+from .factors import chance_score, fundamental_metrics, price_metrics, score
 from .sources import yahoo
 from .universe import load_universe
 
@@ -38,6 +38,29 @@ def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
         time.sleep(pause)
     retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
+
+
+def attach_rd(metrics: pd.DataFrame, pause: float = 0.3, max_new: int = 700) -> pd.DataFrame:
+    """F&E-Quote aus dem Zwischenspeicher. Fehlende oder alte Werte werden nachgeladen
+    (beim ersten Mal alle, danach nur, was älter als 90 Tage ist)."""
+    with db.connect() as conn:
+        cache = db.rd_cache(conn)
+        todo = [(r.ticker, r.market) for r in metrics.itertuples() if (r.ticker, r.market) not in cache][:max_new]
+        if todo:
+            log.info("F&E-Quote für %d Aktien nachladen", len(todo))
+        for i, (t, m) in enumerate(todo, 1):
+            value = yahoo.fetch_rd_intensity(yahoo.yahoo_symbol(t, m))
+            if value is not None:
+                db.save_rd(conn, t, m, value)
+                cache[(t, m)] = value
+            if i % 100 == 0:
+                conn.commit()
+                log.info("F&E %d/%d", i, len(todo))
+            time.sleep(pause)
+    out = metrics.copy()
+    out["rd_intensity"] = pd.to_numeric(
+        pd.Series([cache.get((t, m)) for t, m in zip(out["ticker"], out["market"])], index=out.index), errors="coerce")
+    return out
 
 
 def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait: float = 30.0) -> None:
@@ -68,8 +91,8 @@ def run(today: date | None = None) -> int:
     if not universe:
         log.error("Universum leer. Zuerst 'python -m aktien_radar.universe' ausführen")
         return 1
-    metrics = build_metrics(universe)
-    ranked = score(metrics)
+    metrics = attach_rd(build_metrics(universe))
+    ranked = score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
     missing = (ranked["daten_luecken"] >= 5).sum()
     log.info("%d Aktien bewertet, %d mit großen Datenlücken", len(ranked), missing)
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)

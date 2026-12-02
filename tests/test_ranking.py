@@ -163,3 +163,37 @@ def test_retry_missing_info(monkeypatch):
     monkeypatch.setattr(rank.yahoo, "fetch_info", lambda s: calls.append(s) or {"sector": "Health", "grossMargins": 0.5})
     rank.retry_missing_info(rows, {"A": {"ticker": "A", "market": "US"}, "B": {"ticker": "B", "market": "US"}})
     assert calls == ["A"] and rows[0]["sector"] == "Health"
+
+
+def test_chance_score_profile():
+    import numpy as np
+
+    from aktien_radar.factors import CHANCE_MIN_DATA, chance_score
+
+    n = 10
+    df = pd.DataFrame({
+        "ticker": [f"C{i}" for i in range(n)], "market": "US",
+        "revenue_growth": np.linspace(-0.1, 0.8, n), "earnings_growth": np.linspace(-0.2, 1.0, n),
+        "eps_forward_growth": np.linspace(0, 0.5, n), "mom_12_1": np.linspace(-0.3, 1.2, n),
+        "near_52w_high": np.linspace(0.5, 1.0, n), "rd_intensity": np.linspace(0, 0.3, n),
+        "debt_to_equity": [10] * 9 + [400], "volatility": np.linspace(0.15, 0.9, n),
+    })
+    df.loc[0, ["revenue_growth", "earnings_growth", "eps_forward_growth"]] = np.nan  # zu wenig Daten
+    out = chance_score(df).set_index("ticker")
+    assert out.loc["C9", "chance_rang"] == 1 and out.loc["C9", "chance"] > 90
+    assert pd.isna(out.loc["C0", "chance"]) and out.loc["C0", "chance_daten"] < CHANCE_MIN_DATA
+    assert "hohe Schulden" in out.loc["C9", "risiko_marken"] and "hohe Schwankung" in out.loc["C9", "risiko_marken"]
+    assert out.loc["C3", "risiko_marken"] == ""
+
+
+def test_briefing_shows_chance_section_separately():
+    today = pd.DataFrame({"ticker": ["SAFE", "MOON"], "market": ["US", "US"], "sector": ["Util", "Tech"],
+                          "rang": [1, 2], "score": [85, 40], "bewertung": 1, "qualitaet": 1, "momentum": 1,
+                          "risiko": 1, "daten_luecken": 0, "trend_200": [0.05, -0.1],
+                          "wachstum": [20, 95], "erwartung": [30, 90], "trend": [50, 99], "innovation": [0, 90],
+                          "chance": [25, 93.5], "chance_rang": [2, 1], "risiko_marken": ["", "hohe Schwankung"]})
+    md = build_markdown("2026-12-02", today, None, pd.DataFrame(), None, {("MOON", "US"): "Moon Corp"})
+    chance_part = md.split("## Größte Chancen")[1]
+    assert chance_part.index("Moon Corp") < chance_part.index("(SAFE)")
+    assert "hohe Schwankung, unter 200-T-Linie" in chance_part and "40 (2)" in chance_part
+    assert "schlechter ab" in chance_part  # Hinweis auf die Belege steht dabei
