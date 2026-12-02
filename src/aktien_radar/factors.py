@@ -67,6 +67,10 @@ def fundamental_metrics(info: dict) -> dict[str, float]:
         "gross_margin": num("grossMargins"),
         "roa": num("returnOnAssets"),
         "debt_to_equity": num("debtToEquity"),
+        # für das Chancen-Profil
+        "revenue_growth": num("revenueGrowth"),
+        "earnings_growth": num("earningsGrowth"),
+        "eps_forward_growth": num("forwardEps") / num("trailingEps") - 1 if num("trailingEps") > 0 else math.nan,
     }
 
 
@@ -95,3 +99,55 @@ def score(df: pd.DataFrame) -> pd.DataFrame:
     out["rang"] = out.groupby("market")["score"].rank(ascending=False, method="min").astype(int)
     keep = ["ticker", "name", "market", "sector", *PILLARS, "score", "rang", "daten_luecken", "trend_200", *METRICS]
     return out[[c for c in keep if c in out]].sort_values(["market", "rang"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------
+# Zweites, getrenntes Profil „Chance“: Wo könnte am meisten Wachstum stecken?
+#
+# Belegt sind vor allem Momentum, Gewinnerwartungen (Revisionen/Gewinnüberraschungen) und
+# F&E-Intensität (Chan, Lakonishok, Sougiannis 2001). NICHT belegt bzw. negativ: hohes
+# Investitions- und Bilanzwachstum (Asset-Growth-/Investment-Effekt) und hohe Schwankung
+# (Low-Volatility-/Lotterie-Effekt). Deshalb fließen Verschuldung und Schwankung nicht als
+# Abzug ein, sondern werden als Warnmarke angezeigt. Das Profil ist riskanter als der Hauptscore
+# und wird nie mit ihm vermischt.
+# ---------------------------------------------------------------------------
+CHANCE_METRICS: dict[str, str] = {
+    "revenue_growth": "wachstum",
+    "earnings_growth": "wachstum",
+    "eps_forward_growth": "erwartung",
+    "mom_12_1": "trend",
+    "near_52w_high": "trend",
+    "rd_intensity": "innovation",
+}
+CHANCE_PILLARS = ["wachstum", "erwartung", "trend", "innovation"]
+CHANCE_MIN_DATA = 4  # so viele der 6 Kennzahlen müssen vorhanden sein
+RISK_FLAG_PCT = 80  # oberste 20 % bei Verschuldung oder Schwankung gelten als Warnmarke
+
+
+def chance_score(df: pd.DataFrame) -> pd.DataFrame:
+    """Chancen-Score 0-100 je Markt (marktweit, nicht sektorrelativ, damit Wachstumsbranchen sichtbar bleiben).
+    Gibt ticker, market, Säulen, chance, chance_rang (nur bei genug Daten), Warnmarken zurück."""
+    out = df[["ticker", "market"]].copy()
+    have = pd.Series(0, index=df.index)
+    for metric in CHANCE_METRICS:
+        col = df[metric] if metric in df else pd.Series(np.nan, index=df.index)
+        have += col.notna().astype(int)
+        out[f"c_{metric}"] = col.groupby(df["market"]).transform(lambda s: _pct_rank(s, True))
+    for pillar in CHANCE_PILLARS:
+        cols = [f"c_{m}" for m, p in CHANCE_METRICS.items() if p == pillar]
+        out[pillar] = out[cols].mean(axis=1).round(1)
+    out["chance"] = out[CHANCE_PILLARS].mean(axis=1).round(1)
+    out["chance_daten"] = have
+    ok = have >= CHANCE_MIN_DATA
+    out.loc[~ok, "chance"] = np.nan
+    out["chance_rang"] = out.groupby("market")["chance"].rank(ascending=False, method="min")
+
+    def flag(metric):
+        col = df[metric] if metric in df else pd.Series(np.nan, index=df.index)
+        return col.groupby(df["market"]).rank(pct=True) * 100 >= RISK_FLAG_PCT
+
+    debt, vol = flag("debt_to_equity"), flag("volatility")
+    out["risiko_marken"] = [", ".join(m for m, f in (("hohe Schulden", d), ("hohe Schwankung", v)) if f)
+                            for d, v in zip(debt, vol)]
+    keep = ["ticker", "market", *CHANCE_PILLARS, "chance", "chance_rang", "chance_daten", "risiko_marken"]
+    return out[keep]

@@ -45,6 +45,27 @@ def fetch_info(symbol: str, retries: int = 2) -> dict:
     return {}
 
 
+def fetch_rd_intensity(symbol: str) -> float | None:
+    """F&E-Ausgaben / Umsatz aus dem letzten Geschäftsjahr. None, wenn Yahoo keine Zeile liefert.
+    0.0, wenn die Firma keine F&E ausweist (z. B. Banken), damit sie nicht täglich neu gefragt wird."""
+    import yfinance as yf
+
+    try:
+        stmt = yf.Ticker(symbol).income_stmt
+    except Exception as e:
+        log.warning("Jahresabschluss %s nicht verfügbar: %s", symbol, e)
+        return None
+    if stmt is None or stmt.empty or "Total Revenue" not in stmt.index:
+        return None
+    revenue = stmt.loc["Total Revenue"].dropna()
+    if revenue.empty or revenue.iloc[0] <= 0:
+        return None
+    if "Research And Development" not in stmt.index:
+        return 0.0
+    rd = stmt.loc["Research And Development"].dropna()
+    return float(rd.iloc[0] / revenue.iloc[0]) if not rd.empty else 0.0
+
+
 def search_xetra_symbol(name: str) -> str | None:
     """Sucht das Xetra-Kürzel (ohne .DE) zu einem Firmennamen. None, wenn nichts Eindeutiges gefunden wird."""
     import yfinance as yf

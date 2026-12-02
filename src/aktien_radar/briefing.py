@@ -98,6 +98,36 @@ def usage_section(usage: pd.DataFrame | None) -> list[str]:
     return lines
 
 
+def chance_section(today: pd.DataFrame, names: dict, theme_map: dict, warn_set: set) -> list[str]:
+    """Zweites Profil, bewusst getrennt vom Hauptscore."""
+    if "chance" not in today or today["chance"].isna().all():
+        return []
+    lines = ["## Größte Chancen (eigenes Profil, höheres Risiko)", "",
+             "Wachstum, Gewinnerwartung, Kurstrend und F&E-Quote, ohne Bewertung und ohne Risikoabzug. "
+             "Historisch schneiden wachstumsstarke, stark schwankende und stark investierende Aktien im Schnitt "
+             "schlechter ab als der Hauptscore. Diese Liste zeigt also Möglichkeiten, keine Favoriten. "
+             "Schulden und Schwankung stehen als Warnmarke dabei.", ""]
+    for market, label in (("DE", "Deutschland"), ("US", "USA")):
+        sub = today[(today["market"] == market) & today["chance"].notna()].sort_values("chance", ascending=False)
+        if sub.empty:
+            continue
+        lines += [f"### {label}", "",
+                  "| Chance | Aktie | Wachst. | Erwart. | Trend | F&E | Hauptscore (Rang) | Themen | Warnmarken |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+        for r in sub.head(TOP_N).itertuples():
+            marks = [m for m in (r.risiko_marken or "").split(", ") if m]
+            if (r.ticker, r.market) in warn_set:
+                marks.append("⚠ negative News")
+            trend = getattr(r, "trend_200", None)
+            if trend is not None and not pd.isna(trend) and trend < 0:
+                marks.append("unter 200-T-Linie")
+            lines.append(f"| {_fmt(r.chance)} | {names.get((r.ticker, r.market), r.ticker)} ({r.ticker}) | "
+                         f"{_fmt(r.wachstum)} | {_fmt(r.erwartung)} | {_fmt(r.trend)} | {_fmt(r.innovation)} | "
+                         f"{_fmt(r.score)} ({r.rang}) | {theme_map.get((r.ticker, r.market), '')} | {', '.join(marks)} |")
+        lines.append("")
+    return lines
+
+
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
                    usage: pd.DataFrame | None = None) -> str:
@@ -143,12 +173,19 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                          if not better.empty else "") + "."]
         lines.append("")
 
+    lines += chance_section(today, names, theme_map, warn_set)
+
     if not themes.empty:
         lines += ["## Beste Werte pro Thema (Themenstärke ≥ 6)", ""]
         merged = themes[themes["staerke"] >= 6].merge(reliable, on=["ticker", "market"])
         for thema, grp in merged.sort_values("score", ascending=False).groupby("thema", sort=True):
             best = ", ".join(f"{names.get((r.ticker, r.market), r.ticker)} ({_fmt(r.score)})" for r in grp.head(3).itertuples())
-            lines.append(f"- **{thema}:** {best}")
+            line = f"- **{thema}:** {best}"
+            if "chance" in grp and grp["chance"].notna().any():
+                top_c = grp.dropna(subset=["chance"]).sort_values("chance", ascending=False).head(2)
+                line += " · Chance: " + ", ".join(
+                    f"{names.get((r.ticker, r.market), r.ticker)} ({_fmt(r.chance)})" for r in top_c.itertuples())
+            lines.append(line)
         lines.append("")
 
     if warnings is not None and not warnings.empty:

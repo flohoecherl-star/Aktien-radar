@@ -49,7 +49,14 @@ CREATE TABLE IF NOT EXISTS rankings (
     datum TEXT NOT NULL, ticker TEXT NOT NULL, market TEXT NOT NULL,
     sector TEXT, bewertung REAL, qualitaet REAL, momentum REAL, risiko REAL,
     score REAL, rang INTEGER, daten_luecken INTEGER, trend_200 REAL,
+    wachstum REAL, erwartung REAL, trend REAL, innovation REAL, chance REAL, chance_rang INTEGER,
+    risiko_marken TEXT,
     PRIMARY KEY (datum, ticker, market)
+);
+
+CREATE TABLE IF NOT EXISTS rd_cache (   -- F&E-Quote ändert sich nur jährlich, daher zwischengespeichert
+    ticker TEXT NOT NULL, market TEXT NOT NULL, rd_intensity REAL, updated TEXT NOT NULL,
+    PRIMARY KEY (ticker, market)
 );
 
 CREATE TABLE IF NOT EXISTS api_usage (
@@ -66,8 +73,10 @@ CREATE TABLE IF NOT EXISTS api_usage (
 def _migrate(conn: sqlite3.Connection) -> None:
     """Ergänzt Spalten, die in älteren Datenbanken fehlen."""
     cols = {r[1] for r in conn.execute("PRAGMA table_info(rankings)")}
-    if "trend_200" not in cols:
-        conn.execute("ALTER TABLE rankings ADD COLUMN trend_200 REAL")
+    for col, typ in (("trend_200", "REAL"), ("wachstum", "REAL"), ("erwartung", "REAL"), ("trend", "REAL"),
+                     ("innovation", "REAL"), ("chance", "REAL"), ("chance_rang", "INTEGER"), ("risiko_marken", "TEXT")):
+        if col not in cols:
+            conn.execute(f"ALTER TABLE rankings ADD COLUMN {col} {typ}")
     news_cols = {r[1] for r in conn.execute("PRAGMA table_info(news)")}
     if "market" not in news_cols:
         conn.execute("ALTER TABLE news ADD COLUMN market TEXT")
@@ -134,7 +143,9 @@ def save_themes(conn: sqlite3.Connection, ticker: str, market: str, model: str, 
     )
 
 
-RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang", "daten_luecken", "trend_200"]
+RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang",
+                "daten_luecken", "trend_200", "wachstum", "erwartung", "trend", "innovation", "chance", "chance_rang",
+                "risiko_marken"]
 
 
 def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
@@ -159,3 +170,15 @@ def save_usage(conn: sqlite3.Connection, lauf: str, rows: list[dict]) -> None:
         "INSERT OR REPLACE INTO api_usage(lauf,task,model,calls,input_tokens,output_tokens,est_usd) VALUES (?,?,?,?,?,?,?)",
         [(lauf, r["task"], r["model"], r["calls"], r["input_tokens"], r["output_tokens"], r["est_usd"]) for r in rows],
     )
+
+
+def rd_cache(conn: sqlite3.Connection, max_age_days: int = 90) -> dict[tuple[str, str], float | None]:
+    rows = conn.execute(
+        "SELECT ticker, market, rd_intensity FROM rd_cache WHERE updated >= date('now', ?)", (f"-{max_age_days} days",)
+    ).fetchall()
+    return {(r["ticker"], r["market"]): r["rd_intensity"] for r in rows}
+
+
+def save_rd(conn: sqlite3.Connection, ticker: str, market: str, value: float | None) -> None:
+    conn.execute("INSERT OR REPLACE INTO rd_cache(ticker,market,rd_intensity,updated) VALUES (?,?,?,date('now'))",
+                 (ticker, market, value))
