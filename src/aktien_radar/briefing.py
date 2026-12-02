@@ -17,6 +17,7 @@ import pandas as pd
 from . import db
 from .collect import setup_logging
 from .config import DATA_DIR
+from .usage import DAILY_BUDGET_EUR, EUR_PER_USD
 
 log = logging.getLogger("aktien_radar")
 BRIEFING_DIR = DATA_DIR / "briefings"
@@ -61,8 +62,42 @@ def load_frames(conn):
     return datum, today, prev, themes, warnings
 
 
+def _tok(n) -> str:
+    return f"{int(n):,}".replace(",", ".")
+
+
+def _eur(v) -> str:
+    return f"{v:.2f}".replace(".", ",")
+
+
+def usage_section(usage: pd.DataFrame | None) -> list[str]:
+    """Kostenblock: dieser Lauf, Schnitt der letzten 7 Läufe, Summe im laufenden Monat."""
+    if usage is None or usage.empty:
+        return []
+    last = usage["lauf"].max()
+    run = usage[(usage["lauf"] == last) & (usage["calls"] > 0)]
+    per_run = usage.groupby("lauf")["est_usd"].sum().sort_index()
+    month = per_run[per_run.index.str[:7] == last[:7]].sum()
+    eur = lambda usd: usd * EUR_PER_USD  # noqa: E731
+    lines = ["## KI-Kosten (Schätzung)", ""]
+    if run.empty:
+        lines.append("Dieser Lauf: keine KI-Aufrufe.")
+    else:
+        lines += ["| Aufgabe | Modell | Aufrufe | Input-Token | Output-Token | ca. € |", "|---|---|---|---|---|---|"]
+        for r in run.itertuples():
+            lines.append(f"| {r.task} | {r.model} | {r.calls} | {_tok(r.input_tokens)} | {_tok(r.output_tokens)} | {_eur(eur(r.est_usd))} |")
+    total = eur(per_run.iloc[-1])
+    avg7 = eur(per_run.tail(7).mean())
+    status = "im Rahmen" if total <= DAILY_BUDGET_EUR else "ÜBER dem Tagesbudget"
+    lines += ["", f"Dieser Lauf: ca. {_eur(total)} € ({status}, Ziel ca. {_eur(DAILY_BUDGET_EUR)} € pro Tag). "
+                  f"Schnitt der letzten {min(7, len(per_run))} Läufe: ca. {_eur(avg7)} €. Monat bisher: ca. {_eur(eur(month))} €.",
+              f"Listenpreise, Kurs {_eur(EUR_PER_USD)} € je $ angenommen. Maßgeblich ist die Abrechnung in der Claude Console.", ""]
+    return lines
+
+
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
-                   warnings: pd.DataFrame, names: dict[tuple[str, str], str]) -> str:
+                   warnings: pd.DataFrame, names: dict[tuple[str, str], str],
+                   usage: pd.DataFrame | None = None) -> str:
     lines = [f"# Aktien-Radar · Datengrundlage {datum}", "",
              "Persönliches Analysewerkzeug, keine Anlageberatung. Score 0–100 aus Bewertung, Qualität, "
              "Momentum und niedrigem Risiko, jeweils im Vergleich zu Sektor und Markt.", ""]
@@ -109,6 +144,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
         for w in warnings.head(15).itertuples():
             lines.append(f"- **{w.ticker}** (Relevanz {w.relevanz}): [{w.headline}]({w.url}). {w.begruendung}")
         lines.append("")
+    lines += usage_section(usage)
     return "\n".join(lines)
 
 
@@ -118,10 +154,11 @@ def run() -> int:
     names = {(u["ticker"], u["market"]): u["name"] for u in load_universe()}
     with db.connect() as conn:
         datum, today, prev, themes, warnings = load_frames(conn)
+        usage = pd.read_sql_query("SELECT * FROM api_usage", conn)
     if datum is None:
         log.error("Noch kein Ranking vorhanden. Zuerst 'python -m aktien_radar.rank' ausführen")
         return 1
-    md = build_markdown(datum, today, prev, themes, warnings, names)
+    md = build_markdown(datum, today, prev, themes, warnings, names, usage)
     BRIEFING_DIR.mkdir(parents=True, exist_ok=True)
     path = BRIEFING_DIR / f"briefing_{datum}.md"
     path.write_text(md, encoding="utf-8")

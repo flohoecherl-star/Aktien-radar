@@ -20,6 +20,6 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    git commit -m "Tageslauf $(date +%F)" && git push origin daten
    ```
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
-   (Top-Werte je Markt, Neueinsteiger, auffällige Themen, Warnhinweise, Datenlücken). Regeln:
+   (Top-Werte je Markt, Neueinsteiger, auffällige Themen, Warnhinweise, Datenlücken) und am Ende eine Zeile „KI-Kosten dieses Laufs: ca. X €“ aus dem Abschnitt „KI-Kosten (Schätzung)“; liegt der Lauf über dem Tagesbudget, das deutlich sagen. Regeln:
    keine Kaufempfehlungen, keine erfundenen Zahlen, nur was in der Datei steht. Einstiegszonen nur als
    Risikomarken (z. B. Abstand zur 200-Tage-Linie), nie als Prognose.

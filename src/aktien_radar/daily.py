@@ -13,10 +13,12 @@ from __future__ import annotations
 import logging
 import sys
 import time
+from datetime import datetime, timezone
 
 from . import briefing, collect, db, rank, themes, universe
 from .collect import setup_logging
 from .config import load_settings
+from .usage import EUR_PER_USD, TRACKER
 
 log = logging.getLogger("aktien_radar")
 NEWS_TOP_N = 30
@@ -42,6 +44,7 @@ def run() -> int:
         log.warning("Kein Claude-Key (AKTIENRADAR_CLAUDE_KEY): Themen und News-Bewertung werden übersprungen")
 
     if rank.run() != 0:
+        save_usage()  # Themen-Kosten auch bei Abbruch festhalten
         return 1
 
     with db.connect() as conn:
@@ -52,7 +55,20 @@ def run() -> int:
     names = {(u["ticker"], u["market"]): u["name"] for u in universe.load_universe()}
     collect.run([(r["ticker"], names.get((r["ticker"], r["market"]), r["ticker"])) for r in top])
 
+    save_usage()
     return briefing.run()
+
+
+def save_usage() -> None:
+    """Schreibt den KI-Verbrauch dieses Laufs in die Datenbank und ins Log."""
+    lauf = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rows = TRACKER.rows()
+    with db.connect() as conn:
+        db.save_usage(conn, lauf, rows)
+    for r in rows:
+        log.info("KI-Verbrauch %s/%s: %d Aufrufe, %d In, %d Out, ca. %.2f $",
+                 r["task"], r["model"], r["calls"], r["input_tokens"], r["output_tokens"], r["est_usd"])
+    log.info("KI-Kosten dieses Laufs: ca. %.2f € (Schätzung)", TRACKER.total_usd() * EUR_PER_USD)
 
 
 if __name__ == "__main__":

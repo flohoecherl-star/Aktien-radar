@@ -51,6 +51,15 @@ CREATE TABLE IF NOT EXISTS rankings (
     score REAL, rang INTEGER, daten_luecken INTEGER, trend_200 REAL,
     PRIMARY KEY (datum, ticker, market)
 );
+
+CREATE TABLE IF NOT EXISTS api_usage (
+    lauf TEXT NOT NULL,              -- Zeitpunkt des Laufs (UTC, ISO)
+    task TEXT NOT NULL,              -- themen | news | keine
+    model TEXT NOT NULL,
+    calls INTEGER, input_tokens INTEGER, output_tokens INTEGER,
+    est_usd REAL,
+    PRIMARY KEY (lauf, task, model)
+);
 """
 
 
@@ -135,3 +144,13 @@ def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
 def latest_ranking_date(conn: sqlite3.Connection) -> str | None:
     row = conn.execute("SELECT MAX(datum) AS d FROM rankings").fetchone()
     return row["d"] if row else None
+
+
+def save_usage(conn: sqlite3.Connection, lauf: str, rows: list[dict]) -> None:
+    """Speichert den KI-Verbrauch eines Laufs. Ein Lauf ohne KI-Aufrufe bekommt eine Nullzeile,
+    damit er im Tagesschnitt mitzählt."""
+    rows = rows or [{"task": "keine", "model": "-", "calls": 0, "input_tokens": 0, "output_tokens": 0, "est_usd": 0.0}]
+    conn.executemany(
+        "INSERT OR REPLACE INTO api_usage(lauf,task,model,calls,input_tokens,output_tokens,est_usd) VALUES (?,?,?,?,?,?,?)",
+        [(lauf, r["task"], r["model"], r["calls"], r["input_tokens"], r["output_tokens"], r["est_usd"]) for r in rows],
+    )
