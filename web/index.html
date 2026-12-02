@@ -278,6 +278,7 @@ tr.detail td{background:var(--bg);white-space:normal}
       <div><h3>Technische Analyse</h3>
         <p class="status ${cls}">${esc(c.status[0].toUpperCase()+c.status.slice(1))}</p>
         <dl class="facts">${facts}</dl>
+        <p class="note" style="margin-top:8px"><b>Backtest (5 Jahre, 638 Aktien, nach Kosten):</b> Kaufen in der Kaufzone brachte keinen messbaren Vorteil gegenüber Kaufen an beliebigen Tagen im Aufwärtstrend (nach 20 Tagen −0,04, nach 60 Tagen +0,21 Prozentpunkte). Die Zone ist ein Hinweis zum Einstiegszeitpunkt, kein Renditesignal.</p>
         <p class="note" style="margin-top:8px">Regel statt Prognose: Kaufzone nur im Aufwärtstrend (Kurs und 50-Tage-Linie über der steigenden 200-Tage-Linie), von 50-Tage-Linie −1 ATR bis +0,5 ATR. Absicherungsmarke = 50-Tage-Linie −2 ATR. Unterstützungen, Widerstände und RSI sind wissenschaftlich kaum belegt und nur Orientierung.</p>
       </div></div>`;
   }
@@ -313,7 +314,7 @@ tr.detail td{background:var(--bg);white-space:normal}
       if (st.open!==id) return main;
       const barBlock = (prof) => prof.bars.map(([lab,col,get]) => { const v = get(r); return `<div class="bar"><span>${lab}</span><div class="track"><div class="fill" style="width:${(v??0)/prof.max*100}%;background:${col}"></div></div><span class="v">${prof.f(v)}</span></div>`; }).join("");
       const other = st.p==="cc" ? PROFILES.radar : PROFILES.cc;
-      const pill = barBlock(pr) + `<p class="note" style="margin-top:8px">${st.p==="cc"?"Radar":"catCapital-ähnlich"}: ${other.f(other.score(r))}${other.rank(r)?` (Rang ${other.rank(r)})`:""}</p>`;
+      const pill = barBlock(pr) + (other.score(r)==null ? "" : `<p class="note" style="margin-top:8px">${st.p==="cc"?"Radar":"catCapital-ähnlich"}: ${other.f(other.score(r))}${other.rank(r)?` (Rang ${other.rank(r)})`:""}</p>`);
       const allThemes = r.th.length ? `<ul>${r.th.map(t=>`<li>${esc(t[0])}: Stärke ${t[1]} von 10</li>`).join("")}</ul>` : "<p>Keine Themen zugeordnet.</p>";
       const news = r.w.length ? `<ul>${r.w.map(w=>`<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.h)}</a></li>`).join("")}</ul>` : "<p>Keine Warnhinweise in den letzten 3 Tagen.</p>";
       return main + `<tr class="detail"><td colspan="6"><div class="det">
@@ -357,6 +358,7 @@ tr.detail td{background:var(--bg);white-space:normal}
   fetch("ranking.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async data => {
     C = (await charts).charts || {};
     D = data.rows;
+    if (!D.some(r => r.cc)) { $("profile").style.display = "none"; st.p = "radar"; }
     const d = new Date(data.datum + "T12:00:00");
     $("stand").textContent = `Stand ${d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})} · ${D.length} Aktien`;
     const themes = [...new Set(D.flatMap(r => r.th.map(t=>t[0])))].sort((a,b)=>a.localeCompare(b,"de"));
