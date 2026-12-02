@@ -7,6 +7,7 @@ import logging
 import anthropic
 
 from .models import NewsScore
+from .usage import TRACKER
 
 log = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ class NewsScorer:
         except anthropic.APIConnectionError:
             log.warning("Keine Verbindung zu Claude, Bewertung wird später nachgeholt")
             return None
+        TRACKER.record("news", self.model, getattr(response, "usage", None))
         if response.stop_reason == "refusal" or response.parsed_output is None:
             log.warning("Keine Bewertung erhalten (stop_reason=%s)", response.stop_reason)
             return None

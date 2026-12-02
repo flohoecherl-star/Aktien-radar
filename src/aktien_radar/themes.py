@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from . import db
 from .config import load_settings
 from .universe import load_universe
+from .usage import TRACKER
 
 log = logging.getLogger(__name__)
 
@@ -73,6 +74,7 @@ class ThemeTagger:
         except anthropic.APIStatusError as e:
             log.error("%s: Claude-Fehler %s", ticker, e.status_code)
             return None
+        TRACKER.record("themen", self.model, getattr(response, "usage", None))
         if response.stop_reason == "refusal" or response.parsed_output is None:
             return None
         result = response.parsed_output
