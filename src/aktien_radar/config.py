@@ -1,0 +1,63 @@
+"""Lädt Einstellungen aus .env und die Watchlist aus config/watchlist.csv."""
+
+from __future__ import annotations
+
+import csv
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT / "data"
+DB_PATH = DATA_DIR / "aktien_radar.db"
+WATCHLIST_PATH = ROOT / "config" / "watchlist.csv"
+
+
+@dataclass(frozen=True)
+class WatchItem:
+    ticker: str
+    name: str
+    keywords: tuple[str, ...]
+
+    def matches(self, text: str) -> bool:
+        """True, wenn eines der Stichwörter im Text vorkommt (Groß/klein egal)."""
+        low = text.lower()
+        return any(k.lower() in low for k in self.keywords if k)
+
+
+@dataclass(frozen=True)
+class Settings:
+    anthropic_api_key: str | None
+    finnhub_api_key: str | None
+    scoring_model: str = "claude-opus-5-5"
+    scoring_effort: str = "low"
+    rss_feeds: tuple[str, ...] = field(default_factory=tuple)
+    news_lookback_days: int = 3
+
+
+def load_settings() -> Settings:
+    load_dotenv(ROOT / ".env")
+    feeds = tuple(u.strip() for u in os.getenv("RSS_FEEDS", "").split(",") if u.strip())
+    return Settings(
+        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY") or None,
+        finnhub_api_key=os.getenv("FINNHUB_API_KEY") or None,
+        scoring_model=os.getenv("SCORING_MODEL") or "claude-opus-5-5",
+        scoring_effort=os.getenv("SCORING_EFFORT") or "low",
+        rss_feeds=feeds,
+        news_lookback_days=int(os.getenv("NEWS_LOOKBACK_DAYS") or 3),
+    )
+
+
+def load_watchlist(path: Path = WATCHLIST_PATH) -> list[WatchItem]:
+    items: list[WatchItem] = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            ticker = (row.get("ticker") or "").strip().upper()
+            if not ticker:
+                continue
+            name = (row.get("name") or ticker).strip()
+            kws = tuple(k.strip() for k in (row.get("keywords") or "").split(";") if k.strip())
+            items.append(WatchItem(ticker, name, kws or (name,)))
+    return items
