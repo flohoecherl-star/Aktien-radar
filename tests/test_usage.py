@@ -44,3 +44,26 @@ def test_save_usage_and_section(tmp_path):
 def test_section_empty():
     assert usage_section(None) == []
     assert usage_section(pd.DataFrame()) == []
+
+
+def test_modellvergleich_compare_and_report():
+    from aktien_radar.modellvergleich import build_report, compare, pick_sample
+
+    news = pd.DataFrame({"uid": list("abcdefg"), "ticker": ["X"] * 6 + ["Y"],
+                         "published_at": [f"2026-12-0{i}" for i in range(1, 8)],
+                         "source": "s", "headline": "h", "summary": ""})
+    s = pick_sample(news, 10)
+    assert len(s) == 5 and (s["ticker"] == "X").sum() == 4
+
+    df = pd.DataFrame({"ticker": ["A", "B", "C"], "headline": ["h1", "h2", "h3"]})
+    for col, richt, rel in [("opus", ["negativ", "positiv", "neutral"], [8, 5, 2]),
+                            ("opus2", ["negativ", "positiv", "neutral"], [7, 5, 2]),
+                            ("sonnet", ["negativ", "neutral", "neutral"], [8, 4, 2]),
+                            ("haiku", ["neutral", "negativ", "neutral"], [3, 6, 1])]:
+        df[f"{col}_richtung"], df[f"{col}_relevanz"], df[f"{col}_begruendung"] = richt, rel, "b"
+    c = compare(df, "opus", "haiku")
+    assert c["n"] == 3 and abs(c["richtung_gleich"] - 1 / 3) < 1e-9
+    assert c["richtung_gegensaetzlich"] == 1 / 3
+    assert (c["warn_beide"], c["warn_nur_a"], c["warn_nur_b"]) == (0, 1, 1)
+    text = build_report(df, {"opus": 0.8, "opus2": 0.8, "sonnet": 0.4, "haiku": 0.02}, "low")
+    assert "| haiku | 3 |" in text and "**A: h1**" in text

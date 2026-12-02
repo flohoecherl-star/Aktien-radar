@@ -7,6 +7,7 @@ Die Rechnung ist eine Schätzung: maßgeblich ist die Abrechnung in der Claude C
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass, field
 
 log = logging.getLogger(__name__)
@@ -37,11 +38,16 @@ class Bucket:
 @dataclass
 class UsageTracker:
     buckets: dict[tuple[str, str], Bucket] = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     def record(self, task: str, model: str, usage) -> None:
         """usage ist response.usage des Anthropic-SDK (oder None)."""
         if usage is None:
             return
+        with self._lock:
+            self._add(task, model, usage)
+
+    def _add(self, task: str, model: str, usage) -> None:
         b = self.buckets.setdefault((task, model), Bucket())
         b.calls += 1
         # Cache-Token zählen als Input; ohne Prompt-Caching sind sie 0
