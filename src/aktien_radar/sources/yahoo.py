@@ -1,0 +1,44 @@
+"""Kurse und Kennzahlen von Yahoo Finance über yfinance (inoffiziell, nur Übergangslösung bis EODHD)."""
+
+from __future__ import annotations
+
+import logging
+import time
+
+import pandas as pd
+
+log = logging.getLogger(__name__)
+
+
+def yahoo_symbol(ticker: str, market: str) -> str:
+    return f"{ticker}.DE" if market == "DE" else ticker.replace(".", "-")
+
+
+def fetch_prices(symbols: list[str], period: str = "14mo") -> pd.DataFrame:
+    """Tägliche Schlusskurse, eine Spalte pro Symbol."""
+    import yfinance as yf
+
+    frames = []
+    for i in range(0, len(symbols), 100):  # in Blöcken, damit ein Fehler nicht alles stoppt
+        chunk = symbols[i : i + 100]
+        try:
+            data = yf.download(chunk, period=period, interval="1d", auto_adjust=True, progress=False, threads=True)
+            close = data["Close"] if isinstance(data.columns, pd.MultiIndex) else data[["Close"]].rename(columns={"Close": chunk[0]})
+            frames.append(close)
+        except Exception as e:
+            log.error("Kursabruf Block %d fehlgeschlagen: %s", i // 100, e)
+    return pd.concat(frames, axis=1) if frames else pd.DataFrame()
+
+
+def fetch_info(symbol: str, retries: int = 2) -> dict:
+    import yfinance as yf
+
+    for attempt in range(retries + 1):
+        try:
+            return yf.Ticker(symbol).info or {}
+        except Exception as e:
+            if attempt == retries:
+                log.warning("Kennzahlen %s nicht verfügbar: %s", symbol, e)
+                return {}
+            time.sleep(2 * (attempt + 1))
+    return {}

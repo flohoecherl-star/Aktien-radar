@@ -4,6 +4,7 @@ requests>=2.32
 feedparser>=6.0
 streamlit>=1.40
 lxml>=5.0
+yfinance>=0.2.50
 pandas>=2.2
 python-dotenv>=1.0
 pytest>=8.0
