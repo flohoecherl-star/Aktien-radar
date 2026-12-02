@@ -155,7 +155,7 @@ tr.detail td{background:var(--bg);white-space:normal}
       note:"Radar: Score 0–100 aus vier gleich gewichteten Säulen (Bewertung, Qualität, Momentum, niedriges Risiko), jeweils im Vergleich zu Sektor und Markt. Bei allen Säulen ist hoch gut. Fehlende Kennzahlen zählen neutral (50). Persönliches Analysewerkzeug, keine Anlageberatung."},
     cc: {rank:r=>r.ccr, score:r=>r.cc&&r.cc[0], f:v=>v==null?"–":v.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1}), max:10,
       bars:[["Qualität","var(--bar-q)",r=>r.cc&&r.cc[1]],["Wachstum","var(--bar-w)",r=>r.cc&&r.cc[2]],["Momentum","var(--bar-m)",r=>r.cc&&r.cc[3]],["Risiko (hoch = schlecht)","var(--bar-r)",r=>r.cc&&r.cc[4]],["Bewertung (hoch = teuer)","var(--bar-b)",r=>r.cc&&r.cc[5]]],
-      note:"catCapital-ähnlich: eigener Nachbau aus der öffentlichen Beschreibung, nicht das Original. Skala 0–10 relativ zum ganzen Universum. Bei Risiko und Bewertung ist hoch schlecht. Gesamt = Mittel aus Qualität, Wachstum, Momentum, 10 − Risiko und 10 − Bewertung. Die Gewichte von catCapital sind nicht bekannt, Gleichgewichtung ist angenommen. Der RSI im Momentum ist wissenschaftlich kaum belegt."},
+      note:"catCapital-ähnlich: eigener Nachbau aus der öffentlichen Beschreibung, nicht das Original. Skala 0–10 relativ zum ganzen Universum. Bei Risiko und Bewertung ist hoch schlecht. Gesamt = Mittel aus Qualität, Wachstum, Momentum, 10 − Risiko und 10 − Bewertung. Die Gewichte von catCapital sind nicht bekannt, Gleichgewichtung ist angenommen. Bewusste Abweichung: ohne RSI, weil er als Signal kaum belegt ist."},
   };
   const P = () => PROFILES[st.p] || PROFILES.radar;
 

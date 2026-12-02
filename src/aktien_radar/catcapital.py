@@ -5,16 +5,16 @@ Fünf Faktoren auf einer Skala 0 bis 10, relativ zum gesamten Universum (DE und 
 
 - Qualität   (hoch = gut):    Verschuldung, Verhältnis Aktiva zu Verbindlichkeiten, Verlässlichkeit der Gewinne
 - Wachstum   (hoch = gut):    Umsatz, operatives Ergebnis (EBIT), Nettogewinn, EPS, mit Konsistenz und Richtung
-- Momentum   (hoch = gut):    RSI, Abstand zur 200-Tage-Linie, kurz- und mittelfristige Kursentwicklung
-- Risiko     (hoch = schlecht): realisierte Schwankung, maximaler Rückgang über 3 Jahre, überdehnter RSI
+- Momentum   (hoch = gut):    Abstand zur 200-Tage-Linie, kurz- und mittelfristige Kursentwicklung
+- Risiko     (hoch = schlecht): realisierte Schwankung, maximaler Rückgang über 3 Jahre
 - Bewertung  (hoch = teuer):  EV/EBITDA, KGV, KUV, Kurs/Free-Cashflow, eingeordnet nach dem Wachstum
 
 NICHT bekannt sind die Gewichte und die genauen Formeln. Angenommen: alle Kennzahlen innerhalb eines Faktors
 gleich gewichtet und Gesamtscore = Mittel aus Qualität, Wachstum, Momentum, 10 − Risiko und 10 − Bewertung.
 Das ist eine Annäherung, kein Abbild des Originals.
 
-Kritik: Der RSI ist als Momentum-Signal kaum belegt (eher kurzfristige Umkehr als Fortsetzung). Er steht hier
-nur, weil catCapital ihn nennt. Er zählt im Momentum positiv und im Risiko (über 70) negativ, das hebt sich teils auf.
+Bewusste Abweichung vom Original (Entscheidung Flo, 2. Dezember 2026): Der RSI ist entfernt, im Momentum und im Risiko.
+Er ist als Momentum-Signal kaum belegt (kurzfristig eher Umkehr als Fortsetzung) und hob sich in beiden Faktoren teils auf.
 """
 
 from __future__ import annotations
@@ -38,20 +38,18 @@ CC_METRICS: dict[str, tuple[str, bool]] = {
     "eps_cagr": ("cc_wachstum", True),
     "wachstum_konsistenz": ("cc_wachstum", True),
     "revenue_growth": ("cc_wachstum", True),
-    "rsi14": ("cc_momentum", True),
     "trend_200": ("cc_momentum", True),
     "ret_3m": ("cc_momentum", True),
     "ret_6m": ("cc_momentum", True),
     "volatility": ("cc_risiko", True),
     "max_drawdown_3j": ("cc_risiko", False),   # negativer Wert, stärkerer Einbruch = riskanter
-    "rsi_ueberdehnt": ("cc_risiko", True),
     "ev_ebitda": ("cc_bewertung", True),
     "kgv": ("cc_bewertung", True),
     "kuv": ("cc_bewertung", True),
     "kurs_fcf": ("cc_bewertung", True),
 }
 CC_FACTORS = ["cc_qualitaet", "cc_wachstum", "cc_momentum", "cc_risiko", "cc_bewertung"]
-CC_MIN_DATA = 12  # so viele der 21 Kennzahlen müssen da sein, sonst kein Gesamtscore
+CC_MIN_DATA = 11  # so viele der 19 Kennzahlen müssen da sein, sonst kein Gesamtscore
 
 
 def _cagr(werte: list[float]) -> float:
@@ -80,27 +78,15 @@ def statement_metrics(st: dict | None) -> dict[str, float]:
     }
 
 
-def rsi(close: pd.Series, n: int = 14) -> float:
-    d = close.diff()
-    gain = d.clip(lower=0).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
-    loss = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
-    if loss.iloc[-1] == 0:
-        return 100.0
-    return float(100 - 100 / (1 + gain.iloc[-1] / loss.iloc[-1]))
-
-
 def price_metrics_cc(close: pd.Series) -> dict[str, float]:
     close = close.dropna()
     if len(close) < 130:
-        return {k: math.nan for k in ("rsi14", "ret_3m", "ret_6m", "max_drawdown_3j", "rsi_ueberdehnt")}
-    r = rsi(close)
+        return {k: math.nan for k in ("ret_3m", "ret_6m", "max_drawdown_3j")}
     teil = close.iloc[-756:]
     return {
-        "rsi14": r,
         "ret_3m": close.iloc[-1] / close.iloc[-64] - 1,
         "ret_6m": close.iloc[-1] / close.iloc[-127] - 1,
         "max_drawdown_3j": float((teil / teil.cummax() - 1).min()),
-        "rsi_ueberdehnt": max(r - 70, 0.0),
     }
 
 

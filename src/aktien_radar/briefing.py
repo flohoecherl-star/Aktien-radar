@@ -134,7 +134,7 @@ def cc_section(today: pd.DataFrame, names: dict, warn_set: set) -> list[str]:
     lines = ["## catCapital-ähnliches Profil (Nachbau, Gewichte angenommen)", "",
              "Eigener Nachbau aus der öffentlichen Beschreibung, nicht das Original. Skala 0–10 relativ zum ganzen Universum. "
              "Gesamt = Mittel aus Qualität, Wachstum, Momentum, 10 − Risiko, 10 − Bewertung (Gleichgewichtung angenommen). "
-             "Risiko und Bewertung: hoch = schlecht.", ""]
+             "Risiko und Bewertung: hoch = schlecht. Bewusste Abweichung vom Original: ohne RSI.", ""]
     ok = today[(today["daten_luecken"] < MAX_LUECKEN) & today["cc_score"].notna()]
     for market, label in (("DE", "Deutschland"), ("US", "USA")):
         m = ok[ok["market"] == market].sort_values("cc_score", ascending=False).head(TOP_N)

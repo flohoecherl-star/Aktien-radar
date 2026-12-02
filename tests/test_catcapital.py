@@ -25,7 +25,8 @@ def test_statement_metrics_verlust_und_luecken():
 def test_price_metrics_cc():
     close = pd.Series(np.r_[np.linspace(100, 50, 300), np.linspace(50, 120, 400)])
     m = cc.price_metrics_cc(close)
-    assert m["max_drawdown_3j"] < -0.45 and m["ret_6m"] > 0 and m["rsi14"] > 70 and m["rsi_ueberdehnt"] > 0
+    assert m["max_drawdown_3j"] < -0.45 and m["ret_6m"] > 0 and "rsi14" not in m
+    assert not any("rsi" in k for k in cc.CC_METRICS)
 
 
 def test_multiples_verlustfirma_ist_luecke():
@@ -61,7 +62,7 @@ def test_cc_score_skala_und_richtung():
 
 def test_cc_score_zu_wenig_daten_kein_gesamtwert():
     df = make()
-    for metric in list(cc.CC_METRICS)[:12]:
+    for metric in list(cc.CC_METRICS)[:9]:
         df.loc[0, metric] = np.nan
     assert math.isnan(cc.cc_score(df).loc[0, "cc_score"])
 
