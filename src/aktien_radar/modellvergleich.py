@@ -127,6 +127,70 @@ def build_report(df: pd.DataFrame, costs: dict[str, float], effort: str) -> str:
     return "\n".join(lines)
 
 
+WARN_PATH = DATA_DIR.parent / "config" / "warnfaelle.csv"
+WARN_RUNS = [r for r in RUNS if r[0] != "opus2"]
+
+
+def warn_report(df: pd.DataFrame, costs: dict[str, float], escalate_min: int = 4) -> str:
+    """Trefferquote bei bekannten Warnfällen (erwartet=warn) und Fehlalarme bei Kontrollfällen (erwartet=kein).
+    Zusätzlich die zweistufige Variante: Haiku bewertet vor, Opus bewertet Auffälliges nach."""
+    is_warn = df["erwartet"] == "warn"
+
+    def flags(col):
+        return (df[f"{col}_richtung"] == "negativ") & (df[f"{col}_relevanz"] >= WARN_MIN_RELEVANZ)
+
+    esc = (df["haiku_relevanz"] >= escalate_min) | (df["haiku_richtung"] == "negativ") | df["haiku_richtung"].isna()
+    df = df.copy()
+    df["zweistufig_richtung"] = df["opus_richtung"].where(esc, df["haiku_richtung"])
+    df["zweistufig_relevanz"] = df["opus_relevanz"].where(esc, df["haiku_relevanz"])
+    lines = [f"# Modelltest mit bekannten Warnfällen · {date.today().isoformat()}", "",
+             f"{int(is_warn.sum())} echte Warnfälle (Gewinnwarnungen, Prognosesenkungen, Skandale) und "
+             f"{int((~is_warn).sum())} Kontrollfälle (Routine, kleine Kursbewegung, positive Meldungen). "
+             "Die Meldungstexte sind aus bekannten Ereignissen nachformuliert, nicht wörtlich.", "",
+             "| Modell | erkannte Warnfälle | Fehlalarme | Ø Relevanz Warnfälle |", "|---|---|---|---|"]
+    for col in [c for c, _ in WARN_RUNS] + ["zweistufig"]:
+        f = flags(col)
+        lines.append(f"| {col} | {int((f & is_warn).sum())} von {int(is_warn.sum())} | "
+                     f"{int((f & ~is_warn).sum())} von {int((~is_warn).sum())} | "
+                     f"{df.loc[is_warn, f'{col}_relevanz'].mean():.1f} |")
+    lines += ["", f"Zweistufig: {int(esc.sum())} von {len(df)} Meldungen an Opus weitergereicht.", "",
+              "## Verpasste Warnfälle und Fehlalarme", ""]
+    for r in df.itertuples():
+        wrong = [c for c in [c for c, _ in WARN_RUNS] + ["zweistufig"]
+                 if bool((getattr(r, f"{c}_richtung") == "negativ") and (getattr(r, f"{c}_relevanz") or 0) >= WARN_MIN_RELEVANZ)
+                 != (r.erwartet == "warn")]
+        if wrong:
+            lines.append(f"- **{r.ticker}: {r.headline}** (erwartet: {r.erwartet}); falsch bei: {', '.join(wrong)}. "
+                         + "; ".join(f"{c} {getattr(r, f'{c}_richtung')}/{getattr(r, f'{c}_relevanz')}"
+                                     for c, _ in WARN_RUNS))
+    total = sum(costs.values())
+    lines += ["", f"Kosten dieses Tests: ca. {total * EUR_PER_USD:.2f} € (Listenpreise, Schätzung)."]
+    return "\n".join(lines)
+
+
+def run_warnfaelle() -> int:
+    settings = load_settings()
+    if not settings.anthropic_api_key:
+        log.error("Kein Claude-Key gesetzt (AKTIENRADAR_CLAUDE_KEY)")
+        return 1
+    df = pd.read_csv(WARN_PATH)
+    for col, model in WARN_RUNS:
+        scorer = NewsScorer(model, settings.scoring_effort, api_key=settings.anthropic_api_key)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(lambda r, s=scorer: s.score(r.ticker, r.name, r.headline, r.summary, r.source),
+                                    df.itertuples()))
+        df[f"{col}_richtung"] = [r.richtung.value if r else None for r in results]
+        df[f"{col}_relevanz"] = [r.relevanz if r else None for r in results]
+        df[f"{col}_begruendung"] = [r.begruendung if r else None for r in results]
+    costs = {row["model"]: row["est_usd"] for row in TRACKER.rows()}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    stem = OUT_DIR / f"warnfaelle_{date.today().isoformat()}"
+    df.to_csv(f"{stem}.csv", index=False)
+    stem.with_suffix(".md").write_text(warn_report(df, costs), encoding="utf-8")
+    print(stem.with_suffix(".md"))
+    return 0
+
+
 def run(n: int = 100) -> int:
     settings = load_settings()
     if not settings.anthropic_api_key:
@@ -175,4 +239,6 @@ def run(n: int = 100) -> int:
 
 if __name__ == "__main__":
     setup_logging()
+    if "--warnfaelle" in sys.argv:
+        sys.exit(run_warnfaelle())
     sys.exit(run(int(sys.argv[1]) if len(sys.argv) > 1 else 100))
