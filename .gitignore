@@ -3,5 +3,7 @@
 __pycache__/
 *.pyc
 data/*.db
+data/history/
+data/briefings/
 data/logs/
 .pytest_cache/

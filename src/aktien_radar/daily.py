@@ -1,0 +1,56 @@
+"""Kompletter Tageslauf für das Morgenbriefing. Aufruf: python -m aktien_radar.daily
+
+1. Universum auffrischen (wenn älter als 7 Tage)
+2. Themen für neue Firmen zuordnen (nur mit ANTHROPIC_API_KEY)
+3. Faktor-Ranking für alle Aktien
+4. Nachrichten für die besten 30 holen und bewerten
+5. Briefing-Datengrundlage schreiben
+Ein fehlgeschlagener Schritt stoppt nur, wenn ohne ihn nichts Sinnvolles mehr entstehen kann.
+"""
+
+from __future__ import annotations
+
+import logging
+import sys
+import time
+
+from . import briefing, collect, db, rank, themes, universe
+from .collect import setup_logging
+from .config import load_settings
+
+log = logging.getLogger("aktien_radar")
+NEWS_TOP_N = 30
+
+
+def run() -> int:
+    settings = load_settings()
+    path = universe.UNIVERSE_PATH
+    if not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400:
+        rows = universe.update()
+        log.info("Universum: %d Aktien", len(rows))
+    if not universe.load_universe():
+        log.error("Kein Universum verfügbar, Abbruch")
+        return 1
+
+    if settings.anthropic_api_key:
+        themes.run()
+    else:
+        log.warning("Kein ANTHROPIC_API_KEY: Themen und News-Bewertung werden übersprungen")
+
+    if rank.run() != 0:
+        return 1
+
+    with db.connect() as conn:
+        datum = db.latest_ranking_date(conn)
+        top = conn.execute(
+            "SELECT ticker, market FROM rankings WHERE datum=? ORDER BY score DESC LIMIT ?", (datum, NEWS_TOP_N)
+        ).fetchall()
+    names = {(u["ticker"], u["market"]): u["name"] for u in universe.load_universe()}
+    collect.run([(r["ticker"], names.get((r["ticker"], r["market"]), r["ticker"])) for r in top])
+
+    return briefing.run()
+
+
+if __name__ == "__main__":
+    setup_logging()
+    sys.exit(run())

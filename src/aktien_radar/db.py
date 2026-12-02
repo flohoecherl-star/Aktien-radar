@@ -43,6 +43,14 @@ CREATE TABLE IF NOT EXISTS company_themes (
     PRIMARY KEY (ticker, market, thema)
 );
 CREATE INDEX IF NOT EXISTS idx_themes_thema ON company_themes(thema, staerke);
+
+-- Protokoll: jedes Tagesranking bleibt erhalten, damit sich die Trefferquote später messen lässt
+CREATE TABLE IF NOT EXISTS rankings (
+    datum TEXT NOT NULL, ticker TEXT NOT NULL, market TEXT NOT NULL,
+    sector TEXT, bewertung REAL, qualitaet REAL, momentum REAL, risiko REAL,
+    score REAL, rang INTEGER, daten_luecken INTEGER,
+    PRIMARY KEY (datum, ticker, market)
+);
 """
 
 
@@ -102,3 +110,20 @@ def save_themes(conn: sqlite3.Connection, ticker: str, market: str, model: str, 
         "INSERT INTO company_themes(ticker, market, thema, staerke, begruendung) VALUES (?,?,?,?,?)",
         [(ticker, market, t.thema, t.staerke, t.begruendung) for t in result.themen],
     )
+
+
+RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang", "daten_luecken"]
+
+
+def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
+    """Speichert ein Tagesranking (pandas DataFrame aus factors.score). Ersetzt denselben Tag."""
+    conn.execute("DELETE FROM rankings WHERE datum=?", (datum,))
+    conn.executemany(
+        f"INSERT INTO rankings(datum,{','.join(RANKING_COLS)}) VALUES (?{',?' * len(RANKING_COLS)})",
+        [(datum, *[None if v != v else v for v in row]) for row in ranked[RANKING_COLS].itertuples(index=False)],
+    )
+
+
+def latest_ranking_date(conn: sqlite3.Connection) -> str | None:
+    row = conn.execute("SELECT MAX(datum) AS d FROM rankings").fetchone()
+    return row["d"] if row else None

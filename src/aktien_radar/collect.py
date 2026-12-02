@@ -7,7 +7,7 @@ import sys
 import time
 
 from . import db
-from .config import DATA_DIR, load_settings, load_watchlist
+from .config import DATA_DIR, WatchItem, load_settings, load_watchlist
 from .scoring import NewsScorer
 from .sources import finnhub, rss
 
@@ -24,9 +24,12 @@ def setup_logging() -> None:
     )
 
 
-def run() -> int:
+def run(tickers: list[tuple[str, str]] | None = None) -> int:
+    """tickers: Liste aus (Ticker, Name). Ohne Angabe wird die Fokusliste config/watchlist.csv genutzt."""
     settings = load_settings()
     watchlist = load_watchlist()
+    if tickers:
+        watchlist = [WatchItem(t, n, (n,)) for t, n in tickers]
     names = {w.ticker: w.name for w in watchlist}
     collected = []
 
