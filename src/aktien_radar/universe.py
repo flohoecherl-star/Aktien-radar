@@ -1,4 +1,5 @@
 """Aktien-Universum: Bestandteile von DAX, MDAX, SDAX, S&P 500 und Nasdaq 100.
+(TecDAX hat auf der englischen Wikipedia keine Bestandteile-Tabelle; seine Werte sind fast alle über DAX, MDAX und SDAX enthalten.)
 
 TecDAX wird nicht eigens geladen: Seine Werte sind Teil von DAX, MDAX oder SDAX, und die
 englische Wikipedia-Seite führt sie nur als Namensliste ohne Kürzel.
@@ -42,7 +43,8 @@ class IndexSource:
 
 SOURCES = [
     IndexSource("S&P 500", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", "US", (490, 510)),
-    IndexSource("Nasdaq 100", "https://en.wikipedia.org/wiki/Nasdaq-100", "US", (95, 110)),
+    # Die Bestandteile stehen seit 2026 auf einer eigenen Seite, /wiki/Nasdaq-100 hat keine Tabelle mehr
+    IndexSource("Nasdaq 100", "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies", "US", (95, 110)),
     IndexSource("DAX", "https://en.wikipedia.org/wiki/DAX", "DE", (38, 42)),
     IndexSource("MDAX", "https://en.wikipedia.org/wiki/MDAX", "DE", (45, 55)),
     IndexSource("SDAX", "https://en.wikipedia.org/wiki/SDAX", "DE", (50, 75), lookup_names=True),

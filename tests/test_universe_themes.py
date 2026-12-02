@@ -115,3 +115,16 @@ def test_nasdaq_changes_table_skipped():
             f"<th>ICB Subsector</th></tr>{cons}</table>")
     rows = extract_constituents(html, src)
     assert len(rows) == 101 and rows[0]["ticker"] == "S0"
+
+
+def test_nasdaq_liste_mit_isin_und_fussnoten():
+    from aktien_radar.universe import SOURCES, extract_constituents
+
+    src = next(s for s in SOURCES if s.index == "Nasdaq 100")
+    assert "List_of_NASDAQ-100_companies" in src.url
+    rows = "".join(f"<tr><td>T{i}</td><td>Firma {i}</td><td>US{i:010d}</td><td>Technology</td><td>Software</td></tr>"
+                   for i in range(101))
+    html = ("<table><tr><th>Ticker</th><th>Company</th><th>ISIN</th><th>ICB Industry[2]</th>"
+            f"<th>ICB Subsector[2]</th></tr>{rows}</table>")
+    out = extract_constituents(html, src)
+    assert len(out) == 101 and out[0] == {"ticker": "T0", "name": "Firma 0", "market": "US"}
