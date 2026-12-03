@@ -94,9 +94,23 @@ def fin_kind(industry) -> str | None:
     return None
 
 
+def fix_unit_jumps(close: pd.Series) -> pd.Series:
+    """Yahoo wechselt bei Londoner Werten manchmal tageweise zwischen Pence und Pfund (Kurs springt um
+    Faktor 100, z. B. Rosebank: Schwankung 9.900 %). Sprünge ab Faktor 30 werden als Einheitenfehler
+    behandelt und auf die Einheit des letzten Kurses umgerechnet."""
+    if len(close) < 2:
+        return close
+    step = np.log10(close / close.shift(1))
+    k = np.where(step.abs() > 1.5, np.round(step / 2), 0)  # +1 = Sprung um Faktor 100 nach oben
+    if not k.any():
+        return close
+    offset = pd.Series(np.cumsum(k), index=close.index)
+    return close * 100.0 ** (offset.iloc[-1] - offset)
+
+
 def price_metrics(close: pd.Series) -> dict[str, float]:
     """Momentum- und Risiko-Kennzahlen aus täglichen Schlusskursen (mind. ~1 Jahr)."""
-    close = close.dropna()
+    close = fix_unit_jumps(close.dropna())
     if len(close) < 200:
         return {"mom_12_1": math.nan, "near_52w_high": math.nan, "volatility": math.nan, "trend_200": math.nan}
     last = close.iloc[-1]
@@ -114,17 +128,46 @@ def price_metrics(close: pd.Series) -> dict[str, float]:
     }
 
 
-def fundamental_metrics(info: dict) -> dict[str, float]:
-    """Bewertungs- und Qualitätskennzahlen aus einem Yahoo-ähnlichen Info-Dict."""
+MINOR_UNITS = {"GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"}  # Kurs in Pence/Cent statt Pfund/Rand
+
+
+def currencies(info: dict) -> tuple[str | None, str | None]:
+    """(Abschlusswährung, Handelswährung in Haupteinheit). Shell: ('USD', 'GBP')."""
+    trade = info.get("currency")
+    trade = MINOR_UNITS.get(trade, trade)
+    return info.get("financialCurrency") or trade, trade
+
+
+def fundamental_metrics(info: dict, fx: float = 1.0) -> dict[str, float]:
+    """Bewertungs- und Qualitätskennzahlen aus einem Yahoo-ähnlichen Info-Dict.
+
+    Yahoo mischt Währungen (geprüft an Shell, AstraZeneca, HSBC, STMicro, Novo Nordisk, Dez. 2026):
+    - Kurs in der Handelswährung, in London aber in Pence (GBp) statt Pfund.
+    - Je-Aktie-Werte (Gewinn, Buchwert) und KGV in der Handelswährung (Haupteinheit), also stimmig.
+    - Börsenwert in der Handelswährung, EBITDA, freier Cashflow, Schulden und Kasse aber in der
+      Abschlusswährung. Yahoos Unternehmenswert ist bei abweichender Abschlusswährung unbrauchbar
+      (ASML-ADR: 27 Billionen).
+    fx rechnet 1 Einheit Abschlusswährung in Handelswährung um; bei gleicher Währung 1."""
 
     def num(key):
         v = info.get(key)
         return float(v) if isinstance(v, (int, float)) and math.isfinite(v) else math.nan
 
-    ev, ebitda, mcap, fcf, pe = num("enterpriseValue"), num("ebitda"), num("marketCap"), num("freeCashflow"), num("trailingPE")
+    fin, trade = currencies(info)
+    if not (isinstance(fx, (int, float)) and fx > 0):
+        fx = 1.0 if fin == trade else math.nan
+    mcap, pe = num("marketCap"), num("trailingPE")
+    ebitda, fcf = num("ebitda") * fx, num("freeCashflow") * fx
+    if fin == trade:
+        ev = num("enterpriseValue")
+    else:  # selbst rechnen: Börsenwert + (Schulden - Kasse) in Handelswährung
+        debt, cash = num("totalDebt"), num("totalCash")
+        ev = mcap + (np.nan_to_num(debt) - np.nan_to_num(cash)) * fx if not (math.isnan(debt) and math.isnan(cash)) else math.nan
     price = num("currentPrice")
     if not price > 0:
         price = num("regularMarketPrice")
+    if info.get("currency") in MINOR_UNITS:
+        price = price / 100  # Pence -> Pfund, passend zu Gewinn und Buchwert je Aktie
     eps, book, de = num("trailingEps"), num("bookValue"), num("debtToEquity")
     if pe > 0:
         earnings_yield = 1 / pe

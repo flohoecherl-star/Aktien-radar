@@ -16,7 +16,7 @@ import pandas as pd
 
 from . import db
 from .collect import setup_logging
-from .config import DATA_DIR, load_settings
+from .config import DATA_DIR, MARKETS, load_settings
 from .factors import DEFAULT_PROFILE, PILLAR_LABELS, PROFILES, profile_pillars
 from .usage import DAILY_BUDGET_EUR, EUR_PER_USD
 
@@ -116,7 +116,7 @@ def other_profiles_section(reliable: pd.DataFrame, profil: str, names: dict, war
         if other == profil or prof["score"] not in reliable:
             continue
         lines += [f"**{prof['label']}:** {prof['text']}", ""]
-        for market, label in (("DE", "Deutschland"), ("US", "USA")):
+        for market, label in MARKETS.items():
             top = profile_top(reliable[reliable["market"] == market], other, OTHER_TOP_N)
             if top.empty:
                 continue
@@ -162,7 +162,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                 else set())
     reliable = today[today["daten_luecken"] < MAX_LUECKEN]
 
-    for market, label in (("DE", "Deutschland"), ("US", "USA")):
+    for market, label in MARKETS.items():
         top = profile_top(reliable[reliable["market"] == market], profil)
         hidden = today[(today["market"] == market) & (today["daten_luecken"] >= MAX_LUECKEN)]
         if top.empty:

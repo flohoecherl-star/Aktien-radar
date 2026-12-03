@@ -28,7 +28,8 @@ def run(tickers: list[tuple] | None = None) -> int:
     """tickers: Liste aus (Ticker, Name, Markt). Ohne Angabe wird die Fokusliste config/watchlist.csv genutzt.
 
     Finnhub wird nur für US-Werte gefragt: Ein deutsches Kürzel ohne Börsenzusatz trifft dort
-    sonst eine US-Firma (MRK ist bei Finnhub Merck & Co, nicht Merck KGaA)."""
+    sonst eine US-Firma (MRK ist bei Finnhub Merck & Co, nicht Merck KGaA), und der Gratiszugang
+    liefert keine Firmennachrichten außerhalb der USA. Deutsche und europäische Werte kommen über Google News."""
     settings = load_settings()
     watchlist = load_watchlist()
     if tickers:
@@ -38,7 +39,7 @@ def run(tickers: list[tuple] | None = None) -> int:
 
     if settings.finnhub_api_key:
         for w in watchlist:
-            if w.market == "DE":
+            if w.market != "US":
                 continue
             try:
                 collected += finnhub.fetch(w.ticker, settings.finnhub_api_key, settings.news_lookback_days)
@@ -50,10 +51,10 @@ def run(tickers: list[tuple] | None = None) -> int:
 
     if settings.google_news_de:
         for w in watchlist:
-            if w.market != "DE":
+            if w.market not in googlenews.LOCALE:
                 continue
             try:
-                collected += googlenews.fetch(w.ticker, w.name, settings.news_lookback_days)
+                collected += googlenews.fetch(w.ticker, w.name, settings.news_lookback_days, market=w.market)
             except Exception as e:
                 log.error("Google News %s fehlgeschlagen: %s", w.ticker, e)
             time.sleep(1.0)

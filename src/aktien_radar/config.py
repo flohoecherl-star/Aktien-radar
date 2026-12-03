@@ -11,6 +11,8 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
+# Märkte des Universums; Ranglisten werden nur innerhalb eines Marktes verglichen
+MARKETS = {"DE": "Deutschland", "EU": "Europa", "US": "USA"}
 DB_PATH = DATA_DIR / "aktien_radar.db"
 WATCHLIST_PATH = ROOT / "config" / "watchlist.csv"
 
@@ -39,7 +41,7 @@ class Settings:
     escalate_min_relevanz: int = 4
     scoring_effort: str = "low"
     rss_feeds: tuple[str, ...] = field(default_factory=tuple)
-    google_news_de: bool = True  # deutsche Werte über Google-News-RSS (Finnhub gratis liefert nur US)
+    google_news_de: bool = True  # deutsche und europäische Werte über Google-News-RSS (Finnhub gratis liefert nur US)
     news_lookback_days: int = 3
     profil: str = "ausgewogen"  # Anlageprofil fürs Briefing: defensiv | ausgewogen | offensiv
 

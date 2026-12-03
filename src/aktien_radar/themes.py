@@ -82,7 +82,10 @@ class ThemeTagger:
         return result
 
 
-def run(all_companies: bool = False) -> int:
+MAX_NEW_PER_RUN = 200  # neue Firmen je Lauf: beim Zuwachs um 532 Europäer verteilt sich das auf drei Tage
+
+
+def run(all_companies: bool = False, max_new: int | None = MAX_NEW_PER_RUN) -> int:
     settings = load_settings()
     if not settings.anthropic_api_key:
         log.error("Kein Claude-Key gesetzt (AKTIENRADAR_CLAUDE_KEY)")
@@ -95,6 +98,9 @@ def run(all_companies: bool = False) -> int:
     with db.connect() as conn:
         done = db.tagged_tickers(conn) if not all_companies else set()
         todo = [u for u in universe if (u["market"], u["ticker"]) not in done]
+        if max_new and not all_companies and len(todo) > max_new:
+            log.info("%d Firmen ohne Themen, heute die ersten %d, der Rest an den nächsten Tagen", len(todo), max_new)
+            todo = todo[:max_new]
         log.info("%d Firmen werden eingeordnet", len(todo))
         for i, u in enumerate(todo, 1):
             result = tagger.tag(u["ticker"], u["name"], u["market"])

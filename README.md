@@ -13,7 +13,7 @@ Später kommen Fundamental-Screener, Charttechnik mit Backtest und Ranglisten-Pr
 4. Die Datei **`.env`** im Projektordner mit dem Editor öffnen und eintragen:
    - `AKTIENRADAR_CLAUDE_KEY` (Claude-Key) von https://console.anthropic.com
    - `FINNHUB_API_KEY` von https://finnhub.io (kostenlos)
-5. Doppelklick auf **`universum_aktualisieren.bat`**: lädt alle Werte aus DAX, MDAX, TecDAX, SDAX, S&P 500 und Nasdaq 100 (ca. 700).
+5. Doppelklick auf **`universum_aktualisieren.bat`**: lädt alle Werte aus DAX, MDAX, SDAX, STOXX Europe 600 (ohne deutsche Werte), S&P 500 und Nasdaq 100 (ca. 1.190).
 6. Doppelklick auf **`themen_zuordnen.bat`**: Claude ordnet jeder Firma Themen zu (KI, Raumfahrt, Gesundheit …). Einmalig, dauert eine Weile, kostet wenige Euro.
 
 ## Benutzen
@@ -45,7 +45,7 @@ Es gibt drei Anlageprofile. Im Dashboard schaltest du frei um, das Morgenbriefin
 | Risiko | niedrige Schwankung | ganzer Markt |
 | Wachstum | Umsatz-, Gewinn- und erwartetes Gewinnwachstum (nur Offensiv) | ganzer Markt |
 
-Deutschland und USA werden getrennt gerankt. Jede Säule wird nach dem Mitteln neu in Perzentile umgerechnet, damit alle Säulen gleich stark wirken. In keinem Profil kommt ein Wert mit schwachem Trend (Momentum unter 30) nach oben. Verluste und negatives Eigenkapital zählen als schlechte Werte, echte Datenlücken neutral. Mehr Risiko heißt bei Einzelaktien nicht automatisch mehr Rendite: Die schwankungsreichsten Aktien schneiden historisch im Schnitt schlechter ab. Begründung: `reports/Robuste Faktoren und Datenquellen.md` im Projektordner.
+Deutschland, Europa (STOXX Europe 600 ohne deutsche Werte) und USA werden getrennt gerankt. Yahoo mischt bei ausländischen Werten Währungen (London in Pence, Abschlüsse oft in Dollar); das Werkzeug rechnet EBITDA, Cashflow und Schulden in die Handelswährung um. Jede Säule wird nach dem Mitteln neu in Perzentile umgerechnet, damit alle Säulen gleich stark wirken. In keinem Profil kommt ein Wert mit schwachem Trend (Momentum unter 30) nach oben. Verluste und negatives Eigenkapital zählen als schlechte Werte, echte Datenlücken neutral. Mehr Risiko heißt bei Einzelaktien nicht automatisch mehr Rendite: Die schwankungsreichsten Aktien schneiden historisch im Schnitt schlechter ab. Begründung: `reports/Robuste Faktoren und Datenquellen.md` im Projektordner.
 
 News fließen nicht in den Score ein, sie erscheinen nur als Warnhinweis. Jedes Tagesranking wird gespeichert, damit sich später messen lässt, ob die oberen Ränge besser abschneiden (`scripts/profilvergleich.py`). Datenquelle ist vorerst Yahoo Finance (inoffiziell), später EODHD.
 
