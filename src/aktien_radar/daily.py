@@ -3,7 +3,7 @@
 1. Universum auffrischen (wenn älter als 7 Tage)
 2. Themen für neue Firmen zuordnen (nur mit AKTIENRADAR_CLAUDE_KEY)
 3. Faktor-Ranking für alle Aktien
-4. Nachrichten für die besten 30 holen und bewerten
+4. Nachrichten für die besten 30 holen und bewerten (je Profil und Markt die Spitze)
 5. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
 6. Briefing-Datengrundlage schreiben
 Ein fehlgeschlagener Schritt stoppt nur, wenn ohne ihn nichts Sinnvolles mehr entstehen kann.
@@ -16,9 +16,12 @@ import sys
 import time
 from datetime import datetime, timezone
 
+import pandas as pd
+
 from . import briefing, collect, db, rank, themes, universe, web
 from .collect import setup_logging
 from .config import load_settings
+from .factors import PROFILES
 from .usage import EUR_PER_USD, TRACKER
 
 log = logging.getLogger("aktien_radar")
@@ -50,12 +53,11 @@ def run() -> int:
 
     with db.connect() as conn:
         datum = db.latest_ranking_date(conn)
-        top = conn.execute(
-            "SELECT ticker, market FROM rankings WHERE datum=? AND daten_luecken < ? ORDER BY score DESC LIMIT ?",
-            (datum, briefing.MAX_LUECKEN, NEWS_TOP_N)
-        ).fetchall()
+        today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=? AND daten_luecken < ?", conn,
+                                  params=(datum, briefing.MAX_LUECKEN))
+    top = news_auswahl(today)
     names = {(u["ticker"], u["market"]): u["name"] for u in universe.load_universe()}
-    collect.run([(r["ticker"], names.get((r["ticker"], r["market"]), r["ticker"]), r["market"]) for r in top])
+    collect.run([(t, names.get((t, m), t), m) for t, m in top])
 
     try:  # Charttechnik und Seiten-Daten; ein Fehler hier darf das Briefing nicht verhindern
         web.run()
@@ -64,6 +66,21 @@ def run() -> int:
 
     save_usage()
     return briefing.run()
+
+
+def news_auswahl(today: pd.DataFrame, n: int = NEWS_TOP_N) -> list[tuple[str, str]]:
+    """News nur für die Spitze: je Profil und Markt die besten Werte, zusammen höchstens n."""
+    per = max(1, n // (len(PROFILES) * 2))
+    picked: list[tuple[str, str]] = []
+    for market in ("DE", "US"):
+        m = today[today["market"] == market]
+        for prof in PROFILES.values():
+            if prof["rang"] not in m:
+                continue
+            for r in m.dropna(subset=[prof["rang"]]).sort_values(prof["rang"]).head(per).itertuples():
+                if (r.ticker, r.market) not in picked:
+                    picked.append((r.ticker, r.market))
+    return picked[:n]
 
 
 def save_usage() -> None:

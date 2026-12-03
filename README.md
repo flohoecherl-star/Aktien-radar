@@ -29,16 +29,25 @@ Fehler landen in `data/logs/collect.log`.
 
 `python -m aktien_radar.daily` erledigt alles in einem Lauf: Universum auffrischen, Themen ergänzen, Faktor-Ranking für alle Aktien, News für die besten 30, Briefing-Datei unter `data/briefings/`. In der Cloud läuft das jeden Morgen als geplante Aufgabe.
 
-Der Score (0–100) besteht aus vier gleich gewichteten Säulen, jeweils im Vergleich zu Sektor und Markt (Deutschland und USA getrennt):
+Es gibt drei Anlageprofile. Im Dashboard schaltest du frei um, das Morgenbriefing nutzt `RADAR_PROFIL` in der `.env` (Standard `ausgewogen`) und zeigt die beiden anderen als Kurzliste:
 
-| Säule | Kennzahlen |
-|---|---|
-| Bewertung | EBITDA/Unternehmenswert, Free-Cashflow-Rendite, Gewinnrendite |
-| Qualität | Bruttomarge, Kapitalrendite (ROA), niedrige Verschuldung |
-| Momentum | 12-Monats-Rendite ohne letzten Monat, Nähe zum 52-Wochen-Hoch |
-| Risiko | niedrige Schwankung |
+| Profil | Gewichte | Schwankung |
+|---|---|---|
+| Defensiv | Bewertung, Qualität, Momentum, niedriges Risiko je 25 % | wird belohnt |
+| Ausgewogen | Bewertung, Qualität, Momentum je ⅓ | nur Bremse: volatilste 15 % je Markt stehen hinten |
+| Offensiv | Momentum 40 %, Wachstum 30 %, Qualität 30 % | zugelassen, nicht belohnt: volatilste 5 % und Verlustfirmen mit hoher Schwankung stehen hinten |
 
-Fehlende Kennzahlen zählen neutral (50). News fließen nicht in den Score ein, sie erscheinen nur als Warnhinweis. Jedes Tagesranking wird gespeichert, damit sich später messen lässt, ob die oberen Ränge besser abschneiden. Datenquelle ist vorerst Yahoo Finance (inoffiziell), später EODHD.
+| Säule | Kennzahlen | Vergleich |
+|---|---|---|
+| Bewertung | EBITDA/Unternehmenswert, Free-Cashflow-Rendite, Gewinnrendite (Banken/Versicherer: Gewinn- und Buchwertrendite) | im Sektor |
+| Qualität | Bruttomarge, Kapitalrendite (ROA), niedrige Verschuldung (Banken/Versicherer: ROA, Eigenkapitalrendite) | im Sektor |
+| Momentum | 12-Monats-Rendite ohne letzten Monat | ganzer Markt |
+| Risiko | niedrige Schwankung | ganzer Markt |
+| Wachstum | Umsatz-, Gewinn- und erwartetes Gewinnwachstum (nur Offensiv) | ganzer Markt |
+
+Deutschland und USA werden getrennt gerankt. Jede Säule wird nach dem Mitteln neu in Perzentile umgerechnet, damit alle Säulen gleich stark wirken. In keinem Profil kommt ein Wert mit schwachem Trend (Momentum unter 30) nach oben. Verluste und negatives Eigenkapital zählen als schlechte Werte, echte Datenlücken neutral. Mehr Risiko heißt bei Einzelaktien nicht automatisch mehr Rendite: Die schwankungsreichsten Aktien schneiden historisch im Schnitt schlechter ab. Begründung: `reports/Robuste Faktoren und Datenquellen.md` im Projektordner.
+
+News fließen nicht in den Score ein, sie erscheinen nur als Warnhinweis. Jedes Tagesranking wird gespeichert, damit sich später messen lässt, ob die oberen Ränge besser abschneiden (`scripts/profilvergleich.py`). Datenquelle ist vorerst Yahoo Finance (inoffiziell), später EODHD.
 
 ## Themen
 

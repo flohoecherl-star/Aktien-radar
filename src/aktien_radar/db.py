@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS rankings (
     risiko_marken TEXT,
     cc_qualitaet REAL, cc_wachstum REAL, cc_momentum REAL, cc_risiko REAL, cc_bewertung REAL,
     cc_score REAL, cc_rang INTEGER,
+    o_wachstum REAL, score_ausgewogen REAL, rang_ausgewogen INTEGER, score_offensiv REAL, rang_offensiv INTEGER,
+    ax_defensiv TEXT, ax_ausgewogen TEXT, ax_offensiv TEXT,
     PRIMARY KEY (datum, ticker, market)
 );
 
@@ -90,7 +92,10 @@ def _migrate(conn: sqlite3.Connection) -> None:
     for col, typ in (("trend_200", "REAL"), ("wachstum", "REAL"), ("erwartung", "REAL"), ("trend", "REAL"),
                      ("innovation", "REAL"), ("chance", "REAL"), ("chance_rang", "INTEGER"), ("risiko_marken", "TEXT"),
                      ("cc_qualitaet", "REAL"), ("cc_wachstum", "REAL"), ("cc_momentum", "REAL"), ("cc_risiko", "REAL"),
-                     ("cc_bewertung", "REAL"), ("cc_score", "REAL"), ("cc_rang", "INTEGER")):
+                     ("cc_bewertung", "REAL"), ("cc_score", "REAL"), ("cc_rang", "INTEGER"),
+                     ("o_wachstum", "REAL"), ("score_ausgewogen", "REAL"), ("rang_ausgewogen", "INTEGER"),
+                     ("score_offensiv", "REAL"), ("rang_offensiv", "INTEGER"), ("ax_defensiv", "TEXT"),
+                     ("ax_ausgewogen", "TEXT"), ("ax_offensiv", "TEXT")):
         if col not in cols:
             conn.execute(f"ALTER TABLE rankings ADD COLUMN {col} {typ}")
     news_cols = {r[1] for r in conn.execute("PRAGMA table_info(news)")}
@@ -162,7 +167,8 @@ def save_themes(conn: sqlite3.Connection, ticker: str, market: str, model: str, 
 RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang",
                 "daten_luecken", "trend_200", "wachstum", "erwartung", "trend", "innovation", "chance", "chance_rang",
                 "risiko_marken", "cc_qualitaet", "cc_wachstum", "cc_momentum", "cc_risiko", "cc_bewertung",
-                "cc_score", "cc_rang"]
+                "cc_score", "cc_rang", "o_wachstum", "score_ausgewogen", "rang_ausgewogen", "score_offensiv",
+                "rang_offensiv", "ax_defensiv", "ax_ausgewogen", "ax_offensiv"]
 
 
 def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:

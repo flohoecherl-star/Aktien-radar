@@ -83,4 +83,4 @@ def test_cc_section():
                           "daten_luecken": [0, 0], "cc_score": [7.1, 6.0], "cc_rang": [1, 2], "cc_qualitaet": [8, 6],
                           "cc_wachstum": [7, 5], "cc_momentum": [6, 4], "cc_risiko": [3, 4], "cc_bewertung": [4, 5]})
     text = "\n".join(cc_section(today, {("A", "DE"): "Alpha"}, set()))
-    assert "Gewichte angenommen" in text and "Alpha (A)" in text and "Auch in den Top 10 des Hauptscores: 2 von 2" in text
+    assert "Gewichte angenommen" in text and "Alpha (A)" in text and "Auch in den Top 10 des Profils Defensiv: 2 von 2" in text
