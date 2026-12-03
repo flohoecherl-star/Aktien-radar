@@ -80,11 +80,13 @@ def test_ranking_rows_und_technik_section(tmp_path):
                         score, rang, daten_luecken, trend_200, chance, chance_rang, risiko_marken)
                         VALUES ('2026-12-02','SAP','DE','Technology',40,70,60,55,56.2,1,0,0.12,71,3,'')""")
         conn.execute("INSERT INTO company_themes VALUES ('SAP','DE','Software & Cloud',9,'x')")
+        conn.execute("INSERT INTO company_themes VALUES ('SAP','DE','KI',3,'nur am Rand')")
+        conn.execute("INSERT INTO companies (ticker, market, beschreibung, model) VALUES ('SAP','DE','Unternehmenssoftware.','m')")
         rows = web.ranking_rows(conn, "2026-12-02", {("SAP", "DE"): "SAP SE"}, {("SAP", "DE"): "DAX"})
         a = technik.analyse(ohlc(wellen(100, 200)))
         db.save_technik(conn, "2026-12-02", "SAP", "DE", a, technik.kurztext(a))
         tk = pd.read_sql_query("SELECT * FROM technik", conn)
     r = rows[0]
-    assert r["n"] == "SAP SE" and r["tr"] == 12.0 and r["th"] == [["Software & Cloud", 9]] and r["x"] == ["", "", ""] and r["v"] is None
+    assert r["n"] == "SAP SE" and r["tr"] == 12.0 and r["th"] == [["Software & Cloud", 9, "x"], ["KI", 3, ""]] and r["d"] == "Unternehmenssoftware." and r["x"] == ["", "", ""] and r["v"] is None
     text = "\n".join(technik_section(tk, {("SAP", "DE"): "SAP SE"}))
     assert "SAP SE (SAP, DE)" in text and "keine Prognose" in text
