@@ -127,34 +127,6 @@ def other_profiles_section(reliable: pd.DataFrame, profil: str, names: dict, war
     return lines
 
 
-def cc_section(today: pd.DataFrame, names: dict, warn_set: set, profil: str = DEFAULT_PROFILE) -> list[str]:
-    if "cc_score" not in today or today["cc_score"].isna().all():
-        return []
-    lines = ["## catCapital-ähnliches Profil (Nachbau, Gewichte angenommen)", "",
-             "Eigener Nachbau aus der öffentlichen Beschreibung, nicht das Original. Skala 0–10 relativ zum ganzen Universum. "
-             "Gesamt = Mittel aus Qualität, Wachstum, Momentum, 10 − Risiko, 10 − Bewertung (Gleichgewichtung angenommen). "
-             "Risiko und Bewertung: hoch = schlecht. Bewusste Abweichung vom Original: ohne RSI.", ""]
-    ok = today[(today["daten_luecken"] < MAX_LUECKEN) & today["cc_score"].notna()]
-    if PROFILES.get(profil, {}).get("rang") not in ok:
-        profil = "defensiv"
-    for market, label in (("DE", "Deutschland"), ("US", "USA")):
-        m = ok[ok["market"] == market].sort_values("cc_score", ascending=False).head(TOP_N)
-        if m.empty:
-            continue
-        haupt = set(profile_top(ok[ok["market"] == market], profil)["ticker"])
-        lines += [f"### {label}", "", "| Rang | Aktie | Gesamt | Qualität | Wachstum | Momentum | Risiko | Bewertung | Hinweis |",
-                  "|---|---|---|---|---|---|---|---|---|"]
-        for r in m.itertuples():
-            hint = "⚠ negative News" if (r.ticker, r.market) in warn_set else ""
-            lines.append(f"| {int(r.cc_rang)} | {names.get((r.ticker, r.market), r.ticker)} ({r.ticker}) | {r.cc_score:.1f} | "
-                         f"{r.cc_qualitaet:.1f} | {r.cc_wachstum:.1f} | {r.cc_momentum:.1f} | {r.cc_risiko:.1f} | "
-                         f"{r.cc_bewertung:.1f} | {hint} |")
-        both = [t for t in m["ticker"] if t in haupt]
-        lines += ["", f"Auch in den Top {TOP_N} des Profils {PROFILES[profil]['label']}: {len(both)} von {len(m)}"
-                  + (f" ({', '.join(both)})" if both else "") + ".", ""]
-    return lines
-
-
 def technik_section(technik: pd.DataFrame | None, names: dict) -> list[str]:
     if technik is None or technik.empty:
         return []
@@ -227,7 +199,6 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
 
     lines += other_profiles_section(reliable, profil, names, warn_set)
     lines += technik_section(technik, names)
-    lines += cc_section(today, names, warn_set, profil)
 
     if not themes.empty:
         lines += [f"## Beste Werte pro Thema (Themenstärke ≥ 6, Profil {prof['label']})", ""]

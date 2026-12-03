@@ -23,7 +23,7 @@ HORIZONTE = (20, 60, 120)
 KOSTEN = 0.0025  # Kauf und Verkauf zusammen
 # Profil -> (Rangspalte, Höchstzahl je Sektor). Gemessen wird die Top-Liste so, wie sie im Briefing steht.
 PROFILE = {"Defensiv": ("rang", 4), "Ausgewogen": ("rang_ausgewogen", 4), "Offensiv": ("rang_offensiv", 6),
-           "catCapital-ähnlich": ("cc_rang", 4), "Chance (alt)": ("chance_rang", 6)}
+           "Chance (alt)": ("chance_rang", 6)}
 
 with db.connect() as conn:
     hist = pd.read_sql_query("SELECT * FROM rankings", conn)

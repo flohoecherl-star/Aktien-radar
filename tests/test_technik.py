@@ -67,7 +67,7 @@ def test_chart_auswahl_ohne_luecken_und_ohne_doppelte():
     today = pd.DataFrame({
         "ticker": ["A", "B", "C", "D"], "market": ["DE", "DE", "US", "US"],
         "score": [80, 70, 60, 50], "rang": [1, 2, 1, 2], "rang_offensiv": [2, 1, 2, 1],
-        "cc_score": [None, 9, 5, 8], "daten_luecken": [0, 5, 0, 1],
+        "daten_luecken": [0, 5, 0, 1],
     })
     sel = web.chart_auswahl(today)
     assert ("B", "DE") not in sel
@@ -85,6 +85,6 @@ def test_ranking_rows_und_technik_section(tmp_path):
         db.save_technik(conn, "2026-12-02", "SAP", "DE", a, technik.kurztext(a))
         tk = pd.read_sql_query("SELECT * FROM technik", conn)
     r = rows[0]
-    assert r["n"] == "SAP SE" and r["tr"] == 12.0 and r["th"] == [["Software & Cloud", 9]] and r["ch"] == 71.0
+    assert r["n"] == "SAP SE" and r["tr"] == 12.0 and r["th"] == [["Software & Cloud", 9]] and r["x"] == ["", "", ""] and r["v"] is None
     text = "\n".join(technik_section(tk, {("SAP", "DE"): "SAP SE"}))
     assert "SAP SE (SAP, DE)" in text and "keine Prognose" in text
