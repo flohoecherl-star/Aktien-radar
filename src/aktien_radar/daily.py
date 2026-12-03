@@ -25,7 +25,7 @@ from .factors import PROFILES
 from .usage import EUR_PER_USD, TRACKER
 
 log = logging.getLogger("aktien_radar")
-NEWS_TOP_N = 45  # je Markt und Profil 5 Werte
+NEWS_TOP_N = 60  # je Markt und Profil 5 Werte (4 Märkte x 3 Profile)
 
 
 def run() -> int:

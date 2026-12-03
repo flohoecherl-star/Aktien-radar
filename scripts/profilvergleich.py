@@ -41,7 +41,7 @@ for d in tage:
         if start + h >= len(kurse):
             continue
         ret = kurse.iloc[start + h] / kurse.iloc[start] - 1
-        for market in ("DE", "EU", "US"):
+        for market in ("DE", "EU", "US", "INT"):
             m = tag[tag["market"] == market]
             syms = lambda df: [yahoo.yahoo_symbol(t, market) for t in df["ticker"]]
             alle = ret.reindex(syms(m)).dropna()

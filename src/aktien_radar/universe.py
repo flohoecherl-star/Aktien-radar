@@ -1,7 +1,8 @@
 """Aktien-Universum: Bestandteile von DAX, MDAX, SDAX, S&P 500, Nasdaq 100 und STOXX Europe 600.
 
 Märkte: DE (deutsche Indizes, Xetra-Kürzel), US (US-Kürzel), EU (STOXX Europe 600 ohne deutsche
-Firmen; das Kürzel ist hier das vollständige Yahoo-Symbol mit Börsenzusatz, z. B. NESN.SW).
+Firmen) und INT (Welt: S&P/TSX 60, S&P/ASX 50, Hang Seng). In EU und INT ist das Kürzel das
+vollständige Yahoo-Symbol mit Börsenzusatz, z. B. NESN.SW, RY.TO, BHP.AX, 0005.HK.
 
 TecDAX wird nicht eigens geladen: Seine Werte sind Teil von DAX, MDAX oder SDAX, und die
 englische Wikipedia-Seite führt sie nur als Namensliste ohne Kürzel.
@@ -38,10 +39,12 @@ USER_AGENT = "aktien-radar/0.1 (persoenliches Analysewerkzeug)"
 class IndexSource:
     index: str
     url: str
-    market: str  # "US", "DE" oder "EU"
+    market: str  # "US", "DE", "EU" oder "INT"
     expected: tuple[int, int]  # plausible Anzahl Werte (min, max)
     lookup_names: bool = False  # Tabelle hat keine Kürzel, nur Namen
     stoxx: bool = False  # Tabelle mit Land je Firma, Kürzel bekommt den Yahoo-Börsenzusatz
+    suffix: str | None = None  # fester Yahoo-Börsenzusatz, z. B. "TO" für Toronto
+    pad: int = 0  # Kürzel mit Nullen auffüllen (Hongkong: 5 -> 0005)
 
 
 SOURCES = [
@@ -53,6 +56,10 @@ SOURCES = [
     IndexSource("SDAX", "https://en.wikipedia.org/wiki/SDAX", "DE", (50, 75), lookup_names=True),
     # 600 Werte, davon rund 68 deutsche: die stecken schon in DAX/MDAX/SDAX und werden ausgelassen
     IndexSource("STOXX Europe 600", "https://en.wikipedia.org/wiki/STOXX_Europe_600", "EU", (480, 560), stoxx=True),
+    # Welt: drei kleine Indizes als ein gemeinsamer Markt, einzeln wären die Vergleichsgruppen zu klein
+    IndexSource("S&P/TSX 60", "https://en.wikipedia.org/wiki/S%26P/TSX_60", "INT", (55, 65), suffix="TO"),
+    IndexSource("S&P/ASX 50", "https://en.wikipedia.org/wiki/S%26P/ASX_50", "INT", (45, 55), suffix="AX"),
+    IndexSource("Hang Seng", "https://en.wikipedia.org/wiki/Hang_Seng_Index", "INT", (75, 100), suffix="HK", pad=4),
 ]
 
 # Yahoo-Börsenzusatz je Land der Hauptnotiz (Wikipedia nennt für Euronext nur „Euronext“)
@@ -126,7 +133,12 @@ def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict
                 raw = r[sym] if sym else resolve(n)
             if not n or n.lower() == "nan" or raw is None or str(raw).strip().lower() in ("", "nan"):
                 continue
-            ticker = raw if src.stoxx else _clean_symbol(raw, src.market)
+            if src.stoxx:
+                ticker = raw
+            elif src.suffix:
+                ticker = f"{_clean_symbol(raw, 'US').zfill(src.pad)}.{src.suffix}"  # BBD.B -> BBD-B.TO
+            else:
+                ticker = _clean_symbol(raw, src.market)
             rows.append({"ticker": ticker, "name": n, "market": src.market})
         lo, hi = src.expected
         if lo <= len(rows) <= hi:
