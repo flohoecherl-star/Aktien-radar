@@ -26,7 +26,8 @@ log = logging.getLogger(__name__)
 BASE_URL = "https://news.google.com/rss/search"
 _SUFFIX = re.compile(r"\b(AG|SE|KGaA|GmbH|& Co\.?|N\.V\.|S\.A\.|Holding|Holdings|Group|Vz\.?|St\.?|plc|PLC|AB|ASA|A/S|S\.p\.A\.|SpA|Oyj|NV|SA)\b", re.IGNORECASE)
 # Sprache und Suchwort je Markt
-LOCALE = {"DE": ("Aktie", "hl=de&gl=DE&ceid=DE:de"), "EU": ("shares", "hl=en-GB&gl=GB&ceid=GB:en")}
+LOCALE = {"DE": ("Aktie", "hl=de&gl=DE&ceid=DE:de"), "EU": ("shares", "hl=en-GB&gl=GB&ceid=GB:en"),
+          "INT": ("shares", "hl=en-GB&gl=GB&ceid=GB:en")}
 
 
 def search_term(name: str, market: str = "DE") -> str:

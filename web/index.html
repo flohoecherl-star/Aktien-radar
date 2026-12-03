@@ -132,6 +132,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
       <button type="button" data-m="DE" aria-pressed="true">Deutschland</button>
       <button type="button" data-m="EU" aria-pressed="false">Europa</button>
       <button type="button" data-m="US" aria-pressed="false">USA</button>
+      <button type="button" data-m="INT" aria-pressed="false" title="Kanada, Australien, Hongkong">Welt</button>
       <button type="button" data-m="ALL" aria-pressed="false">Alle</button>
     </div>
     <label class="f" for="q"><input type="search" id="q" placeholder="Name oder Kürzel" aria-label="Suche"></label>
@@ -176,7 +177,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
 <script>
 (function(){
   const MAX_GAPS = 4, PAGE = 50;
-  const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", ALL:"gesamt"};
+  const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, onlychart:false, key:"r", asc:true, open:null, all:false};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
@@ -312,7 +313,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
   }
 
   // Kurse stehen in der Handelswährung der Heimatbörse; London notiert in Pence
-  const WAEHRUNG = {L:"Pence (GBp)", SW:"CHF", ST:"SEK", CO:"DKK", OL:"NOK", WA:"PLN"};
+  const WAEHRUNG = {L:"Pence (GBp)", SW:"CHF", ST:"SEK", CO:"DKK", OL:"NOK", WA:"PLN", TO:"CAD", AX:"AUD", HK:"HKD"};
   function waehrung(r){
     if (r.m==="US") return "USD";
     if (r.m==="DE") return "EUR";

@@ -160,3 +160,16 @@ def test_google_news_eu_in_english():
     items = googlenews.parse("SHEL.L", feed, market="EU")
     assert items[0].market == "EU"
     assert items[0].uid != googlenews.parse("SHEL.L", feed, market="DE")[0].uid
+
+
+def test_extract_world_suffix_and_padding():
+    hk = IndexSource("Hang Seng", "x", "INT", (2, 2), suffix="HK", pad=4)
+    out = extract_constituents(html_table(["Ticker", "Name", "Sub-index"],
+                                          [("SEHK: 5", "HSBC", "Finance"), ("SEHK: 1299", "AIA", "Finance")]), hk)
+    assert [r["ticker"] for r in out] == ["0005.HK", "1299.HK"]
+    tsx = IndexSource("S&P/TSX 60", "x", "INT", (2, 2), suffix="TO")
+    out = extract_constituents(html_table(["Symbol", "Company", "Sector"],
+                                          [("RY", "Royal Bank", "Fin"), ("BIP.UN", "Brookfield Infra", "Util")]), tsx)
+    assert [r["ticker"] for r in out] == ["RY.TO", "BIP-UN.TO"]
+    from aktien_radar.sources.yahoo import yahoo_symbol
+    assert yahoo_symbol("0005.HK", "INT") == "0005.HK"

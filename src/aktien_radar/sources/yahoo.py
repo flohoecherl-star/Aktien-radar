@@ -9,11 +9,13 @@ import time
 
 import pandas as pd
 
+from ..config import FULL_SYMBOL_MARKETS
+
 log = logging.getLogger(__name__)
 
 
 def yahoo_symbol(ticker: str, market: str) -> str:
-    if market == "EU":  # im Universum steht schon das vollständige Symbol, z. B. NESN.SW
+    if market in FULL_SYMBOL_MARKETS:  # im Universum steht schon das vollständige Symbol, z. B. NESN.SW, 0005.HK
         return ticker
     return f"{ticker}.DE" if market == "DE" else ticker.replace(".", "-")
 
