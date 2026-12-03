@@ -14,7 +14,7 @@ from . import db, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import PROFILES
-from .config import DATA_DIR
+from .config import DATA_DIR, MARKETS
 from .sources import yahoo
 
 log = logging.getLogger("aktien_radar")
@@ -38,7 +38,7 @@ def _int(v):
 def chart_auswahl(today: pd.DataFrame) -> list[tuple[str, str]]:
     ok = today[today["daten_luecken"] < MAX_LUECKEN]
     picked: list[tuple[str, str]] = []
-    for market in ("DE", "US"):
+    for market in MARKETS:
         m = ok[ok["market"] == market]
         teile = [m.dropna(subset=[p["rang"]]).sort_values(p["rang"]).head(CHART_TOP_PROFIL)
                  for p in PROFILES.values() if p["rang"] in m]

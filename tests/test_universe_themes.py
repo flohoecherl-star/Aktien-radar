@@ -128,3 +128,35 @@ def test_nasdaq_liste_mit_isin_und_fussnoten():
             f"<th>ICB Subsector[2]</th></tr>{rows}</table>")
     out = extract_constituents(html, src)
     assert len(out) == 101 and out[0] == {"ticker": "T0", "name": "Firma 0", "market": "US"}
+
+
+def test_extract_stoxx_adds_yahoo_suffix_and_skips_germany():
+    rows = [("Volvo", "VOLV B", "Sweden"), ("BP", "BP.", "United Kingdom"), ("BT Group", "BT.A", "United Kingdom"),
+            ("Nestlé", "NESN", "Switzerland"), ("ArcelorMittal", "MT", "France"), ("Nordea", "NDA FI", "Finland"),
+            ("SAP", "SAP", "Germany"), ("Unbekannt AG", "XYZ", "Atlantis")]
+    src = IndexSource("STOXX Europe 600", "x", "EU", (6, 6), stoxx=True)
+    html = html_table(["Company", "Ticker", "ISIN", "Main listing", "Country", "Supersector"],
+                      [(n, t, "", "", c, "") for n, t, c in rows])
+    out = extract_constituents(html, src)
+    assert [r["ticker"] for r in out] == ["VOLV-B.ST", "BP.L", "BT-A.L", "NESN.SW", "MT.AS", "NDA-FI.HE"]
+    assert {r["market"] for r in out} == {"EU"}
+
+
+def test_eu_symbol_is_used_as_is():
+    from aktien_radar.sources.yahoo import yahoo_symbol
+
+    assert yahoo_symbol("BT-A.L", "EU") == "BT-A.L"
+    assert yahoo_symbol("SAP", "DE") == "SAP.DE"
+    assert yahoo_symbol("BRK.B", "US") == "BRK-B"
+
+
+def test_google_news_eu_in_english():
+    from aktien_radar.sources import googlenews
+
+    assert googlenews.search_term("Novo Nordisk A/S", "EU") == '"Novo Nordisk" shares'
+    assert "hl=en-GB" in googlenews.build_url("Shell plc", 3, "EU")
+    feed = ("<rss><channel><item><title>Shell cuts buyback</title><link>https://x/1</link>"
+            "<pubDate>Wed, 02 Dec 2026 08:00:00 GMT</pubDate></item></channel></rss>")
+    items = googlenews.parse("SHEL.L", feed, market="EU")
+    assert items[0].market == "EU"
+    assert items[0].uid != googlenews.parse("SHEL.L", feed, market="DE")[0].uid

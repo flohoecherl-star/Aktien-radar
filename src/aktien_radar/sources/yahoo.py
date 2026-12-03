@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import logging
 import re
 import time
@@ -12,7 +13,35 @@ log = logging.getLogger(__name__)
 
 
 def yahoo_symbol(ticker: str, market: str) -> str:
+    if market == "EU":  # im Universum steht schon das vollständige Symbol, z. B. NESN.SW
+        return ticker
     return f"{ticker}.DE" if market == "DE" else ticker.replace(".", "-")
+
+
+@functools.lru_cache(maxsize=64)
+def fx_rate(frm: str | None, to: str | None) -> float | None:
+    """Wechselkurs: 1 Einheit frm in to (letzter Schlusskurs von Yahoo, z. B. USDGBP=X). None bei Fehler."""
+    if not frm or not to:
+        return None
+    if frm == to:
+        return 1.0
+    import yfinance as yf
+
+    def quote(pair: str) -> float | None:
+        try:
+            close = yf.download(f"{pair}=X", period="10d", interval="1d", progress=False)["Close"].dropna()
+            value = float(close.iloc[-1].iloc[0] if isinstance(close, pd.DataFrame) else close.iloc[-1])
+            return value if value > 0 else None
+        except Exception:
+            return None
+
+    value = quote(f"{frm}{to}")
+    if value is None and "USD" not in (frm, to):  # seltene Paare (z. B. GEL/GBP) über den Dollar
+        a, b = quote(f"{frm}USD"), quote(f"USD{to}")
+        value = a * b if a and b else None
+    if value is None:
+        log.warning("Wechselkurs %s/%s nicht verfügbar", frm, to)
+    return value
 
 
 def fetch_prices(symbols: list[str], period: str = "14mo") -> pd.DataFrame:
@@ -56,16 +85,22 @@ def fetch_ohlc(symbols: list[str], period: str = "2y") -> dict[str, pd.DataFrame
 
 
 def fetch_info(symbol: str, retries: int = 2) -> dict:
+    """Kennzahlen-Dict von Yahoo. Bei Fehler 401 („Invalid Crumb“) wirft yfinance oft keinen Fehler,
+    sondern liefert ein fast leeres Dict; das gilt hier auch als Fehlschlag und wird wiederholt."""
     import yfinance as yf
 
     for attempt in range(retries + 1):
         try:
-            return yf.Ticker(symbol).info or {}
+            info = yf.Ticker(symbol).info or {}
+            if len(info) >= 5:
+                return info
+            err = "fast leere Antwort"
         except Exception as e:
-            if attempt == retries:
-                log.warning("Kennzahlen %s nicht verfügbar: %s", symbol, e)
-                return {}
-            time.sleep(2 * (attempt + 1))
+            err = e
+        if attempt == retries:
+            log.warning("Kennzahlen %s nicht verfügbar: %s", symbol, err)
+            return {}
+        time.sleep(2 * (attempt + 1))
     return {}
 
 

@@ -12,7 +12,7 @@ import pandas as pd
 from . import db
 from .collect import setup_logging
 from .config import DATA_DIR
-from .factors import chance_score, fundamental_metrics, price_metrics, score
+from .factors import chance_score, currencies, fundamental_metrics, price_metrics, score
 from .sources import yahoo
 from .universe import load_universe
 
@@ -31,13 +31,20 @@ def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
         rows.append({
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],
             "sector": info.get("sector"), "industry": info.get("industry"),
-            **fundamental_metrics(info), **price_metrics(close),
+            **_fundamentals(info), **price_metrics(close),
         })
         if i % 100 == 0:
             log.info("Kennzahlen %d/%d", i, len(symbols))
         time.sleep(pause)
     retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
+
+
+def _fundamentals(info: dict) -> dict:
+    """Kennzahlen mit Umrechnung der Abschlusswährung in die Handelswährung (z. B. Shell: Dollar in Pfund)."""
+    fin, trade = currencies(info)
+    fx = yahoo.fx_rate(fin, trade) if fin and trade and fin != trade else 1.0
+    return fundamental_metrics(info, fx)
 
 
 def attach_rd(metrics: pd.DataFrame, pause: float = 0.3, max_new: int = 700) -> pd.DataFrame:
@@ -80,7 +87,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
         if info:
             r["sector"] = info.get("sector")
             r["industry"] = info.get("industry")
-            r.update(fundamental_metrics(info))
+            r.update(_fundamentals(info))
             recovered += 1
         time.sleep(pause)
     log.info("Zweiter Versuch: %d von %d nachgeladen", recovered, len(failed))

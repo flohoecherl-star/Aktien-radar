@@ -20,12 +20,12 @@ import pandas as pd
 
 from . import briefing, collect, db, rank, themes, universe, web
 from .collect import setup_logging
-from .config import load_settings
+from .config import MARKETS, load_settings
 from .factors import PROFILES
 from .usage import EUR_PER_USD, TRACKER
 
 log = logging.getLogger("aktien_radar")
-NEWS_TOP_N = 30
+NEWS_TOP_N = 45  # je Markt und Profil 5 Werte
 
 
 def run() -> int:
@@ -70,9 +70,9 @@ def run() -> int:
 
 def news_auswahl(today: pd.DataFrame, n: int = NEWS_TOP_N) -> list[tuple[str, str]]:
     """News nur für die Spitze: je Profil und Markt die besten Werte, zusammen höchstens n."""
-    per = max(1, n // (len(PROFILES) * 2))
+    per = max(1, n // (len(PROFILES) * len(MARKETS)))
     picked: list[tuple[str, str]] = []
-    for market in ("DE", "US"):
+    for market in MARKETS:
         m = today[today["market"] == market]
         for prof in PROFILES.values():
             if prof["rang"] not in m:

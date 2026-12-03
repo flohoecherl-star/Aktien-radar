@@ -1,5 +1,7 @@
-"""Aktien-Universum: Bestandteile von DAX, MDAX, SDAX, S&P 500 und Nasdaq 100.
-(TecDAX hat auf der englischen Wikipedia keine Bestandteile-Tabelle; seine Werte sind fast alle über DAX, MDAX und SDAX enthalten.)
+"""Aktien-Universum: Bestandteile von DAX, MDAX, SDAX, S&P 500, Nasdaq 100 und STOXX Europe 600.
+
+Märkte: DE (deutsche Indizes, Xetra-Kürzel), US (US-Kürzel), EU (STOXX Europe 600 ohne deutsche
+Firmen; das Kürzel ist hier das vollständige Yahoo-Symbol mit Börsenzusatz, z. B. NESN.SW).
 
 TecDAX wird nicht eigens geladen: Seine Werte sind Teil von DAX, MDAX oder SDAX, und die
 englische Wikipedia-Seite führt sie nur als Namensliste ohne Kürzel.
@@ -36,9 +38,10 @@ USER_AGENT = "aktien-radar/0.1 (persoenliches Analysewerkzeug)"
 class IndexSource:
     index: str
     url: str
-    market: str  # "US" oder "DE"
+    market: str  # "US", "DE" oder "EU"
     expected: tuple[int, int]  # plausible Anzahl Werte (min, max)
     lookup_names: bool = False  # Tabelle hat keine Kürzel, nur Namen
+    stoxx: bool = False  # Tabelle mit Land je Firma, Kürzel bekommt den Yahoo-Börsenzusatz
 
 
 SOURCES = [
@@ -48,7 +51,19 @@ SOURCES = [
     IndexSource("DAX", "https://en.wikipedia.org/wiki/DAX", "DE", (38, 42)),
     IndexSource("MDAX", "https://en.wikipedia.org/wiki/MDAX", "DE", (45, 55)),
     IndexSource("SDAX", "https://en.wikipedia.org/wiki/SDAX", "DE", (50, 75), lookup_names=True),
+    # 600 Werte, davon rund 68 deutsche: die stecken schon in DAX/MDAX/SDAX und werden ausgelassen
+    IndexSource("STOXX Europe 600", "https://en.wikipedia.org/wiki/STOXX_Europe_600", "EU", (480, 560), stoxx=True),
 ]
+
+# Yahoo-Börsenzusatz je Land der Hauptnotiz (Wikipedia nennt für Euronext nur „Euronext“)
+YAHOO_SUFFIX = {
+    "United Kingdom": "L", "France": "PA", "Switzerland": "SW", "Sweden": "ST", "Italy": "MI",
+    "Netherlands": "AS", "Spain": "MC", "Denmark": "CO", "Norway": "OL", "Poland": "WA", "Finland": "HE",
+    "Belgium": "BR", "Greece": "AT", "Austria": "VI", "Ireland": "IR", "Portugal": "LS", "Luxembourg": "AS",
+}
+SKIP_COUNTRIES = {"Germany"}
+# Einzelfälle, in denen Land und Börse nicht zusammenpassen (geprüft gegen Yahoo-Kurse)
+SYMBOL_FIX = {"MT.PA": "MT.AS"}  # ArcelorMittal: Hauptnotiz Amsterdam
 
 LOOKUP_PATH = ROOT / "config" / "ticker_lookup.csv"
 SYMBOL_COL = re.compile(r"^(symbol|ticker|ticker symbol|kürzel)$", re.I)
@@ -63,6 +78,17 @@ def _clean_symbol(raw: str, market: str) -> str:
     if market == "DE":
         s = re.sub(r"\.[A-Z]{1,5}$", "", s)  # ADS.DE -> ADS, AIR.PA -> AIR (Xetra-Kürzel)
     return s.replace(".", "-") if market == "US" else s  # BRK.B -> BRK-B
+
+
+def stoxx_symbol(raw: str, country: str) -> str | None:
+    """Yahoo-Symbol aus Wikipedia-Kürzel und Land: „VOLV B“ + Schweden -> VOLV-B.ST, „BP.“ -> BP.L."""
+    suffix = YAHOO_SUFFIX.get(str(country).strip())
+    if not suffix:
+        return None
+    s = re.sub(r"\[.*?\]", "", str(raw)).strip().upper().rstrip(".")
+    s = re.sub(r"[\s.]+", "-", s)
+    sym = f"{s}.{suffix}"
+    return SYMBOL_FIX.get(sym, sym)
 
 
 def _clean_col(c) -> str:
@@ -84,14 +110,24 @@ def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict
         name = next((c for c in cols if NAME_COL.match(c)), None)
         if not name or (not sym and not (src.lookup_names and resolve)):
             continue
+        if src.stoxx and "Country" not in cols:
+            continue
         t.columns = cols
         rows = []
         for _, r in t.iterrows():
             n = re.sub(r"\[.*?\]", "", str(r[name])).strip()
-            raw = r[sym] if sym else resolve(n)
+            if src.stoxx:
+                if str(r["Country"]).strip() in SKIP_COUNTRIES:
+                    continue
+                raw = stoxx_symbol(r[sym], r["Country"]) if sym else None
+                if raw is None:
+                    log.warning("%s: kein Börsenzusatz für %s (%s)", src.index, n, r["Country"])
+            else:
+                raw = r[sym] if sym else resolve(n)
             if not n or n.lower() == "nan" or raw is None or str(raw).strip().lower() in ("", "nan"):
                 continue
-            rows.append({"ticker": _clean_symbol(raw, src.market), "name": n, "market": src.market})
+            ticker = raw if src.stoxx else _clean_symbol(raw, src.market)
+            rows.append({"ticker": ticker, "name": n, "market": src.market})
         lo, hi = src.expected
         if lo <= len(rows) <= hi:
             return rows

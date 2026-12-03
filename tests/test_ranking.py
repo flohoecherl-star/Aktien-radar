@@ -2,6 +2,7 @@ import math
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from aktien_radar import db
 from aktien_radar.briefing import build_markdown
@@ -159,9 +160,45 @@ def test_collect_skips_finnhub_for_german_tickers(monkeypatch, tmp_path):
     monkeypatch.setattr(collect.googlenews, "fetch", lambda t, n, *a, **k: gnews.append(n) or [])
     _orig = db.connect
     monkeypatch.setattr(collect.db, "connect", lambda: _orig(tmp_path / "c.db"))
-    collect.run([("MRK", "Merck KGaA", "DE"), ("MRK", "Merck & Co", "US")])
+    collect.run([("MRK", "Merck KGaA", "DE"), ("MRK", "Merck & Co", "US"), ("SHEL.L", "Shell", "EU")])
     assert asked == ["MRK"]  # nur einmal, für den US-Wert
-    assert gnews == ["Merck KGaA"]  # deutsche Werte über Google News
+    assert gnews == ["Merck KGaA", "Shell"]  # deutsche und europäische Werte über Google News
+
+
+def test_currency_mix_london_dollar_reporter():
+    """Shell: Kurs in Pence, Börsenwert in Pfund, EBITDA/Cashflow/Schulden in Dollar,
+    Gewinn und Buchwert je Aktie schon in Pfund (Yahoo-Werte vom 3.12.2026, gerundet)."""
+    from aktien_radar.factors import fundamental_metrics
+
+    info = {"currency": "GBp", "financialCurrency": "USD", "currentPrice": 3780.5, "marketCap": 212.7e9,
+            "enterpriseValue": 259.2e9, "ebitda": 67.56e9, "freeCashflow": 29.05e9, "totalDebt": 70e9,
+            "totalCash": 30e9, "trailingPE": 8.79, "trailingEps": 4.3, "bookValue": 25.86}
+    m = fundamental_metrics(info, fx=0.75)  # 1 $ = 0,75 £
+    assert m["book_yield"] == pytest.approx(25.86 / 37.805, rel=1e-3)  # nicht 100-fach zu klein
+    assert m["earnings_yield"] == pytest.approx(1 / 8.79, rel=1e-3)
+    assert m["fcf_yield"] == pytest.approx(29.05e9 * 0.75 / 212.7e9, rel=1e-3)
+    ev = 212.7e9 + (70e9 - 30e9) * 0.75
+    assert m["ebitda_ev"] == pytest.approx(67.56e9 * 0.75 / ev, rel=1e-3)
+    # Wechselkurs fehlt: Dollar-Größen nicht mit Pfund mischen, lieber Lücke
+    gap = fundamental_metrics(info, fx=None)
+    assert math.isnan(gap["fcf_yield"]) and math.isnan(gap["ebitda_ev"])
+    assert gap["book_yield"] == pytest.approx(m["book_yield"])
+    # Verlust in London: Gewinnrendite im richtigen Maßstab
+    loss = fundamental_metrics({**info, "trailingPE": None, "trailingEps": -0.5}, fx=0.75)
+    assert loss["earnings_yield"] == pytest.approx(-0.5 / 37.805, rel=1e-3)
+
+
+def test_news_auswahl_covers_all_markets():
+    from aktien_radar.daily import news_auswahl
+
+    rows = []
+    for market in ("DE", "EU", "US"):
+        for i in range(10):
+            rows.append({"ticker": f"{market}{i}", "market": market, "rang": i + 1, "rang_ausgewogen": i + 1,
+                         "rang_offensiv": 10 - i})
+    picked = news_auswahl(pd.DataFrame(rows), n=45)
+    assert {m for _, m in picked} == {"DE", "EU", "US"}
+    assert len(picked) <= 45
 
 
 def test_retry_missing_info(monkeypatch):
@@ -274,3 +311,15 @@ def test_profiles_differ_and_offensiv_excludes_most_volatile():
     assert out.loc["S1", "rang"] < out.loc["S1", "rang_offensiv"]  # ruhig, ohne Wachstum: defensiv besser
     for col in ("rang", "rang_ausgewogen", "rang_offensiv"):
         assert sorted(out[col]) == list(range(1, 101))
+
+
+def test_price_unit_jumps_pence_pound():
+    from aktien_radar.factors import fix_unit_jumps
+
+    base = pd.Series(np.linspace(100, 120, 300))
+    glitch = base.copy()
+    glitch.iloc[100:110] = glitch.iloc[100:110] / 100  # zehn Tage in Pfund statt Pence
+    fixed = fix_unit_jumps(glitch)
+    assert np.allclose(fixed, base)
+    assert price_metrics(glitch)["volatility"] == pytest.approx(price_metrics(base)["volatility"], rel=1e-6)
+    assert fix_unit_jumps(base).equals(base)
