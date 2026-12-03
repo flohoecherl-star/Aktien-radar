@@ -52,9 +52,9 @@ CREATE TABLE IF NOT EXISTS rankings (
     wachstum REAL, erwartung REAL, trend REAL, innovation REAL, chance REAL, chance_rang INTEGER,
     risiko_marken TEXT,
     cc_qualitaet REAL, cc_wachstum REAL, cc_momentum REAL, cc_risiko REAL, cc_bewertung REAL,
-    cc_score REAL, cc_rang INTEGER,
+    cc_score REAL, cc_rang INTEGER,  -- catCapital-ähnliches Profil, bis 3.12.2026 (entfernt)
     o_wachstum REAL, score_ausgewogen REAL, rang_ausgewogen INTEGER, score_offensiv REAL, rang_offensiv INTEGER,
-    ax_defensiv TEXT, ax_ausgewogen TEXT, ax_offensiv TEXT,
+    ax_defensiv TEXT, ax_ausgewogen TEXT, ax_offensiv TEXT, volatility REAL,
     PRIMARY KEY (datum, ticker, market)
 );
 
@@ -68,11 +68,6 @@ CREATE TABLE IF NOT EXISTS technik (    -- Charttechnik der besten Werte, je Tag
     kurs REAL, trend TEXT, status TEXT, zone_lo REAL, zone_hi REAL, stop REAL,
     rsi REAL, abstand_hoch52_pct REAL, kurztext TEXT,
     PRIMARY KEY (datum, ticker, market)
-);
-
-CREATE TABLE IF NOT EXISTS fund_cache (  -- Jahresabschlüsse (JSON), ändern sich nur jährlich
-    ticker TEXT NOT NULL, market TEXT NOT NULL, daten TEXT, updated TEXT NOT NULL,
-    PRIMARY KEY (ticker, market)
 );
 
 CREATE TABLE IF NOT EXISTS api_usage (
@@ -95,7 +90,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
                      ("cc_bewertung", "REAL"), ("cc_score", "REAL"), ("cc_rang", "INTEGER"),
                      ("o_wachstum", "REAL"), ("score_ausgewogen", "REAL"), ("rang_ausgewogen", "INTEGER"),
                      ("score_offensiv", "REAL"), ("rang_offensiv", "INTEGER"), ("ax_defensiv", "TEXT"),
-                     ("ax_ausgewogen", "TEXT"), ("ax_offensiv", "TEXT")):
+                     ("ax_ausgewogen", "TEXT"), ("ax_offensiv", "TEXT"), ("volatility", "REAL")):
         if col not in cols:
             conn.execute(f"ALTER TABLE rankings ADD COLUMN {col} {typ}")
     news_cols = {r[1] for r in conn.execute("PRAGMA table_info(news)")}
@@ -166,9 +161,8 @@ def save_themes(conn: sqlite3.Connection, ticker: str, market: str, model: str, 
 
 RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang",
                 "daten_luecken", "trend_200", "wachstum", "erwartung", "trend", "innovation", "chance", "chance_rang",
-                "risiko_marken", "cc_qualitaet", "cc_wachstum", "cc_momentum", "cc_risiko", "cc_bewertung",
-                "cc_score", "cc_rang", "o_wachstum", "score_ausgewogen", "rang_ausgewogen", "score_offensiv",
-                "rang_offensiv", "ax_defensiv", "ax_ausgewogen", "ax_offensiv"]
+                "risiko_marken", "o_wachstum", "score_ausgewogen", "rang_ausgewogen", "score_offensiv",
+                "rang_offensiv", "ax_defensiv", "ax_ausgewogen", "ax_offensiv", "volatility"]
 
 
 def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
@@ -215,18 +209,3 @@ def save_technik(conn: sqlite3.Connection, datum: str, ticker: str, market: str,
         (datum, ticker, market, a["kurs"], a["trend"], a["status"], z.get("lo"), z.get("hi"), z.get("stop"),
          a["rsi"], a["abstand_hoch52_pct"], text),
     )
-
-
-def fund_cache(conn: sqlite3.Connection, max_age_days: int = 90) -> dict[tuple[str, str], dict]:
-    import json
-
-    rows = conn.execute("SELECT ticker, market, daten FROM fund_cache WHERE updated >= date('now', ?)",
-                        (f"-{max_age_days} days",)).fetchall()
-    return {(r["ticker"], r["market"]): json.loads(r["daten"]) if r["daten"] else {} for r in rows}
-
-
-def save_fund(conn: sqlite3.Connection, ticker: str, market: str, data: dict | None) -> None:
-    import json
-
-    conn.execute("INSERT OR REPLACE INTO fund_cache(ticker,market,daten,updated) VALUES (?,?,?,date('now'))",
-                 (ticker, market, json.dumps(data or {})))

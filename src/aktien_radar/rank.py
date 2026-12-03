@@ -12,7 +12,6 @@ import pandas as pd
 from . import db
 from .collect import setup_logging
 from .config import DATA_DIR
-from .catcapital import cc_score, info_multiples, price_metrics_cc, statement_metrics
 from .factors import chance_score, fundamental_metrics, price_metrics, score
 from .sources import yahoo
 from .universe import load_universe
@@ -32,7 +31,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
         rows.append({
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],
             "sector": info.get("sector"), "industry": info.get("industry"),
-            **fundamental_metrics(info), **price_metrics(close), **info_multiples(info), **price_metrics_cc(close),
+            **fundamental_metrics(info), **price_metrics(close),
         })
         if i % 100 == 0:
             log.info("Kennzahlen %d/%d", i, len(symbols))
@@ -64,27 +63,6 @@ def attach_rd(metrics: pd.DataFrame, pause: float = 0.3, max_new: int = 700) -> 
     return out
 
 
-def attach_statements(metrics: pd.DataFrame, pause: float = 0.3, max_new: int = 700) -> pd.DataFrame:
-    """Jahresabschlüsse für das catCapital-ähnliche Profil, 90 Tage zwischengespeichert."""
-    with db.connect() as conn:
-        cache = db.fund_cache(conn)
-        todo = [(r.ticker, r.market) for r in metrics.itertuples() if (r.ticker, r.market) not in cache][:max_new]
-        if todo:
-            log.info("Jahresabschlüsse für %d Aktien nachladen", len(todo))
-        for i, (t, m) in enumerate(todo, 1):
-            data = yahoo.fetch_statements(yahoo.yahoo_symbol(t, m))
-            if data is not None:
-                db.save_fund(conn, t, m, data)
-                cache[(t, m)] = data
-            if i % 100 == 0:
-                conn.commit()
-                log.info("Jahresabschlüsse %d/%d", i, len(todo))
-            time.sleep(pause)
-    extra = pd.DataFrame([statement_metrics(cache.get((t, m))) for t, m in zip(metrics["ticker"], metrics["market"])],
-                         index=metrics.index)
-    return pd.concat([metrics, extra], axis=1)
-
-
 def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait: float = 30.0) -> None:
     """Yahoo antwortet zeitweise mit Fehler 401 (abgelaufenes Sitzungs-Cookie). Werte ohne Sektor
     und ohne Kennzahlen werden nach einer Pause ein zweites Mal abgefragt."""
@@ -103,7 +81,6 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
             r["sector"] = info.get("sector")
             r["industry"] = info.get("industry")
             r.update(fundamental_metrics(info))
-            r.update(info_multiples(info))
             recovered += 1
         time.sleep(pause)
     log.info("Zweiter Versuch: %d von %d nachgeladen", recovered, len(failed))
@@ -115,9 +92,8 @@ def run(today: date | None = None) -> int:
     if not universe:
         log.error("Universum leer. Zuerst 'python -m aktien_radar.universe' ausführen")
         return 1
-    metrics = attach_statements(attach_rd(build_metrics(universe)))
-    ranked = (score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
-              .merge(cc_score(metrics), on=["ticker", "market"], how="left"))
+    metrics = attach_rd(build_metrics(universe))
+    ranked = score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
     missing = (ranked["daten_luecken"] >= 5).sum()
     log.info("%d Aktien bewertet, %d mit großen Datenlücken", len(ranked), missing)
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
