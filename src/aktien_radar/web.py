@@ -76,8 +76,13 @@ def charts(datum: str, auswahl: list[tuple[str, str]]) -> dict[str, dict]:
 
 def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
-    themes = pd.read_sql_query("SELECT ticker, market, thema, staerke FROM company_themes ORDER BY staerke DESC", conn)
-    th = {k: g[["thema", "staerke"]].values.tolist() for k, g in themes.groupby(["ticker", "market"], sort=False)}
+    themes = pd.read_sql_query(
+        "SELECT ticker, market, thema, staerke, begruendung FROM company_themes ORDER BY staerke DESC", conn)
+    # Begründung nur für wichtige Themen (ab Stärke 5), damit die Datei klein bleibt
+    th = {k: [[t, int(s), _txt(b) if s >= 5 else ""] for t, s, b in g[["thema", "staerke", "begruendung"]].values]
+          for k, g in themes.groupby(["ticker", "market"], sort=False)}
+    desc = {(r.ticker, r.market): _txt(r.beschreibung) for r in
+            pd.read_sql_query("SELECT ticker, market, beschreibung FROM companies", conn).itertuples()}
     warn = pd.read_sql_query(
         """SELECT n.ticker, n.market, n.headline, n.url FROM news n JOIN news_scores s USING (uid)
            WHERE s.richtung='negativ' AND s.relevanz >= 6 AND COALESCE(n.market,'') != ''
@@ -97,7 +102,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "b": _num(r.bewertung), "q": _num(r.qualitaet), "mo": _num(r.momentum), "ri": _num(r.risiko),
             "l": int(r.daten_luecken), "tr": _num(r.trend_200 * 100 if r.trend_200 is not None else None),
             "v": _num(getattr(r, "volatility", None), 3),
-            "th": [[t, int(s)] for t, s in th.get(k, [])], "w": w.get(k, []),
+            "th": th.get(k, []), "w": w.get(k, []), "d": desc.get(k, ""),
         })
     return rows
 
