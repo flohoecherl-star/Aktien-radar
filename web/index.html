@@ -70,6 +70,8 @@ tr.detail td{background:var(--bg);white-space:normal}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
 .pill.good{border-color:var(--good);color:var(--good)}
+.brief{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.brief p{margin:0 0 6px}.links{font-size:.85rem}.links a{color:var(--accent)}.brief ul{margin:0 0 6px;padding-left:1.1rem}.brief li{margin-bottom:3px}
 .tech{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(220px,1fr);gap:16px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:760px){.tech{grid-template-columns:1fr}}
 .chartbox{position:relative;min-width:0}
@@ -312,6 +314,62 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
     tip.style.top = "28px";
   }
 
+  // Steckbrief: was die Firma macht (KI-Satz aus der Themen-Einordnung) und was sie im gewählten Profil
+  // heraushebt. Die Stärken kommen aus den Säulen, die in das Profil eingehen; die Themen-Sätze aus der Einordnung.
+  const STAERKE = {
+    Bewertung: v => `Im Branchenvergleich günstig bewertet: günstiger als rund ${v} % der Vergleichswerte.`,
+    Qualität: v => `Ertragsstark und solide finanziert: besser als rund ${v} % der Branche.`,
+    Momentum: v => `Starker Kurstrend der letzten 12 Monate: stärker als bei rund ${v} % des Marktes.`,
+    Wachstum: v => `Wächst bei Umsatz und Gewinn schneller als rund ${v} % des Marktes.`,
+    "Niedriges Risiko": v => `Ruhiger Kursverlauf: schwankt weniger als rund ${v} % des Marktes.`,
+  };
+  const SCHWAECHE = {
+    Bewertung: "teuer bewertet", Qualität: "schwache Ertragskraft oder hohe Schulden", Momentum: "schwacher Kurstrend",
+    Wachstum: "wenig Wachstum", "Niedriges Risiko": "starke Kursschwankungen",
+  };
+  function steckbrief(r, pr, ax){
+    const vals = pr.mix.map(([[lab,,get]]) => [lab, get(r)]).filter(([,v]) => v!=null);
+    const plus = vals.filter(([,v]) => v>=70).sort((a,b) => b[1]-a[1]).map(([lab,v]) => STAERKE[lab](Math.round(v)));
+    r.th.filter(t => t[1]>=7 && t[2]).slice(0,2).forEach(t => plus.push(`Thema ${t[0]}: ${t[2]}`));
+    const minus = vals.filter(([,v]) => v<=30).map(([lab,v]) => `${SCHWAECHE[lab]} (${Math.round(v)} von 100)`);
+    // Momentum misst 12 Monate bis vor einem Monat; ein frischer Einbruch zeigt sich erst an der 200-Tage-Linie
+    if (r.tr!=null && r.tr<0) minus.push(`Kurs aktuell ${Math.abs(r.tr).toFixed(0)} % unter der 200-Tage-Linie`);
+    const n = D.filter(x => x.m===r.m).length, rk = pr.rank(r);
+    const lage = rk ? `Rang ${rk} von ${n} in ${MARKT[r.m]} im Profil ${pr.label}.` : "";
+    const was = r.d ? esc(r.d) : `<span class="note">Noch keine Beschreibung. Neue Firmen werden in den ersten Tagen nach und nach eingeordnet.</span>`;
+    return `<div class="brief">
+      <div><h3>Was die Firma macht</h3><p>${was}</p>${chartLinks(r)}</div>
+      <div><h3>Was sie im Profil ${pr.label} heraushebt</h3>
+        ${plus.length ? `<ul>${plus.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>` : "<p>Keine Säule sticht deutlich heraus (keine über 70).</p>"}
+        <p class="note">${esc(lage)}${minus.length ? " Schwachpunkte: "+esc(minus.join(", "))+"." : ""}${ax ? " Steht hinten: "+esc(ax)+"." : ""}
+        Das ist die Lesart der Kennzahlen, keine Kaufempfehlung.</p></div>
+    </div>`;
+  }
+
+  // Externe Charts für jede Aktie. Yahoo nutzt dieselben Symbole wie das Werkzeug (geprüft),
+  // TradingView braucht Börse:Kürzel in eigener Schreibweise (VOLV-B.ST -> OMXSTO:VOLV_B).
+  const TV_BOERSE = {L:"LSE", PA:"EURONEXT", AS:"EURONEXT", BR:"EURONEXT", LS:"EURONEXT", IR:"EURONEXT", SW:"SIX",
+    ST:"OMXSTO", CO:"OMXCOP", HE:"OMXHEX", OL:"OSL", MI:"MIL", MC:"BME", WA:"GPW", AT:"ATHEX", VI:"VIE",
+    TO:"TSX", AX:"ASX", HK:"HKEX"};
+  function yahooSym(r){ return r.m==="DE" ? r.t+".DE" : r.m==="US" ? r.t.replace(/\./g,"-") : r.t; }
+  function tvSym(r){
+    if (r.m==="US") return r.t.replace(/-/g,".");
+    if (r.m==="DE") return "XETR:"+r.t;
+    const i = r.t.lastIndexOf("."), suf = r.t.slice(i+1), boerse = TV_BOERSE[suf];
+    let k = r.t.slice(0,i);
+    if (!boerse) return null;
+    if (["ST","CO","HE"].includes(suf)) k = k.replace(/-/g,"_");
+    else if (["L","TO"].includes(suf)) k = k.replace(/-/g,".");
+    else if (suf==="HK") k = String(parseInt(k,10));
+    return boerse+":"+k;
+  }
+  function chartLinks(r){
+    const y = encodeURIComponent(yahooSym(r)), tv = tvSym(r);
+    return `<p class="links">Chart: <a href="https://finance.yahoo.com/chart/${y}" target="_blank" rel="noopener">Yahoo Finance</a>`
+      + (tv ? ` · <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}" target="_blank" rel="noopener">TradingView</a>` : "")
+      + ` · <a href="https://finance.yahoo.com/quote/${y}/" target="_blank" rel="noopener">Kennzahlen</a></p>`;
+  }
+
   // Kurse stehen in der Handelswährung der Heimatbörse; London notiert in Pence
   const WAEHRUNG = {L:"Pence (GBp)", SW:"CHF", ST:"SEK", CO:"DKK", OL:"NOK", WA:"PLN", TO:"CAD", AX:"AUD", HK:"HKD"};
   function waehrung(r){
@@ -389,10 +447,11 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
       const allThemes = r.th.length ? `<ul>${r.th.map(t=>`<li>${esc(t[0])}: Stärke ${t[1]} von 10</li>`).join("")}</ul>` : "<p>Keine Themen zugeordnet.</p>";
       const news = r.w.length ? `<ul>${r.w.map(w=>`<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.h)}</a></li>`).join("")}</ul>` : "<p>Keine Warnhinweise in den letzten 3 Tagen.</p>";
       return main + `<tr class="detail"><td colspan="6"><div class="det">
+        ${steckbrief(r, pr, ax)}
         <div><h3>Säulen im Profil ${pr.label}</h3>${barBlock}<div class="cmp">${cmp}</div>
           <p class="note" style="margin-top:8px">${ax?`Steht in diesem Profil hinten: ${esc(ax)}. `:""}Schwankung ${r.v==null?"–":Math.round(r.v*100)+" % p. a."} · 200-Tage-Linie ${r.tr==null?"keine Daten":(r.tr>0?"+":"")+r.tr+" %"} · Datenlücken ${r.l}</p></div>
         <div><h3>Themen</h3>${allThemes}<p class="note">${esc(r.s||"Sektor unbekannt")}${r.i?" · "+esc(r.i):""}</p></div>
-        <div><h3>Warnhinweise aus News</h3>${news}</div>${ch ? techBlock(ch, r) : `<p class="note" style="grid-column:1/-1">Charttechnik gibt es nur für die besten Werte je Markt und Profil.</p>`}</div></td></tr>`;
+        <div><h3>Warnhinweise aus News</h3>${news}</div>${ch ? techBlock(ch, r) : `<p class="note" style="grid-column:1/-1">Eigene Charttechnik gibt es nur für die besten Werte je Markt und Profil. Für alle anderen: Chart-Links oben.</p>`}</div></td></tr>`;
     }).join("");
   }
 
