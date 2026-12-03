@@ -66,7 +66,8 @@ def test_backtest_gruppen():
 def test_chart_auswahl_ohne_luecken_und_ohne_doppelte():
     today = pd.DataFrame({
         "ticker": ["A", "B", "C", "D"], "market": ["DE", "DE", "US", "US"],
-        "score": [80, 70, 60, 50], "chance": [90, None, 40, 95], "daten_luecken": [0, 5, 0, 1],
+        "score": [80, 70, 60, 50], "rang": [1, 2, 1, 2], "rang_offensiv": [2, 1, 2, 1],
+        "cc_score": [None, 9, 5, 8], "daten_luecken": [0, 5, 0, 1],
     })
     sel = web.chart_auswahl(today)
     assert ("B", "DE") not in sel

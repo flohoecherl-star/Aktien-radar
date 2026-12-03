@@ -20,10 +20,17 @@ def test_price_metrics_too_short_is_nan():
     assert all(math.isnan(v) for v in price_metrics(pd.Series([1.0] * 50)).values())
 
 
-def test_loss_maker_gets_gap_not_top_value():
-    m = fundamental_metrics({"trailingPE": -5, "enterpriseValue": 100, "ebitda": 10, "marketCap": 0})
-    assert math.isnan(m["earnings_yield"]) and math.isnan(m["fcf_yield"])
+def test_loss_maker_gets_negative_yield_not_neutral():
+    m = fundamental_metrics({"trailingPE": -5, "trailingEps": -2, "currentPrice": 40, "enterpriseValue": 100,
+                             "ebitda": 10, "marketCap": 0})
+    assert m["earnings_yield"] == -0.05 and math.isnan(m["fcf_yield"])
     assert m["ebitda_ev"] == 0.1
+    assert math.isnan(fundamental_metrics({"trailingPE": -5})["earnings_yield"])  # ohne Kurs: echte Lücke
+
+
+def test_negative_equity_counts_as_highest_debt():
+    m = fundamental_metrics({"bookValue": -3.5, "currentPrice": 50})
+    assert m["debt_to_equity"] >= 1e6
 
 
 def make_universe(n=20):
@@ -57,7 +64,9 @@ def test_missing_data_is_neutral():
     df.loc[0, list(METRICS)] = np.nan
     out = score(df)
     row = out[out["ticker"] == "T0"].iloc[0]
-    assert row["score"] == 50.0 and row["daten_luecken"] == len(METRICS)
+    from aktien_radar.factors import FIN_ONLY
+
+    assert row["score"] == 50.0 and row["daten_luecken"] == len(METRICS) - len(FIN_ONLY)
 
 
 def test_ranking_saved_and_briefing_built(tmp_path):
@@ -189,14 +198,79 @@ def test_chance_score_profile():
     assert out.loc["C3", "risiko_marken"] == ""
 
 
-def test_briefing_shows_chance_section_separately():
+def test_briefing_uses_chosen_profile_and_lists_the_others():
     today = pd.DataFrame({"ticker": ["SAFE", "MOON"], "market": ["US", "US"], "sector": ["Util", "Tech"],
-                          "rang": [1, 2], "score": [85, 40], "bewertung": 1, "qualitaet": 1, "momentum": 1,
-                          "risiko": 1, "daten_luecken": 0, "trend_200": [0.05, -0.1],
-                          "wachstum": [20, 95], "erwartung": [30, 90], "trend": [50, 99], "innovation": [0, 90],
-                          "chance": [25, 93.5], "chance_rang": [2, 1], "risiko_marken": ["", "hohe Schwankung"]})
-    md = build_markdown("2026-12-02", today, None, pd.DataFrame(), None, {("MOON", "US"): "Moon Corp"})
-    chance_part = md.split("## Größte Chancen")[1]
-    assert chance_part.index("Moon Corp") < chance_part.index("(SAFE)")
-    assert "hohe Schwankung, unter 200-T-Linie" in chance_part and "40 (2)" in chance_part
-    assert "schlechter ab" in chance_part  # Hinweis auf die Belege steht dabei
+                          "rang": [1, 2], "score": [85, 40], "rang_ausgewogen": [1, 2], "score_ausgewogen": [70, 60],
+                          "rang_offensiv": [2, 1], "score_offensiv": [30, 90], "bewertung": 1, "qualitaet": 1,
+                          "momentum": 1, "risiko": 1, "o_wachstum": [10, 95], "daten_luecken": 0,
+                          "trend_200": [0.05, -0.1]})
+    names = {("MOON", "US"): "Moon Corp", ("SAFE", "US"): "Safe Inc"}
+    md = build_markdown("2026-12-02", today, None, pd.DataFrame(), None, names, profil="offensiv")
+    main = md.split("## Top 10 USA · Offensiv")[1].split("##")[0]
+    assert main.index("Moon Corp") < main.index("Safe Inc") and "Wachst." in main
+    assert "## Die anderen Profile" in md and "**Defensiv:**" in md and "**Ausgewogen:**" in md
+    md_def = build_markdown("2026-12-02", today, None, pd.DataFrame(), None, names, profil="defensiv")
+    main = md_def.split("## Top 10 USA · Defensiv")[1].split("##")[0]
+    assert main.index("Safe Inc") < main.index("Moon Corp")
+
+
+def test_old_ranking_without_profiles_falls_back_to_defensiv():
+    today = pd.DataFrame({"ticker": ["A"], "market": ["DE"], "sector": ["X"], "rang": [1], "score": [80],
+                          "bewertung": 1, "qualitaet": 1, "momentum": 1, "risiko": 1, "daten_luecken": 0,
+                          "trend_200": [0.1]})
+    md = build_markdown("2026-12-02", today, None, pd.DataFrame(), None, {}, profil="ausgewogen")
+    assert "## Top 10 Deutschland · Defensiv" in md
+
+
+def _universe(n=40, seed=1):
+    rng = np.random.default_rng(seed)
+    df = pd.DataFrame({"ticker": [f"S{i}" for i in range(n)], "name": "x", "market": "US",
+                       "sector": ["A", "B"] * (n // 2)})
+    for m in METRICS:
+        df[m] = rng.normal(size=n)
+    for m in ("revenue_growth", "earnings_growth", "eps_forward_growth"):
+        df[m] = rng.normal(size=n)
+    df["volatility"] = rng.uniform(0.15, 0.8, n)
+    return df
+
+
+def test_pillars_have_equal_spread():
+    """Risiko (eine Kennzahl) darf den Score nicht stärker bestimmen als Säulen mit drei Kennzahlen."""
+    out = score(_universe(200))
+    sd = out[["bewertung", "qualitaet", "momentum", "risiko"]].std()
+    assert sd.max() / sd.min() < 1.1
+
+
+def test_momentum_is_ranked_across_the_market_not_in_small_sectors():
+    df = _universe(40)
+    df["sector"] = ["Klein"] * 20 + ["Gross"] * 20
+    df.loc[:19, "mom_12_1"] = np.linspace(-0.5, -0.1, 20)  # ganzer Sektor fällt
+    df.loc[20:, "mom_12_1"] = np.linspace(0.1, 0.6, 20)
+    out = score(df).set_index("ticker")
+    assert out.loc["S19", "momentum"] < 55  # bester eines fallenden Sektors ist nicht automatisch Spitze
+    assert out.loc["S19", "ax_defensiv"] == "" or "schwacher Trend" in out.loc["S0", "ax_defensiv"]
+
+
+def test_financials_use_own_metrics():
+    df = _universe(40)
+    df["industry"] = ["Banks - Regional"] * 20 + ["Software"] * 20
+    out = score(df).set_index("ticker")
+    assert pd.isna(out.loc["S0", "gross_margin"]) and pd.isna(out.loc["S0", "ebitda_ev"])
+    assert not pd.isna(out.loc["S0", "book_yield"]) and pd.isna(out.loc["S25", "book_yield"])
+    assert out.loc["S0", "daten_luecken"] == 0
+
+
+def test_profiles_differ_and_offensiv_excludes_most_volatile():
+    df = _universe(100)
+    df["mom_12_1"] = 0.2
+    wild = df.index[0]
+    df.loc[wild, ["volatility", "revenue_growth", "earnings_growth", "eps_forward_growth"]] = [2.0, 9, 9, 9]
+    calm = df.index[1]
+    df.loc[calm, ["volatility", "revenue_growth", "earnings_growth", "eps_forward_growth"]] = [0.05, -9, -9, -9]
+    out = score(df).set_index("ticker")
+    assert "sehr hohe Schwankung" in out.loc["S0", "ax_offensiv"]
+    excluded = (out["ax_offensiv"] != "").sum()
+    assert out.loc["S0", "rang_offensiv"] > 100 - excluded  # trotz Spitzenwachstum hinter allen anderen
+    assert out.loc["S1", "rang"] < out.loc["S1", "rang_offensiv"]  # ruhig, ohne Wachstum: defensiv besser
+    for col in ("rang", "rang_ausgewogen", "rang_offensiv"):
+        assert sorted(out[col]) == list(range(1, 101))

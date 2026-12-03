@@ -14,14 +14,16 @@ from datetime import date
 import pandas as pd
 
 from aktien_radar import db
-from aktien_radar.briefing import MAX_LUECKEN
+from aktien_radar.briefing import MAX_LUECKEN, diversified_top
 from aktien_radar.config import DATA_DIR
 from aktien_radar.sources import yahoo
 
 TOP = 20
 HORIZONTE = (20, 60, 120)
 KOSTEN = 0.0025  # Kauf und Verkauf zusammen
-PROFILE = {"Radar (4 Säulen)": "score", "catCapital-ähnlich": "cc_score", "Chance": "chance"}
+# Profil -> (Rangspalte, Höchstzahl je Sektor). Gemessen wird die Top-Liste so, wie sie im Briefing steht.
+PROFILE = {"Defensiv": ("rang", 4), "Ausgewogen": ("rang_ausgewogen", 4), "Offensiv": ("rang_offensiv", 6),
+           "catCapital-ähnlich": ("cc_rang", 4), "Chance (alt)": ("chance_rang", 6)}
 
 with db.connect() as conn:
     hist = pd.read_sql_query("SELECT * FROM rankings", conn)
@@ -43,17 +45,19 @@ for d in tage:
             m = tag[tag["market"] == market]
             syms = lambda df: [yahoo.yahoo_symbol(t, market) for t in df["ticker"]]
             alle = ret.reindex(syms(m)).dropna()
-            for name, col in PROFILE.items():
+            for name, (col, je_sektor) in PROFILE.items():
                 if col not in m or m[col].isna().all():
                     continue
-                top = m.dropna(subset=[col]).sort_values(col, ascending=False).head(TOP)
+                if name == "Defensiv" and ("rang_ausgewogen" not in m or m["rang_ausgewogen"].isna().all()):
+                    continue  # „rang“ vor Dezember 2026 war die alte, verzerrte Rechnung
+                top = diversified_top(m, TOP, je_sektor, col)
                 r = ret.reindex(syms(top)).dropna()
                 if len(r):
                     zeilen.append({"datum": d, "horizont": h, "markt": market, "profil": name,
                                    "rendite": r.mean() - KOSTEN, "markt_schnitt": alle.mean()})
 
 out = [f"# Profilvergleich (Stand {date.today()}, {len(tage)} Ranking-Tage)", "",
-       f"Top {TOP} je Markt und Profil, gleich gewichtet, nach {KOSTEN*100:.2f} % Kosten. „Vorsprung“ = Rendite minus "
+       f"Top {TOP} je Markt und Profil (mit Sektordeckel wie im Briefing), gleich gewichtet, nach {KOSTEN*100:.2f} % Kosten. „Vorsprung“ = Rendite minus "
        "Durchschnitt aller bewerteten Aktien desselben Markts. Überlappende Zeiträume: aufeinanderfolgende Tage sind "
        "nicht unabhängig, wenige Monate Historie sagen wenig.", ""]
 if not zeilen:

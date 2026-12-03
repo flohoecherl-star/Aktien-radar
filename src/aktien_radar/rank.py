@@ -31,7 +31,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
         close = prices[sym] if sym in prices else pd.Series(dtype=float)
         rows.append({
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],
-            "sector": info.get("sector"),
+            "sector": info.get("sector"), "industry": info.get("industry"),
             **fundamental_metrics(info), **price_metrics(close), **info_multiples(info), **price_metrics_cc(close),
         })
         if i % 100 == 0:
@@ -101,6 +101,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
         info = yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])])
         if info:
             r["sector"] = info.get("sector")
+            r["industry"] = info.get("industry")
             r.update(fundamental_metrics(info))
             r.update(info_multiples(info))
             recovered += 1

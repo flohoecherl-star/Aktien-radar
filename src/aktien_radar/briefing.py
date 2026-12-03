@@ -16,22 +16,27 @@ import pandas as pd
 
 from . import db
 from .collect import setup_logging
-from .config import DATA_DIR
+from .config import DATA_DIR, load_settings
+from .factors import DEFAULT_PROFILE, PILLAR_LABELS, PROFILES, profile_pillars
 from .usage import DAILY_BUDGET_EUR, EUR_PER_USD
 
 log = logging.getLogger("aktien_radar")
 BRIEFING_DIR = DATA_DIR / "briefings"
 TOP_N = 10
-MAX_PER_SECTOR = 2  # Streuung: höchstens 2 Werte je Sektor in der Top-Liste
-# Ab so vielen fehlenden Kennzahlen (von 9) ist der Score zu sehr aus neutralen Ersatzwerten gebaut:
+OTHER_TOP_N = 5  # Kurzliste der beiden anderen Profile
+MAX_PER_SECTOR = 2  # Streuung: höchstens 2 Werte je Sektor in der Top-Liste (Offensiv: 3, siehe factors.PROFILES)
+# Ab so vielen fehlenden Kennzahlen (von 8, bei Banken/Versicherern von 6) ist der Score zu sehr aus neutralen Ersatzwerten gebaut:
 # Der Wert bleibt im Ranking, erscheint aber nicht in Top-Listen und bekommt keine News-Bewertung.
 MAX_LUECKEN = 4
 
 
-def diversified_top(df: pd.DataFrame, n: int = TOP_N, per_sector: int = MAX_PER_SECTOR) -> pd.DataFrame:
+def diversified_top(df: pd.DataFrame, n: int = TOP_N, per_sector: int = MAX_PER_SECTOR,
+                    rank_col: str = "rang") -> pd.DataFrame:
     """Beste n nach Rang, aber höchstens per_sector je Sektor. Das Ranking selbst bleibt unverändert."""
     picked, counts = [], {}
-    for r in df.sort_values("rang").itertuples():
+    if rank_col not in df or df[rank_col].isna().all():
+        return df.iloc[0:0]
+    for r in df.dropna(subset=[rank_col]).sort_values(rank_col).itertuples():
         sector = r.sector or "Unbekannt"
         if counts.get(sector, 0) < per_sector:
             picked.append(r.Index)
@@ -98,37 +103,31 @@ def usage_section(usage: pd.DataFrame | None) -> list[str]:
     return lines
 
 
-def chance_section(today: pd.DataFrame, names: dict, theme_map: dict, warn_set: set) -> list[str]:
-    """Zweites Profil, bewusst getrennt vom Hauptscore."""
-    if "chance" not in today or today["chance"].isna().all():
-        return []
-    lines = ["## Größte Chancen (eigenes Profil, höheres Risiko)", "",
-             "Wachstum, Gewinnerwartung, Kurstrend und F&E-Quote, ohne Bewertung und ohne Risikoabzug. "
-             "Historisch schneiden wachstumsstarke, stark schwankende und stark investierende Aktien im Schnitt "
-             "schlechter ab als der Hauptscore. Diese Liste zeigt also Möglichkeiten, keine Favoriten. "
-             "Schulden und Schwankung stehen als Warnmarke dabei.", ""]
-    for market, label in (("DE", "Deutschland"), ("US", "USA")):
-        sub = today[(today["market"] == market) & today["chance"].notna()].sort_values("chance", ascending=False)
-        if sub.empty:
+def profile_top(df: pd.DataFrame, profil: str, n: int = TOP_N) -> pd.DataFrame:
+    """Top-Liste eines Profils mit dessen Sektordeckel."""
+    prof = PROFILES[profil]
+    return diversified_top(df, n, prof["je_sektor"], prof["rang"])
+
+
+def other_profiles_section(reliable: pd.DataFrame, profil: str, names: dict, warn_set: set) -> list[str]:
+    """Kurzliste der beiden anderen Profile, damit der Vergleich im Briefing sichtbar bleibt."""
+    lines = ["## Die anderen Profile (Kurzliste)", ""]
+    for other, prof in PROFILES.items():
+        if other == profil or prof["score"] not in reliable:
             continue
-        lines += [f"### {label}", "",
-                  "| Chance | Aktie | Wachst. | Erwart. | Trend | F&E | Hauptscore (Rang) | Themen | Warnmarken |",
-                  "|---|---|---|---|---|---|---|---|---|"]
-        for r in sub.head(TOP_N).itertuples():
-            marks = [m for m in (r.risiko_marken or "").split(", ") if m]
-            if (r.ticker, r.market) in warn_set:
-                marks.append("⚠ negative News")
-            trend = getattr(r, "trend_200", None)
-            if trend is not None and not pd.isna(trend) and trend < 0:
-                marks.append("unter 200-T-Linie")
-            lines.append(f"| {_fmt(r.chance)} | {names.get((r.ticker, r.market), r.ticker)} ({r.ticker}) | "
-                         f"{_fmt(r.wachstum)} | {_fmt(r.erwartung)} | {_fmt(r.trend)} | {_fmt(r.innovation)} | "
-                         f"{_fmt(r.score)} ({r.rang}) | {theme_map.get((r.ticker, r.market), '')} | {', '.join(marks)} |")
+        lines += [f"**{prof['label']}:** {prof['text']}", ""]
+        for market, label in (("DE", "Deutschland"), ("US", "USA")):
+            top = profile_top(reliable[reliable["market"] == market], other, OTHER_TOP_N)
+            if top.empty:
+                continue
+            items = [f"{names.get((r.ticker, r.market), r.ticker)} ({_fmt(getattr(r, prof['score']))}"
+                     + (", ⚠ News" if (r.ticker, r.market) in warn_set else "") + ")" for r in top.itertuples()]
+            lines.append(f"- {label}: " + ", ".join(items))
         lines.append("")
     return lines
 
 
-def cc_section(today: pd.DataFrame, names: dict, warn_set: set) -> list[str]:
+def cc_section(today: pd.DataFrame, names: dict, warn_set: set, profil: str = DEFAULT_PROFILE) -> list[str]:
     if "cc_score" not in today or today["cc_score"].isna().all():
         return []
     lines = ["## catCapital-ähnliches Profil (Nachbau, Gewichte angenommen)", "",
@@ -136,11 +135,13 @@ def cc_section(today: pd.DataFrame, names: dict, warn_set: set) -> list[str]:
              "Gesamt = Mittel aus Qualität, Wachstum, Momentum, 10 − Risiko, 10 − Bewertung (Gleichgewichtung angenommen). "
              "Risiko und Bewertung: hoch = schlecht. Bewusste Abweichung vom Original: ohne RSI.", ""]
     ok = today[(today["daten_luecken"] < MAX_LUECKEN) & today["cc_score"].notna()]
+    if PROFILES.get(profil, {}).get("rang") not in ok:
+        profil = "defensiv"
     for market, label in (("DE", "Deutschland"), ("US", "USA")):
         m = ok[ok["market"] == market].sort_values("cc_score", ascending=False).head(TOP_N)
         if m.empty:
             continue
-        haupt = set(diversified_top(ok[ok["market"] == market])["ticker"])
+        haupt = set(profile_top(ok[ok["market"] == market], profil)["ticker"])
         lines += [f"### {label}", "", "| Rang | Aktie | Gesamt | Qualität | Wachstum | Momentum | Risiko | Bewertung | Hinweis |",
                   "|---|---|---|---|---|---|---|---|---|"]
         for r in m.itertuples():
@@ -149,7 +150,7 @@ def cc_section(today: pd.DataFrame, names: dict, warn_set: set) -> list[str]:
                          f"{r.cc_qualitaet:.1f} | {r.cc_wachstum:.1f} | {r.cc_momentum:.1f} | {r.cc_risiko:.1f} | "
                          f"{r.cc_bewertung:.1f} | {hint} |")
         both = [t for t in m["ticker"] if t in haupt]
-        lines += ["", f"Auch in den Top {TOP_N} des Hauptscores: {len(both)} von {len(m)}"
+        lines += ["", f"Auch in den Top {TOP_N} des Profils {PROFILES[profil]['label']}: {len(both)} von {len(m)}"
                   + (f" ({', '.join(both)})" if both else "") + ".", ""]
     return lines
 
@@ -170,10 +171,19 @@ def technik_section(technik: pd.DataFrame | None, names: dict) -> list[str]:
 
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
-                   usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None) -> str:
+                   usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None,
+                   profil: str = DEFAULT_PROFILE) -> str:
+    if profil not in PROFILES:
+        log.warning("Unbekanntes Profil %r, nehme %s", profil, DEFAULT_PROFILE)
+        profil = DEFAULT_PROFILE
+    prof = PROFILES[profil]
+    if prof["score"] not in today or today[prof["score"]].isna().all():  # Ranking aus der Zeit vor den Profilen
+        profil, prof = "defensiv", PROFILES["defensiv"]
+    sc, cols = prof["score"], profile_pillars(profil)
     lines = [f"# Aktien-Radar · Datengrundlage {datum}", "",
-             "Persönliches Analysewerkzeug, keine Anlageberatung. Score 0–100 aus Bewertung, Qualität, "
-             "Momentum und niedrigem Risiko, jeweils im Vergleich zu Sektor und Markt.", ""]
+             f"Persönliches Analysewerkzeug, keine Anlageberatung. Profil **{prof['label']}**: {prof['text']} "
+             "Bewertung und Qualität im Vergleich zum Sektor, Momentum, Wachstum und Risiko zum ganzen Markt. "
+             "Alle Säulen 0–100, hoch = gut.", ""]
     theme_map = (themes.sort_values("staerke", ascending=False).groupby(["ticker", "market"])["thema"]
                  .apply(lambda s: ", ".join(s.head(2))).to_dict()) if not themes.empty else {}
     warn_set = (set(zip(warnings["ticker"], warnings["market"])) if warnings is not None and not warnings.empty
@@ -181,13 +191,14 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
     reliable = today[today["daten_luecken"] < MAX_LUECKEN]
 
     for market, label in (("DE", "Deutschland"), ("US", "USA")):
-        top = diversified_top(reliable[reliable["market"] == market])
+        top = profile_top(reliable[reliable["market"] == market], profil)
         hidden = today[(today["market"] == market) & (today["daten_luecken"] >= MAX_LUECKEN)]
         if top.empty:
             continue
-        lines += [f"## Top {TOP_N} {label} (höchstens {MAX_PER_SECTOR} je Sektor)", "",
-                  "| Rang | Aktie | Sektor | Score | Bew. | Qual. | Mom. | Risiko | 200-T-Linie | Lücken | Themen | Hinweis |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        head = " | ".join(PILLAR_LABELS[c] for c in cols)
+        lines += [f"## Top {TOP_N} {label} · {prof['label']} (höchstens {prof['je_sektor']} je Sektor)", "",
+                  f"| Rang | Aktie | Sektor | Score | {head} | 200-T-Linie | Lücken | Themen | Hinweis |",
+                  "|" + "---|" * (8 + len(cols))]
         for r in top.itertuples():
             hints = []
             if (r.ticker, r.market) in warn_set:
@@ -197,37 +208,34 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                 hints.append("unter 200-T-Linie")
             hint = ", ".join(hints)
             name = names.get((r.ticker, r.market), r.ticker)
-            lines.append(f"| {r.rang} | {name} ({r.ticker}) | {r.sector or '–'} | {_fmt(r.score)} | {_fmt(r.bewertung)} | "
-                         f"{_fmt(r.qualitaet)} | {_fmt(r.momentum)} | {_fmt(r.risiko)} | {_fmt(trend, pct=True)} | "
+            vals = " | ".join(_fmt(getattr(r, c, None)) for c in cols)
+            lines.append(f"| {int(getattr(r, prof['rang']))} | {name} ({r.ticker}) | {r.sector or '–'} | "
+                         f"{_fmt(getattr(r, sc))} | {vals} | {_fmt(trend, pct=True)} | "
                          f"{r.daten_luecken} | {theme_map.get((r.ticker, r.market), '')} | {hint} |")
-        if prev is not None and not prev.empty:
+        if prev is not None and not prev.empty and prof["rang"] in prev and prev[prof["rang"]].notna().any():
             prev_ok = prev[(prev["market"] == market) & (prev["daten_luecken"] < MAX_LUECKEN)]
-            old_top = set(diversified_top(prev_ok)["ticker"])
+            old_top = set(profile_top(prev_ok, profil)["ticker"])
             new = [t for t in top["ticker"] if t not in old_top]
             if new:
                 lines += ["", f"Neu in den Top {TOP_N}: " + ", ".join(new)]
         if not hidden.empty:
-            better = hidden[hidden["rang"] < top["rang"].max()]
-            lines += ["", f"Ausgeblendet wegen Datenlücken (≥ {MAX_LUECKEN} von 9 Kennzahlen fehlen): {len(hidden)} Werte"
-                      + (", darunter mit eigentlich besserem Rang: " + ", ".join(better.sort_values("rang")["ticker"].head(8))
-                         if not better.empty else "") + "."]
+            better = hidden[hidden[prof["rang"]] < top[prof["rang"]].max()]
+            lines += ["", f"Ausgeblendet wegen Datenlücken (≥ {MAX_LUECKEN} Kennzahlen fehlen): {len(hidden)} Werte"
+                      + (", darunter mit eigentlich besserem Rang: "
+                         + ", ".join(better.sort_values(prof["rang"])["ticker"].head(8)) if not better.empty else "") + "."]
         lines.append("")
 
+    lines += other_profiles_section(reliable, profil, names, warn_set)
     lines += technik_section(technik, names)
-    lines += chance_section(today, names, theme_map, warn_set)
-    lines += cc_section(today, names, warn_set)
+    lines += cc_section(today, names, warn_set, profil)
 
     if not themes.empty:
-        lines += ["## Beste Werte pro Thema (Themenstärke ≥ 6)", ""]
+        lines += [f"## Beste Werte pro Thema (Themenstärke ≥ 6, Profil {prof['label']})", ""]
         merged = themes[themes["staerke"] >= 6].merge(reliable, on=["ticker", "market"])
-        for thema, grp in merged.sort_values("score", ascending=False).groupby("thema", sort=True):
-            best = ", ".join(f"{names.get((r.ticker, r.market), r.ticker)} ({_fmt(r.score)})" for r in grp.head(3).itertuples())
-            line = f"- **{thema}:** {best}"
-            if "chance" in grp and grp["chance"].notna().any():
-                top_c = grp.dropna(subset=["chance"]).sort_values("chance", ascending=False).head(2)
-                line += " · Chance: " + ", ".join(
-                    f"{names.get((r.ticker, r.market), r.ticker)} ({_fmt(r.chance)})" for r in top_c.itertuples())
-            lines.append(line)
+        for thema, grp in merged.sort_values(prof["rang"]).groupby("thema", sort=True):
+            best = ", ".join(f"{names.get((r.ticker, r.market), r.ticker)} ({_fmt(getattr(r, sc))})"
+                             for r in grp.head(3).itertuples())
+            lines.append(f"- **{thema}:** {best}")
         lines.append("")
 
     if warnings is not None and not warnings.empty:
@@ -250,7 +258,7 @@ def run() -> int:
     if datum is None:
         log.error("Noch kein Ranking vorhanden. Zuerst 'python -m aktien_radar.rank' ausführen")
         return 1
-    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik)
+    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil)
     BRIEFING_DIR.mkdir(parents=True, exist_ok=True)
     path = BRIEFING_DIR / f"briefing_{datum}.md"
     path.write_text(md, encoding="utf-8")

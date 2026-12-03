@@ -13,17 +13,27 @@ import pandas as pd
 from . import db, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
+from .factors import PROFILES
 from .config import DATA_DIR
 from .sources import yahoo
 
 log = logging.getLogger("aktien_radar")
 WEB_DIR = DATA_DIR / "web"
-CHART_TOP_SCORE = 15   # je Markt die besten nach Score
-CHART_TOP_CHANCE = 5   # je Markt die besten nach Chancen-Profil und nach catCapital-ähnlichem Profil
+CHART_TOP_PROFIL = 10  # je Markt die besten jedes Anlageprofils (Defensiv, Ausgewogen, Offensiv)
+CHART_TOP_CHANCE = 5   # je Markt die besten nach catCapital-ähnlichem Profil
 
 
 def _num(v, n=1):
     return None if v is None or pd.isna(v) else round(float(v), n)
+
+
+def _txt(v) -> str:
+    """Leertext statt None/NaN (pandas liest leere TEXT-Spalten je nach Version als NaN, das wäre ungültiges JSON)."""
+    return "" if v is None or (isinstance(v, float) and v != v) else str(v)
+
+
+def _int(v):
+    return None if v is None or pd.isna(v) else int(v)
 
 
 def chart_auswahl(today: pd.DataFrame) -> list[tuple[str, str]]:
@@ -31,11 +41,12 @@ def chart_auswahl(today: pd.DataFrame) -> list[tuple[str, str]]:
     picked: list[tuple[str, str]] = []
     for market in ("DE", "US"):
         m = ok[ok["market"] == market]
-        teile = [m.sort_values("score", ascending=False).head(CHART_TOP_SCORE)]
-        if "chance" in m:
-            teile.append(m.dropna(subset=["chance"]).sort_values("chance", ascending=False).head(CHART_TOP_CHANCE))
+        teile = [m.dropna(subset=[p["rang"]]).sort_values(p["rang"]).head(CHART_TOP_PROFIL)
+                 for p in PROFILES.values() if p["rang"] in m]
         if "cc_score" in m:
             teile.append(m.dropna(subset=["cc_score"]).sort_values("cc_score", ascending=False).head(CHART_TOP_CHANCE))
+        if not teile:
+            continue
         for r in pd.concat(teile).itertuples():
             if (r.ticker, r.market) not in picked:
                 picked.append((r.ticker, r.market))
@@ -82,10 +93,14 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         rows.append({
             "t": r.ticker, "n": names.get(k, r.ticker), "m": r.market, "i": indices.get(k, ""),
             "s": r.sector or "Unbekannt", "sc": _num(r.score), "r": int(r.rang),
+            "sa": _num(getattr(r, "score_ausgewogen", None)), "ra": _int(getattr(r, "rang_ausgewogen", None)),
+            "so": _num(getattr(r, "score_offensiv", None)), "ro": _int(getattr(r, "rang_offensiv", None)),
+            "wo": _num(getattr(r, "o_wachstum", None)),
+            "x": [_txt(getattr(r, f"ax_{n}", None)) for n in PROFILES],
             "b": _num(r.bewertung), "q": _num(r.qualitaet), "mo": _num(r.momentum), "ri": _num(r.risiko),
             "l": int(r.daten_luecken), "tr": _num(r.trend_200 * 100 if r.trend_200 is not None else None),
             "ch": _num(getattr(r, "chance", None)), "cr": None if pd.isna(getattr(r, "chance_rang", None)) else int(r.chance_rang),
-            "rm": getattr(r, "risiko_marken", None) or "",
+            "rm": _txt(getattr(r, "risiko_marken", None)),
             "cc": [_num(getattr(r, c, None), 2) for c in ("cc_score", "cc_qualitaet", "cc_wachstum", "cc_momentum",
                                                          "cc_risiko", "cc_bewertung")],
             "ccr": None if pd.isna(getattr(r, "cc_rang", None)) else int(r.cc_rang),

@@ -96,7 +96,9 @@ tr.detail td{background:var(--bg);white-space:normal}
 
   <div class="filters" role="group" aria-label="Filter">
     <div class="seg" id="profile" role="group" aria-label="Profil">
-      <button type="button" data-p="radar" aria-pressed="true">Radar</button>
+      <button type="button" data-p="defensiv" aria-pressed="false">Defensiv</button>
+      <button type="button" data-p="ausgewogen" aria-pressed="true">Ausgewogen</button>
+      <button type="button" data-p="offensiv" aria-pressed="false">Offensiv</button>
       <button type="button" data-p="cc" aria-pressed="false">catCapital-ähnlich</button>
     </div>
     <div class="seg" id="market" role="group" aria-label="Markt">
@@ -139,7 +141,7 @@ tr.detail td{background:var(--bg);white-space:normal}
 <script>
 (function(){
   const MAX_GAPS = 4;
-  const st = {p:"radar", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, onlychart:false, key:"r", asc:true, open:null};
+  const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, onlychart:false, key:"r", asc:true, open:null};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null}); } catch(e) {}
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
   let D = [], C = {};
@@ -150,14 +152,21 @@ tr.detail td{background:var(--bg);white-space:normal}
   const LABELS = {b:"Bewertung", q:"Qualität", mo:"Momentum", ri:"Niedriges Risiko"};
 
   const PROFILES = {
-    radar: {rank:r=>r.r, score:r=>r.sc, f:v=>v==null?"–":Math.round(v), max:100,
+    defensiv: {label:"Defensiv", x:0, rank:r=>r.r, score:r=>r.sc, f:v=>v==null?"–":Math.round(v), max:100,
       bars:[["Bewertung","var(--bar-b)",r=>r.b],["Qualität","var(--bar-q)",r=>r.q],["Momentum","var(--bar-m)",r=>r.mo],["Niedriges Risiko","var(--bar-r)",r=>r.ri]],
-      note:"Radar: Score 0–100 aus vier gleich gewichteten Säulen (Bewertung, Qualität, Momentum, niedriges Risiko), jeweils im Vergleich zu Sektor und Markt. Bei allen Säulen ist hoch gut. Fehlende Kennzahlen zählen neutral (50). Persönliches Analysewerkzeug, keine Anlageberatung."},
+      note:"Defensiv: Bewertung, Qualität, Momentum und niedrige Schwankung je 25 %. Schützt im Crash, bleibt in starken Aufwärtsphasen eher zurück. Bewertung und Qualität im Vergleich zum Sektor, Momentum und Risiko zum ganzen Markt. Alle Säulen 0–100, hoch = gut. Werte mit schwachem Trend stehen hinten. Persönliches Analysewerkzeug, keine Anlageberatung."},
+    ausgewogen: {label:"Ausgewogen", x:1, rank:r=>r.ra, score:r=>r.sa, f:v=>v==null?"–":Math.round(v), max:100,
+      bars:[["Bewertung","var(--bar-b)",r=>r.b],["Qualität","var(--bar-q)",r=>r.q],["Momentum","var(--bar-m)",r=>r.mo],["Niedriges Risiko (nur Bremse)","var(--bar-r)",r=>r.ri]],
+      note:"Ausgewogen: Bewertung, Qualität und Momentum je ein Drittel. Schwankung wird nicht belohnt; nur die volatilsten 15 % je Markt und Werte mit schwachem Trend stehen hinten. Persönliches Analysewerkzeug, keine Anlageberatung."},
+    offensiv: {label:"Offensiv", x:2, rank:r=>r.ro, score:r=>r.so, f:v=>v==null?"–":Math.round(v), max:100,
+      bars:[["Momentum","var(--bar-m)",r=>r.mo],["Wachstum","var(--bar-w)",r=>r.wo],["Qualität","var(--bar-q)",r=>r.q],["Niedriges Risiko (nur Bremse)","var(--bar-r)",r=>r.ri]],
+      note:"Offensiv: Momentum 40 %, Wachstum 30 %, Qualität 30 %. Mehr Schwankung und mehr Wachstumsbranchen. Schwankung selbst wird nicht belohnt, weil stark schwankende Aktien im Schnitt schlechter abschneiden; die volatilsten 5 %, Verlustfirmen mit hoher Schwankung und Werte mit schwachem Trend stehen hinten. Persönliches Analysewerkzeug, keine Anlageberatung."},
     cc: {rank:r=>r.ccr, score:r=>r.cc&&r.cc[0], f:v=>v==null?"–":v.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1}), max:10,
       bars:[["Qualität","var(--bar-q)",r=>r.cc&&r.cc[1]],["Wachstum","var(--bar-w)",r=>r.cc&&r.cc[2]],["Momentum","var(--bar-m)",r=>r.cc&&r.cc[3]],["Risiko (hoch = schlecht)","var(--bar-r)",r=>r.cc&&r.cc[4]],["Bewertung (hoch = teuer)","var(--bar-b)",r=>r.cc&&r.cc[5]]],
       note:"catCapital-ähnlich: eigener Nachbau aus der öffentlichen Beschreibung, nicht das Original. Skala 0–10 relativ zum ganzen Universum. Bei Risiko und Bewertung ist hoch schlecht. Gesamt = Mittel aus Qualität, Wachstum, Momentum, 10 − Risiko und 10 − Bewertung. Die Gewichte von catCapital sind nicht bekannt, Gleichgewichtung ist angenommen. Bewusste Abweichung: ohne RSI, weil er als Signal kaum belegt ist."},
   };
-  const P = () => PROFILES[st.p] || PROFILES.radar;
+  if (!PROFILES[st.p]) st.p = "ausgewogen";  // alte Einstellung „radar“ aus dem Browser
+  const P = () => PROFILES[st.p] || PROFILES.ausgewogen;
 
   function themeOf(r){ return st.theme ? (r.th.find(t => t[0]===st.theme)||[null,0])[1] : null; }
 
@@ -299,6 +308,8 @@ tr.detail td{background:var(--bg);white-space:normal}
       const hints = [];
       if (r.w.length) hints.push(`<span class="pill warn">negative News</span>`);
       if (r.l >= MAX_GAPS) hints.push(`<span class="pill gap">${r.l} Datenlücken</span>`);
+      const ax = P().x!=null && r.x ? r.x[P().x] : "";
+      if (ax) hints.push(`<span class="pill gap" title="Steht deshalb hinter allen anderen Werten">hinten: ${esc(ax)}</span>`);
       const ch = C[id];
       if (ch) hints.push(ch.status==="in der Kaufzone" ? `<span class="pill good">in Kaufzone</span>`
         : ch.zone ? `<span class="pill">${ch.status.startsWith("über") ? "über Kaufzone" : "unter Kaufzone"}</span>`
@@ -313,14 +324,15 @@ tr.detail td{background:var(--bg);white-space:normal}
         <td><div class="pills">${themes.concat(hints).join("")}</div></td></tr>`;
       if (st.open!==id) return main;
       const barBlock = (prof) => prof.bars.map(([lab,col,get]) => { const v = get(r); return `<div class="bar"><span>${lab}</span><div class="track"><div class="fill" style="width:${(v??0)/prof.max*100}%;background:${col}"></div></div><span class="v">${prof.f(v)}</span></div>`; }).join("");
-      const other = st.p==="cc" ? PROFILES.radar : PROFILES.cc;
-      const pill = barBlock(pr) + (other.score(r)==null ? "" : `<p class="note" style="margin-top:8px">${st.p==="cc"?"Radar":"catCapital-ähnlich"}: ${other.f(other.score(r))}${other.rank(r)?` (Rang ${other.rank(r)})`:""}</p>`);
+      const others = Object.entries(PROFILES).filter(([k]) => k!==st.p && PROFILES[k].score(r)!=null)
+        .map(([k,o]) => `${o.label||"catCapital-ähnlich"} ${o.f(o.score(r))}${o.rank(r)?` (Rang ${o.rank(r)})`:""}`);
+      const pill = barBlock(pr) + (others.length ? `<p class="note" style="margin-top:8px">Andere Profile: ${others.join(" · ")}</p>` : "");
       const allThemes = r.th.length ? `<ul>${r.th.map(t=>`<li>${esc(t[0])}: Stärke ${t[1]} von 10</li>`).join("")}</ul>` : "<p>Keine Themen zugeordnet.</p>";
       const news = r.w.length ? `<ul>${r.w.map(w=>`<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.h)}</a></li>`).join("")}</ul>` : "<p>Keine Warnhinweise in den letzten 3 Tagen.</p>";
       return main + `<tr class="detail"><td colspan="6"><div class="det">
-        <div><h3>Faktoren</h3>${pill}<p class="note">200-Tage-Linie: ${r.tr==null?"keine Daten":(r.tr>0?"+":"")+r.tr+" %"} · Datenlücken: ${r.l} von 9</p></div>
+        <div><h3>Faktoren</h3>${pill}<p class="note">200-Tage-Linie: ${r.tr==null?"keine Daten":(r.tr>0?"+":"")+r.tr+" %"} · Datenlücken: ${r.l}</p></div>
         <div><h3>Themen</h3>${allThemes}<p class="note">${esc(r.s||"Sektor unbekannt")} · ${esc(r.i||"")}</p></div>
-        <div><h3>Warnhinweise aus News</h3>${news}</div>${ch ? techBlock(ch, r) : `<p class="note" style="grid-column:1/-1">Charttechnik gibt es nur für die besten Werte je Markt (Score und Chancen-Profil).</p>`}</div></td></tr>`;
+        <div><h3>Warnhinweise aus News</h3>${news}</div>${ch ? techBlock(ch, r) : `<p class="note" style="grid-column:1/-1">Charttechnik gibt es nur für die besten Werte je Markt und Profil.</p>`}</div></td></tr>`;
     }).join("");
   }
 
@@ -358,7 +370,11 @@ tr.detail td{background:var(--bg);white-space:normal}
   fetch("ranking.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async data => {
     C = (await charts).charts || {};
     D = data.rows;
-    if (!D.some(r => r.cc)) { $("profile").style.display = "none"; st.p = "radar"; }
+    if (!D.some(r => r.sa!=null)) {  // Daten aus der Zeit vor den Profilen
+      document.querySelectorAll('#profile button[data-p="ausgewogen"],#profile button[data-p="offensiv"]').forEach(b => b.style.display = "none");
+      if (st.p==="ausgewogen" || st.p==="offensiv") st.p = "defensiv";
+    }
+    if (!D.some(r => r.cc)) { document.querySelector('#profile button[data-p="cc"]').style.display = "none"; if (st.p==="cc") st.p = "defensiv"; }
     const d = new Date(data.datum + "T12:00:00");
     $("stand").textContent = `Stand ${d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})} · ${D.length} Aktien`;
     const themes = [...new Set(D.flatMap(r => r.th.map(t=>t[0])))].sort((a,b)=>a.localeCompare(b,"de"));
