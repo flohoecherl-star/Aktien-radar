@@ -5,7 +5,8 @@
 3. Faktor-Ranking für alle Aktien
 4. Nachrichten für die besten 30 holen und bewerten (je Profil und Markt die Spitze)
 5. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
-6. Briefing-Datengrundlage schreiben
+6. Pro und Contra (Dossier) für die Spitze des Briefing-Profils, danach Seiten-Daten mit Dossiers
+7. Briefing-Datengrundlage schreiben
 Ein fehlgeschlagener Schritt stoppt nur, wenn ohne ihn nichts Sinnvolles mehr entstehen kann.
 """
 
@@ -18,7 +19,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import briefing, collect, db, rank, themes, universe, web
+from . import briefing, collect, db, dossier, rank, themes, universe, web
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -63,6 +64,12 @@ def run() -> int:
         web.run()
     except Exception as e:
         log.error("Charttechnik/Webdaten fehlgeschlagen: %s", e)
+
+    try:  # Dossiers sind eine Erklärung, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
+        dossier.run()
+        web.export(datum)  # ranking.json neu, damit die Seite die Dossiers zeigt (charts.json bleibt)
+    except Exception as e:
+        log.error("Dossiers fehlgeschlagen: %s", e)
 
     save_usage()
     return briefing.run()

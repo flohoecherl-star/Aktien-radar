@@ -29,7 +29,9 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Scheitert die Veröffentlichung, im Briefing kurz erwähnen.
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
    (Profil des Briefings nennen, Top-Werte je Markt in diesem Profil, Neueinsteiger, je 2–3 Werte aus der Kurzliste der
-   anderen beiden Profile, auffällige Themen, Warnhinweise, Datenlücken) und am Ende eine Zeile „KI-Kosten dieses Laufs: ca. X €“ aus dem Abschnitt „KI-Kosten (Schätzung)“; liegt der Lauf über dem Tagesbudget, das deutlich sagen. Regeln:
+   anderen beiden Profile, auffällige Themen, Warnhinweise, Datenlücken). Aus dem Abschnitt „Pro und Contra der
+   Spitzenwerte“ für den jeweils ersten Wert in Deutschland und den USA je einen Satz dafür und einen dagegen
+   übernehmen, mit Beleg in Klammern (Kennzahl, News, KI-Wissen); nichts hinzudichten, nichts abschwächen und am Ende eine Zeile „KI-Kosten dieses Laufs: ca. X €“ aus dem Abschnitt „KI-Kosten (Schätzung)“; liegt der Lauf über dem Tagesbudget, das deutlich sagen. Regeln:
    keine Kaufempfehlungen, keine erfundenen Zahlen, nur was in der Datei steht. Die Kaufzone aus dem
    Abschnitt „Charttechnik“ nur als feste Regel wiedergeben (z. B. „liegt in der Kaufzone 131,89–136,88“), nie als
    Prognose oder Kursziel.

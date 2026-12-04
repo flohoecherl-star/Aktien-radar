@@ -70,9 +70,17 @@ CREATE TABLE IF NOT EXISTS technik (    -- Charttechnik der besten Werte, je Tag
     PRIMARY KEY (datum, ticker, market)
 );
 
+CREATE TABLE IF NOT EXISTS dossiers (   -- Pro und Contra der Spitzenwerte, das jeweils neueste je Aktie
+    ticker TEXT NOT NULL, market TEXT NOT NULL,
+    erstellt TEXT NOT NULL, model TEXT, profil TEXT,
+    inhalt TEXT NOT NULL,            -- JSON (dossier.Dossier)
+    news TEXT NOT NULL,              -- JSON: die Meldungen, auf die sich die Nummern beziehen
+    PRIMARY KEY (ticker, market)
+);
+
 CREATE TABLE IF NOT EXISTS api_usage (
     lauf TEXT NOT NULL,              -- Zeitpunkt des Laufs (UTC, ISO)
-    task TEXT NOT NULL,              -- themen | news | keine
+    task TEXT NOT NULL,              -- themen | news | dossier | keine
     model TEXT NOT NULL,
     calls INTEGER, input_tokens INTEGER, output_tokens INTEGER,
     est_usd REAL,
@@ -209,3 +217,9 @@ def save_technik(conn: sqlite3.Connection, datum: str, ticker: str, market: str,
         (datum, ticker, market, a["kurs"], a["trend"], a["status"], z.get("lo"), z.get("hi"), z.get("stop"),
          a["rsi"], a["abstand_hoch52_pct"], text),
     )
+
+
+def save_dossier(conn: sqlite3.Connection, ticker: str, market: str, erstellt: str, model: str, profil: str,
+                 inhalt: str, news: str) -> None:
+    conn.execute("INSERT OR REPLACE INTO dossiers(ticker,market,erstellt,model,profil,inhalt,news) VALUES (?,?,?,?,?,?,?)",
+                 (ticker, market, erstellt, model, profil, inhalt, news))

@@ -10,7 +10,7 @@ import sys
 
 import pandas as pd
 
-from . import db, technik
+from . import db, dossier, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import PROFILES
@@ -89,6 +89,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
              AND n.published_at >= datetime('now','-3 days') ORDER BY s.relevanz DESC""", conn)
     w = {k: [{"h": r.headline, "u": r.url} for r in g.head(3).itertuples()]
          for k, g in warn.groupby(["ticker", "market"], sort=False)}
+    dos = dossier.laden(conn)
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)
@@ -104,6 +105,9 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "v": _num(getattr(r, "volatility", None), 3),
             "th": th.get(k, []), "w": w.get(k, []), "d": desc.get(k, ""),
         })
+        if k in dos:  # Pro und Contra nur für die Spitzenwerte
+            rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
+                             "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}
     return rows
 
 
@@ -122,7 +126,8 @@ def export(datum: str, chart_daten: dict[str, dict] | None = None) -> None:
         (WEB_DIR / "charts.json").write_text(
             json.dumps({"datum": datum, "charts": chart_daten}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8")
-    log.info("Webdaten geschrieben: %d Aktien, %s Charts", len(rows), len(chart_daten or {}))
+    log.info("Webdaten geschrieben: %d Aktien, %s", len(rows),
+             "Charts unverändert" if chart_daten is None else f"{len(chart_daten)} Charts")
 
 
 def run() -> int:
