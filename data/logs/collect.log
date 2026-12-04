@@ -754,3 +754,27 @@
 2026-12-04 08:22:00,549 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
 2026-12-04 08:22:01,553 INFO aktien_radar: Dossiers: 20 neu geschrieben, 20 Spitzenwerte insgesamt
 2026-12-04 08:22:02,048 INFO aktien_radar: Webdaten geschrieben: 1379 Aktien, 0 Charts
+2026-12-04 08:25:56,843 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:26:17,452 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:26:36,702 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:26:56,861 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:27:17,845 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:27:39,695 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:28:01,522 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:28:24,278 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:28:46,084 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:29:10,182 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:29:31,412 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:29:53,652 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:30:17,568 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:30:39,293 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:31:01,390 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:31:21,861 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:31:43,757 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:32:06,135 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:32:26,818 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:32:49,009 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-04 08:32:50,013 INFO aktien_radar: Dossiers: 20 neu geschrieben, 20 Spitzenwerte insgesamt
+2026-12-04 08:32:50,533 INFO aktien_radar: Webdaten geschrieben: 1379 Aktien, Charts unverändert
+2026-12-04 08:32:50,772 INFO aktien_radar: KI-Verbrauch dossier/claude-opus-5-5: 20 Aufrufe, 120365 In, 46080 Out, ca. 1.40 $
+2026-12-04 08:32:50,772 INFO aktien_radar: KI-Kosten dieses Laufs: ca. 1.26 € (Schätzung)
