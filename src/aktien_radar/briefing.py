@@ -164,12 +164,21 @@ def dossier_section(reliable: pd.DataFrame, profil: str, names: dict, dossiers: 
                 continue
             d, news = dossiers[k]["dossier"], dossiers[k]["news"]
             lines += [f"### {names.get(k, r.ticker)} ({r.ticker}, {label}) · Stand {dossiers[k]['erstellt']}", "",
-                      d["kurzfassung"], "", "**Was sie besonders macht:**", *map(_punkt, d["besonderheit"]),
+                      d["kurzfassung"], ""]
+            if d.get("kennzahlen"):
+                lines += ["| Kennzahl | Wert | Einordnung |", "|---|---|---|",
+                          *[f"| {kz['name']} | {kz['wert']} | {kz['einordnung']} |" for kz in d["kennzahlen"]], ""]
+            for teil, titel in (("chance", "Chance"), ("risiko", "Risiko")):
+                if d.get(teil):
+                    x = d[teil]
+                    lines += [f"**{titel}: {x['schlagwort']}** {_punkt(x)[2:]}", ""]
+            lines += ["**Was sie besonders macht:**", *map(_punkt, d["besonderheit"]),
                       "", "**Dafür:**", *map(_punkt, d["dafuer"]), "", "**Dagegen:**", *map(_punkt, d["dagegen"]),
                       "", f"**Warum der Markt sie günstig bewertet:** {d['warum_guenstig']}", "",
                       "**Die positive Lesart wäre widerlegt, wenn:**", *[f"- {t}" for t in d["these_falsch_wenn"]],
                       "", f"*Datenlage:* {d['datenlage']}"]
-            genutzt = sorted({i for teil in ("besonderheit", "dafuer", "dagegen") for p in d[teil] for i in p.get("news_nr") or []})
+            teile = [p for t in ("besonderheit", "dafuer", "dagegen") for p in d[t]] + [d[t] for t in ("chance", "risiko") if d.get(t)]
+            genutzt = sorted({i for p in teile for i in p.get("news_nr") or []})
             if genutzt:
                 lines += ["", "Meldungen: " + " · ".join(
                     f"{i}: [{news[i - 1]['h']}]({news[i - 1]['u']}) ({news[i - 1]['d']})" for i in genutzt if i <= len(news))]

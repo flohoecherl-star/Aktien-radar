@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import re
 import sys
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -52,8 +53,25 @@ class Punkt(BaseModel):
     news_nr: list[int] = Field(default_factory=list, description="Nummern der gelieferten Meldungen, nur bei beleg=News")
 
 
+class Kennzahl(BaseModel):
+    name: str = Field(description="Bezeichnung der Kennzahl, z. B. KGV (erwartet)")
+    wert: str = Field(description="Wert genau wie in den gelieferten Kennzahlen, z. B. 14,7 oder 6,2 %")
+    einordnung: str = Field(description="Ein Satz: hoch oder niedrig im Vergleich wozu (Sektormedian)? "
+                                        "Bei Abweichung vom Standard-Set mit Halbsatz begründen")
+
+
+class Schwerpunkt(BaseModel):
+    schlagwort: str = Field(description="Zwei bis vier Wörter")
+    text: str = Field(description="Zwei bis drei Sätze, firmenspezifisch, mit Zahl oder Ereignis")
+    beleg: Literal["Kennzahl", "News", "KI-Wissen"]
+    news_nr: list[int] = Field(default_factory=list, description="Nummern der gelieferten Meldungen, nur bei beleg=News")
+
+
 class Dossier(BaseModel):
     kurzfassung: str = Field(description="Zwei Sätze: womit die Firma Geld verdient und warum sie im Ranking oben steht")
+    kennzahlen: list[Kennzahl] = Field(description="Genau 3 Kennzahlen nach den Branchenregeln")
+    chance: Schwerpunkt = Field(description="Die eine wichtigste Chance: konkreter Treiber dieser Firma, kein Allgemeinplatz")
+    risiko: Schwerpunkt = Field(description="Das eine wesentlichste, firmenspezifische Risiko; genauso lang wie die Chance")
     besonderheit: list[Punkt] = Field(description="1 bis 3 Punkte: Geschäftsmodell, Marktstellung, Wettbewerbsvorteil")
     dafuer: list[Punkt] = Field(description="3 bis 5 Punkte, die für die Aktie sprechen")
     dagegen: list[Punkt] = Field(description="3 bis 5 Punkte, die gegen die Aktie sprechen, ebenso gründlich wie dafür")
@@ -82,6 +100,15 @@ Regeln:
 - Faktor-Rankings wirken statistisch über viele Aktien, nicht als Garantie für eine einzelne. Schreibe nichts, was
   wie eine Kauf- oder Verkaufsempfehlung, ein Kursziel oder eine Prognose klingt.
 - Prozentränge (0 bis 100) bedeuten: besser als so viele Prozent der Vergleichsgruppe.
+- Genau 3 Kennzahlen, Werte wörtlich aus den gelieferten Kennzahlen, Einordnung gegen den Sektormedian. Auswahl:
+  Standard: KGV (erwartet, falls geliefert, sonst aktuell), Umsatzwachstum, Qualität (Bruttomarge oder Gesamtkapitalrendite).
+  Banken und Versicherer: Kurs-Buchwert-Verhältnis, Eigenkapitalrendite, KGV.
+  Zykliker (Energie, Rohstoffe, Chemie, Halbleiter): Unternehmenswert/EBITDA, Verschuldungsgrad, Free-Cashflow-Rendite.
+  Immobilien: Unternehmenswert/EBITDA, Verschuldungsgrad, Free-Cashflow-Rendite (FFO liegt nicht vor, sag das).
+  Verlustfirmen: Umsatzwachstum, Bruttomarge, Free-Cashflow-Rendite.
+  Weichst du vom Standard ab, begründe das in der Einordnung mit einem Halbsatz.
+- Chance und Risiko: je die eine wichtigste, firmenspezifisch, mit Zahl oder Ereignis, gleich lang. Kein Allgemeinplatz
+  wie Rezession, Marktschwankung oder KI-Boom ohne Bezug zur Firma.
 - Schreibe sachlich, deutsch, ohne Werbesprache und ohne Ausrufezeichen."""
 
 
@@ -113,7 +140,8 @@ def auswahl(today: pd.DataFrame, profil: str = DEFAULT_PROFILE, n: int = TOP_N) 
 
 # Kennzahl -> (Bezeichnung, Formatierer, Umrechnung aus dem Rohwert)
 KENNZAHLEN = [
-    ("earnings_yield", "KGV", _x, lambda v: 1 / v if v and v > 0 else None),
+    ("earnings_yield", "KGV (aktuell, letzte 12 Monate)", _x, lambda v: 1 / v if v and v > 0 else None),
+    ("fwd_earnings_yield", "KGV (erwartet, Analysten)", _x, lambda v: 1 / v if v and v > 0 else None),
     ("ebitda_ev", "Unternehmenswert / EBITDA", _x, lambda v: 1 / v if v and v > 0 else None),
     ("fcf_yield", "Free-Cashflow-Rendite", _pct, lambda v: v),
     ("book_yield", "Kurs-Buchwert-Verhältnis", _x, lambda v: 1 / v if v and v > 0 else None),
@@ -262,23 +290,32 @@ class DossierWriter:
         return response.parsed_output
 
 
-def bereinigen(d: Dossier, n_news: int) -> Dossier:
-    """News-Nummern außerhalb der gelieferten Liste entfernen; News-Belege ohne gültige Nummer gelten als KI-Wissen."""
-    for liste in (d.besonderheit, d.dafuer, d.dagegen):
-        for p in liste:
-            p.news_nr = [i for i in p.news_nr if 1 <= i <= n_news]
-            if p.beleg == "News" and not p.news_nr:
-                p.beleg = "KI-Wissen"
-            if p.beleg != "News":
-                p.news_nr = []
+_ZAHL = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+
+def bereinigen(d: Dossier, n_news: int, daten: str = "") -> Dossier:
+    """News-Nummern außerhalb der gelieferten Liste entfernen; News-Belege ohne gültige Nummer gelten als KI-Wissen.
+    Kennzahl-Werte, deren Zahl nicht in den gelieferten Daten steht, werden als ungeprüft markiert."""
+    for p in [*d.besonderheit, *d.dafuer, *d.dagegen, d.chance, d.risiko]:
+        p.news_nr = [i for i in p.news_nr if 1 <= i <= n_news]
+        if p.beleg == "News" and not p.news_nr:
+            p.beleg = "KI-Wissen"
+        if p.beleg != "News":
+            p.news_nr = []
+    if daten:
+        for k in d.kennzahlen:
+            zahlen = _ZAHL.findall(k.wert)
+            if zahlen and not all(z.replace(".", ",") in daten for z in zahlen):
+                k.wert += " (nicht in den Daten, ungeprüft)"
+    d.kennzahlen = d.kennzahlen[:3]
     return d
 
 
 def faellig(conn, ticker: str, market: str, heute: date) -> bool:
     """Neu schreiben, wenn kein Dossier da ist, es älter als GUELTIG_TAGE ist oder seitdem eine relevante
     negative Meldung dazukam."""
-    row = conn.execute("SELECT erstellt FROM dossiers WHERE ticker=? AND market=?", (ticker, market)).fetchone()
-    if row is None:
+    row = conn.execute("SELECT erstellt, inhalt FROM dossiers WHERE ticker=? AND market=?", (ticker, market)).fetchone()
+    if row is None or "kennzahlen" not in json.loads(row["inhalt"] or "{}"):  # fehlend oder altes Format
         return True
     erstellt = date.fromisoformat(row["erstellt"][:10])
     if (heute - erstellt).days >= GUELTIG_TAGE:
@@ -311,6 +348,9 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
     roh = pd.read_csv(hist) if hist.exists() else today  # Rohkennzahlen stehen nur in der Tages-CSV
     roh = roh.drop(columns=[c for c in roh.columns if c in today.columns and c not in ("ticker", "market")])
     full = today.merge(roh, on=["ticker", "market"], how="left")
+    if {"earnings_yield", "eps_forward_growth"} <= set(full.columns):  # erwartetes KGV = aktuelles KGV / (1 + Wachstum)
+        g = full["eps_forward_growth"]
+        full["fwd_earnings_yield"] = (full["earnings_yield"] * (1 + g)).where((full["earnings_yield"] > 0) & (g > -1))
     if PROFILES[profil]["rang"] not in full or full[PROFILES[profil]["rang"]].isna().all():
         profil = "defensiv"
     writer = DossierWriter(settings.dossier_model, settings.dossier_effort, api_key=settings.anthropic_api_key)
@@ -345,7 +385,7 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
             d = writer.write(text)
             if d is None:
                 continue
-            d = bereinigen(d, len(news))
+            d = bereinigen(d, len(news), text)
             db.save_dossier(conn, ticker, market, datetime.now(timezone.utc).isoformat(timespec="seconds"),
                             settings.dossier_model, profil, d.model_dump_json(), json.dumps(news, ensure_ascii=False))
             conn.commit()
