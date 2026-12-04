@@ -45,6 +45,9 @@ class Settings:
     google_news_de: bool = True  # deutsche und europäische Werte über Google-News-RSS (Finnhub gratis liefert nur US)
     news_lookback_days: int = 3
     profil: str = "ausgewogen"  # Anlageprofil fürs Briefing: defensiv | ausgewogen | offensiv
+    # Pro-und-Contra-Dossiers der Spitzenwerte (dossier.py)
+    dossier_model: str = "claude-opus-5-5"
+    dossier_effort: str = "low"
 
 
 def load_settings() -> Settings:
@@ -62,6 +65,8 @@ def load_settings() -> Settings:
         google_news_de=(os.getenv("GOOGLE_NEWS_DE") or "1") != "0",
         news_lookback_days=int(os.getenv("NEWS_LOOKBACK_DAYS") or 3),
         profil=(os.getenv("RADAR_PROFIL") or "ausgewogen").strip().lower(),
+        dossier_model=os.getenv("DOSSIER_MODEL") or "claude-opus-5-5",
+        dossier_effort=os.getenv("DOSSIER_EFFORT") or "low",
     )
 
 

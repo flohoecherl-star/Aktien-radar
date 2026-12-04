@@ -28,16 +28,18 @@ _SUFFIX = re.compile(r"\b(AG|SE|KGaA|GmbH|& Co\.?|N\.V\.|S\.A\.|Holding|Holdings
 # Sprache und Suchwort je Markt
 LOCALE = {"DE": ("Aktie", "hl=de&gl=DE&ceid=DE:de"), "EU": ("shares", "hl=en-GB&gl=GB&ceid=GB:en"),
           "INT": ("shares", "hl=en-GB&gl=GB&ceid=GB:en")}
+# US-Werte bekommen ihre täglichen News von Finnhub; Google News nur für die Dossiers der Spitzenwerte
+DOSSIER_LOCALE = {**LOCALE, "US": ("stock", "hl=en-US&gl=US&ceid=US:en")}
 
 
 def search_term(name: str, market: str = "DE") -> str:
     core = re.sub(r"\s+", " ", _SUFFIX.sub("", name)).strip(" ,.-")
-    return f'"{core}" {LOCALE[market][0]}'
+    return f'"{core}" {DOSSIER_LOCALE[market][0]}'
 
 
 def build_url(name: str, lookback_days: int = 3, market: str = "DE") -> str:
     q = quote_plus(f"{search_term(name, market)} when:{lookback_days}d")
-    return f"{BASE_URL}?q={q}&{LOCALE[market][1]}"
+    return f"{BASE_URL}?q={q}&{DOSSIER_LOCALE[market][1]}"
 
 
 def parse(ticker: str, feed_text: str, limit: int = 10, market: str = "DE") -> list[NewsItem]:
@@ -58,11 +60,11 @@ def parse(ticker: str, feed_text: str, limit: int = 10, market: str = "DE") -> l
 
 
 def fetch(ticker: str, name: str, lookback_days: int = 3, session: requests.Session | None = None,
-          market: str = "DE") -> list[NewsItem]:
+          market: str = "DE", limit: int = 10) -> list[NewsItem]:
     http = session or requests
     resp = http.get(build_url(name, lookback_days, market), timeout=20, headers={"User-Agent": "Mozilla/5.0 (aktien-radar)"})
     if resp.status_code == 429:
         log.warning("Google News: zu viele Abfragen bei %s, später erneut", ticker)
         return []
     resp.raise_for_status()
-    return parse(ticker, resp.text, market=market)
+    return parse(ticker, resp.text, limit=limit, market=market)

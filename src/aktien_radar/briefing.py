@@ -141,10 +141,55 @@ def technik_section(technik: pd.DataFrame | None, names: dict) -> list[str]:
     return lines
 
 
+BELEG_KURZ = {"Kennzahl": "Kennzahl", "News": "News", "KI-Wissen": "KI-Wissen, ungeprüft"}
+
+
+def _punkt(p: dict) -> str:
+    nr = ", ".join(str(i) for i in p.get("news_nr") or [])
+    return f"- {p['text']} ({BELEG_KURZ.get(p['beleg'], p['beleg'])}{' ' + nr if nr else ''})"
+
+
+def dossier_section(reliable: pd.DataFrame, profil: str, names: dict, dossiers: dict | None) -> list[str]:
+    """Pro und Contra der Spitzenwerte in der Reihenfolge der Top-Listen."""
+    if not dossiers:
+        return []
+    lines = ["## Pro und Contra der Spitzenwerte (KI-Dossier)", "",
+             "Erklärt den Rang, ändert ihn nicht. Belege: Kennzahl = aus den Daten, News = Nummer der Meldung, "
+             "KI-Wissen = Modellwissen, ungeprüft und eventuell veraltet. Keine Anlageberatung.", ""]
+    for market, label in MARKETS.items():
+        top = profile_top(reliable[reliable["market"] == market], profil)
+        for r in top.itertuples():
+            k = (r.ticker, r.market)
+            if k not in dossiers:
+                continue
+            d, news = dossiers[k]["dossier"], dossiers[k]["news"]
+            lines += [f"### {names.get(k, r.ticker)} ({r.ticker}, {label}) · Stand {dossiers[k]['erstellt']}", "",
+                      d["kurzfassung"], ""]
+            if d.get("kennzahlen"):
+                lines += ["| Kennzahl | Wert | Einordnung |", "|---|---|---|",
+                          *[f"| {kz['name']} | {kz['wert']} | {kz['einordnung']} |" for kz in d["kennzahlen"]], ""]
+            for teil, titel in (("chance", "Chance"), ("risiko", "Risiko")):
+                if d.get(teil):
+                    x = d[teil]
+                    lines += [f"**{titel}: {x['schlagwort']}** {_punkt(x)[2:]}", ""]
+            lines += ["**Was sie besonders macht:**", *map(_punkt, d["besonderheit"]),
+                      "", "**Dafür:**", *map(_punkt, d["dafuer"]), "", "**Dagegen:**", *map(_punkt, d["dagegen"]),
+                      "", f"**Warum der Markt sie günstig bewertet:** {d['warum_guenstig']}", "",
+                      "**Die positive Lesart wäre widerlegt, wenn:**", *[f"- {t}" for t in d["these_falsch_wenn"]],
+                      "", f"*Datenlage:* {d['datenlage']}"]
+            teile = [p for t in ("besonderheit", "dafuer", "dagegen") for p in d[t]] + [d[t] for t in ("chance", "risiko") if d.get(t)]
+            genutzt = sorted({i for p in teile for i in p.get("news_nr") or []})
+            if genutzt:
+                lines += ["", "Meldungen: " + " · ".join(
+                    f"{i}: [{news[i - 1]['h']}]({news[i - 1]['u']}) ({news[i - 1]['d']})" for i in genutzt if i <= len(news))]
+            lines.append("")
+    return lines
+
+
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
                    usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None,
-                   profil: str = DEFAULT_PROFILE) -> str:
+                   profil: str = DEFAULT_PROFILE, dossiers: dict | None = None) -> str:
     if profil not in PROFILES:
         log.warning("Unbekanntes Profil %r, nehme %s", profil, DEFAULT_PROFILE)
         profil = DEFAULT_PROFILE
@@ -197,6 +242,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                          + ", ".join(better.sort_values(prof["rang"])["ticker"].head(8)) if not better.empty else "") + "."]
         lines.append("")
 
+    lines += dossier_section(reliable, profil, names, dossiers)
     lines += other_profiles_section(reliable, profil, names, warn_set)
     lines += technik_section(technik, names)
 
@@ -219,6 +265,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
 
 
 def run() -> int:
+    from .dossier import laden  # hier statt oben: dossier nutzt selbst Funktionen aus diesem Modul
     from .universe import load_universe
 
     names = {(u["ticker"], u["market"]): u["name"] for u in load_universe()}
@@ -226,10 +273,11 @@ def run() -> int:
         datum, today, prev, themes, warnings = load_frames(conn)
         usage = pd.read_sql_query("SELECT * FROM api_usage", conn)
         technik = pd.read_sql_query("SELECT * FROM technik WHERE datum=?", conn, params=(datum,)) if datum else None
+        dossiers = laden(conn)
     if datum is None:
         log.error("Noch kein Ranking vorhanden. Zuerst 'python -m aktien_radar.rank' ausführen")
         return 1
-    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil)
+    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil, dossiers)
     BRIEFING_DIR.mkdir(parents=True, exist_ok=True)
     path = BRIEFING_DIR / f"briefing_{datum}.md"
     path.write_text(md, encoding="utf-8")

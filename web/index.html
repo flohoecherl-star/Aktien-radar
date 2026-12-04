@@ -72,6 +72,22 @@ tr.detail td{background:var(--bg);white-space:normal}
 .pill.good{border-color:var(--good);color:var(--good)}
 .brief{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
 .brief p{margin:0 0 6px}.links{font-size:.85rem}.links a{color:var(--accent)}.brief ul{margin:0 0 6px;padding-left:1.1rem}.brief li{margin-bottom:3px}
+.dos{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.dos .lead{grid-column:1/-1;margin:0}
+.dos ul{margin:0;padding-left:1.1rem}.dos li{margin-bottom:4px}
+.dos h3.pro{color:var(--good)}.dos h3.con{color:var(--bad)}
+.beleg{font-size:.7rem;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted);white-space:nowrap;margin-left:4px}
+.beleg.ki{border-style:dashed}
+.dos .wide{grid-column:1/-1}
+.dos .src{font-size:.8rem;color:var(--muted)}.dos .src a{color:var(--accent)}
+.dos p{margin:0}
+table.kz{width:100%;border-collapse:collapse;font-size:.88rem}
+table.kz th,table.kz td{white-space:normal;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;position:static;background:none;text-transform:none;letter-spacing:0;font-size:inherit;cursor:default}
+table.kz th{color:var(--ink);font-weight:500;width:28%}
+table.kz td.num{font-family:var(--f-num);white-space:nowrap;width:14%;text-align:right}
+details.dmore summary{cursor:pointer;color:var(--accent);font-size:.85rem;padding:4px 0}
+.dos.inner{border-bottom:0;padding-bottom:0;margin-top:8px}
+@media (max-width:640px){table.kz,table.kz tbody,table.kz tr{display:block}table.kz th,table.kz td{display:block;width:auto;text-align:left;border:0;padding:2px 0}table.kz tr{border-bottom:1px solid var(--line);padding:6px 0}}
 .tech{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(220px,1fr);gap:16px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:760px){.tech{grid-template-columns:1fr}}
 .chartbox{position:relative;min-width:0}
@@ -346,6 +362,36 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
     </div>`;
   }
 
+  // Pro und Contra: KI-Dossier für die Spitzenwerte des Briefing-Profils. Jeder Punkt zeigt seinen Beleg;
+  // „KI-Wissen“ ist Modellwissen ohne Quelle in den Daten und wird gestrichelt markiert.
+  function dossierBlock(r){
+    const p = r.p; if (!p) return "";
+    const nr = n => p.news[n-1] ? `<a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener" title="${esc(p.news[n-1].h)} (${esc(p.news[n-1].q)}, ${esc(p.news[n-1].d)})">${n}</a>` : n;
+    const beleg = x => x.beleg==="News" ? `<span class="beleg">News ${x.news_nr.map(nr).join(", ")}</span>`
+      : x.beleg==="KI-Wissen" ? `<span class="beleg ki" title="Wissen des KI-Modells, nicht durch die Daten belegt, eventuell veraltet">KI-Wissen</span>`
+      : `<span class="beleg">Kennzahl</span>`;
+    const list = xs => `<ul>${xs.map(x => `<li>${esc(x.text)}${beleg(x)}</li>`).join("")}</ul>`;
+    const teile = ["besonderheit","dafuer","dagegen"].flatMap(k => p[k]||[]).concat([p.chance, p.risiko].filter(Boolean));
+    const used = [...new Set(teile.flatMap(x => x.news_nr||[]))].sort((a,b)=>a-b);
+    const src = used.length ? `<p class="src wide">Meldungen: ${used.filter(n=>p.news[n-1]).map(n => `${n} <a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener">${esc(p.news[n-1].h)}</a> (${esc(p.news[n-1].q)}, ${p.news[n-1].d.split("-").reverse().join(".")})`).join(" · ")}</p>` : "";
+    const kz = (p.kennzahlen||[]).length ? `<div class="wide"><h3>3 Kennzahlen</h3><table class="kz"><tbody>${p.kennzahlen.map(k =>
+      `<tr><th scope="row">${esc(k.name)}</th><td class="num">${esc(k.wert)}</td><td>${esc(k.einordnung)}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const sp = (x, cls, titel) => x ? `<div><h3 class="${cls}">${titel}: ${esc(x.schlagwort)}</h3><p>${esc(x.text)}${beleg(x)}</p></div>` : "";
+    return `<div class="dos">
+      <p class="lead">${esc(p.kurzfassung)} <span class="note">KI-Dossier vom ${p.e.split("-").reverse().join(".")}; erklärt den Rang, ändert ihn nicht.</span></p>
+      ${kz}${sp(p.chance, "pro", "Chance")}${sp(p.risiko, "con", "Risiko")}
+      <details class="wide dmore"><summary>Ausführlich: dafür, dagegen, Bewertungsfalle, Widerlegung</summary><div class="dos inner">
+        <div><h3>Was sie besonders macht</h3>${list(p.besonderheit)}</div>
+        <div><h3 class="pro">Dafür</h3>${list(p.dafuer)}</div>
+        <div><h3 class="con">Dagegen</h3>${list(p.dagegen)}</div>
+        <div><h3>Warum der Markt sie günstig bewertet</h3><p>${esc(p.warum_guenstig)}</p></div>
+        <div><h3>Widerlegt wäre die positive Lesart, wenn</h3><ul>${p.these_falsch_wenn.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+          <p class="note">${esc(p.datenlage)}</p></div>
+      </div></details>
+      ${src}
+    </div>`;
+  }
+
   // Externe Charts für jede Aktie. Yahoo nutzt dieselben Symbole wie das Werkzeug (geprüft),
   // TradingView braucht Börse:Kürzel in eigener Schreibweise (VOLV-B.ST -> OMXSTO:VOLV_B).
   const TV_BOERSE = {L:"LSE", PA:"EURONEXT", AS:"EURONEXT", BR:"EURONEXT", LS:"EURONEXT", IR:"EURONEXT", SW:"SIX",
@@ -428,6 +474,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
       const ax = r.x ? r.x[pr.x] : "";
       if (ax) hints.push(`<span class="pill gap" title="Steht deshalb hinter allen anderen Werten">hinten: ${esc(ax)}</span>`);
       if (r.w.length) hints.push(`<span class="pill warn">negative News</span>`);
+      if (r.p) hints.push(`<span class="pill" title="Aufklappen: Pro und Contra mit Belegen">Pro & Contra</span>`);
       if (r.l >= MAX_GAPS) hints.push(`<span class="pill gap">${r.l} Datenlücken</span>`);
       const ch = C[id];
       if (ch) hints.push(ch.status==="in der Kaufzone" ? `<span class="pill good">in Kaufzone</span>`
@@ -447,7 +494,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
       const allThemes = r.th.length ? `<ul>${r.th.map(t=>`<li>${esc(t[0])}: Stärke ${t[1]} von 10</li>`).join("")}</ul>` : "<p>Keine Themen zugeordnet.</p>";
       const news = r.w.length ? `<ul>${r.w.map(w=>`<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.h)}</a></li>`).join("")}</ul>` : "<p>Keine Warnhinweise in den letzten 3 Tagen.</p>";
       return main + `<tr class="detail"><td colspan="6"><div class="det">
-        ${steckbrief(r, pr, ax)}
+        ${steckbrief(r, pr, ax)}${dossierBlock(r)}
         <div><h3>Säulen im Profil ${pr.label}</h3>${barBlock}<div class="cmp">${cmp}</div>
           <p class="note" style="margin-top:8px">${ax?`Steht in diesem Profil hinten: ${esc(ax)}. `:""}Schwankung ${r.v==null?"–":Math.round(r.v*100)+" % p. a."} · 200-Tage-Linie ${r.tr==null?"keine Daten":(r.tr>0?"+":"")+r.tr+" %"} · Datenlücken ${r.l}</p></div>
         <div><h3>Themen</h3>${allThemes}<p class="note">${esc(r.s||"Sektor unbekannt")}${r.i?" · "+esc(r.i):""}</p></div>
