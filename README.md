@@ -49,6 +49,21 @@ Deutschland, Europa (STOXX Europe 600 ohne deutsche Werte), USA und Welt (Kanada
 
 News fließen nicht in den Score ein, sie erscheinen nur als Warnhinweis. Jedes Tagesranking wird gespeichert, damit sich später messen lässt, ob die oberen Ränge besser abschneiden (`scripts/profilvergleich.py`). Datenquelle ist vorerst Yahoo Finance (inoffiziell), später EODHD.
 
+## Sektor-Performance
+
+Die Ranglisten-Seite hat einen zweiten Reiter **Sektor-Performance**: ein Linienchart mit Startwert 100 (1 Monat, 3 Monate, 1 Jahr), Sektoren zum Ein- und Ausblenden und eine sortierbare Tabelle mit der Veränderung am letzten Tag, über 1 Monat, 3 Monate und 1 Jahr. „Aktien“ springt in die Rangliste, gefiltert auf den Sektor. Im Steckbrief jeder Aktie steht, wie ihr Sektor in den letzten 3 Monaten lief.
+
+| Einstellung | Bedeutung |
+|---|---|
+| Gleichgewichtet (Standard) | Jede Aktie zählt gleich: Entwicklung der durchschnittlichen Aktie des Sektors |
+| Nach Börsenwert | Große Firmen zählen mehr, wie bei einem Sektor-ETF. Gewicht = Börsenwert am Startdatum (heute zurückgerechnet, kein Blick in die Zukunft). Die Spalte „Größter Wert“ zeigt Klumpen (im Test Dezember 2026: SAP rund 70 % von Technologie Deutschland, Deutsche Telekom rund 80 % von Kommunikation). Fehlen für mehr als 20 % der Firmen eines Sektors die Börsenwerte, gibt es die Variante dort nicht. |
+| In Euro | Jede Kursreihe mit dem Tageskurs in Euro umgerechnet, so wie ein Anleger in Euro es erlebt. Nur so sind Märkte vergleichbar. |
+| Ohne Währungseffekt | Entwicklung in der Heimatwährung (z. B. US-Aktien in Dollar) |
+
+Gerechnet wird aus dem eigenen Universum mit der Yahoo-Branche, nicht aus Sektor-ETFs: So passen die Sektoren genau zur Rangliste, es gibt sie für jeden Markt (für den deutschen Markt gibt es keine Sektor-ETFs) und es braucht keinen zusätzlichen Kursabruf. Kurse sind dividendenbereinigt, es zählen nur abgeschlossene Handelstage. Sektoren mit weniger als 5 Aktien in einem Markt werden nicht gezeigt (in Deutschland Energie, Defensiver Konsum und Versorger). Grenze: Es zählen die heutigen Indexmitglieder.
+
+Sektortrends fließen **nicht** in den Score ein. Das Momentum wird marktweit gerankt und enthält das Branchen-Momentum schon ([Moskowitz & Grinblatt 1999](https://ideas.repec.org/a/bla/jfinan/v54y1999i4p1249-1290.html)); ein eigener Sektor-Faktor würde es doppelt zählen, und Branchen-Momentum über kurze Zeiträume ist umstritten (Grundy & Martin 2001). Die Werte werden aber jeden Tag in der Tabelle `sektor_performance` gespeichert, damit sich später prüfen lässt, ob sie etwas vorhersagen.
+
 ## Themen
 
 Jede Firma bekommt bis zu 5 Themen mit einer Stärke von 1 bis 10. Maßgeblich ist der Umsatzanteil, nicht wie oft eine Firma ein Schlagwort benutzt. Grundlage ist das Wissen des KI-Modells, aktuelle Geschäftsänderungen kann es übersehen.

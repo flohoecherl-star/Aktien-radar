@@ -9,7 +9,7 @@ from datetime import date
 
 import pandas as pd
 
-from . import db
+from . import db, sektoren
 from .collect import setup_logging
 from .config import DATA_DIR
 from .factors import chance_score, currencies, fundamental_metrics, price_metrics, score
@@ -20,10 +20,10 @@ log = logging.getLogger("aktien_radar")
 HISTORY_DIR = DATA_DIR / "history"
 
 
-def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
+def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame | None = None) -> pd.DataFrame:
     symbols = {yahoo.yahoo_symbol(u["ticker"], u["market"]): u for u in universe}
-    prices = yahoo.fetch_prices(list(symbols), period="3y")  # 3 Jahre für den maximalen Rückgang
-    log.info("Kurse für %d von %d Aktien", prices.shape[1], len(symbols))
+    if prices is None:
+        prices = fetch_all_prices(universe)
     rows = []
     for i, (sym, u) in enumerate(symbols.items(), 1):
         info = yahoo.fetch_info(sym)
@@ -31,6 +31,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
         rows.append({
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],
             "sector": info.get("sector"), "industry": info.get("industry"),
+            "currency": info.get("currency"), "market_cap": _market_cap(info),
             **_fundamentals(info), **price_metrics(close),
         })
         if i % 100 == 0:
@@ -38,6 +39,19 @@ def build_metrics(universe: list[dict], pause: float = 0.3) -> pd.DataFrame:
         time.sleep(pause)
     retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
+
+
+def fetch_all_prices(universe: list[dict]) -> pd.DataFrame:
+    symbols = [yahoo.yahoo_symbol(u["ticker"], u["market"]) for u in universe]
+    prices = yahoo.fetch_prices(symbols, period="3y")  # 3 Jahre für den maximalen Rückgang
+    log.info("Kurse für %d von %d Aktien", prices.shape[1], len(symbols))
+    return prices
+
+
+def _market_cap(info: dict) -> float | None:
+    """Börsenwert in der Handelswährung, Haupteinheit (bei London-Werten in Pfund, geprüft an SHEL.L, Dez. 2026)."""
+    v = info.get("marketCap")
+    return float(v) if isinstance(v, (int, float)) and v > 0 else None
 
 
 def _fundamentals(info: dict) -> dict:
@@ -87,6 +101,8 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
         if info:
             r["sector"] = info.get("sector")
             r["industry"] = info.get("industry")
+            r["currency"] = info.get("currency")
+            r["market_cap"] = _market_cap(info)
             r.update(_fundamentals(info))
             recovered += 1
         time.sleep(pause)
@@ -99,7 +115,8 @@ def run(today: date | None = None) -> int:
     if not universe:
         log.error("Universum leer. Zuerst 'python -m aktien_radar.universe' ausführen")
         return 1
-    metrics = attach_rd(build_metrics(universe))
+    prices = fetch_all_prices(universe)
+    metrics = attach_rd(build_metrics(universe, prices=prices))
     ranked = score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
     missing = (ranked["daten_luecken"] >= 5).sum()
     log.info("%d Aktien bewertet, %d mit großen Datenlücken", len(ranked), missing)
@@ -107,6 +124,10 @@ def run(today: date | None = None) -> int:
     ranked.to_csv(HISTORY_DIR / f"ranking_{today.isoformat()}.csv", index=False)
     with db.connect() as conn:
         db.save_ranking(conn, today.isoformat(), ranked)
+    try:  # Sektor-Performance ist Kontext, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
+        sektoren.run(prices, metrics, today)
+    except Exception as e:
+        log.error("Sektor-Performance fehlgeschlagen: %s", e)
     return 0
 
 

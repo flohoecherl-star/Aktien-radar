@@ -131,6 +131,33 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
 .cmp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .cmp span{font-size:.78rem;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:var(--f-num)}
 .cmp span b{font-family:var(--f-body);font-weight:500}
+/* Ansichten: Rangliste | Sektor-Performance */
+.views{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.views button{font:inherit;font-family:var(--f-display);font-weight:500;font-size:1rem;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:6px 12px;cursor:pointer;margin-bottom:-1px;white-space:nowrap}
+.views button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.stack{display:grid;gap:16px;min-width:0}
+.stack[hidden]{display:none}
+/* Sektor-Farben: validierte Kategorie-Palette (8 Plätze, feste Reihenfolge), die Farbe folgt dem Sektor, nicht dem Rang */
+:root{--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;--c7:#6a4ce2;--c8:#ec4647}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263}}
+:root[data-theme="dark"]{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263}
+.sekbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;min-width:0}
+.sekbox h2{font-family:var(--f-display);font-size:1rem;font-weight:600;margin:0}
+.seg button:disabled{color:var(--muted);cursor:not-allowed}
+.seg button[aria-pressed="true"]:disabled{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:640px){table.sek th,table.sek td{padding:8px 6px}table.sek{font-size:.85rem}table.sek td.sname{min-width:7rem}}
+.readout{font-family:var(--f-num);font-size:.8rem;color:var(--muted);margin:0;min-height:1.2em}
+table.sek tbody tr{cursor:pointer}
+table.sek tbody tr:hover{background:var(--accent-soft)}
+table.sek tr.ref td{color:var(--muted);background:var(--bg)}
+table.sek tr.ref{cursor:default}
+table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
+.dot{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--muted);margin-right:8px;vertical-align:-3px;box-sizing:border-box}
+.dot.on{background:var(--c);border-color:var(--c)}
+.dot.on::after{content:"";width:5px;height:8px;border:solid var(--panel);border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.dash-key{display:inline-block;width:16px;border-top:2px dashed var(--muted);margin-right:8px;vertical-align:3px}
+.golink{font:inherit;font-size:.8rem;color:var(--accent);background:none;border:1px solid var(--line);border-radius:6px;padding:1px 8px;cursor:pointer}
+.sekmsg{color:var(--muted);font-size:.85rem;margin:0}
 </style>
 
 <div class="wrap">
@@ -138,6 +165,13 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
     <h1>Aktien-Radar Rangliste</h1>
     <span class="stand" id="stand">Daten werden geladen …</span>
   </header>
+
+  <nav class="views" id="views" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" data-v="rang" aria-selected="true">Rangliste</button>
+    <button type="button" role="tab" data-v="sek" aria-selected="false">Sektor-Performance</button>
+  </nav>
+
+  <div class="stack" id="v-rang">
 
   <section class="profiles" id="profile" aria-label="Anlageprofil wählen">
     <button type="button" class="pcard" data-p="defensiv" aria-pressed="false"></button>
@@ -190,16 +224,62 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
   </div>
   <button type="button" class="morebtn" id="showall" hidden></button>
   <p class="note">Persönliches Analysewerkzeug, keine Anlageberatung. Alle Säulen 0–100, hoch = gut. Bewertung und Qualität werden im Sektor verglichen, Momentum, Wachstum und Risiko im ganzen Markt. Werte, die ein Profil nach hinten stellt, zeigen den Grund. Mehr Risiko heißt bei Einzelaktien nicht automatisch mehr Rendite: Die schwankungsreichsten Aktien schneiden historisch im Schnitt schlechter ab.</p>
+  </div>
+
+  <section class="stack" id="v-sek" hidden aria-label="Sektor-Performance">
+    <p class="note">Wie sich die Sektoren im Vergleich entwickeln, Startwert = 100. Gerechnet aus den Aktien des Radars (heutige Indexmitglieder), Kurse inklusive Dividenden. Zeile antippen blendet einen Sektor ein oder aus.</p>
+    <div class="toolbar">
+      <div class="seg" id="sekmarket" role="group" aria-label="Markt">
+        <button type="button" data-m="DE" aria-pressed="true">Deutschland</button>
+        <button type="button" data-m="EU" aria-pressed="false">Europa</button>
+        <button type="button" data-m="US" aria-pressed="false">USA</button>
+        <button type="button" data-m="INT" aria-pressed="false" title="Kanada, Australien, Hongkong">Welt</button>
+        <button type="button" data-m="ALL" aria-pressed="false">Alle</button>
+      </div>
+      <div class="seg" id="sekwin" role="group" aria-label="Zeitraum">
+        <button type="button" data-w="1M">1 Monat</button><button type="button" data-w="3M">3 Monate</button><button type="button" data-w="1J">1 Jahr</button>
+      </div>
+      <div class="seg" id="sekgew" role="group" aria-label="Gewichtung">
+        <button type="button" data-g="eq" title="Jede Aktie zählt gleich: Wie läuft die durchschnittliche Aktie des Sektors?">Gleichgewichtet</button><button type="button" data-g="cap" title="Große Firmen zählen mehr, wie bei einem Sektor-ETF">Nach Börsenwert</button>
+      </div>
+      <div class="seg" id="sekcur" role="group" aria-label="Währung">
+        <button type="button" data-c="eur" title="Kursentwicklung in Euro umgerechnet, so wie sie ein Anleger in Euro erlebt">In Euro</button><button type="button" data-c="lok" title="Kursentwicklung in der Heimatwährung der Aktie">Ohne Währungseffekt</button>
+      </div>
+    </div>
+    <div class="sekbox">
+      <h2 id="sektitle">Basis 100</h2>
+      <div class="clegend" id="seklegend"></div>
+      <div class="chartbox" id="sekchart"></div>
+      <p class="readout" id="sekread" aria-live="polite"></p>
+    </div>
+    <div class="tablebox">
+      <table class="sek">
+        <thead><tr>
+          <th data-s="n">Sektor</th>
+          <th class="num hide-sm" data-s="a">Aktien</th>
+          <th class="num" data-s="t1">Letzter Tag</th>
+          <th class="num hide-sm" data-s="1M">1 Monat</th>
+          <th class="num" data-s="3M">3 Monate</th>
+          <th class="num hide-sm" data-s="1J">1 Jahr</th>
+          <th class="hide-sm" data-s="top" id="sektopth">Größter Wert</th>
+          <th class="hide-sm"></th>
+        </tr></thead>
+        <tbody id="sektb"><tr><td colspan="8" class="empty">Sektor-Daten werden geladen …</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note" id="seknote"></p>
+  </section>
 </div>
 
 <script>
 (function(){
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", ALL:"gesamt"};
-  const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, onlychart:false, key:"r", asc:true, open:null, all:false};
+  const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, onlychart:false, key:"r", asc:true, open:null, all:false,
+    view:"rang", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
-  let D = [], C = {};
+  let D = [], C = {}, S = null;
   const $ = id => document.getElementById(id);
   const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const round = v => v==null ? "–" : Math.round(v);
@@ -351,7 +431,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
     // Momentum misst 12 Monate bis vor einem Monat; ein frischer Einbruch zeigt sich erst an der 200-Tage-Linie
     if (r.tr!=null && r.tr<0) minus.push(`Kurs aktuell ${Math.abs(r.tr).toFixed(0)} % unter der 200-Tage-Linie`);
     const n = D.filter(x => x.m===r.m).length, rk = pr.rank(r);
-    const lage = rk ? `Rang ${rk} von ${n} in ${MARKT[r.m]} im Profil ${pr.label}.` : "";
+    const lage = (rk ? `Rang ${rk} von ${n} in ${MARKT[r.m]} im Profil ${pr.label}. ` : "") + sektorKontext(r);
     const was = r.d ? esc(r.d) : `<span class="note">Noch keine Beschreibung. Neue Firmen werden in den ersten Tagen nach und nach eingeordnet.</span>`;
     return `<div class="brief">
       <div><h3>Was die Firma macht</h3><p>${was}</p>${chartLinks(r)}</div>
@@ -455,7 +535,171 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
   }
 
 
+  // ---------- Sektor-Performance ----------
+  // Daten: sektoren.json aus sektoren.py. Je Markt und Zeitraum eine Reihe pro Sektor, Basis 100,
+  // je Gewichtung (eq = gleichgewichtet, cap = nach Börsenwert) und Währung (eur, lok = ohne Währungseffekt).
+  const SEKTOR_DE = {"Technology":"Technologie","Healthcare":"Gesundheit","Financial Services":"Finanzen",
+    "Consumer Cyclical":"Zyklischer Konsum","Consumer Defensive":"Defensiver Konsum","Industrials":"Industrie",
+    "Basic Materials":"Grundstoffe","Energy":"Energie","Utilities":"Versorger","Real Estate":"Immobilien",
+    "Communication Services":"Kommunikation"};
+  const GES = "_gesamt", SLOTS = 8, WIN = {"1M":"1 Monat","3M":"3 Monate","1J":"1 Jahr"};
+  function sname(s){ return s===GES ? "Alle Aktien" : (SEKTOR_DE[s] || s || ""); }
+  const pct = (v, d=2) => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,d)} %</span>`;
+  const pctTxt = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v,d)} %`;
+  const sekM = () => S && S.maerkte ? S.maerkte[st.m] : null;
+  function reihe(m, win, s, g=st.sg, c=st.sc){
+    const x = m.fenster[win] && m.fenster[win].s[s]; const y = x && x[g];
+    return y ? (y[c] || y.eur) : null;
+  }
+  function chgOf(m, win, s, g, c){ const r = reihe(m, win, s, g, c); const v = r && r[r.length-1]; return v==null ? null : v-100; }
+  function t1Of(m, s){ const t = m.sektoren[s] && m.sektoren[s].t1[st.sg]; return t ? (t[st.sc] ?? t.eur) : null; }
+  const sekListe = m => Object.keys(m.sektoren).filter(s => s!==GES);
+  function farbe(s){ return st.sel && st.sel[s]!=null ? `var(--c${st.sel[s]+1})` : null; }
+
+  function sektorKontext(r){
+    const m = S && S.maerkte && S.maerkte[r.m];
+    if (!m || !r.s || !m.sektoren[r.s]) return "";
+    const liste = sekListe(m).map(s => [s, chgOf(m,"3M",s,"eq","eur")]).filter(x => x[1]!=null).sort((a,b) => b[1]-a[1]);
+    const platz = liste.findIndex(x => x[0]===r.s) + 1;
+    return `Sektor ${sname(r.s)} in ${MARKT[r.m]}: ${pctTxt(chgOf(m,"3M",r.s,"eq","eur"))} in 3 Monaten (alle Aktien ${pctTxt(chgOf(m,"3M",GES,"eq","eur"))}), Platz ${platz} von ${liste.length} Sektoren.`;
+  }
+
+  function standardAuswahl(){
+    // Beim ersten Öffnen: die drei stärksten Sektoren der letzten 3 Monate im gewählten Markt
+    const m = sekM(); st.sel = {};
+    if (!m) return;
+    sekListe(m).map(s => [s, chgOf(m,"3M",s,"eq","eur")]).filter(x => x[1]!=null)
+      .sort((a,b) => b[1]-a[1]).slice(0,3).forEach(([s], i) => st.sel[s] = i);
+  }
+  function umschalten(s){
+    if (!st.sel) st.sel = {};
+    if (st.sel[s]!=null) { delete st.sel[s]; set({}); return; }
+    const frei = [...Array(SLOTS).keys()].find(i => !Object.values(st.sel).includes(i));
+    if (frei==null) { $("sekread").textContent = `Höchstens ${SLOTS} Sektoren gleichzeitig. Blende erst einen aus.`; return; }
+    st.sel[s] = frei; set({});
+  }
+
+  // Diagrammgröße folgt der Box (1 SVG-Einheit = 1 Pixel), damit Schrift und Linien auch auf dem Handy lesbar bleiben
+  let SW = 720, SH = 300, SR = 150;
+  const SL = 8, STP = 10, SB = 24;
+  function sekChartSvg(m){
+    SW = Math.max(300, Math.round($("sekchart").clientWidth || 720));
+    SH = Math.round(Math.min(320, Math.max(230, SW * 0.55)));
+    const labels = SW >= 560; SR = labels ? 150 : 14;
+    const f = m.fenster[st.sw], d = f.d, n = d.length;
+    const serien = [[GES, "var(--muted)", true], ...sekListe(m).filter(s => farbe(s)).map(s => [s, farbe(s), false])]
+      .map(([s,col,dash]) => ({s, col, dash, v: reihe(m, st.sw, s)})).filter(x => x.v);
+    const alle = serien.flatMap(x => x.v).filter(v => v!=null);
+    let lo = Math.min(100, ...alle), hi = Math.max(100, ...alle);
+    const pad = Math.max((hi-lo)*.06, .5); lo -= pad; hi += pad;
+    const x = i => SL + i/(n-1)*(SW-SL-SR), y = v => STP + (hi-v)/(hi-lo)*(SH-STP-SB);
+    const step0 = Math.pow(10, Math.floor(Math.log10((hi-lo)/4)));
+    const stp = [1,2,2.5,5,10].map(k=>k*step0).find(q => (hi-lo)/q <= 6);
+    let g = "";
+    for (let v = Math.ceil(lo/stp)*stp; v <= hi; v += stp) {
+      const basis = Math.abs(v-100) < 1e-9;
+      g += `<line x1="${SL}" x2="${SW-SR}" y1="${y(v)}" y2="${y(v)}" stroke="${basis?"var(--muted)":"var(--grid)"}" stroke-width="${basis?1:1}" ${basis?'stroke-opacity=".6"':""}/><text x="${SL}" y="${y(v)-3}">${num(v, stp<1?1:0)}</text>`;
+    }
+    // Zeitachse: Monatsanfänge (1 Jahr: jeder zweite), bei 1 Monat wöchentlich
+    let ax = "", last = "";
+    d.forEach((t,i) => {
+      if (i===0) return;
+      const key = st.sw==="1M" ? Math.floor(i/5) : t.slice(0,7);
+      if (key===last) return; last = key;
+      if (st.sw==="1M" ? i%5!==0 : (i<3 || (st.sw==="1J" && +t.slice(5,7)%2===0))) return;
+      const lab = new Date(t+"T12:00:00").toLocaleDateString("de-DE", st.sw==="1M" ? {day:"numeric",month:"short"} : {month:"short", year: t.slice(5,7)==="01" ? "2-digit" : undefined});
+      ax += `<text x="${x(i)}" y="${SH-6}" text-anchor="middle">${lab}</text><line x1="${x(i)}" x2="${x(i)}" y1="${SH-SB}" y2="${SH-SB+4}" stroke="var(--grid)"/>`;
+    });
+    const path = arr => { let p="", pen=false; arr.forEach((v,i) => { if (v==null) { pen=false; return; } p += (pen?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1); pen=true; }); return p; };
+    // Gesamtlinie zuerst (hinten), Sektoren darüber; Endpunkt mit Ring in Flächenfarbe
+    const lines = serien.map(z => `<path d="${path(z.v)}" fill="none" stroke="${z.col}" stroke-width="2" stroke-linejoin="round" ${z.dash?'stroke-dasharray="5 4"':""}/>`).join("");
+    const ends = serien.filter(z => z.v[n-1]!=null).map(z => `<circle cx="${x(n-1)}" cy="${y(z.v[n-1])}" r="4" fill="${z.col}" stroke="var(--panel)" stroke-width="2"/>`).join("");
+    // Direkte Beschriftung am rechten Rand (Name + Wert), ohne Überlappung
+    let used = [], tags = "";
+    if (labels) serien.filter(z => z.v[n-1]!=null).sort((a,b) => b.v[n-1]-a.v[n-1]).forEach(z => {
+      let yy = Math.max(STP+8, y(z.v[n-1])+3); while (used.some(u => Math.abs(u-yy) < 12)) yy += 12; used.push(yy);
+      const nm = sname(z.s); const kurz = nm.length > 18 ? nm.slice(0,17)+"…" : nm;
+      tags += `<text x="${SW-SR+8}" y="${yy}" style="fill:var(--ink)">${esc(kurz)} <tspan style="fill:var(--muted)">${num(z.v[n-1],1)}</tspan></text>`;
+    });
+    return `<svg class="chart sekchart" viewBox="0 0 ${SW} ${SH}" role="img" aria-label="Sektor-Performance ${WIN[st.sw]}, Basis 100">
+      ${g}${ax}${lines}${ends}${tags}
+      <line class="xh" y1="${STP}" y2="${SH-SB}" stroke="var(--muted)" stroke-width="1" style="display:none"/>
+      <rect x="${SL}" y="0" width="${SW-SL-SR}" height="${SH}" fill="transparent"/></svg><div class="tip"></div>`;
+  }
+
+  function sekHover(e){
+    const svg = e.target.closest && e.target.closest("svg.sekchart"); if (!svg) return;
+    const m = sekM(); if (!m) return;
+    const f = m.fenster[st.sw], n = f.d.length, rect = svg.getBoundingClientRect(), sx = SW / rect.width;
+    const i = Math.max(0, Math.min(n-1, Math.round(((e.clientX-rect.left)*sx - SL)/(SW-SL-SR)*(n-1))));
+    const xx = SL + i/(n-1)*(SW-SL-SR), xh = svg.querySelector(".xh"), tip = $("sekchart").querySelector(".tip");
+    xh.setAttribute("x1", xx); xh.setAttribute("x2", xx); xh.style.display = "";
+    const zeilen = [GES, ...sekListe(m).filter(s => farbe(s))].map(s => [s, (reihe(m, st.sw, s)||[])[i]]).filter(z => z[1]!=null).sort((a,b) => b[1]-a[1]);
+    tip.innerHTML = `${new Date(f.d[i]+"T12:00:00").toLocaleDateString("de-DE")}<br>` + zeilen.map(([s,v]) =>
+      `<span style="color:${s===GES?"var(--muted)":farbe(s)}">${s===GES?"┅":"━"}</span> ${esc(sname(s))} ${num(v,2)}`).join("<br>");
+    tip.style.display = "block";
+    const left = xx/sx + 12, tw = tip.offsetWidth;
+    tip.style.left = (left + tw > rect.width ? xx/sx - tw - 12 : left) + "px"; tip.style.top = "24px";
+  }
+
+  function renderSek(){
+    const m = sekM();
+    if (!S) { $("sektb").innerHTML = `<tr><td colspan="8" class="empty">Noch keine Sektor-Daten. Sie entstehen beim nächsten Tageslauf.</td></tr>`;
+      $("sekchart").innerHTML = ""; $("seklegend").innerHTML = ""; $("seknote").textContent = ""; return; }
+    if (!m) { $("sektb").innerHTML = `<tr><td colspan="8" class="empty">Für ${MARKT[st.m]} gibt es keine Sektor-Daten.</td></tr>`;
+      $("sekchart").innerHTML = ""; $("seklegend").innerHTML = ""; return; }
+    if (!st.sel) standardAuswahl();
+    const stand = new Date(m.datum+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
+    $("sektitle").textContent = `Basis 100 · ${WIN[st.sw]} · ${st.sg==="eq"?"gleichgewichtet":"nach Börsenwert"} · ${st.sc==="eur"?"in Euro":"ohne Währungseffekt"}`;
+    const sichtbar = sekListe(m).filter(s => farbe(s));
+    const mitDaten = sichtbar.filter(s => reihe(m, st.sw, s)), gesamt = reihe(m, st.sw, GES);
+    $("seklegend").innerHTML = (gesamt ? `<span><i class="dash" style="--c:var(--muted)"></i>Alle Aktien ${esc(MARKT[st.m])}</span>` : "") +
+      mitDaten.map(s => `<span><i style="--c:${farbe(s)}"></i>${esc(sname(s))}</span>`).join("");
+    $("sekchart").innerHTML = gesamt || mitDaten.length ? sekChartSvg(m)
+      : `<p class="empty">Nach Börsenwert gibt es für diese Auswahl keine verlässlichen Daten (zu viele Firmen ohne Börsenwert). „Gleichgewichtet“ zeigt alle Sektoren.</p>`;
+    const ohne = sichtbar.filter(s => !reihe(m, st.sw, s)).map(sname);
+    $("sekread").textContent = `Kurse bis ${stand}. ` + (sichtbar.length ? "" : "Wähle unten Sektoren aus, um sie einzublenden. ")
+      + (ohne.length ? `Ohne Linie (keine Daten in dieser Einstellung): ${ohne.join(", ")}.` : "");
+    document.querySelectorAll("#sekcur button").forEach(b => { b.disabled = !m.fremdwaehrung; b.title = m.fremdwaehrung ? b.title : "In diesem Markt notieren alle Aktien in Euro"; });
+    $("sektopth").hidden = st.sg!=="cap";
+    // Tabelle
+    const wert = (s, k) => k==="n" ? sname(s) : k==="a" ? m.sektoren[s].n : k==="t1" ? t1Of(m, s)
+      : k==="top" ? (m.sektoren[s].top||[,0])[1] : chgOf(m, k, s);
+    const liste = sekListe(m).sort((a,b) => {
+      const x = wert(a, st.sk), y = wert(b, st.sk), dir = st.sasc ? 1 : -1;
+      if (st.sk==="n") return dir * String(x).localeCompare(String(y), "de");
+      if (x==null) return 1; if (y==null) return -1; return dir * (x - y);
+    });
+    document.querySelectorAll("table.sek th[data-s]").forEach(th => {
+      if (th.dataset.s===st.sk) th.setAttribute("aria-sort", st.sasc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+    });
+    const zeile = (s, ref) => {
+      const z = m.sektoren[s], col = farbe(s), top = z.top;
+      const key = ref ? `<span class="dash-key"></span>` : `<span class="dot ${col?"on":""}" style="--c:${col||"var(--muted)"}"></span>`;
+      const topTxt = st.sg==="cap" && top ? `${esc(top[0])} ${Math.round(top[1]*100)} %` : "";
+      return `<tr class="${ref?"ref":""}" ${ref?"":`data-s="${esc(s)}" tabindex="0" aria-pressed="${!!col}"`}>
+        <td class="sname">${key}${esc(ref ? "Alle Aktien "+MARKT[st.m] : sname(s))}</td>
+        <td class="num hide-sm">${z.n}</td>
+        <td class="num">${pct(t1Of(m, s))}</td>
+        <td class="num hide-sm">${pct(chgOf(m,"1M",s))}</td>
+        <td class="num">${pct(chgOf(m,"3M",s))}</td>
+        <td class="num hide-sm">${pct(chgOf(m,"1J",s))}</td>
+        <td class="hide-sm" ${st.sg==="cap"?"":"hidden"}>${topTxt}</td>
+        <td class="hide-sm">${ref ? "" : `<button type="button" class="golink" data-go="${esc(s)}" title="Aktien dieses Sektors in der Rangliste">Aktien</button>`}</td></tr>`;
+    };
+    $("sektb").innerHTML = (m.sektoren[GES] ? zeile(GES, true) : "") + liste.map(s => zeile(s, false)).join("");
+    const klein = Object.entries(m.klein||{}).map(([s,k]) => `${sname(s)} (${k})`);
+    $("seknote").innerHTML = esc(`Gleichgewichtet: jede Aktie zählt gleich, die Linie zeigt die durchschnittliche Aktie des Sektors. Nach Börsenwert: große Firmen zählen mehr, wie bei einem Sektor-ETF${st.sg==="cap" ? "; „Größter Wert“ zeigt, wie stark eine einzelne Firma den Sektor bestimmt" : ""}. `
+      + `In Euro: so, wie ein Anleger in Euro die Entwicklung erlebt; ohne Währungseffekt: in der Heimatwährung der Aktien. `
+      + `Letzter Tag: Veränderung am letzten Handelstag. Grenzen: Es zählen die heutigen Indexmitglieder (Firmen, die im Zeitraum herausgefallen sind, fehlen), die Branche stammt von Yahoo. `
+      + (klein.length ? `Nicht gezeigt, weil weniger als ${S.min_werte||5} Aktien: ${klein.join(", ")}. ` : "")
+      + (st.sg==="cap" && sekListe(m).some(s => !m.sektoren[s].t1.cap) ? `Nach Börsenwert fehlt für ${sekListe(m).filter(s => !m.sektoren[s].t1.cap).map(sname).join(", ")}, weil für zu viele Firmen kein Börsenwert vorlag. ` : "")
+      + ((m.ohne_fx||[]).length ? `Achtung: Für ${m.ohne_fx.join(", ")} fehlte heute der Wechselkurs, diese Aktien sind auch in der Euro-Ansicht ohne Umrechnung enthalten. ` : "")
+      + `Sektortrends sind Kontext, kein Kaufsignal, und fließen nicht in den Score ein.`);
+  }
+
   function render(){
+    if (st.view==="sek") { renderSek(); return; }
     const all = rows(), list = st.all ? all : all.slice(0, PAGE);
     $("count").textContent = `${all.length} Aktien`;
     $("showall").hidden = all.length <= PAGE;
@@ -483,7 +727,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
       const tr = r.tr==null ? "–" : `<span class="${r.tr<0?"neg":"pos"}">${r.tr>0?"+":""}${r.tr.toFixed(0)} %</span>`;
       const main = `<tr class="main" tabindex="0" data-id="${id}" aria-expanded="${st.open===id}">
         <td class="num">${pr.rank(r) ?? "–"}${st.m==="ALL"?` <span class="tick">${r.m}</span>`:""}</td>
-        <td class="name">${esc(r.n)}<span class="tick">${esc(r.t)}</span><span class="sub">${esc(r.s||"")}</span></td>
+        <td class="name">${esc(r.n)}<span class="tick">${esc(r.t)}</span><span class="sub">${esc(sname(r.s))}</span></td>
         <td class="num"><span class="score">${round(pr.score(r))}</span></td>
         <td class="hide-sm"><div class="minibars">${bars}</div></td>
         <td class="num hide-sm">${tr}</td>
@@ -497,7 +741,7 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
         ${steckbrief(r, pr, ax)}${dossierBlock(r)}
         <div><h3>Säulen im Profil ${pr.label}</h3>${barBlock}<div class="cmp">${cmp}</div>
           <p class="note" style="margin-top:8px">${ax?`Steht in diesem Profil hinten: ${esc(ax)}. `:""}Schwankung ${r.v==null?"–":Math.round(r.v*100)+" % p. a."} · 200-Tage-Linie ${r.tr==null?"keine Daten":(r.tr>0?"+":"")+r.tr+" %"} · Datenlücken ${r.l}</p></div>
-        <div><h3>Themen</h3>${allThemes}<p class="note">${esc(r.s||"Sektor unbekannt")}${r.i?" · "+esc(r.i):""}</p></div>
+        <div><h3>Themen</h3>${allThemes}<p class="note">${esc(r.s ? sname(r.s) : "Sektor unbekannt")}${r.i?" · "+esc(r.i):""}</p></div>
         <div><h3>Warnhinweise aus News</h3>${news}</div>${ch ? techBlock(ch, r) : `<p class="note" style="grid-column:1/-1">Eigene Charttechnik gibt es nur für die besten Werte je Markt und Profil. Für alle anderen: Chart-Links oben.</p>`}</div></td></tr>`;
     }).join("");
   }
@@ -505,7 +749,12 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
   function sync(){
     cards();
     $("legend").innerHTML = P().bars.map(([lab,col]) => `<span style="--c:${col}">${lab}</span>`).join("");
-    document.querySelectorAll("#market button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===st.m));
+    document.querySelectorAll("#market button, #sekmarket button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===st.m));
+    document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.v===st.view));
+    $("v-rang").hidden = st.view!=="rang"; $("v-sek").hidden = st.view!=="sek";
+    document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
+    document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
+    document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));
     $("theme").value = st.theme; $("minstr").value = st.minstr; $("minstrv").textContent = st.minstr;
     $("sector").value = st.sector; $("q").value = st.q; $("gaps").checked = st.gaps; $("onlychart").checked = st.onlychart;
     const active = [st.theme && "Thema", st.sector && "Sektor", !st.gaps && "mit Datenlücken", st.onlychart && "nur Charttechnik"].filter(Boolean);
@@ -515,6 +764,25 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
 
   $("profile").addEventListener("click", e => { const b = e.target.closest(".pcard"); if (!b) return; set({p:b.dataset.p, key:"r", asc:true, open:null}); });
   $("market").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; set({m:b.dataset.m, open:null}); });
+  $("views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({view:b.dataset.v}); });
+  $("sekmarket").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({m:b.dataset.m}); });
+  $("sekwin").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({sw:b.dataset.w}); });
+  $("sekgew").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({sg:b.dataset.g}); });
+  $("sekcur").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) set({sc:b.dataset.c}); });
+  document.querySelector("table.sek thead").addEventListener("click", e => {
+    const th = e.target.closest("th[data-s]"); if (!th) return;
+    const k = th.dataset.s; set({sk:k, sasc: st.sk===k ? !st.sasc : k==="n"});
+  });
+  $("sektb").addEventListener("click", e => {
+    const go = e.target.closest("button[data-go]");
+    if (go) { $("more").open = true; set({view:"rang", sector:go.dataset.go, key:"r", asc:true, open:null}); window.scrollTo(0,0); return; }
+    const tr = e.target.closest("tr[data-s]"); if (tr) umschalten(tr.dataset.s);
+  });
+  $("sektb").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-s]"); if (tr && e.target===tr && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); umschalten(tr.dataset.s); } });
+  $("sekchart").addEventListener("pointermove", sekHover);
+  $("sekchart").addEventListener("pointerdown", sekHover);  // Handy: Antippen zeigt die Werte des Tages
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="sek") renderSek(); }, 150); });
+  $("sekchart").addEventListener("mouseleave", () => { const t = $("sekchart").querySelector(".tip"), xh = $("sekchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
   $("theme").addEventListener("change", e => set({theme:e.target.value}));
   $("minstr").addEventListener("input", e => { $("minstrv").textContent = e.target.value; set({minstr:+e.target.value}); });
   $("sector").addEventListener("change", e => set({sector:e.target.value}));
@@ -535,8 +803,10 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
   $("tb").addEventListener("keydown", e => { const tr = e.target.closest("tr.main"); if (tr && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); toggle(tr); } });
 
   const charts = fetch("charts.json").then(r => r.ok ? r.json() : {charts:{}}).catch(() => ({charts:{}}));
+  const sekDaten = fetch("sektoren.json").then(r => r.ok ? r.json() : null).catch(() => null);
   fetch("ranking.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async data => {
     C = (await charts).charts || {};
+    S = await sekDaten;
     D = data.rows;
     if (!D.some(r => r.sa!=null)) {  // Daten aus der Zeit vor den Profilen: nur Defensiv (alte Rechnung) vorhanden
       document.querySelectorAll('.pcard[data-p="ausgewogen"],.pcard[data-p="offensiv"]').forEach(b => b.hidden = true);
@@ -547,9 +817,10 @@ details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 
     const themes = [...new Set(D.flatMap(r => r.th.map(t=>t[0])))].sort((a,b)=>a.localeCompare(b,"de"));
     const sectors = [...new Set(D.map(r=>r.s).filter(Boolean))].sort();
     $("theme").insertAdjacentHTML("beforeend", themes.map(t=>`<option>${esc(t)}</option>`).join(""));
-    $("sector").insertAdjacentHTML("beforeend", sectors.map(t=>`<option>${esc(t)}</option>`).join(""));
+    $("sector").insertAdjacentHTML("beforeend", sectors.map(t=>`<option value="${esc(t)}">${esc(sname(t))}</option>`).join(""));
     if (st.theme && !themes.includes(st.theme)) st.theme = "";
     if (st.sector && !sectors.includes(st.sector)) st.sector = "";
+    if (!WIN[st.sw]) st.sw = "3M";
     if (st.theme || st.sector || !st.gaps || st.onlychart) $("more").open = true;
     sync(); render();
   }).catch(err => {
