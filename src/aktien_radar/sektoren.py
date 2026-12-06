@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import date, timedelta
 
 import numpy as np
@@ -141,11 +142,25 @@ def _r(v, n=2):
     return None if v is None or not np.isfinite(v) else round(float(v), n)
 
 
+def firmen_anteil(meta: pd.DataFrame) -> pd.Series:
+    """Mehrere Aktiengattungen einer Firma (Alphabet A und C, Fox, News Corp) zählen zusammen wie eine Firma:
+    je Gattung 1/k. Yahoo meldet bei jeder Gattung den Börsenwert der ganzen Firma; ohne diese Korrektur
+    stünde Alphabet in Kommunikation USA doppelt im Index."""
+    namen = meta["name"].fillna("").astype(str) if "name" in meta else pd.Series("", index=meta.index)
+    basis = namen.str.replace(r"\s*\((Class|Series)\s+\w+\)\s*$", "", regex=True, flags=re.I).str.strip()
+    basis = basis.where(basis != "", pd.Series(meta.index, index=meta.index))
+    k = basis.groupby([meta["market"], basis]).transform("size")
+    return 1.0 / k
+
+
 def markt_berechnen(lok: pd.DataFrame, eur: pd.DataFrame, sektor: pd.Series, mcap_eur: pd.Series,
-                    namen: dict[str, str]) -> dict | None:
-    """Sektor-Indizes eines Marktes. lok/eur: Kurse (Tage x Symbole) in Heimatwährung bzw. Euro, gleiche Form."""
+                    namen: dict[str, str], anteil: pd.Series | None = None) -> dict | None:
+    """Sektor-Indizes eines Marktes. lok/eur: Kurse (Tage x Symbole) in Heimatwährung bzw. Euro, gleiche Form.
+    anteil: Gewicht je Aktie innerhalb ihrer Firma (1, bei k Aktiengattungen 1/k)."""
     if lok.empty or len(lok) < 3:
         return None
+    anteil = (anteil if anteil is not None else pd.Series(1.0, index=lok.columns)).reindex(lok.columns).fillna(1.0)
+    mcap_eur = mcap_eur * anteil
     stichtag = lok.index[-1]
     gruppen = {s: list(g.index) for s, g in sektor[sektor.index.isin(lok.columns)].groupby(sektor)}
     gruppen = {s: c for s, c in gruppen.items() if s and s != "Unbekannt"}
@@ -165,13 +180,14 @@ def markt_berechnen(lok: pd.DataFrame, eur: pd.DataFrame, sektor: pd.Series, mca
         sub_l, sub_e = sub_l.loc[:, ok].ffill(), sub_e.loc[:, ok].ffill()
         rel_l, rel_e = sub_l / sub_l.iloc[0], sub_e / sub_e.iloc[0]
         w_cap = _gewichte(mcap_eur.reindex(rel_e.columns), rel_e.iloc[-1])
+        w_eq = anteil.reindex(rel_e.columns)
         reihen = {}
         for s, cols in gruppen_mit_gesamt.items():
             cols = [c for c in cols if c in rel_l.columns]
             if len(cols) < MIN_WERTE:
                 continue
             v = {}
-            for gew, w in (("eq", None), ("cap", w_cap.reindex(cols))):
+            for gew, w in (("eq", w_eq.reindex(cols)), ("cap", w_cap.reindex(cols))):
                 if gew == "cap" and not _cap_ok(w):
                     continue
                 v[gew] = {"eur": [_r(x) for x in _index(rel_e[cols], w)],
@@ -187,21 +203,18 @@ def markt_berechnen(lok: pd.DataFrame, eur: pd.DataFrame, sektor: pd.Series, mca
     for s, cols in gruppen_mit_gesamt.items():
         werte = {}
         for gew in ("eq", "cap"):
-            w = None if gew == "eq" else w_vortag.reindex(cols)
+            w = anteil.reindex(cols) if gew == "eq" else w_vortag.reindex(cols)
             if gew == "cap" and not _cap_ok(w):
                 continue
             werte[gew] = {}
             for cur, t1 in (("eur", t1_e), ("lok", t1_l)):
                 x = t1.reindex(cols)
-                if w is None:
-                    werte[gew][cur] = _r(x.mean() * 100, 2)
-                else:
-                    ok = x.notna() & w.notna() & (w > 0)
-                    werte[gew][cur] = _r((x[ok] * w[ok]).sum() / w[ok].sum() * 100, 2) if ok.any() else None
+                ok = x.notna() & w.notna() & (w > 0)
+                werte[gew][cur] = _r((x[ok] * w[ok]).sum() / w[ok].sum() * 100, 2) if ok.any() else None
         mc = mcap_eur.reindex(cols).dropna()
         top = ([namen.get(mc.idxmax(), mc.idxmax()), _r(mc.max() / mc.sum(), 3)]
                if "cap" in werte and len(mc) and mc.sum() > 0 else None)
-        sektoren[s] = {"n": len(cols), "nc": int(mc.size), "t1": werte, "top": top}
+        sektoren[s] = {"n": int(round(anteil.reindex(cols).sum())), "nc": int(mc.size), "t1": werte, "top": top}
     return {"datum": stichtag.strftime("%Y-%m-%d"), "fenster": fenster_out, "sektoren": sektoren,
             "klein": klein, "fremdwaehrung": bool((lok.columns.size > 0) and not lok.equals(eur))}
 
@@ -213,6 +226,7 @@ def berechnen(prices: pd.DataFrame, meta: pd.DataFrame, fx: pd.DataFrame, bis: d
     meta = meta[meta.index.isin(prices.columns)]
     p = _bereinigen(prices[list(meta.index)], bis)
     namen = meta["name"].fillna(pd.Series(meta.index, index=meta.index)).to_dict() if "name" in meta else {}
+    anteil = firmen_anteil(meta)
     maerkte: dict[str, dict] = {}
     teile_l, teile_e = [], []
     fx_letzt = None
@@ -230,7 +244,7 @@ def berechnen(prices: pd.DataFrame, meta: pd.DataFrame, fx: pd.DataFrame, bis: d
         eur = lok / faktor
         fx_letzt = faktor.iloc[-1]
         mcap_eur = pd.to_numeric(meta.loc[lok.columns, "market_cap"], errors="coerce") / fx_letzt.reindex(lok.columns)
-        erg = markt_berechnen(lok, eur, meta.loc[lok.columns, "sector"], mcap_eur, namen)
+        erg = markt_berechnen(lok, eur, meta.loc[lok.columns, "sector"], mcap_eur, namen, anteil)
         if erg:
             erg["ohne_fx"] = ohne_fx
             maerkte[markt] = erg
@@ -241,7 +255,7 @@ def berechnen(prices: pd.DataFrame, meta: pd.DataFrame, fx: pd.DataFrame, bis: d
         eur = pd.concat(teile_e, axis=1).sort_index().ffill(limit=5)
         faktor = _fx_faktor(fx, meta.loc[lok.columns, "currency"], lok.index).fillna(1.0)
         mcap_eur = pd.to_numeric(meta.loc[lok.columns, "market_cap"], errors="coerce") / faktor.iloc[-1]
-        erg = markt_berechnen(lok, eur, meta.loc[lok.columns, "sector"], mcap_eur, namen)
+        erg = markt_berechnen(lok, eur, meta.loc[lok.columns, "sector"], mcap_eur, namen, anteil)
         if erg:
             erg["ohne_fx"] = sorted({c for m in maerkte.values() for c in m.get("ohne_fx", [])})
             maerkte[ALLE] = erg

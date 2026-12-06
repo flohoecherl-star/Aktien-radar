@@ -169,3 +169,19 @@ def test_briefing_abschnitt_sektoren():
     assert "schwächste Technologie -10,0 %" in text and "alle Aktien -4,5 %" in text
     assert "99" not in text and "nicht im Score" in text
     assert sektor_section(None) == [] and sektor_section(pd.DataFrame()) == []
+
+
+def test_aktiengattungen_zaehlen_als_eine_firma():
+    # Alphabet A und C (gleicher Kurs +50 %) plus vier Werte ohne Veränderung; Yahoo meldet bei beiden Gattungen
+    # den Börsenwert der ganzen Firma
+    prices = pd.DataFrame({"GOOGL": _linear(100, 150), "GOOG": _linear(100, 150),
+                           **{f"C{i}": _linear(100, 100) for i in range(4)}}, index=TAGE)
+    meta = _meta([["GOOGL", "US", "Communication Services", "USD", 4e12, "Alphabet Inc. (Class A)"],
+                  ["GOOG", "US", "Communication Services", "USD", 4e12, "Alphabet Inc. (Class C)"]]
+                 + [[f"C{i}", "US", "Communication Services", "USD", 4e12, f"Firma {i}"] for i in range(4)])
+    fx = pd.DataFrame({"USD": 1.0}, index=TAGE)
+    d = berechnen(prices, meta, fx, BIS)["maerkte"]["US"]
+    f = d["fenster"]["1J"]
+    rel = prices["GOOGL"].iloc[-1] / prices["GOOGL"].loc[pd.Timestamp(f["d"][0])]
+    assert f["s"]["Communication Services"]["eq"]["eur"][-1] == pytest.approx((rel + 4) / 5 * 100, abs=0.01)
+    assert d["sektoren"]["Communication Services"]["n"] == 5
