@@ -23,13 +23,15 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
 3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
    Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
-   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json"}`.
-   Die Seite selbst nicht verändern, nur die beiden Datendateien neu mitschicken. `web/index.html` aus dem Branch main
+   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json"}`.
+   Die Seite selbst nicht verändern, nur die drei Datendateien neu mitschicken (fehlt `sektoren.json`, ohne sie veröffentlichen
+   und im Briefing erwähnen; der Reiter Sektor-Performance zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
    ist immer das aktuelle Format (Auswahl über die Profile Defensiv, Ausgewogen, Offensiv); deshalb jedes Mal mitschicken.
    Scheitert die Veröffentlichung, im Briefing kurz erwähnen.
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
    (Profil des Briefings nennen, Top-Werte je Markt in diesem Profil, Neueinsteiger, je 2–3 Werte aus der Kurzliste der
-   anderen beiden Profile, auffällige Themen, Warnhinweise, Datenlücken). Aus dem Abschnitt „Pro und Contra der
+   anderen beiden Profile, auffällige Themen, in einem Satz die stärksten und schwächsten Sektoren aus dem Abschnitt „Sektoren“ als Kontext,
+   Warnhinweise, Datenlücken). Aus dem Abschnitt „Pro und Contra der
    Spitzenwerte“ für den jeweils ersten Wert in Deutschland und den USA die Chance und das Risiko in je einem Satz
    übernehmen, mit Beleg in Klammern (Kennzahl, News, KI-Wissen); nichts hinzudichten, nichts abschwächen und am Ende eine Zeile „KI-Kosten dieses Laufs: ca. X €“ aus dem Abschnitt „KI-Kosten (Schätzung)“; liegt der Lauf über dem Tagesbudget, das deutlich sagen. Regeln:
    keine Kaufempfehlungen, keine erfundenen Zahlen, nur was in der Datei steht. Die Kaufzone aus dem

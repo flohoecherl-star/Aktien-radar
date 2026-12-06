@@ -46,6 +46,38 @@ def fx_rate(frm: str | None, to: str | None) -> float | None:
     return value
 
 
+def fetch_fx_history(codes: list[str], start, retries: int = 2, pause: float = 5.0) -> pd.DataFrame:
+    """Tägliche Wechselkurse: Einheiten der Währung pro 1 Euro (Yahoo EURUSD=X usw.), eine Spalte je Währung.
+    Fehlende Paare (Yahoo drosselt zeitweise mit Fehler 429) werden nach einer Pause einzeln nachgeladen."""
+    import yfinance as yf
+
+    def load(cs: list[str]) -> pd.DataFrame:
+        pairs = {f"EUR{c}=X": c for c in cs}
+        try:
+            data = yf.download(list(pairs), start=str(start), interval="1d", progress=False, auto_adjust=False)
+            close = data["Close"] if isinstance(data.columns, pd.MultiIndex) else data[["Close"]].rename(
+                columns={"Close": next(iter(pairs))})
+        except Exception as e:
+            log.error("Wechselkurse %s nicht verfügbar: %s", ", ".join(cs), e)
+            return pd.DataFrame()
+        close = close.rename(columns=pairs)
+        return close[[c for c in close.columns if close[c].notna().any()]]
+
+    if not codes:
+        return pd.DataFrame()
+    out = load(codes)
+    for attempt in range(retries):
+        missing = [c for c in codes if c not in out]
+        if not missing:
+            break
+        time.sleep(pause * (attempt + 1))
+        extra = [load([c]) for c in missing]
+        out = pd.concat([out, *[e for e in extra if not e.empty]], axis=1)
+    if isinstance(out.index, pd.DatetimeIndex) and out.index.tz is not None:
+        out.index = out.index.tz_localize(None)
+    return out
+
+
 def fetch_prices(symbols: list[str], period: str = "14mo") -> pd.DataFrame:
     """Tägliche Schlusskurse, eine Spalte pro Symbol."""
     import yfinance as yf
