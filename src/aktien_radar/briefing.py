@@ -290,6 +290,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
         for w in warnings.head(15).itertuples():
             lines.append(f"- **{names.get((w.ticker, w.market), w.ticker)} ({w.ticker}, {w.market})** (Relevanz {w.relevanz}): [{w.headline}]({w.url}). {w.begruendung}")
         lines.append("")
+    lines += _strategien(datum)
     lines += usage_section(usage)
     return "\n".join(lines)
 
@@ -315,6 +316,12 @@ def run() -> int:
     path.write_text(md, encoding="utf-8")
     print(path)
     return 0
+
+
+def _strategien(datum) -> list[str]:
+    """Abschnitt der Strategie-Screens (strategien_lauf.py), falls der Lauf heute geklappt hat."""
+    from .strategien_lauf import briefing_lines
+    return briefing_lines(str(datum))
 
 
 if __name__ == "__main__":

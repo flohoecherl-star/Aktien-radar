@@ -4,9 +4,10 @@
 2. Themen für neue Firmen zuordnen (nur mit AKTIENRADAR_CLAUDE_KEY)
 3. Faktor-Ranking für alle Aktien
 4. Nachrichten für die besten 30 holen und bewerten (je Profil und Markt die Spitze)
-5. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
-6. Pro und Contra (Dossier) für die Spitze des Briefing-Profils, danach Seiten-Daten mit Dossiers
-7. Briefing-Datengrundlage schreiben
+5. Strategie-Screens aus Driftwerk und ETF-Labor (eigene Listen, ändern keinen Rang)
+6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
+7. Pro und Contra (Dossier) für die Spitze des Briefing-Profils, danach Seiten-Daten mit Dossiers
+8. Briefing-Datengrundlage schreiben
 Ein fehlgeschlagener Schritt stoppt nur, wenn ohne ihn nichts Sinnvolles mehr entstehen kann.
 """
 
@@ -19,7 +20,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import briefing, collect, db, dossier, rank, themes, universe, web
+from . import briefing, collect, db, dossier, rank, strategien_lauf, themes, universe, web
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -59,6 +60,11 @@ def run() -> int:
     top = news_auswahl(today)
     names = {(u["ticker"], u["market"]): u["name"] for u in universe.load_universe()}
     collect.run([(t, names.get((t, m), t), m) for t, m in top])
+
+    try:  # Strategie-Screens (Driftwerk): eigene Listen, kein Teil des Rankings; ein Fehler stoppt den Lauf nicht
+        strategien_lauf.run()
+    except Exception as e:
+        log.error("Strategie-Screens fehlgeschlagen: %s", e)
 
     try:  # Charttechnik und Seiten-Daten; ein Fehler hier darf das Briefing nicht verhindern
         web.run()

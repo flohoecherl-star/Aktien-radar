@@ -37,3 +37,9 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    keine Kaufempfehlungen, keine erfundenen Zahlen, nur was in der Datei steht. Die Kaufzone aus dem
    Abschnitt „Charttechnik“ nur als feste Regel wiedergeben (z. B. „liegt in der Kaufzone 131,89–136,88“), nie als
    Prognose oder Kursziel.
+5. Strategie-Screens: Der Abschnitt „Strategie-Screens“ der Briefing-Datei bekommt im Briefing einen eigenen kurzen Teil.
+   Je Strategie mit Treffern höchstens zwei Werte nennen, immer mit der Einstufung in Klammern (z. B. „Darvas-Box,
+   schwach belegt“). Beim Momentum-Depot das Marktregime nennen. Aus dem ETF-Labor nur die aktuelle Aufteilung der
+   Strategien, die laut Urteil einen Maßstab schlagen, und eine Änderung gegenüber dem Vortag. Warnzeichen der
+   Prüfschicht (F-Score, Altman-Z) bei Spitzenwerten immer erwähnen. Stops und Ziele nur als Regelwerte, nie als Prognose.
+   Fehlt der Abschnitt, im Briefing kurz sagen, dass die Strategie-Screens heute nicht gelaufen sind.

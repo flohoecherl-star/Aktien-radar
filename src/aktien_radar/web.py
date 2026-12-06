@@ -74,6 +74,18 @@ def charts(datum: str, auswahl: list[tuple[str, str]]) -> dict[str, dict]:
     return out
 
 
+def strategie_tags(conn, datum: str) -> dict[tuple[str, str], list[str]]:
+    """Welche Strategie-Screens eine Aktie an diesem Tag getroffen hat. Leer, wenn es die Tabelle noch nicht gibt."""
+    try:
+        hits = conn.execute("SELECT ticker, market, strategie FROM strategie_treffer WHERE datum=?", (datum,)).fetchall()
+    except Exception:
+        return {}
+    out: dict[tuple[str, str], list[str]] = {}
+    for r in hits:
+        out.setdefault((r["ticker"], r["market"]), []).append(r["strategie"])
+    return out
+
+
 def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     themes = pd.read_sql_query(
@@ -90,6 +102,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     w = {k: [{"h": r.headline, "u": r.url} for r in g.head(3).itertuples()]
          for k, g in warn.groupby(["ticker", "market"], sort=False)}
     dos = dossier.laden(conn)
+    sg = strategie_tags(conn, datum)
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)
@@ -105,6 +118,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "v": _num(getattr(r, "volatility", None), 3),
             "th": th.get(k, []), "w": w.get(k, []), "d": desc.get(k, ""),
         })
+        if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
+            rows[-1]["sg"] = sg[k]
         if k in dos:  # Pro und Contra nur für die Spitzenwerte
             rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
                              "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}
