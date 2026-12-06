@@ -186,12 +186,6 @@ def dossier_section(reliable: pd.DataFrame, profil: str, names: dict, dossiers: 
     return lines
 
 
-def _strategien(datum) -> list[str]:
-    """Abschnitt der Strategie-Screens (strategien_lauf.py), falls der Lauf heute geklappt hat."""
-    from .strategien_lauf import briefing_lines
-    return briefing_lines(str(datum))
-
-
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
                    usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None,
@@ -290,6 +284,12 @@ def run() -> int:
     path.write_text(md, encoding="utf-8")
     print(path)
     return 0
+
+
+def _strategien(datum) -> list[str]:
+    """Abschnitt der Strategie-Screens (strategien_lauf.py), falls der Lauf heute geklappt hat."""
+    from .strategien_lauf import briefing_lines
+    return briefing_lines(str(datum))
 
 
 if __name__ == "__main__":
