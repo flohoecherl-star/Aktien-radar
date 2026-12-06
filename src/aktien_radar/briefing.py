@@ -186,6 +186,12 @@ def dossier_section(reliable: pd.DataFrame, profil: str, names: dict, dossiers: 
     return lines
 
 
+def _strategien(datum) -> list[str]:
+    """Abschnitt der Strategie-Screens (strategien_lauf.py), falls der Lauf heute geklappt hat."""
+    from .strategien_lauf import briefing_lines
+    return briefing_lines(str(datum))
+
+
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
                    usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None,
@@ -260,6 +266,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
         for w in warnings.head(15).itertuples():
             lines.append(f"- **{names.get((w.ticker, w.market), w.ticker)} ({w.ticker}, {w.market})** (Relevanz {w.relevanz}): [{w.headline}]({w.url}). {w.begruendung}")
         lines.append("")
+    lines += _strategien(datum)
     lines += usage_section(usage)
     return "\n".join(lines)
 

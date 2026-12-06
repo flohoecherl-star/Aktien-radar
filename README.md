@@ -63,6 +63,23 @@ Jede Firma bekommt bis zu 5 Themen mit einer Stärke von 1 bis 10. Maßgeblich i
 | Quellenqualität | 0–10 | Pflichtmitteilung hoch, Gerücht niedrig |
 | Signal | −10 bis +10 | Zusammenfassung, Gewichtung wird in Schritt 2 gegen echte Kursreaktionen geprüft |
 
+## Strategie-Screens aus Driftwerk
+
+Zusätzlich zum Faktor-Score laufen jeden Morgen feste Strategie-Regeln aus dem Projekt Driftwerk über das ganze Universum (`python -m aktien_radar.strategien_lauf`, im Tageslauf automatisch). Sie ändern **keinen Rang**, sondern erscheinen als eigene Listen im Briefing, als Markierung `sg` je Aktie in `ranking.json` und in `data/web/strategien.json`. Jeder Tag wird in der Tabelle `strategie_treffer` gespeichert, damit sich später messen lässt, was die Listen taugten.
+
+| Strategie | Regel in Kurzform | Belegstärke |
+|---|---|---|
+| Momentum-Rotation | monatlich die stärksten 10 % nach 12-1-Monats-Rendite, nur über der 200-Tage-Linie, Kasse wenn der Markt darunter liegt | gut belegt |
+| Trend-Dauerläufer | gleichmäßiger 5-Jahres-Trend (Regressionsgerade, Rücksetzer), Score ab 75 | teilweise belegt |
+| Darvas-Box | Ausbruch aus einer Wochen-Box am 52-Wochen-Hoch, nachgezogener Stop | schwach belegt |
+| Nach Zahlen | Gewinn je Aktie ≥ 10 % über Schätzung, Kurslücke ≥ 2 %, Lücke hält; Stop, Ziel 1:3, bis Tag 7 | schwach belegt |
+| Qualität nach Homm/Hessel | Burggraben, Wachstum, Bilanz, Abschlag zum fairen Wert aus den Jahresabschlüssen, Score ab 70 | teilweise belegt |
+| Insider-Kauf-Cluster (USA) | ≥ 2 Insider kaufen in 30 Tagen für ≥ 100.000 $, Routine-Käufer ausgenommen (Finnhub) | belegt (USA) |
+
+Dazu eine **Prüfschicht** für die Spitzenwerte der Profile (Piotroski F-Score ≤ 2 und Altman-Z unter 1,8 als Warnzeichen) und das **ETF-Labor** mit fünf Allokations-Strategien (Trendfolge nach Faber, Dual Momentum, Sektor-Momentum, Risikoparität, Monatswechsel), geprüft mit echten ETF-Kursen seit 2003 gegen S&P 500 und 60/40, mit Mehrfachtest-Hürde t > 3. Die Jahresabschlüsse werden schrittweise geladen (200 Firmen je Lauf, `STRATEGIE_BILANZEN_JE_LAUF`), die Qualitäts-Liste erscheint je Markt ab 70 % Abdeckung.
+
+Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf sieht nur Tageskerzen), Small-Cap-Score und Zehnbagger-Analyse (das Universum hat keine Small Caps), SEC-Wächter und Lazy Prices (brauchen direkten SEC-Zugang), Tagebuch, Steuer- und Risikorechner (Depot-Werkzeuge, keine Strategien).
+
 ## Für Entwickler
 
 ```
