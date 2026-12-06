@@ -78,6 +78,15 @@ CREATE TABLE IF NOT EXISTS dossiers (   -- Pro und Contra der Spitzenwerte, das 
     PRIMARY KEY (ticker, market)
 );
 
+CREATE TABLE IF NOT EXISTS sektor_performance (  -- eigene Sektor-Indizes je Lauf (sektoren.py), Veränderung in %
+    datum TEXT NOT NULL, market TEXT NOT NULL, sektor TEXT NOT NULL,
+    gewichtung TEXT NOT NULL,        -- eq = gleichgewichtet, cap = nach Börsenwert
+    waehrung TEXT NOT NULL,          -- eur = in Euro, lok = ohne Währungseffekt
+    n INTEGER, stand TEXT,           -- Anzahl Aktien, letzter Handelstag der Kurse
+    chg_1t REAL, chg_1m REAL, chg_3m REAL, chg_1j REAL,
+    PRIMARY KEY (datum, market, sektor, gewichtung, waehrung)
+);
+
 CREATE TABLE IF NOT EXISTS api_usage (
     lauf TEXT NOT NULL,              -- Zeitpunkt des Laufs (UTC, ISO)
     task TEXT NOT NULL,              -- themen | news | dossier | keine
@@ -179,6 +188,18 @@ def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
     conn.executemany(
         f"INSERT INTO rankings(datum,{','.join(RANKING_COLS)}) VALUES (?{',?' * len(RANKING_COLS)})",
         [(datum, *[None if v != v else v for v in row]) for row in ranked.reindex(columns=RANKING_COLS).itertuples(index=False)],
+    )
+
+
+SEKTOR_COLS = ["market", "sektor", "gewichtung", "waehrung", "n", "stand", "chg_1t", "chg_1m", "chg_3m", "chg_1j"]
+
+
+def save_sektoren(conn: sqlite3.Connection, datum: str, rows: list[dict]) -> None:
+    """Speichert die Sektor-Performance eines Laufs (sektoren.zusammenfassung). Ersetzt denselben Tag."""
+    conn.execute("DELETE FROM sektor_performance WHERE datum=?", (datum,))
+    conn.executemany(
+        f"INSERT INTO sektor_performance(datum,{','.join(SEKTOR_COLS)}) VALUES (?{',?' * len(SEKTOR_COLS)})",
+        [(datum, *[r.get(c) for c in SEKTOR_COLS]) for r in rows],
     )
 
 

@@ -186,10 +186,39 @@ def dossier_section(reliable: pd.DataFrame, profil: str, names: dict, dossiers: 
     return lines
 
 
+def _pct(v) -> str:
+    return "–" if v is None or pd.isna(v) else f"{v:+.1f} %".replace(".", ",")
+
+
+def sektor_section(sek: pd.DataFrame | None) -> list[str]:
+    """Stärkste und schwächste Sektoren je Markt über 90 Tage (gleichgewichtet, in Euro). Nur Kontext:
+    das Branchen-Momentum steckt über das marktweite Momentum schon im Score."""
+    if sek is None or sek.empty:
+        return []
+    from .sektoren import GESAMT, SEKTOR_DE
+
+    d = sek[(sek["gewichtung"] == "eq") & (sek["waehrung"] == "eur")]
+    lines = ["## Sektoren: 90 Tage, gleichgewichtet, in Euro (Kontext, nicht im Score)", ""]
+    for market, label in MARKETS.items():
+        m = d[d["market"] == market]
+        if m.empty:
+            continue
+        ges = m[m["sektor"] == GESAMT]["chg_3m"]
+        sek_m = m[m["sektor"] != GESAMT].dropna(subset=["chg_3m"]).sort_values("chg_3m", ascending=False)
+        k = min(3, len(sek_m) // 2)  # bei wenigen Sektoren keine Überschneidung von stärkste/schwächste
+        fmt = lambda g: ", ".join(f"{SEKTOR_DE.get(r.sektor, r.sektor)} {_pct(r.chg_3m)}" for r in g.itertuples())
+        lines.append(f"- **{label}** (alle Aktien {_pct(ges.iloc[0] if len(ges) else None)}, Stand {m['stand'].iloc[0]}): "
+                     f"stärkste {fmt(sek_m.head(k))}; schwächste {fmt(sek_m.tail(k).iloc[::-1])}")
+    lines += ["", "Gleichgewichtet = Entwicklung der durchschnittlichen Aktie des Sektors im eigenen Universum. "
+              "Kein Kaufsignal: Branchentrends über 3 Monate sind wissenschaftlich nicht robust belegt.", ""]
+    return lines
+
+
 def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes: pd.DataFrame,
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
                    usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None,
-                   profil: str = DEFAULT_PROFILE, dossiers: dict | None = None) -> str:
+                   profil: str = DEFAULT_PROFILE, dossiers: dict | None = None,
+                   sektoren: pd.DataFrame | None = None) -> str:
     if profil not in PROFILES:
         log.warning("Unbekanntes Profil %r, nehme %s", profil, DEFAULT_PROFILE)
         profil = DEFAULT_PROFILE
@@ -245,6 +274,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
     lines += dossier_section(reliable, profil, names, dossiers)
     lines += other_profiles_section(reliable, profil, names, warn_set)
     lines += technik_section(technik, names)
+    lines += sektor_section(sektoren)
 
     if not themes.empty:
         lines += [f"## Beste Werte pro Thema (Themenstärke ≥ 6, Profil {prof['label']})", ""]
@@ -274,10 +304,12 @@ def run() -> int:
         usage = pd.read_sql_query("SELECT * FROM api_usage", conn)
         technik = pd.read_sql_query("SELECT * FROM technik WHERE datum=?", conn, params=(datum,)) if datum else None
         dossiers = laden(conn)
+        sek = pd.read_sql_query("SELECT * FROM sektor_performance WHERE datum=(SELECT MAX(datum) FROM sektor_performance)",
+                                conn)
     if datum is None:
         log.error("Noch kein Ranking vorhanden. Zuerst 'python -m aktien_radar.rank' ausführen")
         return 1
-    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil, dossiers)
+    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil, dossiers, sek)
     BRIEFING_DIR.mkdir(parents=True, exist_ok=True)
     path = BRIEFING_DIR / f"briefing_{datum}.md"
     path.write_text(md, encoding="utf-8")
