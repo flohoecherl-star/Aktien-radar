@@ -33,7 +33,8 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    anderen beiden Profile, auffällige Themen, in einem Satz die stärksten und schwächsten Sektoren aus dem Abschnitt „Sektoren“ als Kontext,
    Warnhinweise, Datenlücken). Aus dem Abschnitt „Pro und Contra der
    Spitzenwerte“ für den jeweils ersten Wert in Deutschland und den USA die Chance und das Risiko in je einem Satz
-   übernehmen, mit Beleg in Klammern (Kennzahl, News, KI-Wissen); nichts hinzudichten, nichts abschwächen und am Ende eine Zeile „KI-Kosten dieses Laufs: ca. X €“ aus dem Abschnitt „KI-Kosten (Schätzung)“; liegt der Lauf über dem Tagesbudget, das deutlich sagen. Regeln:
+   übernehmen, mit Beleg in Klammern (Kennzahl, News, KI-Wissen); nichts hinzudichten, nichts abschwächen und am Ende eine Zeile „KI-Kosten dieses Laufs: ca. X €“ aus dem Abschnitt „KI-Kosten (Schätzung)“; liegt der Lauf über dem Tagesbudget, das deutlich sagen. Steht dort „Budgetgrenze erreicht, auf den nächsten Lauf
+   verschoben“, das in einem Satz nennen (das ist gewollt, kein Fehler). Regeln:
    keine Kaufempfehlungen, keine erfundenen Zahlen, nur was in der Datei steht. Die Kaufzone aus dem
    Abschnitt „Charttechnik“ nur als feste Regel wiedergeben (z. B. „liegt in der Kaufzone 131,89–136,88“), nie als
    Prognose oder Kursziel.

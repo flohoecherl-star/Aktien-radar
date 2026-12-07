@@ -68,6 +68,22 @@ Sektortrends fließen **nicht** in den Score ein. Das Momentum wird marktweit ge
 
 Jede Firma bekommt bis zu 5 Themen mit einer Stärke von 1 bis 10. Maßgeblich ist der Umsatzanteil, nicht wie oft eine Firma ein Schlagwort benutzt. Grundlage ist das Wissen des KI-Modells, aktuelle Geschäftsänderungen kann es übersehen.
 
+## KI-Kosten und Budget
+
+Jeder Tageslauf hat ein hartes KI-Budget (`KI_BUDGET_EUR`, Standard 1 €). Vor jedem KI-Aufruf wird geprüft, ob er noch hineinpasst; geschätzt wird mit dem teuersten bisherigen Aufruf derselben Aufgabe. Die Themen-Zuordnung läuft zuerst und lässt je 0,35 € Reserve für News und Dossiers stehen. Was nicht mehr passt, wird nicht verworfen, sondern im nächsten Lauf nachgeholt:
+
+| Aufgabe | Bei erreichtem Budget |
+|---|---|
+| Themen neuer Firmen | Rest an den Folgetagen |
+| News-Bewertung | Meldung bleibt unbewertet und wird morgen bewertet (kein Speichern des Vorfilter-Urteils, Warnhinweise kommen nur vom Hauptmodell) |
+| Dossiers | Reihenfolge: fehlende, dann mit neuer negativer Meldung, dann abgelaufene; Platz 1 aller Märkte vor Platz 2. Der Rest zeigt bis zu 14 Tage den alten Stand |
+
+Verbrauch und Verschobenes stehen in der Tabelle `api_usage`, im Log und im Briefing-Abschnitt „KI-Kosten (Schätzung)“. Die Zahlen sind Schätzungen nach Listenpreis; maßgeblich ist die Abrechnung in der Claude Console.
+
+## Quartalszahlen („Nach Zahlen“)
+
+Die Yahoo-Webseite `finance.yahoo.com` ist in der Cloud gesperrt. Termin, Schätzung und Ist-Gewinn kommen deshalb aus: Finnhub-Zahlenkalender (US-Werte, genauer Meldetag), Yahoo-Datenschnittstelle (alle Märkte: Meldetermin aus den Kursdaten, Zahlen aus der Gewinnhistorie je Quartal; Treffer nur, wenn ein Termin bis 4 Tage vor der Kurslücke liegt) und als Rückfall die Yahoo-Webseite, wo sie erreichbar ist. Halbjahresmelder ohne Quartalsschätzungen (z. B. Nestlé) fallen heraus.
+
 ## Bewertungsschema einer Nachricht
 
 | Feld | Skala | Bedeutung |
@@ -91,7 +107,7 @@ Zusätzlich zum Faktor-Score laufen jeden Morgen feste Strategie-Regeln aus dem 
 | Qualität nach Homm/Hessel | Burggraben, Wachstum, Bilanz, Abschlag zum fairen Wert aus den Jahresabschlüssen, Score ab 70 | teilweise belegt |
 | Insider-Kauf-Cluster (USA) | ≥ 2 Insider kaufen in 30 Tagen für ≥ 100.000 $, Routine-Käufer ausgenommen (Finnhub) | belegt (USA) |
 
-Dazu eine **Prüfschicht** für die Spitzenwerte der Profile (Piotroski F-Score ≤ 2 und Altman-Z unter 1,8 als Warnzeichen) und das **ETF-Labor** mit fünf Allokations-Strategien (Trendfolge nach Faber, Dual Momentum, Sektor-Momentum, Risikoparität, Monatswechsel), geprüft mit echten ETF-Kursen seit 2003 gegen S&P 500 und 60/40, mit Mehrfachtest-Hürde t > 3. Die Jahresabschlüsse werden schrittweise geladen (200 Firmen je Lauf, `STRATEGIE_BILANZEN_JE_LAUF`), die Qualitäts-Liste erscheint je Markt ab 70 % Abdeckung.
+Dazu eine **Prüfschicht** für die Spitzenwerte der Profile (Piotroski F-Score ≤ 2 und Altman-Z unter 1,8 als Warnzeichen) und das **ETF-Labor** mit fünf Allokations-Strategien (Trendfolge nach Faber, Dual Momentum, Sektor-Momentum, Risikoparität, Monatswechsel), geprüft mit echten ETF-Kursen seit 2003 gegen S&P 500 und 60/40, mit Mehrfachtest-Hürde t > 3. Die Jahresabschlüsse werden schrittweise geladen (400 Firmen je Lauf, Märkte im Wechsel, `STRATEGIE_BILANZEN_JE_LAUF`), die Qualitäts-Liste erscheint je Markt ab 70 % Abdeckung.
 
 Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf sieht nur Tageskerzen), Small-Cap-Score und Zehnbagger-Analyse (das Universum hat keine Small Caps), SEC-Wächter und Lazy Prices (brauchen direkten SEC-Zugang), Tagebuch, Steuer- und Risikorechner (Depot-Werkzeuge, keine Strategien).
 

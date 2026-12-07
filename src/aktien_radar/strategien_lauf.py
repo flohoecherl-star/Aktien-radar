@@ -28,14 +28,14 @@ from . import strategien as S
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
 from .factors import MINOR_UNITS, PROFILES
-from .sources import yahoo
+from .sources import earnings, yahoo
 
 log = logging.getLogger("aktien_radar")
 OUT_DIR = DATA_DIR / "strategien"
 WEB_DIR = DATA_DIR / "web"
 LISTE_N = 10                 # je Markt und Strategie im Briefing
 NACH_ZAHLEN_MAX = 150        # höchstens so viele Kurslücken mit Quartalszahlen abgleichen
-BILANZ_NEU_JE_LAUF = int(os.getenv("STRATEGIE_BILANZEN_JE_LAUF") or 200)
+BILANZ_NEU_JE_LAUF = int(os.getenv("STRATEGIE_BILANZEN_JE_LAUF") or 400)  # ca. 1,5 s je Wert
 BILANZ_ALTER_TAGE = 90
 QUAL_MIN_ABDECKUNG = 0.7     # Qualitäts-Liste erst, wenn 70 % eines Marktes Abschlüsse haben
 INSIDER_MAX = 120
@@ -91,13 +91,28 @@ def _closes(kerzen: dict, market: str) -> pd.DataFrame:
     return c.apply(lambda s: fix_unit_jumps(s.dropna()).reindex(c.index))
 
 
+def reihum(todo: list[tuple[str, str]], cache: dict) -> list[tuple[str, str]]:
+    """Zuerst die ganz fehlenden, und die Märkte im Wechsel: Sonst füllt sich ein Markt nach dem anderen,
+    und die Qualitäts-Liste der übrigen Märkte bleibt tagelang leer (am 7.12.: USA und Welt 0 %)."""
+    out = []
+    for gruppe in (False, True):  # False = nicht im Speicher
+        je_markt: dict[str, list] = {}
+        for k in todo:
+            if (k in cache) == gruppe:
+                je_markt.setdefault(k[1], []).append(k)
+        listen = list(je_markt.values())
+        for i in range(max((len(x) for x in listen), default=0)):
+            out += [x[i] for x in listen if i < len(x)]
+    return out
+
+
 def bilanzen(conn, universe: list[dict], max_neu: int = BILANZ_NEU_JE_LAUF, pause: float = 0.3) -> dict:
     """Jahresabschlüsse aus dem Zwischenspeicher; fehlende oder alte werden nachgeladen (je Lauf höchstens max_neu)."""
     grenze = (datetime.now(timezone.utc) - timedelta(days=BILANZ_ALTER_TAGE)).isoformat()
     cache = {(r["ticker"], r["market"]): dict(r) for r in conn.execute("SELECT * FROM bilanz_cache")}
     todo = [(u["ticker"], u["market"]) for u in universe
             if (u["ticker"], u["market"]) not in cache or cache[(u["ticker"], u["market"])]["updated"] < grenze]
-    todo.sort(key=lambda k: k in cache)  # zuerst die ganz fehlenden
+    todo = reihum(todo, cache)
     if todo:
         log.info("Jahresabschlüsse: %d fehlen oder sind alt, lade %d", len(todo), min(len(todo), max_neu))
     import yfinance as yf
@@ -233,7 +248,8 @@ def treffer_wochen(kerzen: dict) -> tuple[list[dict], list[dict], dict]:
     return dauer, darv, rueck
 
 
-def treffer_nach_zahlen(kerzen: dict, pause: float = 0.5) -> list[dict]:
+def treffer_nach_zahlen(kerzen: dict, pause: float = 0.5, heute: date | None = None,
+                        quelle: earnings.Quartalszahlen | None = None) -> list[dict]:
     kand = []
     for (t, m), d in kerzen.items():
         try:
@@ -245,20 +261,19 @@ def treffer_nach_zahlen(kerzen: dict, pause: float = 0.5) -> list[dict]:
             kand.append((t, m, k))
     kand.sort(key=lambda x: -x[2]["gap"])
     log.info("Nach Zahlen: %d Kurslücken, prüfe %d auf Quartalszahlen", len(kand), min(len(kand), NACH_ZAHLEN_MAX))
-    import yfinance as yf
+    if quelle is None:
+        quelle = earnings.Quartalszahlen(load_settings().finnhub_api_key, heute or date.today())
     rows = []
     for t, m, k in kand[:NACH_ZAHLEN_MAX]:
-        try:
-            ed = yf.Ticker(yahoo.yahoo_symbol(t, m)).get_earnings_dates(limit=8)
-        except Exception as e:
-            log.info("Quartalszahlen %s nicht verfügbar: %s", t, e)
-            ed = None
-        time.sleep(pause)
+        ed, herkunft = quelle.holen(t, m, yahoo.yahoo_symbol(t, m), date.fromisoformat(k["gap_datum"]))
+        if herkunft != "Finnhub":  # Finnhub ist schon geladen, nur Yahoo-Abfragen brauchen Pausen
+            time.sleep(pause)
         z = S.zahlen_pruefen(k, ed)
         if not z:
             continue
+        z["quelle"] = herkunft
         status = "Ausstieg-Regel ausgelöst" if len(z["tells"]) >= 2 else f"Tag {z['tag']} von {S.HALTE_TAGE}"
-        text = (f"Zahlen {z['zahlen_datum']}: Gewinn je Aktie {_num(z['eps_ist'])} statt {_num(z['eps_schaetzung'])} "
+        text = (f"Zahlen {z['zahlen_datum']} (Quelle {herkunft}): Gewinn je Aktie {_num(z['eps_ist'])} statt {_num(z['eps_schaetzung'])} "
                 f"({_pct(z['ueberraschung'])}), Kurslücke {_pct(z['gap'], 1)}; Gap-Zone {_num(z['vortag'])}–{_num(z['eroeffnung'])}, "
                 f"Regel-Stop {_num(z['stop'])}, Ziel 1:3 {_num(z['ziel'])}")
         if z["schaetzung_klein"]:
@@ -267,6 +282,9 @@ def treffer_nach_zahlen(kerzen: dict, pause: float = 0.5) -> list[dict]:
             text += "; Warnung: " + ", ".join(z["tells"])
         rows.append({"strategie": "nach_zahlen", "ticker": t, "market": m, "wert": z["ueberraschung"], "status": status,
                      "text": text, "details": z})
+    z_ = quelle.zaehler
+    log.info("Nach Zahlen: Quartalszahlen gefunden für %d (Finnhub %d, Yahoo %d, Yahoo-Webseite %d), ohne %d; %d Treffer",
+             z_["finnhub"] + z_["yahoo"] + z_["webseite"], z_["finnhub"], z_["yahoo"], z_["webseite"], z_["keine"], len(rows))
     rows.sort(key=lambda r: (r["market"], -(r["wert"] or 0)))
     for market in MARKETS:
         for i, r in enumerate([r for r in rows if r["market"] == market], 1):
@@ -473,7 +491,7 @@ def run(heute: date | None = None) -> int:
         schritte = [
             ("Momentum-Rotation", lambda: rows.extend(treffer_momentum(kerzen, lambda m, s: gehaltene_momentum(conn, m, s)))),
             ("Wochen-Screens", lambda: _wochen(kerzen, rows, rueck)),
-            ("Nach Zahlen", lambda: rows.extend(treffer_nach_zahlen(kerzen))),
+            ("Nach Zahlen", lambda: rows.extend(treffer_nach_zahlen(kerzen, heute=heute))),
             ("Qualität", lambda: _qualitaet(conn, universe, kerzen, heute, rows, pruef, abdeckung)),
         ]
         for name, fn in schritte:

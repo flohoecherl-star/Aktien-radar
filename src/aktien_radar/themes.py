@@ -8,6 +8,7 @@ Aufruf: python -m aktien_radar.themes        (nur Firmen ohne Zuordnung)
 from __future__ import annotations
 
 import logging
+import os
 import sys
 
 import anthropic
@@ -94,7 +95,8 @@ def run(all_companies: bool = False, max_new: int | None = MAX_NEW_PER_RUN) -> i
     if not universe:
         log.error("Universum leer. Zuerst 'python -m aktien_radar.universe' ausführen")
         return 1
-    tagger = ThemeTagger(settings.scoring_model, api_key=settings.anthropic_api_key)
+    model = os.getenv("THEMEN_MODEL") or settings.scoring_model  # z. B. claude-sonnet-5-5: halber Preis
+    tagger = ThemeTagger(model, api_key=settings.anthropic_api_key)
     with db.connect() as conn:
         done = db.tagged_tickers(conn) if not all_companies else set()
         todo = [u for u in universe if (u["market"], u["ticker"]) not in done]
@@ -103,9 +105,14 @@ def run(all_companies: bool = False, max_new: int | None = MAX_NEW_PER_RUN) -> i
             todo = todo[:max_new]
         log.info("%d Firmen werden eingeordnet", len(todo))
         for i, u in enumerate(todo, 1):
+            if not TRACKER.erlaubt("themen", model):
+                log.info("KI-Budget: Themen nach %d von %d Firmen gestoppt, der Rest folgt an den nächsten Tagen",
+                         i - 1, len(todo))
+                TRACKER.verschoben["themen"] = len(todo) - i + 1
+                break
             result = tagger.tag(u["ticker"], u["name"], u["market"])
             if result:
-                db.save_themes(conn, u["ticker"], u["market"], settings.scoring_model, result)
+                db.save_themes(conn, u["ticker"], u["market"], model, result)
                 conn.commit()
             if i % 50 == 0:
                 log.info("%d/%d erledigt", i, len(todo))

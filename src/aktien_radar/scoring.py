@@ -36,6 +36,8 @@ class NewsScorer:
         self.client = client or anthropic.Anthropic(api_key=api_key)
 
     def score(self, ticker: str, name: str, headline: str, summary: str, source: str) -> NewsScore | None:
+        if not TRACKER.erlaubt("news", self.model):
+            return None  # Tagesbudget erschöpft: bleibt unbewertet und wird im nächsten Lauf nachgeholt
         try:
             response = self.client.messages.parse(
                 model=self.model,
