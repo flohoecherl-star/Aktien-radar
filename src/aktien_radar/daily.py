@@ -5,6 +5,7 @@
 3. Faktor-Ranking für alle Aktien
 4. Nachrichten für die besten 30 holen und bewerten (je Profil und Markt die Spitze)
 5. Strategie-Screens aus Driftwerk und ETF-Labor (eigene Listen, ändern keinen Rang)
+5b. Top-5-Depot: Kaufliste festschreiben, Depots mit Kursen bewerten (ohne KI)
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
 7. Pro und Contra (Dossier) für die Spitze des Briefing-Profils, danach Seiten-Daten mit Dossiers
 8. Briefing-Datengrundlage schreiben
@@ -20,7 +21,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import briefing, collect, db, dossier, rank, strategien_lauf, themes, universe, web
+from . import briefing, collect, db, depot, dossier, rank, strategien_lauf, themes, universe, web
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -71,6 +72,11 @@ def run() -> int:
         strategien_lauf.run()
     except Exception as e:
         log.error("Strategie-Screens fehlgeschlagen: %s", e)
+
+    try:  # Top-5-Depot (Paper-Depot ab 8.12.2026): nur Kurse, keine KI; braucht das Marktregime der Strategien
+        depot.run()
+    except Exception as e:
+        log.error("Top-5-Depot fehlgeschlagen: %s", e)
 
     try:  # Charttechnik und Seiten-Daten; ein Fehler hier darf das Briefing nicht verhindern
         web.run()

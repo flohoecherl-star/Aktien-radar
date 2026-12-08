@@ -87,6 +87,29 @@ CREATE TABLE IF NOT EXISTS sektor_performance (  -- eigene Sektor-Indizes je Lau
     PRIMARY KEY (datum, market, sektor, gewichtung, waehrung)
 );
 
+-- Marktregime je Markt und Handelstag (strategien_lauf.regime_speichern): gleichgewichteter Markt über 200-Tage-Linie
+CREATE TABLE IF NOT EXISTS markt_regime (
+    datum TEXT NOT NULL, market TEXT NOT NULL, ueber_200 INTEGER NOT NULL, abstand REAL,
+    PRIMARY KEY (datum, market)
+);
+
+-- Top-5-Depot (depot.py): die Kaufliste je Lauf wird einmal festgeschrieben und danach nicht mehr geändert
+CREATE TABLE IF NOT EXISTS depot_signale (
+    datum TEXT NOT NULL, profil TEXT NOT NULL, market TEXT NOT NULL,
+    tickers TEXT NOT NULL,           -- Komma-getrennt, in Rangfolge
+    regime INTEGER,                  -- Marktregime vor dem Kauftag: 1 über, 0 unter der 200-Tage-Linie, NULL unbekannt
+    regime_stand TEXT,               -- Handelstag, von dem das Regime stammt
+    erstellt TEXT NOT NULL,
+    PRIMARY KEY (datum, profil, market)
+);
+-- Ergebnis jedes Laufs (Protokoll; die Kurve selbst steht in data/web/depot.json und in der Git-Historie)
+CREATE TABLE IF NOT EXISTS depot_stand (
+    lauf TEXT NOT NULL, market TEXT NOT NULL, profil TEXT NOT NULL, variante TEXT NOT NULL,
+    kurs_stand TEXT, tage INTEGER, wert REAL, rendite REAL, bench_rendite REAL, max_dd REAL,
+    kosten REAL, orders INTEGER,
+    PRIMARY KEY (lauf, market, profil, variante)
+);
+
 CREATE TABLE IF NOT EXISTS api_usage (
     lauf TEXT NOT NULL,              -- Zeitpunkt des Laufs (UTC, ISO)
     task TEXT NOT NULL,              -- themen | news | dossier | keine

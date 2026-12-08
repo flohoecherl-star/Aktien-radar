@@ -139,6 +139,19 @@ def markt_index(closes: pd.DataFrame) -> pd.Series:
     return (1 + r.mean(axis=1).fillna(0)).cumprod()
 
 
+def regime_verlauf(closes: pd.DataFrame, tage: int = 60) -> pd.DataFrame:
+    """Marktregime der letzten Tage: gleichgewichteter Marktindex über seiner 200-Tage-Linie (dieselbe Regel wie
+    bei der Momentum-Rotation, aber für jeden Handelstag statt nur zum Monatsende). Spalten ueber (bool) und
+    abstand (Index / 200-Tage-Linie - 1), Index = Handelstag. Leer, wenn weniger als 200 Tage Kurse da sind."""
+    if closes.empty:
+        return pd.DataFrame(columns=["ueber", "abstand"])
+    idx = markt_index(closes.sort_index().ffill(limit=5))
+    sma = idx.rolling(TREND_SMA).mean()
+    ok = sma.notna()
+    out = pd.DataFrame({"ueber": (idx > sma)[ok], "abstand": (idx / sma - 1)[ok]})
+    return out.tail(tage)
+
+
 def momentum_rotation(closes: pd.DataFrame, gehalten: set[str] | None = None, t: int | None = None) -> dict:
     """Zielportfolio zum letzten abgeschlossenen Monatsende (oder Tag t). closes: Spalten = Aktien eines Marktes.
     gehalten: bisherige Werte; sie bleiben, solange sie unter den besten n x 2 sind (weniger Umschichtung)."""

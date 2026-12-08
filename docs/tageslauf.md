@@ -23,8 +23,9 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
 3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
    Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
-   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json"}`.
-   Die Seite selbst nicht verändern, nur die drei Datendateien neu mitschicken (fehlt `sektoren.json`, ohne sie veröffentlichen
+   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json"}`
+   (mit publish_files: dieselben Dateien unter diesen Namen).
+   Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json` oder `depot.json`, ohne sie veröffentlichen
    und im Briefing erwähnen; der Reiter Sektor-Performance zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
    ist immer das aktuelle Format (Auswahl über die Profile Defensiv, Ausgewogen, Offensiv); deshalb jedes Mal mitschicken.
    Scheitert die Veröffentlichung, im Briefing kurz erwähnen.
@@ -44,3 +45,7 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Strategien, die laut Urteil einen Maßstab schlagen, und eine Änderung gegenüber dem Vortag. Warnzeichen der
    Prüfschicht (F-Score, Altman-Z) bei Spitzenwerten immer erwähnen. Stops und Ziele nur als Regelwerte, nie als Prognose.
    Fehlt der Abschnitt, im Briefing kurz sagen, dass die Strategie-Screens heute nicht gelaufen sind.
+6. Top-5-Depot: Aus dem Abschnitt „Top-5-Depot“ der Briefing-Datei in ein bis zwei Sätzen die Entwicklung des
+   Briefing-Profils je Markt gegen den Vergleich nennen (Depot, Vergleich, Vorsprung, Handelstage) und einen Wechsel
+   der Kaufliste. Immer dazusagen, dass die kurze Laufzeit nichts beweist; keine Prognose, keine Kaufempfehlung.
+   Fehlt der Abschnitt, kurz sagen, dass das Depot heute nicht bewertet wurde.

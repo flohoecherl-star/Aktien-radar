@@ -303,6 +303,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
             lines.append(f"- **{names.get((w.ticker, w.market), w.ticker)} ({w.ticker}, {w.market})** (Relevanz {w.relevanz}): [{w.headline}]({w.url}). {w.begruendung}")
         lines.append("")
     lines += _strategien(datum)
+    lines += _depot(profil)
     lines += usage_section(usage)
     return "\n".join(lines)
 
@@ -328,6 +329,12 @@ def run() -> int:
     path.write_text(md, encoding="utf-8")
     print(path)
     return 0
+
+
+def _depot(profil: str) -> list[str]:
+    """Abschnitt Top-5-Depot (depot.py), falls es schon eine Bewertung gibt."""
+    from .depot import briefing_lines
+    return briefing_lines(profil)
 
 
 def _strategien(datum) -> list[str]:
