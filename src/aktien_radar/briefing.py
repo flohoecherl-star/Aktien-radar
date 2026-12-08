@@ -18,7 +18,7 @@ from . import db
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
 from .factors import DEFAULT_PROFILE, PILLAR_LABELS, PROFILES, profile_pillars
-from .usage import DAILY_BUDGET_EUR, EUR_PER_USD
+from .usage import DAILY_BUDGET_EUR, EUR_PER_USD, VERSCHOBEN
 
 log = logging.getLogger("aktien_radar")
 BRIEFING_DIR = DATA_DIR / "briefings"
@@ -83,6 +83,10 @@ def usage_section(usage: pd.DataFrame | None) -> list[str]:
     if usage is None or usage.empty:
         return []
     last = usage["lauf"].max()
+    weg = usage[usage["task"].str.startswith(VERSCHOBEN)]
+    usage = usage[~usage["task"].str.startswith(VERSCHOBEN)]
+    if usage.empty:
+        return []
     run = usage[(usage["lauf"] == last) & (usage["calls"] > 0)]
     per_run = usage.groupby("lauf")["est_usd"].sum().sort_index()
     month = per_run[per_run.index.str[:7] == last[:7]].sum()
@@ -94,13 +98,21 @@ def usage_section(usage: pd.DataFrame | None) -> list[str]:
         lines += ["| Aufgabe | Modell | Aufrufe | Input-Token | Output-Token | ca. € |", "|---|---|---|---|---|---|"]
         for r in run.itertuples():
             lines.append(f"| {r.task} | {r.model} | {r.calls} | {_tok(r.input_tokens)} | {_tok(r.output_tokens)} | {_eur(eur(r.est_usd))} |")
-    total = eur(per_run.iloc[-1])
+    total = eur(per_run.get(last, 0.0))
     avg7 = eur(per_run.tail(7).mean())
     status = "im Rahmen" if total <= DAILY_BUDGET_EUR else "ÜBER dem Tagesbudget"
     lines += ["", f"Dieser Lauf: ca. {_eur(total)} € ({status}, Ziel ca. {_eur(DAILY_BUDGET_EUR)} € pro Tag). "
                   f"Schnitt der letzten {min(7, len(per_run))} Läufe: ca. {_eur(avg7)} €. Monat bisher: ca. {_eur(eur(month))} €.",
-              f"Listenpreise, Kurs {_eur(EUR_PER_USD)} € je $ angenommen. Maßgeblich ist die Abrechnung in der Claude Console.", ""]
+              f"Listenpreise, Kurs {_eur(EUR_PER_USD)} € je $ angenommen. Maßgeblich ist die Abrechnung in der Claude Console."]
+    weg = weg[weg["lauf"] == last]
+    if not weg.empty:
+        teile = [f"{VERSCHOBEN_TEXT.get(r.task[len(VERSCHOBEN):], r.task[len(VERSCHOBEN):])} {r.calls}" for r in weg.itertuples()]
+        lines.append(f"Budgetgrenze erreicht, auf den nächsten Lauf verschoben: {', '.join(teile)}.")
+    lines.append("")
     return lines
+
+
+VERSCHOBEN_TEXT = {"themen": "Themen-Zuordnungen", "dossier": "Dossiers", "news": "News-Bewertungen (Aufrufe)"}
 
 
 def profile_top(df: pd.DataFrame, profil: str, n: int = TOP_N) -> pd.DataFrame:

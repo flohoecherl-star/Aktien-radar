@@ -311,20 +311,39 @@ def bereinigen(d: Dossier, n_news: int, daten: str = "") -> Dossier:
     return d
 
 
-def faellig(conn, ticker: str, market: str, heute: date) -> bool:
-    """Neu schreiben, wenn kein Dossier da ist, es älter als GUELTIG_TAGE ist oder seitdem eine relevante
-    negative Meldung dazukam."""
+def faellig_grund(conn, ticker: str, market: str, heute: date) -> int | None:
+    """Warum ein Dossier neu geschrieben werden muss, als Dringlichkeit: 0 = fehlt (oder altes Format),
+    1 = seitdem relevante negative Meldung, 2 = älter als GUELTIG_TAGE. None = noch gültig."""
     row = conn.execute("SELECT erstellt, inhalt FROM dossiers WHERE ticker=? AND market=?", (ticker, market)).fetchone()
     if row is None or "kennzahlen" not in json.loads(row["inhalt"] or "{}"):  # fehlend oder altes Format
-        return True
-    erstellt = date.fromisoformat(row["erstellt"][:10])
-    if (heute - erstellt).days >= GUELTIG_TAGE:
-        return True
+        return 0
     neu = conn.execute(
         """SELECT 1 FROM news n JOIN news_scores s USING (uid)
            WHERE n.ticker=? AND n.market=? AND s.richtung='negativ' AND s.relevanz >= 6 AND s.scored_at > ?""",
         (ticker, market, row["erstellt"])).fetchone()
-    return neu is not None
+    if neu is not None:
+        return 1
+    erstellt = date.fromisoformat(row["erstellt"][:10])
+    return 2 if (heute - erstellt).days >= GUELTIG_TAGE else None
+
+
+def faellig(conn, ticker: str, market: str, heute: date) -> bool:
+    """Neu schreiben, wenn kein Dossier da ist, es älter als GUELTIG_TAGE ist oder seitdem eine relevante
+    negative Meldung dazukam."""
+    return faellig_grund(conn, ticker, market, heute) is not None
+
+
+def reihenfolge(picked: list[tuple[str, str]], gruende: dict[tuple[str, str], int]) -> list[tuple[str, str]]:
+    """Fällige Dossiers in der Reihenfolge, in der das Budget sie bekommt: erst fehlende, dann solche mit neuer
+    negativer Meldung, dann abgelaufene; innerhalb davon Platz 1 aller Märkte vor Platz 2 usw.
+    Was heute nicht mehr ins Budget passt, bleibt mit dem alten Stand sichtbar und kommt morgen dran."""
+    platz: dict[tuple[str, str], int] = {}
+    zaehler: dict[str, int] = {}
+    for k in picked:
+        zaehler[k[1]] = zaehler.get(k[1], 0) + 1
+        platz[k] = zaehler[k[1]]
+    faellige = [k for k in picked if k in gruende]
+    return sorted(faellige, key=lambda k: (gruende[k], platz[k]))
 
 
 def run(profil: str | None = None, heute: date | None = None) -> int:
@@ -356,11 +375,15 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
     writer = DossierWriter(settings.dossier_model, settings.dossier_effort, api_key=settings.anthropic_api_key)
 
     picked = auswahl(full, profil)
-    geschrieben = 0
+    geschrieben = verschoben = 0
     with db.connect() as conn:
-        for ticker, market in picked:
-            if not faellig(conn, ticker, market, heute):
-                continue
+        gruende = {k: g for k in picked if (g := faellig_grund(conn, k[0], k[1], heute)) is not None}
+        liste = reihenfolge(picked, gruende)
+        for n_, (ticker, market) in enumerate(liste):
+            if not TRACKER.erlaubt("dossier", settings.dossier_model):
+                verschoben = len(liste) - n_
+                TRACKER.verschoben["dossier"] = verschoben
+                break
             row = full[(full["ticker"] == ticker) & (full["market"] == market)].iloc[0]
             peers = full[(full["market"] == market) & (full["sector"] == row["sector"])]
             fin = ist_finanzwert(row)
@@ -391,7 +414,8 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
             conn.commit()
             geschrieben += 1
             time.sleep(1.0)  # Google News schonen
-    log.info("Dossiers: %d neu geschrieben, %d Spitzenwerte insgesamt", geschrieben, len(picked))
+    log.info("Dossiers: %d neu geschrieben, %d wegen KI-Budget auf morgen verschoben, %d Spitzenwerte insgesamt",
+             geschrieben, verschoben, len(picked))
     return 0
 
 

@@ -10,6 +10,7 @@ from . import db
 from .config import DATA_DIR, WatchItem, load_settings, load_watchlist
 from .scoring import NewsScorer
 from .sources import finnhub, googlenews, rss
+from .usage import TRACKER
 
 log = logging.getLogger("aktien_radar")
 
@@ -87,6 +88,8 @@ def run(tickers: list[tuple] | None = None) -> int:
                 conn.commit()
                 done += 1
         log.info("%d Meldungen bewertet, davon %d mit %s nachbewertet", done, escalated, settings.scoring_model)
+        if TRACKER.verschoben.get("news"):
+            log.info("KI-Budget: %d News-Aufrufe auf den nächsten Lauf verschoben", TRACKER.verschoben["news"])
     return 0
 
 
@@ -97,6 +100,10 @@ def score_two_stage(args: tuple, main: NewsScorer, pre: NewsScorer | None, escal
         return main.score(*args), main.model
     first = pre.score(*args)
     if first is None or first.relevanz >= escalate_min or first.richtung.value == "negativ":
+        if not TRACKER.erlaubt("news", main.model):
+            # Nachbewertung passt nicht mehr ins Tagesbudget: nicht das Vorurteil speichern (Warnhinweise sollen
+            # vom Hauptmodell kommen), sondern unbewertet lassen; der nächste Lauf holt es nach
+            return None, main.model
         second = main.score(*args)
         if second is not None:
             return second, main.model

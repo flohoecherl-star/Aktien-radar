@@ -24,7 +24,7 @@ from . import briefing, collect, db, dossier, rank, strategien_lauf, themes, uni
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
-from .usage import EUR_PER_USD, TRACKER
+from .usage import DAILY_BUDGET_EUR, EUR_PER_USD, RESERVEN_EUR, TRACKER, VERSCHOBEN
 
 log = logging.getLogger("aktien_radar")
 NEWS_TOP_N = 60  # je Markt und Profil 5 Werte (4 Märkte x 3 Profile)
@@ -32,6 +32,11 @@ NEWS_TOP_N = 60  # je Markt und Profil 5 Werte (4 Märkte x 3 Profile)
 
 def run() -> int:
     settings = load_settings()
+    # Hartes KI-Budget je Lauf (KI_BUDGET_EUR, Standard 1 €). Themen laufen zuerst und lassen die Reserven
+    # für News und Dossiers stehen; was nicht mehr passt, holt der nächste Lauf nach.
+    TRACKER.budget_setzen(DAILY_BUDGET_EUR, RESERVEN_EUR)
+    log.info("KI-Budget dieses Laufs: %.2f € (Reserven: %s)", DAILY_BUDGET_EUR,
+             ", ".join(f"{k} {v:.2f} €" for k, v in RESERVEN_EUR.items()))
     path = universe.UNIVERSE_PATH
     stale = not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400
     missing = universe.missing_indices(universe.load_universe())
@@ -60,6 +65,7 @@ def run() -> int:
     top = news_auswahl(today)
     names = {(u["ticker"], u["market"]): u["name"] for u in universe.load_universe()}
     collect.run([(t, names.get((t, m), t), m) for t, m in top])
+    TRACKER.reserve_freigeben("news")
 
     try:  # Strategie-Screens (Driftwerk): eigene Listen, kein Teil des Rankings; ein Fehler stoppt den Lauf nicht
         strategien_lauf.run()
@@ -76,6 +82,7 @@ def run() -> int:
         web.export(datum)  # ranking.json neu, damit die Seite die Dossiers zeigt (charts.json bleibt)
     except Exception as e:
         log.error("Dossiers fehlgeschlagen: %s", e)
+    TRACKER.reserve_freigeben("dossier")
 
     save_usage()
     return briefing.run()
@@ -100,12 +107,20 @@ def save_usage() -> None:
     """Schreibt den KI-Verbrauch dieses Laufs in die Datenbank und ins Log."""
     lauf = datetime.now(timezone.utc).isoformat(timespec="seconds")
     rows = TRACKER.rows()
+    # Verschobene Aufgaben als eigene Zeilen ohne Kosten, damit das Briefing sie nennen kann
+    extra = [{"task": f"{VERSCHOBEN}{t}", "model": "-", "calls": n, "input_tokens": 0, "output_tokens": 0,
+              "est_usd": 0.0} for t, n in sorted(TRACKER.verschoben.items()) if n]
     with db.connect() as conn:
-        db.save_usage(conn, lauf, rows)
+        db.save_usage(conn, lauf, rows)  # ohne Aufrufe: Nullzeile, damit der Lauf im Schnitt zählt
+        if extra:
+            db.save_usage(conn, lauf, extra)
     for r in rows:
         log.info("KI-Verbrauch %s/%s: %d Aufrufe, %d In, %d Out, ca. %.2f $",
                  r["task"], r["model"], r["calls"], r["input_tokens"], r["output_tokens"], r["est_usd"])
-    log.info("KI-Kosten dieses Laufs: ca. %.2f € (Schätzung)", TRACKER.total_usd() * EUR_PER_USD)
+    for t, n in sorted(TRACKER.verschoben.items()):
+        log.info("KI-Budget: %s, %d verschoben", t, n)
+    log.info("KI-Kosten dieses Laufs: ca. %.2f € (Schätzung, Budget %s)", TRACKER.total_usd() * EUR_PER_USD,
+             f"{TRACKER.budget_eur:.2f} €" if TRACKER.budget_eur is not None else "keins")
 
 
 if __name__ == "__main__":
