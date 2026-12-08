@@ -91,6 +91,21 @@ def _closes(kerzen: dict, market: str) -> pd.DataFrame:
     return c.apply(lambda s: fix_unit_jumps(s.dropna()).reindex(c.index))
 
 
+def regime_speichern(conn, kerzen: dict, tage: int = 60) -> int:
+    """Schreibt das Marktregime der letzten Handelstage je Markt in die Tabelle markt_regime. Ältere Tage werden
+    bei jedem Lauf neu gerechnet (gleiche Regel, gleiche Kurse), ein Tag mit noch laufendem Handel wird beim
+    nächsten Lauf überschrieben. Das Depot liest nur Tage vor seinem Kauftag."""
+    n = 0
+    for market in MARKETS:
+        reg = S.regime_verlauf(_closes(kerzen, market), tage)
+        rows = [(str(pd.Timestamp(d).date()), market, int(bool(r.ueber)), float(r.abstand))
+                for d, r in reg.iterrows() if np.isfinite(r.abstand)]
+        conn.executemany("INSERT OR REPLACE INTO markt_regime(datum, market, ueber_200, abstand) VALUES (?,?,?,?)", rows)
+        n += len(rows)
+    log.info("Marktregime: %d Tage gespeichert", n)
+    return n
+
+
 def reihum(todo: list[tuple[str, str]], cache: dict) -> list[tuple[str, str]]:
     """Zuerst die ganz fehlenden, und die Märkte im Wechsel: Sonst füllt sich ein Markt nach dem anderen,
     und die Qualitäts-Liste der übrigen Märkte bleibt tagelang leer (am 7.12.: USA und Welt 0 %)."""
@@ -488,6 +503,10 @@ def run(heute: date | None = None) -> int:
     with db.connect() as conn:
         _schema(conn)
         spitze = spitzenwerte(conn, db.latest_ranking_date(conn))
+        try:  # Marktregime je Tag für das Top-5-Depot (depot.py, Variante mit Kasse-Regel)
+            regime_speichern(conn, kerzen)
+        except Exception as e:
+            log.error("Marktregime fehlgeschlagen: %s", e)
         schritte = [
             ("Momentum-Rotation", lambda: rows.extend(treffer_momentum(kerzen, lambda m, s: gehaltene_momentum(conn, m, s)))),
             ("Wochen-Screens", lambda: _wochen(kerzen, rows, rueck)),

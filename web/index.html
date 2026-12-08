@@ -158,6 +158,22 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
 .dash-key{display:inline-block;width:16px;border-top:2px dashed var(--muted);margin-right:8px;vertical-align:3px}
 .golink{font:inherit;font-size:.8rem;color:var(--accent);background:none;border:1px solid var(--line);border-radius:6px;padding:1px 8px;cursor:pointer}
 .sekmsg{color:var(--muted);font-size:.85rem;margin:0}
+/* Top-5-Depot */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.kpi .k{font-size:.75rem;color:var(--muted);display:block}
+.kpi .v{font-family:var(--f-num);font-size:1.2rem;font-weight:500;display:block;margin-top:2px}
+.kpi .s{font-size:.75rem;color:var(--muted);display:block}
+.depbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:8px;min-width:0}
+.depbox h2{font-family:var(--f-display);font-size:1rem;font-weight:600;margin:0}
+.depbox ul{margin:0;padding-left:18px}
+table.dep{font-size:.9rem}
+table.dep th,table.dep td{padding:7px 10px;text-align:left}
+table.dep td.num,table.dep th.num{text-align:right}
+table.dep tbody tr.sel{background:var(--accent-soft)}
+table.dep tbody tr[data-m]{cursor:pointer}
+.warnbox{border-left:3px solid var(--warn);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.85rem}
+.warnbox p{margin:0 0 6px}.warnbox p:last-child{margin:0}
 </style>
 
 <div class="wrap">
@@ -169,6 +185,7 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
   <nav class="views" id="views" role="tablist" aria-label="Ansicht">
     <button type="button" role="tab" data-v="rang" aria-selected="true">Rangliste</button>
     <button type="button" role="tab" data-v="sek" aria-selected="false">Sektor-Performance</button>
+    <button type="button" role="tab" data-v="dep" aria-selected="false">Top-5-Depot</button>
   </nav>
 
   <div class="stack" id="v-rang">
@@ -269,6 +286,35 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
     </div>
     <p class="note" id="seknote"></p>
   </section>
+
+  <section class="stack" id="v-dep" hidden aria-label="Top-5-Depot">
+    <p class="note">Was wäre, wenn man ab dem 8. Dezember 2026 jeweils die Top 5 gekauft hätte? Virtuelles Depot mit 10.000 € je Markt und Profil, kein echtes Geld, keine Anlageberatung. Bei jedem Lauf wird auf die neuen Top 5 umgestellt, zum Schlusskurs des Lauftags, mit Gebühren und Spread, in Euro, vor Steuern.</p>
+    <div class="toolbar">
+      <div class="seg" id="depmarket" role="group" aria-label="Markt">
+        <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button>
+      </div>
+      <div class="seg" id="depprof" role="group" aria-label="Profil">
+        <button type="button" data-p="defensiv">Defensiv</button><button type="button" data-p="ausgewogen">Ausgewogen</button><button type="button" data-p="offensiv">Offensiv</button>
+      </div>
+    </div>
+    <div class="kpis" id="depkpi"></div>
+    <div class="depbox">
+      <h2 id="deptitle">Verlauf, Start = 100</h2>
+      <div class="clegend" id="deplegend"></div>
+      <div class="chartbox" id="depchart"></div>
+      <p class="readout" id="depread" aria-live="polite"></p>
+    </div>
+    <div class="depbox" id="depbestand"></div>
+    <div class="warnbox" id="depehrlich"></div>
+    <div class="tablebox">
+      <table class="dep">
+        <thead><tr><th>Markt</th><th>Profil</th><th class="num">Depot</th><th class="num hide-sm">mit Kasse-Regel</th><th class="num">Vergleich</th><th class="num">Vorsprung</th><th class="num hide-sm">Max. Rückgang</th><th class="num hide-sm">Orders</th></tr></thead>
+        <tbody id="deptb"><tr><td colspan="8" class="empty">Depot-Daten werden geladen …</td></tr></tbody>
+      </table>
+    </div>
+    <div class="depbox" id="depwechsel"></div>
+    <p class="note" id="depnote"></p>
+  </section>
 </div>
 
 <script>
@@ -276,7 +322,7 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, onlychart:false, key:"r", asc:true, open:null, all:false,
-    view:"rang", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null};
+    view:"rang", dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
   let D = [], C = {}, S = null;
@@ -294,7 +340,9 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
     offensiv: {label:"Offensiv", x:2, risk:3, rank:r=>r.ro, score:r=>r.so, bars:[M,WG,Q,R], mix:[[M,40],[WG,30],[Q,30]],
       text:"Momentum 40 %, Wachstum 30 %, Qualität 30 %. Mehr Schwankung und Wachstumsbranchen; die volatilsten 5 % und Verlustfirmen mit hoher Schwankung stehen hinten."},
   };
-  if (!PROFILES[st.p]) st.p = "ausgewogen";  // alte Einstellungen („radar“, „cc“) aus dem Browser
+  if (!PROFILES[st.p]) st.p = "ausgewogen";
+  if (!PROFILES[st.dp]) st.dp = st.p;
+  if (!["DE","EU","US","INT"].includes(st.dm)) st.dm = "DE";  // alte Einstellungen („radar“, „cc“) aus dem Browser
   const P = () => PROFILES[st.p];
   const RISK = ["", "Risiko niedrig", "Risiko mittel", "Risiko höher"];
 
@@ -698,7 +746,145 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
       + `Sektortrends sind Kontext, kein Kaufsignal, und fließen nicht in den Score ein.`);
   }
 
+  // ---------- Top-5-Depot (depot.json): virtuelles Depot ab 8.12.2026, je Markt und Profil
+  let DEP = null;
+  const PNAME = {defensiv:"Defensiv", ausgewogen:"Ausgewogen", offensiv:"Offensiv"};
+  const pctF = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v*100, d)} %`;
+  const pctS = (v, d=1) => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${pctF(v, d)}</span>`;
+  const datKurz = t => new Date(t+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"short"});
+  const datLang = t => new Date(t+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
+  const eur = v => v==null ? "–" : `${num(v, 0)} €`;
+  const namen = l => l.map(([t,n]) => `${esc(n)} <span class="tick">${esc(t)}</span>`).join(", ");
+  const DSER = [["voll","Depot (immer investiert)","var(--c1)",false],["regel","Depot mit Kasse-Regel","var(--c2)",true],["bench",null,"var(--muted)",true]];
+  let DW = 720, DH = 280, DR = 130;
+  const DL = 8, DT = 10, DB = 24;
+
+  function depSerien(m, x){
+    return DSER.map(([k,lab,col,dash]) => ({k, lab: lab || `Vergleich: ${m.benchmark.label}`, col, dash,
+      v: k==="bench" ? m.bench : x.varianten[k].w}));
+  }
+  function depChartSvg(m, x){
+    DW = Math.max(300, Math.round($("depchart").clientWidth || 720));
+    DH = Math.round(Math.min(300, Math.max(220, DW * 0.5)));
+    const labels = DW >= 560; DR = labels ? 130 : 14;
+    const d = m.d, n = d.length, ser = depSerien(m, x);
+    const alle = ser.flatMap(z => z.v).filter(v => v!=null);
+    let lo = Math.min(100, ...alle), hi = Math.max(100, ...alle);
+    const pad = Math.max((hi-lo)*.08, .5); lo -= pad; hi += pad;
+    const xs = i => DL + (n>1 ? i/(n-1) : 0)*(DW-DL-DR), ys = v => DT + (hi-v)/(hi-lo)*(DH-DT-DB);
+    const step0 = Math.pow(10, Math.floor(Math.log10((hi-lo)/4)));
+    const stp = [1,2,2.5,5,10].map(k=>k*step0).find(q => (hi-lo)/q <= 6);
+    let g = "";
+    for (let v = Math.ceil(lo/stp)*stp; v <= hi; v += stp) {
+      const basis = Math.abs(v-100) < 1e-9;
+      g += `<line x1="${DL}" x2="${DW-DR}" y1="${ys(v)}" y2="${ys(v)}" stroke="${basis?"var(--muted)":"var(--grid)"}" ${basis?'stroke-opacity=".6"':""}/><text x="${DL}" y="${ys(v)-3}">${num(v, stp<1?1:0)}</text>`;
+    }
+    let ax = ""; const k = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((DW-DL-DR)/80))));
+    d.forEach((t,i) => { if (i%k===0) ax += `<text x="${xs(i)}" y="${DH-6}" text-anchor="${i===0?"start":"middle"}">${datKurz(t)}</text>`; });
+    const path = arr => { let p="", pen=false; arr.forEach((v,i) => { if (v==null) { pen=false; return; } p += (pen?"L":"M")+xs(i).toFixed(1)+" "+ys(v).toFixed(1); pen=true; }); return p; };
+    // Vergleich hinten, dann Kasse-Regel, das Depot oben
+    const order = [ser[2], ser[1], ser[0]];
+    const lines = order.map(z => `<path d="${path(z.v)}" fill="none" stroke="${z.col}" stroke-width="2" stroke-linejoin="round" ${z.dash?'stroke-dasharray="5 4"':""}/>`).join("");
+    const ends = order.filter(z => z.v[n-1]!=null).map(z => `<circle cx="${xs(n-1)}" cy="${ys(z.v[n-1])}" r="4" fill="${z.col}" stroke="var(--panel)" stroke-width="2"/>`).join("");
+    let used = [], tags = "";
+    if (labels) ser.filter(z => z.v[n-1]!=null).sort((a,b) => b.v[n-1]-a.v[n-1]).forEach(z => {
+      let yy = Math.max(DT+8, ys(z.v[n-1])+3); while (used.some(u => Math.abs(u-yy) < 12)) yy += 12; used.push(yy);
+      const kurz = z.k==="voll" ? "Depot" : z.k==="regel" ? "Kasse-Regel" : m.benchmark.label;
+      tags += `<text x="${DW-DR+8}" y="${yy}" style="fill:var(--ink)">${esc(kurz.length>16?kurz.slice(0,15)+"…":kurz)} <tspan style="fill:var(--muted)">${num(z.v[n-1],1)}</tspan></text>`;
+    });
+    return `<svg class="chart depchart" viewBox="0 0 ${DW} ${DH}" role="img" aria-label="Verlauf Top-5-Depot gegen ${esc(m.benchmark.label)}, Start 100">
+      ${g}${ax}${lines}${ends}${tags}
+      <line class="xh" y1="${DT}" y2="${DH-DB}" stroke="var(--muted)" stroke-width="1" style="display:none"/>
+      <rect x="${DL}" y="0" width="${DW-DL-DR}" height="${DH}" fill="transparent"/></svg><div class="tip"></div>`;
+  }
+  function depHover(e){
+    const svg = e.target.closest && e.target.closest("svg.depchart"); if (!svg || !DEP) return;
+    const m = DEP.maerkte[st.dm], x = m && m.profile[st.dp]; if (!x) return;
+    const n = m.d.length, rect = svg.getBoundingClientRect(), sx = DW / rect.width;
+    const i = Math.max(0, Math.min(n-1, Math.round(((e.clientX-rect.left)*sx - DL)/(DW-DL-DR)*(n-1))));
+    const xx = DL + (n>1 ? i/(n-1) : 0)*(DW-DL-DR), xh = svg.querySelector(".xh"), tip = $("depchart").querySelector(".tip");
+    xh.setAttribute("x1", xx); xh.setAttribute("x2", xx); xh.style.display = "";
+    tip.innerHTML = `${new Date(m.d[i]+"T12:00:00").toLocaleDateString("de-DE")}<br>` + depSerien(m, x).map(z =>
+      `<span style="color:${z.col}">${z.dash?"┅":"━"}</span> ${esc(z.lab)} ${z.v[i]==null?"–":num(z.v[i],2)}`).join("<br>");
+    tip.style.display = "block";
+    const left = xx/sx + 12, tw = tip.offsetWidth;
+    tip.style.left = (left + tw > rect.width ? xx/sx - tw - 12 : left) + "px"; tip.style.top = "24px";
+  }
+
+  function renderDep(){
+    document.querySelectorAll("#depmarket button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===st.dm));
+    document.querySelectorAll("#depprof button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p===st.dp));
+    const leer = txt => { $("depkpi").innerHTML = ""; $("depchart").innerHTML = `<p class="empty">${txt}</p>`; $("deplegend").innerHTML = "";
+      ["depbestand","depwechsel"].forEach(id => $(id).hidden = true); $("deptb").innerHTML = `<tr><td colspan="8" class="empty">${txt}</td></tr>`; };
+    ["depbestand","depwechsel"].forEach(id => $(id).hidden = false);
+    $("depehrlich").innerHTML = ehrlichText(null, null);
+    if (!DEP || !DEP.maerkte || !Object.keys(DEP.maerkte).length)
+      return leer("Das Depot startet mit dem Kauf zum Schlusskurs am 8. Dezember 2026. Die erste Bewertung erscheint nach dem nächsten Lauf.");
+    depTabelle();
+    const m = DEP.maerkte[st.dm], x = m && m.profile[st.dp];
+    if (!x) return leer(`Für ${MARKT[st.dm]} · ${PNAME[st.dp]} gibt es noch keine Kaufliste.`), depTabelle();
+    const v = x.varianten.voll, r = x.varianten.regel, n = m.d.length;
+    const reg = x.liste.regime, regTxt = reg===1 ? "positiv" : reg===0 ? "negativ" : "unbekannt";
+    $("depkpi").innerHTML = [
+      ["Depot", pctS(v.rendite, 2), n ? `${eur(v.wert)} aus 10.000 €` : "noch kein Kurs"],
+      [`Vergleich: ${m.benchmark.label}`, pctS(v.bench_rendite, 2), "gekauft und gehalten"],
+      ["Vorsprung", pctS(v.vorsprung, 2), "Prozentpunkte"],
+      ["Max. Rückgang", v.max_dd==null ? "–" : pctS(v.max_dd, 1), `Vergleich ${v.bench_max_dd==null?"–":pctF(v.bench_max_dd)}`],
+      ["Kosten", eur(v.kosten), `${v.orders||0} Orders · ${pctF(v.kosten_pct, 2)} vom Start`],
+      ["Mit Kasse-Regel", pctS(r.rendite, 2), r.in_kasse ? "zurzeit in Kasse" : "zurzeit investiert"],
+      ["Marktregime", `<span class="${reg===0?"neg":reg===1?"pos":""}">${regTxt}</span>`, x.liste.regime_stand ? `Stand ${datKurz(x.liste.regime_stand)}` : "200-Tage-Linie"],
+    ].map(([k,val,s]) => `<div class="kpi"><span class="k">${esc(k)}</span><span class="v">${val}</span><span class="s">${esc(s)}</span></div>`).join("");
+    $("deptitle").textContent = `Verlauf ${MARKT[st.dm]} · ${PNAME[st.dp]}, Start = 100 (in Euro)`;
+    $("deplegend").innerHTML = depSerien(m, x).map(z => `<span><i class="${z.dash?"dash":""}" style="--c:${z.col}"></i>${esc(z.lab)}</span>`).join("");
+    $("depchart").innerHTML = n >= 2 ? depChartSvg(m, x)
+      : `<p class="empty">${n ? `Bisher nur ein Schlusskurs (${datLang(m.d[0])}, Kauftag). Die Kurve entsteht ab dem nächsten Lauf.` : "Noch kein Schlusskurs nach dem Kauf."}</p>`;
+    $("depread").textContent = n ? `Kurse bis ${datLang(m.d[n-1])}. ${n-1} Handelstage seit dem ersten Kauf.` : "";
+    // Bestand und offene Kaufliste
+    const best = x.bestand.length ? `<div class="tablebox"><table class="dep"><thead><tr><th>Aktie</th><th class="num hide-sm">gekauft</th><th class="num">Anteil</th><th class="num">seit Kauf</th></tr></thead><tbody>${
+      x.bestand.map(b => `<tr><td class="name">${esc(b.n)}<span class="tick">${esc(b.t)}</span>${b.kurs_alt?`<span class="sub">kein Kurs seit ${datLang(b.kurs_alt)}</span>`:""}</td><td class="num hide-sm">${datKurz(b.seit)}</td><td class="num">${pctF(b.gewicht,0).replace("+","")}</td><td class="num">${pctS(b.rendite,1)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="sekmsg">${v.in_kasse && v.wert ? "Alles in Kasse." : "Noch keine Käufe mit Schlusskurs."}</p>`;
+    const offen = x.offen ? `<p class="note">Neue Kaufliste vom ${datLang(x.offen.datum)}: ${namen(x.offen.tickers)}. Gekauft wird zum Schlusskurs dieses Tages; das erscheint beim nächsten Lauf.</p>` : "";
+    $("depbestand").innerHTML = `<h2>Bestand (immer investiert)</h2>${best}${offen}`;
+    // Wechsel-Protokoll
+    const w = x.wechsel.slice().reverse().map(z => `<li><b>${datLang(z.ausgefuehrt)}</b>: ${z.verkauf.length||z.kauf.length
+      ? (z.verkauf.length?`raus ${namen(z.verkauf)}`:"") + (z.verkauf.length&&z.kauf.length?"; ":"") + (z.kauf.length?`rein ${namen(z.kauf)}`:"")
+      : "keine Änderung"} · Kosten ${num(z.kosten,2)} €${(z.ohne_kurs||[]).length?` · ohne Kurs, nicht gekauft: ${esc(z.ohne_kurs.join(", "))}`:""}</li>`).join("");
+    const kr = x.wechsel_regel.filter(z => z.kasse).map(z => datKurz(z.datum));
+    $("depwechsel").innerHTML = `<h2>Wechsel je Lauf</h2>${w ? `<ul>${w}</ul>` : `<p class="sekmsg">Noch kein ausgeführter Kauf.</p>`}`
+      + `<p class="note">Kasse-Regel: ${kr.length ? `Kasse bei den Läufen am ${esc(kr.join(", "))}` : "bisher nie in Kasse, deshalb deckungsgleich mit dem Depot."}</p>`;
+    $("depehrlich").innerHTML = ehrlichText(m, v);
+    const a = DEP.annahmen || {};
+    $("depnote").innerHTML = esc(`Regeln: Start ${datLang(DEP.start)} mit ${num(a.startwert||10000,0)} € je Depot, gleich verteilt auf die ersten ${a.top_n||5} der Briefing-Liste des Profils (Rangfolge mit höchstens 2 Werten je Sektor, Offensiv 3, ohne Werte mit vielen Datenlücken). `
+      + `Bei jedem Lauf werden Werte, die herausfallen, verkauft; das Geld geht zu gleichen Teilen an die Neueinsteiger. Bleibende Werte werden nicht neu gewichtet (spart Gebühren). `
+      + `Kauf und Verkauf zum Schlusskurs des Lauftags; der Lauf kennt nur Kurse bis zum Vortag. Kosten je Order ${num(a.gebuehr_eur||1,0)} € plus ${num((m.spread_bps||0)/100,2)} % Spread und Kursabweichung. Alles in Euro, Kurse mit Dividenden, vor Steuern. `
+      + `Kasse-Regel: liegt der gleichgewichtete Markt am Vortag des Laufs unter seiner 200-Tage-Linie, wird alles verkauft und bis zum nächsten positiven Lauf Kasse gehalten (0 % Zins). `
+      + `Vergleich: ${m.benchmark.text}` + ((DEP.ohne_fx||[]).length ? ` Achtung: Für ${DEP.ohne_fx.join(", ")} fehlte der Wechselkurs, diese Werte sind nicht in Euro umgerechnet.` : ""));
+  }
+
+  function ehrlichText(m, v){
+    const p = [];
+    const tage = v ? (v.tage||0) : 0, minT = (DEP && DEP.annahmen && DEP.annahmen.min_tage_statistik) || 20;
+    if (!v || tage < minT) p.push(`<b>Noch keine Aussagekraft.</b> ${v ? `Erst ${tage} Handelstage.` : ""} Ein Depot aus 5 Aktien weicht schon zufällig um viele Prozentpunkte pro Jahr vom Index ab. Typisch bräuchte es Jahrzehnte an Daten, um einen echten Vorsprung von 3 % pro Jahr vom Zufall zu unterscheiden. Schwankung und t-Wert erscheinen ab ${minT} Handelstagen.`);
+    else p.push(`<b>Wie belastbar?</b> t-Wert des Vorsprungs ${v.t_wert==null?"–":num(v.t_wert,1)} (erst ab etwa 2, bei 12 parallel geführten Depots eher ab 3, mehr als Zufall). Bisherige Abweichung vom Vergleich ${pctF(v.te_pa,0)} pro Jahr: Um 3 % Vorsprung pro Jahr nachzuweisen, bräuchte es bei dieser Abweichung etwa ${v.jahre_noetig==null?"–":num(v.jahre_noetig,0)} Jahre. Schwankung des Depots ${pctF(v.vol_pa,0).replace("+","")} pro Jahr.`);
+    p.push("Es laufen 12 Depots parallel (4 Märkte × 3 Profile). Dass eines davon den Vergleich deutlich schlägt, ist auch ohne jedes Können zu erwarten. Kein Rückblick vor dem 8.12.2026: Die damaligen Kennzahlen sind nicht gespeichert, ein Rückrechnen mit heutigen Daten würde in die Zukunft schauen und sähe zu gut aus.");
+    return p.map(t => `<p>${t}</p>`).join("");
+  }
+
+  function depTabelle(){
+    const zeilen = [];
+    Object.entries(DEP.maerkte).forEach(([mk, m]) => Object.entries(PNAME).forEach(([pk, pl]) => {
+      const x = m.profile[pk]; if (!x) return;
+      const v = x.varianten.voll, r = x.varianten.regel;
+      zeilen.push(`<tr data-m="${mk}" data-p="${pk}" tabindex="0" class="${mk===st.dm&&pk===st.dp?"sel":""}"><td>${esc(MARKT[mk])}</td><td>${esc(pl)}</td>
+        <td class="num">${pctS(v.rendite)}</td><td class="num hide-sm">${pctS(r.rendite)}${r.in_kasse?" (Kasse)":""}</td>
+        <td class="num">${pctS(v.bench_rendite)}</td><td class="num">${pctS(v.vorsprung)}</td>
+        <td class="num hide-sm">${v.max_dd==null?"–":pctF(v.max_dd)}</td><td class="num hide-sm">${v.orders||0}</td></tr>`);
+    }));
+    $("deptb").innerHTML = zeilen.join("") || `<tr><td colspan="8" class="empty">Noch keine Depots.</td></tr>`;
+  }
+
   function render(){
+    if (st.view==="dep") { renderDep(); return; }
     if (st.view==="sek") { renderSek(); return; }
     const all = rows(), list = st.all ? all : all.slice(0, PAGE);
     $("count").textContent = `${all.length} Aktien`;
@@ -751,7 +937,7 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
     $("legend").innerHTML = P().bars.map(([lab,col]) => `<span style="--c:${col}">${lab}</span>`).join("");
     document.querySelectorAll("#market button, #sekmarket button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===st.m));
     document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.v===st.view));
-    $("v-rang").hidden = st.view!=="rang"; $("v-sek").hidden = st.view!=="sek";
+    $("v-rang").hidden = st.view!=="rang"; $("v-sek").hidden = st.view!=="sek"; $("v-dep").hidden = st.view!=="dep";
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));
@@ -779,9 +965,17 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
     const tr = e.target.closest("tr[data-s]"); if (tr) umschalten(tr.dataset.s);
   });
   $("sektb").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-s]"); if (tr && e.target===tr && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); umschalten(tr.dataset.s); } });
+  $("depmarket").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({dm:b.dataset.m}); });
+  $("depprof").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({dp:b.dataset.p}); });
+  const depWahl = tr => set({dm:tr.dataset.m, dp:tr.dataset.p});
+  $("deptb").addEventListener("click", e => { const tr = e.target.closest("tr[data-m]"); if (tr) depWahl(tr); });
+  $("deptb").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-m]"); if (tr && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); depWahl(tr); } });
+  $("depchart").addEventListener("pointermove", depHover);
+  $("depchart").addEventListener("pointerdown", depHover);
+  $("depchart").addEventListener("mouseleave", () => { const t = $("depchart").querySelector(".tip"), xh = $("depchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
   $("sekchart").addEventListener("pointermove", sekHover);
   $("sekchart").addEventListener("pointerdown", sekHover);  // Handy: Antippen zeigt die Werte des Tages
-  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="sek") renderSek(); }, 150); });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="sek") renderSek(); if (st.view==="dep") renderDep(); }, 150); });
   $("sekchart").addEventListener("mouseleave", () => { const t = $("sekchart").querySelector(".tip"), xh = $("sekchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
   $("theme").addEventListener("change", e => set({theme:e.target.value}));
   $("minstr").addEventListener("input", e => { $("minstrv").textContent = e.target.value; set({minstr:+e.target.value}); });
@@ -804,9 +998,11 @@ table.sek td.sname{font-weight:500;white-space:normal;min-width:9rem}
 
   const charts = fetch("charts.json").then(r => r.ok ? r.json() : {charts:{}}).catch(() => ({charts:{}}));
   const sekDaten = fetch("sektoren.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const depDaten = fetch("depot.json").then(r => r.ok ? r.json() : null).catch(() => null);
   fetch("ranking.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async data => {
     C = (await charts).charts || {};
     S = await sekDaten;
+    DEP = await depDaten;
     D = data.rows;
     if (!D.some(r => r.sa!=null)) {  // Daten aus der Zeit vor den Profilen: nur Defensiv (alte Rechnung) vorhanden
       document.querySelectorAll('.pcard[data-p="ausgewogen"],.pcard[data-p="offensiv"]').forEach(b => b.hidden = true);

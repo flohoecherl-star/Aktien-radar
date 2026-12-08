@@ -64,6 +64,23 @@ Gerechnet wird aus dem eigenen Universum mit der Yahoo-Branche, nicht aus Sektor
 
 Sektortrends fließen **nicht** in den Score ein. Das Momentum wird marktweit gerankt und enthält das Branchen-Momentum schon ([Moskowitz & Grinblatt 1999](https://ideas.repec.org/a/bla/jfinan/v54y1999i4p1249-1290.html)); ein eigener Sektor-Faktor würde es doppelt zählen, und Branchen-Momentum über kurze Zeiträume ist umstritten (Grundy & Martin 2001). Die Werte werden aber jeden Tag in der Tabelle `sektor_performance` gespeichert, damit sich später prüfen lässt, ob sie etwas vorhersagen.
 
+## Top-5-Depot (Paper-Depot ab 8.12.2026)
+
+Dritter Reiter der Ranglisten-Seite: Was wäre, wenn man ab dem 8. Dezember 2026 jeweils die Top 5 gekauft hätte? Ein virtuelles Depot mit 10.000 € je Markt und Profil (12 Depots), gerechnet nur mit Kursen, ohne KI-Kosten (`python -m aktien_radar.depot`, im Tageslauf automatisch).
+
+| Regel | Umsetzung |
+|---|---|
+| Auswahl | die ersten 5 der Briefing-Liste des Profils (höchstens 2 je Sektor, Offensiv 3, ohne Werte mit vielen Datenlücken) |
+| Start | fest am 8.12.2026, gleich verteilt, Kauf zum Schlusskurs |
+| Umstellung | bei jedem Lauf (montags, dazu auf Zuruf): Aussteiger verkaufen, Erlös gleich auf die Neueinsteiger; bleibende Werte werden nicht neu gewichtet (spart Gebühren) |
+| Zeitpunkt | Schlusskurs des Lauftags; der Lauf kennt nur Kurse bis zum Vortag, der Kauf erscheint deshalb erst beim nächsten Lauf |
+| Kosten | 1 € je Order plus Spread/Kursabweichung (DE 0,10 %, EU 0,15 %, US 0,15 %, Welt 0,25 %), vor Steuern |
+| Währung | alles in Euro, Kurse mit Dividenden |
+| Kasse-Regel (2. Linie) | liegt der gleichgewichtete Markt am Vortag des Laufs unter seiner 200-Tage-Linie (Regel der Momentum-Rotation), wird alles verkauft und Kasse gehalten (0 % Zins) |
+| Vergleich | DAX; iShares STOXX Europe 600; S&P 500 (SPY); je ⅓ EWC, EWA, EWH für Welt; gekauft und gehalten, ohne Kosten |
+
+Festgeschrieben werden nur die Kauflisten je Lauf (Tabelle `depot_signale`, danach unveränderlich); die Kurve wird bei jedem Lauf aus ihnen und frischen Kursen neu gerechnet. Jeder Lauf landet zusätzlich in `depot_stand`. Ein Rückblick vor dem 8.12.2026 fehlt mit Absicht: die damaligen Kennzahlen sind nicht gespeichert, ein Rückrechnen mit heutigen Kennzahlen wäre ein Blick in die Zukunft. Aussagekraft: Ein 5-Aktien-Depot weicht typisch 15 bis 25 % pro Jahr vom Index ab; um 3 % Vorsprung pro Jahr statistisch nachzuweisen, bräuchte es Jahrzehnte. Die Seite zeigt deshalb ab 20 Handelstagen t-Wert und „Jahre nötig“, und es laufen 12 Depots parallel (eines schlägt den Vergleich auch zufällig).
+
 ## Themen
 
 Jede Firma bekommt bis zu 5 Themen mit einer Stärke von 1 bis 10. Maßgeblich ist der Umsatzanteil, nicht wie oft eine Firma ein Schlagwort benutzt. Grundlage ist das Wissen des KI-Modells, aktuelle Geschäftsänderungen kann es übersehen.

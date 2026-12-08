@@ -78,15 +78,16 @@ def fetch_fx_history(codes: list[str], start, retries: int = 2, pause: float = 5
     return out
 
 
-def fetch_prices(symbols: list[str], period: str = "14mo") -> pd.DataFrame:
-    """Tägliche Schlusskurse, eine Spalte pro Symbol."""
+def fetch_prices(symbols: list[str], period: str = "14mo", start=None) -> pd.DataFrame:
+    """Tägliche Schlusskurse (dividendenbereinigt), eine Spalte pro Symbol. Mit start (Datum) ab diesem Tag statt period."""
     import yfinance as yf
 
     frames = []
     for i in range(0, len(symbols), 100):  # in Blöcken, damit ein Fehler nicht alles stoppt
         chunk = symbols[i : i + 100]
         try:
-            data = yf.download(chunk, period=period, interval="1d", auto_adjust=True, progress=False, threads=True)
+            zeit = {"start": str(start)} if start is not None else {"period": period}
+            data = yf.download(chunk, **zeit, interval="1d", auto_adjust=True, progress=False, threads=True)
             close = data["Close"] if isinstance(data.columns, pd.MultiIndex) else data[["Close"]].rename(columns={"Close": chunk[0]})
             frames.append(close)
         except Exception as e:
