@@ -96,9 +96,11 @@ CREATE TABLE IF NOT EXISTS markt_regime (
 -- Top-5-Depot (depot.py): die Kaufliste je Lauf wird einmal festgeschrieben und danach nicht mehr geändert
 CREATE TABLE IF NOT EXISTS depot_signale (
     datum TEXT NOT NULL, profil TEXT NOT NULL, market TEXT NOT NULL,
-    tickers TEXT NOT NULL,           -- Komma-getrennt, in Rangfolge
+    tickers TEXT NOT NULL,           -- Top 5, Komma-getrennt, in Rangfolge
+    liste TEXT,                      -- Briefing-Liste bis Rang 15 (Haltepuffer)
     regime INTEGER,                  -- Marktregime vor dem Kauftag: 1 über, 0 unter der 200-Tage-Linie, NULL unbekannt
     regime_stand TEXT,               -- Handelstag, von dem das Regime stammt
+    regime_abstand REAL,             -- gleichgewichteter Markt / 200-Tage-Linie - 1 (Band der Kasse-Regel)
     erstellt TEXT NOT NULL,
     PRIMARY KEY (datum, profil, market)
 );
@@ -133,6 +135,10 @@ def _migrate(conn: sqlite3.Connection) -> None:
                      ("ax_ausgewogen", "TEXT"), ("ax_offensiv", "TEXT"), ("volatility", "REAL")):
         if col not in cols:
             conn.execute(f"ALTER TABLE rankings ADD COLUMN {col} {typ}")
+    dep_cols = {r[1] for r in conn.execute("PRAGMA table_info(depot_signale)")}
+    for col, typ in (("liste", "TEXT"), ("regime_abstand", "REAL")):
+        if col not in dep_cols:
+            conn.execute(f"ALTER TABLE depot_signale ADD COLUMN {col} {typ}")
     news_cols = {r[1] for r in conn.execute("PRAGMA table_info(news)")}
     if "market" not in news_cols:
         conn.execute("ALTER TABLE news ADD COLUMN market TEXT")
