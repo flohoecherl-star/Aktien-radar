@@ -45,7 +45,9 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Strategien, die laut Urteil einen Maßstab schlagen, und eine Änderung gegenüber dem Vortag. Warnzeichen der
    Prüfschicht (F-Score, Altman-Z) bei Spitzenwerten immer erwähnen. Stops und Ziele nur als Regelwerte, nie als Prognose.
    Fehlt der Abschnitt, im Briefing kurz sagen, dass die Strategie-Screens heute nicht gelaufen sind.
-6. Top-5-Depot: Aus dem Abschnitt „Top-5-Depot“ der Briefing-Datei in ein bis zwei Sätzen die Entwicklung des
-   Briefing-Profils je Markt gegen den Vergleich nennen (Depot, Vergleich, Vorsprung, Handelstage) und einen Wechsel
-   der Kaufliste. Immer dazusagen, dass die kurze Laufzeit nichts beweist; keine Prognose, keine Kaufempfehlung.
+6. Top-5-Depot: Aus dem Abschnitt „Top-5-Depot“ der Briefing-Datei in ein bis zwei Sätzen die Hauptkennzahl
+   (Schnitt der 12 Depots gegen ihren gleichgewichteten Markt) und das Briefing-Profil je Markt nennen (Depot, Markt
+   gleichgewichtet, Vorsprung, Welt-ETF, Wochen) sowie getauschte Werte. Immer dazusagen, dass vor den festgelegten
+   Auswertungsterminen (docs/depot_festlegung.md) nichts bewiesen ist; keine Prognose, keine Kaufempfehlung. Die Regeln
+   nie in der Routine ändern.
    Fehlt der Abschnitt, kurz sagen, dass das Depot heute nicht bewertet wurde.
