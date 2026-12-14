@@ -130,6 +130,24 @@ Dazu eine **Prüfschicht** für die Spitzenwerte der Profile (Piotroski F-Score 
 
 Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf sieht nur Tageskerzen), Small-Cap-Score und Zehnbagger-Analyse (das Universum hat keine Small Caps), SEC-Wächter und Lazy Prices (brauchen direkten SEC-Zugang), Tagebuch, Steuer- und Risikorechner (Depot-Werkzeuge, keine Strategien).
 
+## Zusatzprüfungen aus den Day-Trader-Skills
+
+Aus dem Skill-Paket „day-trader-skill“ (11 Skills für Tageshandel mit US-Aktien) sind die Teile übernommen, die zu einem
+wöchentlichen Faktor-Radar passen. Alle laufen im Wochenlauf ohne KI, nur für die Spitzenwerte, und ändern **keinen Rang**.
+Sie erscheinen als Hinweis in den Top-Listen, als eigene Abschnitte im Briefing, im Dossier-Nutzertext und auf der
+Ranglisten-Seite (`zp` je Aktie in `ranking.json`).
+
+| Prüfung | Herkunft | Quelle | Märkte |
+|---|---|---|---|
+| Quartals-Check: Umsatz, Gewinn, Marge gegen das Vorjahresquartal; Einmaleffekt, Sonderertrag, Spitzengewinn bei Zyklikern, Verlust, alte Zahlen, unstimmige Daten (`quartale.py`) | trader-analyst | Yahoo-Quartalsabschlüsse (die SEC-Quelle des Skills deckt nur USA ab; Finnhub hatte Lücken) | alle |
+| 8-K-Meldungen mit Item-Nummern, ernste Items als Warnung (`sec8k.py`) | trader-news | data.sec.gov, braucht `SEC_USER_AGENT` (Name und E-Mail) | USA |
+| Kongress-Trades aus den PTR-Meldungen des Repräsentantenhauses (`kongress.py`, braucht `pdftotext`) | trader-pelosi | disclosures-clerk.house.gov | USA |
+| Insider-Kauf-Cluster | gab es schon (Strategie-Screen) | Finnhub | USA |
+
+Nicht übernommen: scanner, entry, exit, alerts, timemachine (1- bis 5-Minuten-Kurse, Tageshandel), budget, risk, broker
+(echte Orders; das Paper-Depot hat feste Regeln bis 2027). Laufzeit im Probelauf 14.12.2026: Quartals-Check 49 s
+(62 Werte), 8-K 7 s (16 Werte), Kongress 69 s beim ersten Lauf (85 Meldungen), danach weniger.
+
 ## Für Entwickler
 
 ```

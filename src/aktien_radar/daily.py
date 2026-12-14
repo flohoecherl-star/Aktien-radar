@@ -6,6 +6,8 @@
 4. Nachrichten für die besten 30 holen und bewerten (je Profil und Markt die Spitze)
 5. Strategie-Screens aus Driftwerk und ETF-Labor (eigene Listen, ändern keinen Rang)
 5b. Top-5-Depot: Kaufliste festschreiben, Depots mit Kursen bewerten (ohne KI)
+5c. Zusatzprüfungen der Spitzenwerte (ohne KI, ändern keinen Rang): Quartals-Check, 8-K, Kongress-Trades
+    (Insider-Kauf-Cluster laufen schon in Schritt 5 als Strategie-Screen und werden nur mit angezeigt)
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
 7. Pro und Contra (Dossier) für die Spitze des Briefing-Profils, danach Seiten-Daten mit Dossiers
 8. Briefing-Datengrundlage schreiben
@@ -21,7 +23,8 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import briefing, collect, db, depot, dossier, rank, strategien_lauf, themes, universe, web
+from . import (briefing, collect, db, depot, dossier, kongress, quartale, rank, sec8k, strategien_lauf, themes, universe,
+               web)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -78,6 +81,8 @@ def run() -> int:
     except Exception as e:
         log.error("Top-5-Depot fehlgeschlagen: %s", e)
 
+    zusatzpruefungen()
+
     try:  # Charttechnik und Seiten-Daten; ein Fehler hier darf das Briefing nicht verhindern
         web.run()
     except Exception as e:
@@ -92,6 +97,18 @@ def run() -> int:
 
     save_usage()
     return briefing.run()
+
+
+def zusatzpruefungen() -> None:
+    """Zusatzprüfungen aus den Day-Trader-Skills (trader-analyst, trader-news, trader-pelosi). Jede für sich:
+    ein Fehler oder eine gesperrte Quelle kostet nur diese Prüfung, nie den Lauf."""
+    for name, modul in (("Quartals-Check", quartale), ("8-K-Meldungen", sec8k), ("Kongress-Trades", kongress)):
+        start = time.time()
+        try:
+            modul.run()
+        except Exception as e:
+            log.error("%s fehlgeschlagen: %s", name, e)
+        log.info("%s: %.0f s", name, time.time() - start)
 
 
 def news_auswahl(today: pd.DataFrame, n: int = NEWS_TOP_N) -> list[tuple[str, str]]:

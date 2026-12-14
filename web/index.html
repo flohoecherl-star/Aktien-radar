@@ -87,6 +87,9 @@ table.kz th{color:var(--ink);font-weight:500;width:28%}
 table.kz td.num{font-family:var(--f-num);white-space:nowrap;width:14%;text-align:right}
 details.dmore summary{cursor:pointer;color:var(--accent);font-size:.85rem;padding:4px 0}
 .dos.inner{border-bottom:0;padding-bottom:0;margin-top:8px}
+.zp{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:12px}
+.zp dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:4px 12px;margin:0;font-size:.88rem}
+.zp dt{color:var(--muted)}.zp dd{margin:0}
 @media (max-width:640px){table.kz,table.kz tbody,table.kz tr{display:block}table.kz th,table.kz td{display:block;width:auto;text-align:left;border:0;padding:2px 0}table.kz tr{border-bottom:1px solid var(--line);padding:6px 0}}
 .tech{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(220px,1fr);gap:16px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:760px){.tech{grid-template-columns:1fr}}
@@ -521,6 +524,13 @@ table.dep tbody tr[data-m]{cursor:pointer}
     </div>`;
   }
 
+  // Zusatzprüfungen der Spitzenwerte (Quartalszahlen, 8-K, Insider-Kauf-Cluster, Kongress-Trades): Daten, kein Urteil
+  function zpBlock(r){
+    if (!r.zp || !r.zp.t.length) return "";
+    return `<div class="zp"><h3>Zusatzprüfungen</h3><dl>${r.zp.t.map(([t,s]) => `<dt>${esc(t)}</dt><dd>${esc(s)}</dd>`).join("")}</dl>
+      <p class="note">Prüfhinweise aus Quartalszahlen und Pflichtmeldungen. Sie ändern den Rang nicht. Insider- und Kongress-Trades sind nur Info, kein Kaufsignal.</p></div>`;
+  }
+
   // Externe Charts für jede Aktie. Yahoo nutzt dieselben Symbole wie das Werkzeug (geprüft),
   // TradingView braucht Börse:Kürzel in eigener Schreibweise (VOLV-B.ST -> OMXSTO:VOLV_B).
   const TV_BOERSE = {L:"LSE", PA:"EURONEXT", AS:"EURONEXT", BR:"EURONEXT", LS:"EURONEXT", IR:"EURONEXT", SW:"SIX",
@@ -928,6 +938,8 @@ table.dep tbody tr[data-m]{cursor:pointer}
       if (r.w.length) hints.push(`<span class="pill warn">negative News</span>`);
       if (r.p) hints.push(`<span class="pill" title="Aufklappen: Pro und Contra mit Belegen">Pro & Contra</span>`);
       if (r.l >= MAX_GAPS) hints.push(`<span class="pill gap">${r.l} Datenlücken</span>`);
+      // Zusatzprüfungen: in der Liste nur die Warnhinweise (Quartals-Check, 8-K), alles andere im aufgeklappten Teil
+      if (r.zp) r.zp.h.filter(h => h[2]).forEach(h => hints.push(`<span class="pill warn" title="Prüfhinweis, ändert den Rang nicht">${esc(h[1])}</span>`));
       const ch = C[id];
       if (ch) hints.push(ch.status==="in der Kaufzone" ? `<span class="pill good">in Kaufzone</span>`
         : ch.zone ? `<span class="pill">${ch.status.startsWith("über") ? "über Kaufzone" : "unter Kaufzone"}</span>`
@@ -946,7 +958,7 @@ table.dep tbody tr[data-m]{cursor:pointer}
       const allThemes = r.th.length ? `<ul>${r.th.map(t=>`<li>${esc(t[0])}: Stärke ${t[1]} von 10</li>`).join("")}</ul>` : "<p>Keine Themen zugeordnet.</p>";
       const news = r.w.length ? `<ul>${r.w.map(w=>`<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.h)}</a></li>`).join("")}</ul>` : "<p>Keine Warnhinweise in den letzten 3 Tagen.</p>";
       return main + `<tr class="detail"><td colspan="6"><div class="det">
-        ${steckbrief(r, pr, ax)}${dossierBlock(r)}
+        ${steckbrief(r, pr, ax)}${dossierBlock(r)}${zpBlock(r)}
         <div><h3>Säulen im Profil ${pr.label}</h3>${barBlock}<div class="cmp">${cmp}</div>
           <p class="note" style="margin-top:8px">${ax?`Steht in diesem Profil hinten: ${esc(ax)}. `:""}Schwankung ${r.v==null?"–":Math.round(r.v*100)+" % p. a."} · 200-Tage-Linie ${r.tr==null?"keine Daten":(r.tr>0?"+":"")+r.tr+" %"} · Datenlücken ${r.l}</p></div>
         <div><h3>Themen</h3>${allThemes}<p class="note">${esc(r.s ? sname(r.s) : "Sektor unbekannt")}${r.i?" · "+esc(r.i):""}</p></div>
