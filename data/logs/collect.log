@@ -2112,3 +2112,338 @@
 2026-12-08 06:25:51,756 INFO aktien_radar: KI-Verbrauch news/claude-opus-5-5: 73 Aufrufe, 102945 In, 13830 Out, ca. 0.69 $
 2026-12-08 06:25:51,756 INFO aktien_radar: KI-Verbrauch themen/claude-opus-5-5: 200 Aufrufe, 264257 In, 71506 Out, ca. 2.49 $
 2026-12-08 06:25:51,756 INFO aktien_radar: KI-Kosten dieses Laufs: ca. 2.97 € (Schätzung)
+2026-12-14 06:35:17,496 INFO aktien_radar: KI-Budget dieses Laufs: 1.00 € (Reserven: news 0.35 €, dossier 0.35 €)
+2026-12-14 06:35:17,576 INFO aktien_radar.themes: 125 Firmen werden eingeordnet
+2026-12-14 06:35:22,083 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:26,253 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:31,103 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:35,962 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:39,664 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:42,396 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:46,500 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:51,155 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:55,327 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:35:58,473 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:03,878 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:07,185 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:12,238 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:16,507 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:21,490 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:25,237 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:29,108 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:31,584 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:34,763 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:38,138 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:42,207 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:45,916 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:50,773 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:55,208 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:58,244 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:36:58,247 WARNING aktien_radar.usage: KI-Budget: themen wird für heute gestoppt (Budget 1.00 €, verbraucht ca. 0.29 €, Reserve für spätere Aufgaben 0.70 €)
+2026-12-14 06:36:58,248 INFO aktien_radar.themes: KI-Budget: Themen nach 25 von 125 Firmen gestoppt, der Rest folgt an den nächsten Tagen
+2026-12-14 06:37:03,249 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-14 06:37:11,684 ERROR yfinance: 
+1 Failed download:
+2026-12-14 06:37:11,684 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-14 06:39:25,103 INFO aktien_radar: Kurse für 1379 von 1379 Aktien
+2026-12-14 06:39:25,473 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-14 06:40:40,317 INFO aktien_radar: Kennzahlen 100/1379
+2026-12-14 06:41:59,120 INFO aktien_radar: Kennzahlen 200/1379
+2026-12-14 06:42:17,823 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-14 06:42:18,759 ERROR yfinance: $GELGBP=X: No data found, symbol may be delisted
+2026-12-14 06:42:18,762 ERROR yfinance: 
+1 Failed download:
+2026-12-14 06:42:18,762 ERROR yfinance: ['GELGBP=X']: No data found, symbol may be delisted
+2026-12-14 06:42:44,832 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-14 06:43:18,508 INFO aktien_radar: Kennzahlen 300/1379
+2026-12-14 06:44:34,545 INFO aktien_radar: Kennzahlen 400/1379
+2026-12-14 06:45:52,488 INFO aktien_radar: Kennzahlen 500/1379
+2026-12-14 06:47:06,632 INFO aktien_radar: Kennzahlen 600/1379
+2026-12-14 06:48:21,390 INFO aktien_radar: Kennzahlen 700/1379
+2026-12-14 06:49:37,778 INFO aktien_radar: Kennzahlen 800/1379
+2026-12-14 06:50:52,166 INFO aktien_radar: Kennzahlen 900/1379
+2026-12-14 06:50:59,052 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-14 06:52:07,900 INFO aktien_radar: Kennzahlen 1000/1379
+2026-12-14 06:53:22,376 INFO aktien_radar: Kennzahlen 1100/1379
+2026-12-14 06:54:36,164 INFO aktien_radar: Kennzahlen 1200/1379
+2026-12-14 06:55:51,004 INFO aktien_radar: Kennzahlen 1300/1379
+2026-12-14 06:56:50,279 INFO aktien_radar: 2 Aktien ohne Kennzahlen, zweiter Versuch in 30 s
+2026-12-14 06:57:22,506 INFO aktien_radar: Zweiter Versuch: 2 von 2 nachgeladen
+2026-12-14 06:57:22,539 INFO aktien_radar: F&E-Quote für 5 Aktien nachladen
+2026-12-14 06:57:25,953 INFO aktien_radar: 1379 Aktien bewertet, 11 mit großen Datenlücken
+2026-12-14 06:57:31,070 INFO aktien_radar: Sektor-Performance: DE 8 Sektoren, EU 11 Sektoren, US 11 Sektoren, INT 11 Sektoren, ALL 11 Sektoren
+2026-12-14 06:58:31,363 ERROR aktien_radar: Google News IPN.PA fehlgeschlagen: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22Ipsen%22+shares+when%3A3d&hl=en-GB&gl=GB&ceid=GB:en
+2026-12-14 06:58:56,654 INFO aktien_radar: 341 Meldungen geholt, davon 316 neu
+2026-12-14 06:58:59,504 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:01,270 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:03,384 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:04,726 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:06,221 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:08,947 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:10,452 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:12,380 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:14,629 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:16,060 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:17,341 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:18,357 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:19,231 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:20,417 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:24,468 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:26,026 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:27,116 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:29,029 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:30,855 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:32,369 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:36,502 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:38,126 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:39,099 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:40,131 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:41,207 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:42,875 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:44,326 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:45,909 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:47,004 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:48,882 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:50,028 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:51,479 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:52,635 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:54,442 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:55,787 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:56,927 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:58,100 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 06:59:59,509 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:01,110 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:02,411 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:03,955 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:05,578 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:07,785 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:09,675 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:11,091 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:12,228 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:14,046 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:15,501 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:17,073 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:20,640 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:22,130 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:24,102 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:25,655 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:27,215 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:28,954 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:30,541 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:32,106 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:33,485 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:34,584 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:36,517 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:38,179 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:39,583 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:41,195 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:42,956 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:44,573 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:46,463 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:48,054 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:49,619 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:51,659 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:53,199 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:54,573 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:55,830 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:56,896 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:00:59,160 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:00,907 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:02,355 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:03,417 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:05,268 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:06,721 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:09,134 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:10,474 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:12,031 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:14,665 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:16,251 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:17,678 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:19,758 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:22,149 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:23,608 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:25,137 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:26,205 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:27,821 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:28,891 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:30,265 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:32,035 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:33,950 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:35,433 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:36,540 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:38,123 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:39,598 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:41,158 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:42,512 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:43,704 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:45,194 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:46,316 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:48,129 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:49,468 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:50,644 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:52,228 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:53,782 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:55,660 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:57,198 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:01:58,777 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:00,787 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:03,379 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:05,361 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:07,048 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:08,992 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:10,626 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:12,127 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:13,208 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:14,501 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:16,230 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:17,883 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:19,342 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:21,215 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:22,945 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:24,568 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:25,669 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:26,766 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:28,232 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:29,756 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:31,197 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:32,902 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:34,532 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:36,579 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:38,631 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:40,151 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:41,116 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:42,561 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:43,507 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:44,498 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:45,606 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:46,641 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:48,355 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:49,878 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:51,078 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:52,072 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:53,090 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:54,852 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:56,367 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:57,320 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:58,283 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:02:59,998 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:01,441 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:02,441 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:03,940 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:04,844 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:06,038 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:07,550 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:08,987 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:09,930 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:11,776 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:14,050 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:15,193 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:16,779 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:17,863 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:19,031 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:21,312 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:22,793 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:23,820 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:24,831 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:26,490 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:27,655 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:29,381 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:31,109 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:33,041 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:34,400 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:36,317 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:37,289 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:38,915 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:41,445 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:43,033 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:43,971 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:45,113 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:46,831 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:48,581 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:50,378 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:52,055 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:54,698 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:56,192 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:57,559 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:03:59,288 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:00,371 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:01,497 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:02,918 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:04,076 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:05,872 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:07,255 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:08,482 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:10,702 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:12,158 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:13,857 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:15,406 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:16,782 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:18,520 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:20,477 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:22,213 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:23,687 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:24,743 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:25,743 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:27,327 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:28,881 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:30,724 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:32,188 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:33,261 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:34,924 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:37,425 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:38,618 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:40,111 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:41,046 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:04:41,050 INFO aktien_radar: 200 Meldungen bewertet, davon 20 mit claude-opus-5-5 nachbewertet
+2026-12-14 07:04:44,847 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-14 07:04:45,305 ERROR yfinance: 
+1 Failed download:
+2026-12-14 07:04:45,305 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-14 07:06:22,419 INFO aktien_radar: Strategien: Kerzen für 1378 von 1379 Aktien
+2026-12-14 07:06:23,698 INFO aktien_radar: Marktregime: 240 Tage gespeichert
+2026-12-14 07:06:39,647 INFO aktien_radar: Nach Zahlen: 66 Kurslücken, prüfe 66 auf Quartalszahlen
+2026-12-14 07:06:40,145 INFO aktien_radar.sources.earnings: Finnhub-Zahlenkalender: 541 US-Firmen mit Meldung seit 2026-11-23
+2026-12-14 07:06:41,959 INFO aktien_radar.sources.earnings: finance.yahoo.com gesperrt, Webseite wird in diesem Lauf nicht mehr gefragt
+2026-12-14 07:07:35,690 INFO aktien_radar: Nach Zahlen: Quartalszahlen gefunden für 7 (Finnhub 4, Yahoo 3, Yahoo-Webseite 0), ohne 59; 2 Treffer
+2026-12-14 07:07:35,697 INFO aktien_radar: Jahresabschlüsse: 979 fehlen oder sind alt, lade 400
+2026-12-14 07:09:10,308 INFO aktien_radar: Jahresabschlüsse 50/400
+2026-12-14 07:10:28,869 INFO aktien_radar: Jahresabschlüsse 100/400
+2026-12-14 07:11:46,668 INFO aktien_radar: Jahresabschlüsse 150/400
+2026-12-14 07:13:03,798 INFO aktien_radar: Jahresabschlüsse 200/400
+2026-12-14 07:14:21,307 INFO aktien_radar: Jahresabschlüsse 250/400
+2026-12-14 07:15:38,197 INFO aktien_radar: Jahresabschlüsse 300/400
+2026-12-14 07:17:35,140 INFO aktien_radar: Jahresabschlüsse 350/400
+2026-12-14 07:19:26,998 INFO aktien_radar: Jahresabschlüsse 400/400
+2026-12-14 07:22:39,060 INFO aktien_radar: Insider: 3 Cluster bei 120 geprüften US-Werten
+2026-12-14 07:22:43,150 INFO aktien_radar: Strategien: 594 Treffer (momentum 53, dauerlaeufer 262, darvas 190, nach_zahlen 2, qualitaet_hh 84, insider 3)
+2026-12-14 07:22:43,360 INFO aktien_radar: Depot: 24 Listen neu, 2 Wochen seit 2026-12-08
+2026-12-14 07:23:03,343 ERROR yfinance: $ECV.DE: possibly delisted; no timezone found
+2026-12-14 07:23:06,907 ERROR yfinance: 
+1 Failed download:
+2026-12-14 07:23:06,907 ERROR yfinance: ['ECV.DE']: possibly delisted; no timezone found
+2026-12-14 07:23:31,700 ERROR yfinance: $REC.MI: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-14)
+2026-12-14 07:23:35,872 ERROR yfinance: 
+1 Failed download:
+2026-12-14 07:23:35,873 ERROR yfinance: ['REC.MI']: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-14)
+2026-12-14 07:23:51,695 INFO aktien_radar: Depot: Kurse für 1377 von 1379 Aktien
+2026-12-14 07:23:52,043 INFO aktien_radar: Depot: Kurse bis 2026-12-11, Vorsprung zum gleichgewichteten Markt: DE defensiv -1,2 %, DE ausgewogen -1,2 %, DE offensiv +0,6 %, EU defensiv -0,9 %, EU ausgewogen -2,6 %, EU offensiv -1,0 %, US defensiv -2,0 %, US ausgewogen -3,6 %, US offensiv -5,0 %, INT defensiv -1,5 %, INT ausgewogen -5,0 %, INT offensiv -6,2 %
+2026-12-14 07:23:58,812 INFO aktien_radar: Charttechnik: 88 von 88 Werten
+2026-12-14 07:23:59,860 INFO aktien_radar: Webdaten geschrieben: 1379 Aktien, 88 Charts
+2026-12-14 07:24:22,768 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:24:45,943 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:25:04,442 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:25:25,603 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:25:48,800 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:25:58,112 WARNING aktien_radar: Dossier: Google News CF fehlgeschlagen: 503 Server Error: Service Unavailable for url: https://news.google.com/rss/search?q=%22CF+Industries%22+stock+when%3A30d&hl=en-US&gl=US&ceid=US:en
+2026-12-14 07:26:17,884 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:26:39,888 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-14 07:26:40,894 WARNING aktien_radar.usage: KI-Budget: dossier wird für heute gestoppt (Budget 1.00 €, verbraucht ca. 0.95 €, Reserve für spätere Aufgaben 0.00 €)
+2026-12-14 07:26:40,896 INFO aktien_radar: Dossiers: 7 neu geschrieben, 12 wegen KI-Budget auf morgen verschoben, 20 Spitzenwerte insgesamt
+2026-12-14 07:26:42,232 INFO aktien_radar: Webdaten geschrieben: 1379 Aktien, Charts unverändert
+2026-12-14 07:26:42,241 INFO aktien_radar: KI-Verbrauch dossier/claude-opus-5-5: 7 Aufrufe, 44351 In, 16522 Out, ca. 0.51 $
+2026-12-14 07:26:42,241 INFO aktien_radar: KI-Verbrauch news/claude-haiku-5-5: 200 Aufrufe, 278676 In, 33661 Out, ca. 0.04 $
+2026-12-14 07:26:42,241 INFO aktien_radar: KI-Verbrauch news/claude-opus-5-5: 20 Aufrufe, 28336 In, 3461 Out, ca. 0.18 $
+2026-12-14 07:26:42,241 INFO aktien_radar: KI-Verbrauch themen/claude-opus-5-5: 25 Aufrufe, 33039 In, 9324 Out, ca. 0.32 $
+2026-12-14 07:26:42,241 INFO aktien_radar: KI-Budget: dossier, 12 verschoben
+2026-12-14 07:26:42,241 INFO aktien_radar: KI-Budget: themen, 100 verschoben
+2026-12-14 07:26:42,241 INFO aktien_radar: KI-Kosten dieses Laufs: ca. 0.95 € (Schätzung, Budget 1.00 €)
