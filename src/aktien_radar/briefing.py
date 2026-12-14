@@ -230,7 +230,8 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                    warnings: pd.DataFrame, names: dict[tuple[str, str], str],
                    usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None,
                    profil: str = DEFAULT_PROFILE, dossiers: dict | None = None,
-                   sektoren: pd.DataFrame | None = None) -> str:
+                   sektoren: pd.DataFrame | None = None, pruef: dict | None = None,
+                   kongress_stand: dict | None = None) -> str:
     if profil not in PROFILES:
         log.warning("Unbekanntes Profil %r, nehme %s", profil, DEFAULT_PROFILE)
         profil = DEFAULT_PROFILE
@@ -247,6 +248,8 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
     warn_set = (set(zip(warnings["ticker"], warnings["market"])) if warnings is not None and not warnings.empty
                 else set())
     reliable = today[today["daten_luecken"] < MAX_LUECKEN]
+    pruef = pruef or {}
+    top_keys: list[tuple[str, str]] = []
 
     for market, label in MARKETS.items():
         top = profile_top(reliable[reliable["market"] == market], profil)
@@ -264,6 +267,9 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
             trend = getattr(r, "trend_200", None)
             if trend is not None and not pd.isna(trend) and trend < 0:
                 hints.append("unter 200-T-Linie")
+            top_keys.append((r.ticker, r.market))
+            # Zusatzprüfungen (Quartals-Check, 8-K): nur die Warnhinweise, damit die Tabelle schmal bleibt
+            hints += [kurz for _, kurz, ernst in _pruef_hinweise(pruef.get((r.ticker, r.market))) if ernst]
             hint = ", ".join(hints)
             name = names.get((r.ticker, r.market), r.ticker)
             vals = " | ".join(_fmt(getattr(r, c, None)) for c in cols)
@@ -284,6 +290,11 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
         lines.append("")
 
     lines += dossier_section(reliable, profil, names, dossiers)
+    if pruef:
+        from . import pruefungen, quartale
+        alle_keys = top_keys + [k for k in pruef if k not in top_keys]
+        lines += quartale.briefing_lines(alle_keys, {k: v["quartale"] for k, v in pruef.items() if "quartale" in v}, names)
+        lines += pruefungen.briefing_lines([k for k in alle_keys if k[1] == "US"], pruef, names, kongress_stand)
     lines += other_profiles_section(reliable, profil, names, warn_set)
     lines += technik_section(technik, names)
     lines += sektor_section(sektoren)
@@ -318,17 +329,37 @@ def run() -> int:
         usage = pd.read_sql_query("SELECT * FROM api_usage", conn)
         technik = pd.read_sql_query("SELECT * FROM technik WHERE datum=?", conn, params=(datum,)) if datum else None
         dossiers = laden(conn)
+        pruef, kstand = _pruefungen(conn)
         sek = pd.read_sql_query("SELECT * FROM sektor_performance WHERE datum=(SELECT MAX(datum) FROM sektor_performance)",
                                 conn)
     if datum is None:
         log.error("Noch kein Ranking vorhanden. Zuerst 'python -m aktien_radar.rank' ausführen")
         return 1
-    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil, dossiers, sek)
+    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil, dossiers, sek,
+                        pruef, kstand)
     BRIEFING_DIR.mkdir(parents=True, exist_ok=True)
     path = BRIEFING_DIR / f"briefing_{datum}.md"
     path.write_text(md, encoding="utf-8")
     print(path)
     return 0
+
+
+def _pruef_hinweise(p: dict | None) -> list[tuple[str, str, bool]]:
+    if not p:
+        return []
+    from .pruefungen import hinweise
+    return hinweise(p)
+
+
+def _pruefungen(conn) -> tuple[dict, dict | None]:
+    """Gespeicherte Zusatzprüfungen und Stand der Kongress-Meldungen; Fehler kosten nur diesen Abschnitt."""
+    try:
+        from . import kongress, pruefungen
+        st = kongress.stand(conn, date.today())
+        return pruefungen.laden(conn), (st if st["ok"] or st["kein_text"] else None)
+    except Exception as e:
+        log.warning("Zusatzprüfungen nicht lesbar: %s", e)
+        return {}, None
 
 
 def _depot(profil: str) -> list[str]:

@@ -51,3 +51,12 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Auswertungsterminen (docs/depot_festlegung.md) nichts bewiesen ist; keine Prognose, keine Kaufempfehlung. Die Regeln
    nie in der Routine ändern.
    Fehlt der Abschnitt, kurz sagen, dass das Depot heute nicht bewertet wurde.
+7. Zusatzprüfungen (aus den Day-Trader-Skills trader-analyst, trader-news, trader-pelosi): Hinweise wie
+   „Einmaleffekt im Gewinn“ oder „8-K-Warnung“ in der Spalte „Hinweis“ der Top-Listen bei den genannten Spitzenwerten
+   immer mit erwähnen. Aus dem Abschnitt „Quartals-Check der Spitzenwerte“ höchstens drei Werte mit Hinweis nennen,
+   je ein Halbsatz. Aus „US-Zusatzsignale“ nur ernste 8-K-Items (z. B. 4.02, 1.03, 2.06) und Insider-Gruppenkäufe
+   nennen; Kongress-Trades höchstens in einem Satz und immer mit dem Zusatz, dass sie mit bis zu 45 Tagen Verzug
+   gemeldet werden und laut Studien keinen Mehrertrag bringen. Alles nur als Prüfhinweis, nie als Kauf- oder
+   Verkaufsgrund. Steht im Log „SEC_USER_AGENT fehlt“, im Briefing einen Satz dazu schreiben (8-K-Teil fehlt, Kontakt in
+   der Umgebung eintragen). Fehlen die Abschnitte, ist das kein Fehler des Laufs: dann gab es keine Treffer oder die
+   Quelle war gesperrt.

@@ -28,7 +28,7 @@ import anthropic
 import pandas as pd
 from pydantic import BaseModel, Field
 
-from . import db
+from . import db, pruefungen
 from .briefing import MAX_LUECKEN, profile_top
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
@@ -97,6 +97,9 @@ Regeln:
   Halbleiterfirmen sehen auf dem Gewinngipfel am billigsten aus), hohe Schulden, schrumpfender Umsatz,
   Abhängigkeit von einem Produkt, Kunden, Land oder Rohstoffpreis, Regulierung und Recht, Kurs unter der
   200-Tage-Linie, bereits stark gelaufener Kurs, Datenlücken.
+- Zusatzprüfungen (Quartalszahlen gegen das Vorjahresquartal, 8-K-Meldungen, Insider-Kauf-Cluster, Kongress-Trades) sind
+  gelieferte Daten, Beleg „Kennzahl“. Ein Hinweis auf Einmaleffekte, Sondererträge, sinkende Marge oder schrumpfenden
+  Umsatz gehört zu den Gegenargumenten. Insiderkäufe und Kongress-Trades sind schwache Belege, nie allein ein Argument dafür.
 - Faktor-Rankings wirken statistisch über viele Aktien, nicht als Garantie für eine einzelne. Schreibe nichts, was
   wie eine Kauf- oder Verkaufsempfehlung, ein Kursziel oder eine Prognose klingt.
 - Prozentränge (0 bis 100) bedeuten: besser als so viele Prozent der Vergleichsgruppe.
@@ -377,6 +380,7 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
     picked = auswahl(full, profil)
     geschrieben = verschoben = 0
     with db.connect() as conn:
+        pruef = pruefungen.laden(conn, heute)
         gruende = {k: g for k in picked if (g := faellig_grund(conn, k[0], k[1], heute)) is not None}
         liste = reihenfolge(picked, gruende)
         for n_, (ticker, market) in enumerate(liste):
@@ -402,6 +406,7 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
             text = nutzer_text(name, ticker, market, row, profil, int((full["market"] == market).sum()),
                                kennzahlen_text(row, peers), besch["beschreibung"] if besch else "", themen,
                                dict(tech) if tech else None, news)
+            text += "\n".join(["", *pruefungen.dossier_text(pruef.get((ticker, market)))]) if pruef.get((ticker, market)) else ""
             if fin:
                 text += ("\n\nHinweis: Bank oder Versicherer; Vergleichsgruppe sind die Banken und Versicherer des Marktes. "
                          "EBITDA, Free Cashflow, Bruttomarge und Verschuldungsgrad sind hier nicht aussagekräftig.")

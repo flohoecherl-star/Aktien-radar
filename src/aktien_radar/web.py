@@ -10,7 +10,7 @@ import sys
 
 import pandas as pd
 
-from . import db, dossier, technik
+from . import db, dossier, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import PROFILES
@@ -102,6 +102,11 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     w = {k: [{"h": r.headline, "u": r.url} for r in g.head(3).itertuples()]
          for k, g in warn.groupby(["ticker", "market"], sort=False)}
     dos = dossier.laden(conn)
+    try:
+        pz = pruefungen.laden(conn)
+    except Exception as e:  # Zusatzprüfungen sind Beiwerk: Seite ohne sie statt gar keine Seite
+        log.warning("Zusatzprüfungen nicht lesbar: %s", e)
+        pz = {}
     sg = strategie_tags(conn, datum)
     rows = []
     for r in today.itertuples():
@@ -120,6 +125,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         })
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
+        if k in pz:  # Zusatzprüfungen der Spitzenwerte (Quartals-Check, 8-K, Insider, Kongress)
+            rows[-1]["zp"] = pruefungen.web(pz[k])
         if k in dos:  # Pro und Contra nur für die Spitzenwerte
             rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
                              "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}

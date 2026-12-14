@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -110,6 +111,26 @@ CREATE TABLE IF NOT EXISTS depot_stand (
     kurs_stand TEXT, tage INTEGER, wert REAL, rendite REAL, bench_rendite REAL, max_dd REAL,
     kosten REAL, orders INTEGER,
     PRIMARY KEY (lauf, market, profil, variante)
+);
+
+CREATE TABLE IF NOT EXISTS pruefungen (  -- Zusatzprüfungen der Spitzenwerte (quartale, insider, sec8k), neuester Stand je Aktie
+    art TEXT NOT NULL, ticker TEXT NOT NULL, market TEXT NOT NULL,
+    abgerufen TEXT NOT NULL,         -- Datum JJJJ-MM-TT
+    inhalt TEXT NOT NULL,            -- JSON
+    PRIMARY KEY (art, ticker, market)
+);
+
+CREATE TABLE IF NOT EXISTS kongress_dokumente (  -- gelesene Meldungen (PTR) des US-Repräsentantenhauses
+    doc_id TEXT PRIMARY KEY, gemeldet TEXT, abgeordneter TEXT, wahlkreis TEXT,
+    status TEXT NOT NULL,            -- ok, kein_text (eingescannt), fehler
+    zeilen INTEGER NOT NULL DEFAULT 0, gelesen TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kongress_trades (
+    doc_id TEXT NOT NULL, nr INTEGER NOT NULL, abgeordneter TEXT, wahlkreis TEXT, besitzer TEXT,
+    ticker TEXT, wertpapier TEXT, art TEXT, datum TEXT, gemeldet TEXT,
+    betrag_von INTEGER, betrag_bis INTEGER, tage_bis_meldung INTEGER,
+    PRIMARY KEY (doc_id, nr)
 );
 
 CREATE TABLE IF NOT EXISTS api_usage (
@@ -273,3 +294,14 @@ def save_dossier(conn: sqlite3.Connection, ticker: str, market: str, erstellt: s
                  inhalt: str, news: str) -> None:
     conn.execute("INSERT OR REPLACE INTO dossiers(ticker,market,erstellt,model,profil,inhalt,news) VALUES (?,?,?,?,?,?,?)",
                  (ticker, market, erstellt, model, profil, inhalt, news))
+
+
+def save_pruefung(conn: sqlite3.Connection, art: str, ticker: str, market: str, abgerufen: str, inhalt: dict) -> None:
+    conn.execute("INSERT OR REPLACE INTO pruefungen(art, ticker, market, abgerufen, inhalt) VALUES (?,?,?,?,?)",
+                 (art, ticker, market, abgerufen, json.dumps(inhalt, ensure_ascii=False)))
+
+
+def load_pruefungen(conn: sqlite3.Connection, art: str, seit: str) -> dict[tuple[str, str], dict]:
+    """Gespeicherte Prüfungen einer Art ab Datum seit: {(ticker, markt): Inhalt mit "abgerufen"}."""
+    return {(r["ticker"], r["market"]): {**json.loads(r["inhalt"]), "abgerufen": r["abgerufen"]}
+            for r in conn.execute("SELECT * FROM pruefungen WHERE art=? AND abgerufen >= ?", (art, seit))}
