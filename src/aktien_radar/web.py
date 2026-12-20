@@ -35,6 +35,11 @@ def _int(v):
     return None if v is None or pd.isna(v) else int(v)
 
 
+def _pct(v):
+    """Anteil (0,25) als Prozentzahl ohne Nachkommastelle (25)."""
+    return None if v is None or pd.isna(v) else round(float(v) * 100)
+
+
 def chart_auswahl(today: pd.DataFrame) -> list[tuple[str, str]]:
     ok = today[today["daten_luecken"] < MAX_LUECKEN]
     picked: list[tuple[str, str]] = []
@@ -121,6 +126,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "b": _num(r.bewertung), "q": _num(r.qualitaet), "mo": _num(r.momentum), "ri": _num(r.risiko),
             "l": int(r.daten_luecken), "tr": _num(r.trend_200 * 100 if r.trend_200 is not None else None),
             "v": _num(getattr(r, "volatility", None), 3),
+            # Langfrist-Anzeige in Prozent (langfrist.py), ändert den Rang nicht
+            "l10": _pct(getattr(r, "rendite_10j", None)), "l10p": _num(getattr(r, "rendite_10j_perz", None)),
+            "l1": _pct(getattr(r, "rendite_1j", None)), "ah": _pct(getattr(r, "abstand_ath", None)),
+            "ahj": _int(getattr(r, "ath_jahr", None)),
             "th": th.get(k, []), "w": w.get(k, []), "d": desc.get(k, ""),
         })
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]

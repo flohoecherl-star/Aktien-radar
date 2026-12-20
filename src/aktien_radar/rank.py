@@ -9,7 +9,7 @@ from datetime import date
 
 import pandas as pd
 
-from . import db, sektoren
+from . import db, langfrist, sektoren
 from .collect import setup_logging
 from .config import DATA_DIR
 from .factors import chance_score, currencies, fundamental_metrics, price_metrics, score
@@ -118,6 +118,11 @@ def run(today: date | None = None) -> int:
     prices = fetch_all_prices(universe)
     metrics = attach_rd(build_metrics(universe, prices=prices))
     ranked = score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
+    # Langfrist-Kennzahlen erst NACH dem Score anhängen: reine Anzeige, kein Einfluss auf den Rang
+    try:
+        ranked = ranked.merge(langfrist.berechnen(universe, prices), on=["ticker", "market"], how="left")
+    except Exception as e:
+        log.error("Langfrist-Kennzahlen fehlgeschlagen: %s", e)
     missing = (ranked["daten_luecken"] >= 5).sum()
     log.info("%d Aktien bewertet, %d mit großen Datenlücken", len(ranked), missing)
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)

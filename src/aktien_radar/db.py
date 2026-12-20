@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS rankings (
     cc_score REAL, cc_rang INTEGER,  -- catCapital-ähnliches Profil, bis 3.12.2026 (entfernt)
     o_wachstum REAL, score_ausgewogen REAL, rang_ausgewogen INTEGER, score_offensiv REAL, rang_offensiv INTEGER,
     ax_defensiv TEXT, ax_ausgewogen TEXT, ax_offensiv TEXT, volatility REAL,
+    rendite_10j REAL, rendite_10j_perz REAL, rendite_1j REAL, abstand_ath REAL, ath_jahr INTEGER,
     PRIMARY KEY (datum, ticker, market)
 );
 
@@ -153,7 +154,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
                      ("cc_bewertung", "REAL"), ("cc_score", "REAL"), ("cc_rang", "INTEGER"),
                      ("o_wachstum", "REAL"), ("score_ausgewogen", "REAL"), ("rang_ausgewogen", "INTEGER"),
                      ("score_offensiv", "REAL"), ("rang_offensiv", "INTEGER"), ("ax_defensiv", "TEXT"),
-                     ("ax_ausgewogen", "TEXT"), ("ax_offensiv", "TEXT"), ("volatility", "REAL")):
+                     ("ax_ausgewogen", "TEXT"), ("ax_offensiv", "TEXT"), ("volatility", "REAL"),
+                     ("rendite_10j", "REAL"), ("rendite_10j_perz", "REAL"), ("rendite_1j", "REAL"),
+                     ("abstand_ath", "REAL"), ("ath_jahr", "INTEGER")):
         if col not in cols:
             conn.execute(f"ALTER TABLE rankings ADD COLUMN {col} {typ}")
     dep_cols = {r[1] for r in conn.execute("PRAGMA table_info(depot_signale)")}
@@ -229,7 +232,9 @@ def save_themes(conn: sqlite3.Connection, ticker: str, market: str, model: str, 
 RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentum", "risiko", "score", "rang",
                 "daten_luecken", "trend_200", "wachstum", "erwartung", "trend", "innovation", "chance", "chance_rang",
                 "risiko_marken", "o_wachstum", "score_ausgewogen", "rang_ausgewogen", "score_offensiv",
-                "rang_offensiv", "ax_defensiv", "ax_ausgewogen", "ax_offensiv", "volatility"]
+                "rang_offensiv", "ax_defensiv", "ax_ausgewogen", "ax_offensiv", "volatility",
+                # Langfrist-Anzeige (langfrist.py), ohne Einfluss auf den Rang
+                "rendite_10j", "rendite_10j_perz", "rendite_1j", "abstand_ath", "ath_jahr"]
 
 
 def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
