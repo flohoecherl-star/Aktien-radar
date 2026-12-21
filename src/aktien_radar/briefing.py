@@ -231,7 +231,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                    usage: pd.DataFrame | None = None, technik: pd.DataFrame | None = None,
                    profil: str = DEFAULT_PROFILE, dossiers: dict | None = None,
                    sektoren: pd.DataFrame | None = None, pruef: dict | None = None,
-                   kongress_stand: dict | None = None) -> str:
+                   kongress_stand: dict | None = None, ki_zeilen: list[str] | None = None) -> str:
     if profil not in PROFILES:
         log.warning("Unbekanntes Profil %r, nehme %s", profil, DEFAULT_PROFILE)
         profil = DEFAULT_PROFILE
@@ -315,7 +315,8 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
         lines.append("")
     lines += _strategien(datum)
     lines += _depot(profil)
-    lines += usage_section(usage)
+    # Ohne bezahlte Schnittstelle steht statt der Kosten, was die Wochenaufgabe geschrieben hat
+    lines += usage_section(usage) if ki_zeilen is None else ki_zeilen
     return "\n".join(lines)
 
 
@@ -335,8 +336,13 @@ def run() -> int:
     if datum is None:
         log.error("Noch kein Ranking vorhanden. Zuerst 'python -m aktien_radar.rank' ausführen")
         return 1
-    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, load_settings().profil, dossiers, sek,
-                        pruef, kstand)
+    settings = load_settings()
+    ki_zeilen = None
+    if settings.ki_modus != "api":
+        from .ki import briefing_zeilen
+        ki_zeilen = briefing_zeilen()
+    md = build_markdown(datum, today, prev, themes, warnings, names, usage, technik, settings.profil, dossiers, sek,
+                        pruef, kstand, ki_zeilen)
     BRIEFING_DIR.mkdir(parents=True, exist_ok=True)
     path = BRIEFING_DIR / f"briefing_{datum}.md"
     path.write_text(md, encoding="utf-8")

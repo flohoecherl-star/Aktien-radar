@@ -45,6 +45,9 @@ class Settings:
     google_news_de: bool = True  # deutsche und europäische Werte über Google-News-RSS (Finnhub gratis liefert nur US)
     news_lookback_days: int = 3
     profil: str = "ausgewogen"  # Anlageprofil fürs Briefing: defensiv | ausgewogen | offensiv
+    # "aufgabe" (Standard): Die geplante Wochenaufgabe schreibt die KI-Texte selbst (ki.py), keine API-Kosten.
+    # "api": bezahlte Claude-Schnittstelle mit Schlüssel, nur wenn KI_MODUS=api ausdrücklich gesetzt ist.
+    ki_modus: str = "aufgabe"
     # Pro-und-Contra-Dossiers der Spitzenwerte (dossier.py)
     dossier_model: str = "claude-opus-5-5"
     dossier_effort: str = "low"
@@ -53,9 +56,13 @@ class Settings:
 def load_settings() -> Settings:
     load_dotenv(ROOT / ".env")
     feeds = tuple(u.strip() for u in os.getenv("RSS_FEEDS", "").split(",") if u.strip())
+    ki_modus = "api" if (os.getenv("KI_MODUS") or "").strip().lower() == "api" else "aufgabe"
+    # AKTIENRADAR_CLAUDE_KEY zuerst: In Claude-Cloud-Sitzungen ist ANTHROPIC_API_KEY reserviert und kommt nicht an
+    key = os.getenv("AKTIENRADAR_CLAUDE_KEY") or os.getenv("ANTHROPIC_API_KEY") or None
     return Settings(
-        # AKTIENRADAR_CLAUDE_KEY zuerst: In Claude-Cloud-Sitzungen ist ANTHROPIC_API_KEY reserviert und kommt nicht an
-        anthropic_api_key=os.getenv("AKTIENRADAR_CLAUDE_KEY") or os.getenv("ANTHROPIC_API_KEY") or None,
+        ki_modus=ki_modus,
+        # Ohne KI_MODUS=api wird der Schlüssel nie weitergereicht, damit kein Programmteil kostenpflichtig aufruft
+        anthropic_api_key=key if ki_modus == "api" else None,
         finnhub_api_key=os.getenv("FINNHUB_API_KEY") or None,
         scoring_model=os.getenv("SCORING_MODEL") or "claude-opus-5-5",
         prefilter_model=os.getenv("PREFILTER_MODEL", "claude-haiku-5-5").strip(),

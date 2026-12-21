@@ -34,6 +34,7 @@ from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
 from .factors import DEFAULT_PROFILE, NOT_FOR_FIN, PROFILES
 from .sources import finnhub, googlenews
+from .text import sauber
 from .usage import TRACKER
 
 log = logging.getLogger("aktien_radar")
@@ -314,9 +315,9 @@ def bereinigen(d: Dossier, n_news: int, daten: str = "") -> Dossier:
     return d
 
 
-def faellig_grund(conn, ticker: str, market: str, heute: date) -> int | None:
+def faellig_grund(conn, ticker: str, market: str, heute: date, gueltig_tage: int = GUELTIG_TAGE) -> int | None:
     """Warum ein Dossier neu geschrieben werden muss, als Dringlichkeit: 0 = fehlt (oder altes Format),
-    1 = seitdem relevante negative Meldung, 2 = älter als GUELTIG_TAGE. None = noch gültig."""
+    1 = seitdem relevante negative Meldung, 2 = älter als gueltig_tage. None = noch gültig."""
     row = conn.execute("SELECT erstellt, inhalt FROM dossiers WHERE ticker=? AND market=?", (ticker, market)).fetchone()
     if row is None or "kennzahlen" not in json.loads(row["inhalt"] or "{}"):  # fehlend oder altes Format
         return 0
@@ -327,7 +328,7 @@ def faellig_grund(conn, ticker: str, market: str, heute: date) -> int | None:
     if neu is not None:
         return 1
     erstellt = date.fromisoformat(row["erstellt"][:10])
-    return 2 if (heute - erstellt).days >= GUELTIG_TAGE else None
+    return 2 if (heute - erstellt).days >= gueltig_tage else None
 
 
 def faellig(conn, ticker: str, market: str, heute: date) -> bool:
@@ -336,35 +337,33 @@ def faellig(conn, ticker: str, market: str, heute: date) -> bool:
     return faellig_grund(conn, ticker, market, heute) is not None
 
 
-def reihenfolge(picked: list[tuple[str, str]], gruende: dict[tuple[str, str], int]) -> list[tuple[str, str]]:
+def reihenfolge(picked: list[tuple[str, str]], gruende: dict[tuple[str, str], int],
+                stand: dict[tuple[str, str], str] | None = None) -> list[tuple[str, str]]:
     """Fällige Dossiers in der Reihenfolge, in der das Budget sie bekommt: erst fehlende, dann solche mit neuer
     negativer Meldung, dann abgelaufene; innerhalb davon Platz 1 aller Märkte vor Platz 2 usw.
-    Was heute nicht mehr ins Budget passt, bleibt mit dem alten Stand sichtbar und kommt morgen dran."""
+    Was heute nicht mehr ins Budget passt, bleibt mit dem alten Stand sichtbar und kommt morgen dran.
+    Mit stand (Erstellzeit je Aktie) kommt bei gleichem Grund das älteste zuerst, damit bei einer Obergrenze
+    je Lauf auch die hinteren Plätze an die Reihe kommen."""
     platz: dict[tuple[str, str], int] = {}
     zaehler: dict[str, int] = {}
     for k in picked:
         zaehler[k[1]] = zaehler.get(k[1], 0) + 1
         platz[k] = zaehler[k[1]]
     faellige = [k for k in picked if k in gruende]
-    return sorted(faellige, key=lambda k: (gruende[k], platz[k]))
+    return sorted(faellige, key=lambda k: (gruende[k], (stand or {}).get(k, ""), platz[k]))
 
 
-def run(profil: str | None = None, heute: date | None = None) -> int:
-    settings = load_settings()
-    profil = profil or settings.profil
+def grundlage(profil: str) -> tuple[str, str, pd.DataFrame, dict] | None:
+    """(Datum, Profil, Ranking mit Rohkennzahlen, Namen) des letzten Laufs; None ohne Ranking."""
     if profil not in PROFILES:
         profil = DEFAULT_PROFILE
-    if not settings.anthropic_api_key:
-        log.warning("Kein Claude-Key: Dossiers werden übersprungen")
-        return 0
-    heute = heute or date.today()
     from .universe import load_universe
 
     names = {(u["ticker"], u["market"]): u["name"] for u in load_universe()}
     with db.connect() as conn:
         datum = db.latest_ranking_date(conn)
         if not datum:
-            return 1
+            return None
         today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     hist = HISTORY_DIR / f"ranking_{datum}.csv"
     roh = pd.read_csv(hist) if hist.exists() else today  # Rohkennzahlen stehen nur in der Tages-CSV
@@ -375,6 +374,50 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
         full["fwd_earnings_yield"] = (full["earnings_yield"] * (1 + g)).where((full["earnings_yield"] > 0) & (g > -1))
     if PROFILES[profil]["rang"] not in full or full[PROFILES[profil]["rang"]].isna().all():
         profil = "defensiv"
+    return datum, profil, full, names
+
+
+def unterlagen(conn, ticker: str, market: str, datum: str, profil: str, full: pd.DataFrame, names: dict,
+               pruef: dict, finnhub_key: str | None) -> tuple[str, list[dict]]:
+    """Alles, was der Schreiber eines Dossiers zu einer Aktie bekommt: (Text, Meldungen mit Links)."""
+    row = full[(full["ticker"] == ticker) & (full["market"] == market)].iloc[0]
+    peers = full[(full["market"] == market) & (full["sector"] == row["sector"])]
+    fin = ist_finanzwert(row)
+    if fin:  # Banken und Versicherer nur untereinander vergleichen
+        peers = full[(full["market"] == market) & full["book_yield"].notna()]
+    name = names.get((ticker, market), ticker)
+    besch = conn.execute("SELECT beschreibung FROM companies WHERE ticker=? AND market=?",
+                         (ticker, market)).fetchone()
+    themen = [f"{r['thema']} (Stärke {r['staerke']}): {r['begruendung']}" for r in conn.execute(
+        "SELECT thema, staerke, begruendung FROM company_themes WHERE ticker=? AND market=? ORDER BY staerke DESC",
+        (ticker, market))]
+    tech = conn.execute("SELECT kurztext FROM technik WHERE datum=? AND ticker=? AND market=?",
+                        (datum, ticker, market)).fetchone()
+    news = news_mischen(news_holen(ticker, name, market, finnhub_key), bewertete_news(conn, ticker, market))
+    # Fremde Texte entschärfen: ohne Steuerzeichen und Links, gekürzt (Links bleiben in "u" für die Seite)
+    news = [{**n, "h": sauber(n["h"], 250), "s": sauber(n["s"], 300), "q": sauber(n["q"], 60)} for n in news]
+    text = nutzer_text(name, ticker, market, row, profil, int((full["market"] == market).sum()),
+                       kennzahlen_text(row, peers), besch["beschreibung"] if besch else "", themen,
+                       dict(tech) if tech else None, news)
+    if pruef.get((ticker, market)):
+        text += "\n".join(["", *pruefungen.dossier_text(pruef[(ticker, market)])])
+    if fin:
+        text += ("\n\nHinweis: Bank oder Versicherer; Vergleichsgruppe sind die Banken und Versicherer des Marktes. "
+                 "EBITDA, Free Cashflow, Bruttomarge und Verschuldungsgrad sind hier nicht aussagekräftig.")
+    return text, news
+
+
+def run(profil: str | None = None, heute: date | None = None) -> int:
+    """Dossiers über die bezahlte Schnittstelle (nur KI_MODUS=api; sonst schreibt sie die Wochenaufgabe, ki.py)."""
+    settings = load_settings()
+    if not settings.anthropic_api_key:
+        log.warning("Kein API-Weg (KI_MODUS=api und Claude-Key): Dossiers werden übersprungen")
+        return 0
+    heute = heute or date.today()
+    daten = grundlage(profil or settings.profil)
+    if daten is None:
+        return 1
+    datum, profil, full, names = daten
     writer = DossierWriter(settings.dossier_model, settings.dossier_effort, api_key=settings.anthropic_api_key)
 
     picked = auswahl(full, profil)
@@ -388,28 +431,7 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
                 verschoben = len(liste) - n_
                 TRACKER.verschoben["dossier"] = verschoben
                 break
-            row = full[(full["ticker"] == ticker) & (full["market"] == market)].iloc[0]
-            peers = full[(full["market"] == market) & (full["sector"] == row["sector"])]
-            fin = ist_finanzwert(row)
-            if fin:  # Banken und Versicherer nur untereinander vergleichen
-                peers = full[(full["market"] == market) & full["book_yield"].notna()]
-            name = names.get((ticker, market), ticker)
-            besch = conn.execute("SELECT beschreibung FROM companies WHERE ticker=? AND market=?",
-                                 (ticker, market)).fetchone()
-            themen = [f"{r['thema']} (Stärke {r['staerke']}): {r['begruendung']}" for r in conn.execute(
-                "SELECT thema, staerke, begruendung FROM company_themes WHERE ticker=? AND market=? ORDER BY staerke DESC",
-                (ticker, market))]
-            tech = conn.execute("SELECT kurztext FROM technik WHERE datum=? AND ticker=? AND market=?",
-                                (datum, ticker, market)).fetchone()
-            news = news_mischen(news_holen(ticker, name, market, settings.finnhub_api_key),
-                                bewertete_news(conn, ticker, market))
-            text = nutzer_text(name, ticker, market, row, profil, int((full["market"] == market).sum()),
-                               kennzahlen_text(row, peers), besch["beschreibung"] if besch else "", themen,
-                               dict(tech) if tech else None, news)
-            text += "\n".join(["", *pruefungen.dossier_text(pruef.get((ticker, market)))]) if pruef.get((ticker, market)) else ""
-            if fin:
-                text += ("\n\nHinweis: Bank oder Versicherer; Vergleichsgruppe sind die Banken und Versicherer des Marktes. "
-                         "EBITDA, Free Cashflow, Bruttomarge und Verschuldungsgrad sind hier nicht aussagekräftig.")
+            text, news = unterlagen(conn, ticker, market, datum, profil, full, names, pruef, settings.finnhub_api_key)
             d = writer.write(text)
             if d is None:
                 continue
@@ -424,7 +446,7 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
     return 0
 
 
-def laden(conn, keys: list[tuple[str, str]] | None = None, max_alter_tage: int = 14) -> dict[tuple[str, str], dict]:
+def laden(conn, keys: list[tuple[str, str]] | None = None, max_alter_tage: int = 21) -> dict[tuple[str, str], dict]:
     """Gespeicherte Dossiers als dict: {(ticker, markt): {"erstellt", "dossier", "news"}}."""
     grenze = (datetime.now(timezone.utc) - timedelta(days=max_alter_tage)).isoformat()
     out = {}

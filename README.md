@@ -11,14 +11,14 @@ Später kommen Fundamental-Screener, Charttechnik mit Backtest und Ranglisten-Pr
 2. Den Projektordner herunterladen (GitHub: grüner Button „Code“ → „Download ZIP“, entpacken).
 3. Doppelklick auf **`einrichten.bat`**.
 4. Die Datei **`.env`** im Projektordner mit dem Editor öffnen und eintragen:
-   - `AKTIENRADAR_CLAUDE_KEY` (Claude-Key) von https://console.anthropic.com
+   - `AKTIENRADAR_CLAUDE_KEY` (Claude-Key) von https://console.anthropic.com, nur für die kostenpflichtige Variante (dann auch `KI_MODUS=api`; siehe „KI-Texte ohne Zusatzkosten“)
    - `FINNHUB_API_KEY` von https://finnhub.io (kostenlos)
 5. Doppelklick auf **`universum_aktualisieren.bat`**: lädt alle Werte aus DAX, MDAX, SDAX, STOXX Europe 600 (ohne deutsche Werte), S&P 500, Nasdaq 100, S&P/TSX 60, S&P/ASX 50 und Hang Seng (ca. 1.380).
-6. Doppelklick auf **`themen_zuordnen.bat`**: Claude ordnet jeder Firma Themen zu (KI, Raumfahrt, Gesundheit …). Einmalig, dauert eine Weile, kostet wenige Euro.
+6. Doppelklick auf **`themen_zuordnen.bat`**: Claude ordnet jeder Firma Themen zu (KI, Raumfahrt, Gesundheit …). Nur mit `KI_MODUS=api` (kostet wenige Euro); sonst erledigt das die Wochenaufgabe nach und nach.
 
 ## Benutzen
 
-- **`nachrichten_holen.bat`**: holt neue Meldungen zur Fokusliste `config/watchlist.csv` und lässt sie bewerten. Ab Schritt 3 füllt das Screening diese Liste automatisch mit den besten Werten.
+- **`nachrichten_holen.bat`**: holt neue Meldungen zur Fokusliste `config/watchlist.csv` (bewertet sie nur bei `KI_MODUS=api`). Ab Schritt 3 füllt das Screening diese Liste automatisch mit den besten Werten.
 - **`universum_aktualisieren.bat`**: etwa einmal im Monat, wenn sich Indizes ändern.
 - **`themen_zuordnen.bat`**: ordnet neue Firmen zu. Alle neu: `python -m aktien_radar.themes --alle` (etwa vierteljährlich).
 - **`dashboard_starten.bat`**: öffnet das Dashboard im Browser.
@@ -91,17 +91,13 @@ Festgeschrieben werden nur die Eingaben je Woche (Tabelle `depot_signale`: Top 5
 
 Jede Firma bekommt bis zu 5 Themen mit einer Stärke von 1 bis 10. Maßgeblich ist der Umsatzanteil, nicht wie oft eine Firma ein Schlagwort benutzt. Grundlage ist das Wissen des KI-Modells, aktuelle Geschäftsänderungen kann es übersehen.
 
-## KI-Kosten und Budget
+## KI-Texte ohne Zusatzkosten
 
-Jeder Tageslauf hat ein hartes KI-Budget (`KI_BUDGET_EUR`, Standard 1 €). Vor jedem KI-Aufruf wird geprüft, ob er noch hineinpasst; geschätzt wird mit dem teuersten bisherigen Aufruf derselben Aufgabe. Die Themen-Zuordnung läuft zuerst und lässt je 0,35 € Reserve für News und Dossiers stehen. Was nicht mehr passt, wird nicht verworfen, sondern im nächsten Lauf nachgeholt:
+Standard: Die geplante Wochenaufgabe (Claude im Abo) schreibt die KI-Texte selbst, ohne Claude-API und ohne API-Schlüssel. Der Lauf legt dafür Aufträge unter `data/ki/` ab (Dossiers, Sichtung der Schlagzeilen, Themen neuer Firmen), die Aufgabe beantwortet sie, und `python -m aktien_radar.ki uebernehmen` prüft und speichert die Antworten ([Anleitung](docs/tageslauf.md), Schritt 2b). Das zählt zum Kontingent des Abos; Obergrenzen je Lauf: `KI_DOSSIERS` (10), `KI_MELDUNGEN` (300), `KI_THEMEN` (40). Ein Dossier gilt 14 Tage.
 
-| Aufgabe | Bei erreichtem Budget |
-|---|---|
-| Themen neuer Firmen | Rest an den Folgetagen |
-| News-Bewertung | Meldung bleibt unbewertet und wird morgen bewertet (kein Speichern des Vorfilter-Urteils, Warnhinweise kommen nur vom Hauptmodell) |
-| Dossiers | Reihenfolge: fehlende, dann mit neuer negativer Meldung, dann abgelaufene; Platz 1 aller Märkte vor Platz 2. Der Rest zeigt bis zu 14 Tage den alten Stand |
+Die Rangliste hängt von nichts davon ab: Sie wird rein rechnerisch erstellt.
 
-Verbrauch und Verschobenes stehen in der Tabelle `api_usage`, im Log und im Briefing-Abschnitt „KI-Kosten (Schätzung)“. Die Zahlen sind Schätzungen nach Listenpreis; maßgeblich ist die Abrechnung in der Claude Console.
+Wer doch die bezahlte Schnittstelle nutzen will, setzt `KI_MODUS=api` und `AKTIENRADAR_CLAUDE_KEY`. Dann gilt ein hartes Budget je Lauf (`KI_BUDGET_EUR`, Standard 1 €); was nicht mehr passt, holt der nächste Lauf nach.
 
 ## Quartalszahlen („Nach Zahlen“)
 
