@@ -13,7 +13,7 @@ Später kommen Fundamental-Screener, Charttechnik mit Backtest und Ranglisten-Pr
 4. Die Datei **`.env`** im Projektordner mit dem Editor öffnen und eintragen:
    - `AKTIENRADAR_CLAUDE_KEY` (Claude-Key) von https://console.anthropic.com, nur für die kostenpflichtige Variante (dann auch `KI_MODUS=api`; siehe „KI-Texte ohne Zusatzkosten“)
    - `FINNHUB_API_KEY` von https://finnhub.io (kostenlos)
-5. Doppelklick auf **`universum_aktualisieren.bat`**: lädt alle Werte aus DAX, MDAX, SDAX, STOXX Europe 600 (ohne deutsche Werte), S&P 500, Nasdaq 100, S&P/TSX 60, S&P/ASX 50 und Hang Seng (ca. 1.380).
+5. Doppelklick auf **`universum_aktualisieren.bat`**: lädt alle Werte aus DAX, MDAX, SDAX, STOXX Europe 600 (ohne deutsche Werte), S&P 500, Nasdaq 100, S&P/TSX 60, S&P/ASX 50 und Hang Seng, dazu als eigener Markt „Europa Nebenwerte“ (FTSE 250, SMI Mid, AMX, FTSE Italia Mid Cap), zusammen ca. 1.580.
 6. Doppelklick auf **`themen_zuordnen.bat`**: Claude ordnet jeder Firma Themen zu (KI, Raumfahrt, Gesundheit …). Nur mit `KI_MODUS=api` (kostet wenige Euro); sonst erledigt das die Wochenaufgabe nach und nach.
 
 ## Benutzen
@@ -51,7 +51,16 @@ News fließen nicht in den Score ein, sie erscheinen nur als Warnhinweis. Jedes 
 
 ## Die Ranglisten-Seite
 
-Reiter **Überblick**, **Rangliste**, **Strategien**, **Sektoren** und **Test-Depot**, dazu „Methode & Grenzen“ oben rechts. Der Überblick (Startseite) zeigt Kennzahlen zum Markt, die fünf Spitzenwerte, eine Punktwolke aller Aktien, eine Sektor-Wärmekarte, den Klumpen in den Top 20 und die Kurve des Test-Depots. In der Rangliste wählst du Markt und Profil; die Spalten lassen sich zwischen „Überblick“ (Stärken) und „Kursverlauf“ umschalten. Ein Klick auf eine Aktie öffnet die Einzelheiten mit den Reitern Überblick, Chart, Zahlen und (wenn ein KI-Dossier vorliegt) Pro & Contra. Eine Klumpenwarnung erscheint, wenn mindestens 4 der ersten 10 aus demselben Sektor stammen.
+Reiter **Überblick**, **Rangliste**, **Strategien**, **Sektoren**, **Test-Depot**, **Meine Aktien** und **Messlabor**, dazu „Methode & Grenzen“ oben rechts. Der Überblick (Startseite) zeigt Kennzahlen zum Markt, die fünf Spitzenwerte, eine Punktwolke aller Aktien, eine Sektor-Wärmekarte, den Klumpen in den Top 20 und die Kurve des Test-Depots. In der Rangliste wählst du Markt und Profil; die Spalten lassen sich zwischen „Überblick“ (Stärken) und „Kursverlauf“ umschalten. Ein Klick auf eine Aktie öffnet die Einzelheiten mit den Reitern Überblick, Chart, Zahlen und (wenn ein KI-Dossier vorliegt) Pro & Contra. Eine Klumpenwarnung erscheint, wenn mindestens 4 der ersten 10 aus demselben Sektor stammen.
+
+## Prüfen statt glauben (seit 21.12.2026)
+
+- **Datenprüfung:** Unmögliche Yahoo-Werte (z. B. Bruttomarge 0 bei Banken) werden zur Datenlücke und je Aktie angezeigt. Grenzen in `datencheck.py`.
+- **Messlabor:** Vergleicht jede gespeicherte Wochenrangliste nach 1, 3, 6 und 12 Monaten mit den späteren Kursen (Rang-IC). Erste Zahlen Anfang Januar 2027, belastbar frühestens nach 12 getrennten Zeiträumen.
+- **Vergleichs-Score „Neu“:** zusätzlich Bruttogewinn je Bilanzsumme, Aktienausgabe und Änderungen der Gewinnschätzungen. Umschaltbar, entscheidet weder Depot noch Briefing.
+- **Test-Depot:** zwei Nebenlinien ab der ersten Wochenliste nach dem 21.12.2026: „Handelsbremse“ (Verkauf erst hinter Rang 30) und „Breit“ (25 Werte). Regeln in `docs/depot_festlegung.md`.
+- **Meine Aktien:** echte Käufe mit Grund und eigener Verkaufsregel, Vergleich mit dem Welt-ETF. Die Daten liegen im privaten Speicher der Seite, nicht in diesem Repository.
+- **Insiderkäufe:** USA über Finnhub (Routinekäufe aussortiert), übriges Europa und Welt über Yahoo, soweit vorhanden (keine Daten für Deutschland, Frankreich, Niederlande, Schweiz u. a.).
 
 ## Sektor-Performance
 

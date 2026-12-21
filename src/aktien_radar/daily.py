@@ -6,6 +6,7 @@
 4. Nachrichten für die Spitze holen (je Profil und Markt; bei KI_MODUS=api gleich bewerten)
 5. Strategie-Screens aus Driftwerk und ETF-Labor (eigene Listen, ändern keinen Rang)
 5b. Top-5-Depot: Kaufliste festschreiben, Depots mit Kursen bewerten (ohne KI)
+5b2. Messlabor: frühere Ranglisten gegen die spätere Kursentwicklung (ohne KI)
 5c. Zusatzprüfungen der Spitzenwerte (ohne KI, ändern keinen Rang): Quartals-Check, 8-K, Kongress-Trades
     (Insider-Kauf-Cluster laufen schon in Schritt 5 als Strategie-Screen und werden nur mit angezeigt)
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
@@ -24,15 +25,15 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, db, depot, dossier, ki, kongress, quartale, rank, sec8k, strategien_lauf, themes,
-               universe, web)
+from . import (briefing, collect, db, depot, dossier, ki, kongress, messlabor, quartale, rank, sec8k, strategien_lauf,
+               themes, universe, web)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
 from .usage import DAILY_BUDGET_EUR, EUR_PER_USD, RESERVEN_EUR, TRACKER, VERSCHOBEN
 
 log = logging.getLogger("aktien_radar")
-NEWS_TOP_N = 60  # je Markt und Profil 5 Werte (4 Märkte x 3 Profile)
+NEWS_TOP_N = 75  # je Markt und Profil 5 Werte (5 Märkte x 3 Profile)
 
 
 def run() -> int:
@@ -66,6 +67,11 @@ def run() -> int:
         save_usage()  # Themen-Kosten auch bei Abbruch festhalten
         return 1
 
+    try:  # jetzt holen: am Ende des Laufs sperrt Yahoo diese Abfrage oft
+        strategien_lauf.insider_vorab()
+    except Exception as e:
+        log.error("Insider-Vorabruf fehlgeschlagen: %s", e)
+
     with db.connect() as conn:
         datum = db.latest_ranking_date(conn)
         today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=? AND daten_luecken < ?", conn,
@@ -84,6 +90,11 @@ def run() -> int:
         depot.run()
     except Exception as e:
         log.error("Top-5-Depot fehlgeschlagen: %s", e)
+
+    try:  # Messlabor: was aus früheren Ranglisten wurde; nur Kurse, keine KI
+        messlabor.run()
+    except Exception as e:
+        log.error("Messlabor fehlgeschlagen: %s", e)
 
     zusatzpruefungen()
 

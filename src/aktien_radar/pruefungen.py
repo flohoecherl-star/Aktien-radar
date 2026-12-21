@@ -66,7 +66,7 @@ def texte(p: dict) -> list[tuple[str, str]]:
         out.append(("8-K-Meldungen (SEC)", sec8k.kurztext(s)))
     i = p.get("insider")
     if i:
-        out.append(("Insider-Kauf-Cluster", i["text"] + " (Strategie-Screen, Finnhub/Form 4)."))
+        out.append(("Insider-Kauf-Cluster", i["text"] + " (Strategie-Screen)."))
     k = p.get("kongress")
     if k:
         out.append(("Kongress-Trades", kongress.kurztext(k)))

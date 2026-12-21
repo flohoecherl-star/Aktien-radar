@@ -39,12 +39,13 @@ USER_AGENT = "aktien-radar/0.1 (persoenliches Analysewerkzeug)"
 class IndexSource:
     index: str
     url: str
-    market: str  # "US", "DE", "EU" oder "INT"
+    market: str  # "US", "DE", "EU", "INT" oder "NEB"
     expected: tuple[int, int]  # plausible Anzahl Werte (min, max)
     lookup_names: bool = False  # Tabelle hat keine Kürzel, nur Namen
     stoxx: bool = False  # Tabelle mit Land je Firma, Kürzel bekommt den Yahoo-Börsenzusatz
     suffix: str | None = None  # fester Yahoo-Börsenzusatz, z. B. "TO" für Toronto
     pad: int = 0  # Kürzel mit Nullen auffüllen (Hongkong: 5 -> 0005)
+    ohne_fonds: bool = False  # Beteiligungs-/Immobilienfonds auslassen (keine Firmen mit Geschäft)
 
 
 SOURCES = [
@@ -60,7 +61,14 @@ SOURCES = [
     IndexSource("S&P/TSX 60", "https://en.wikipedia.org/wiki/S%26P/TSX_60", "INT", (55, 65), suffix="TO"),
     IndexSource("S&P/ASX 50", "https://en.wikipedia.org/wiki/S%26P/ASX_50", "INT", (45, 55), suffix="AX"),
     IndexSource("Hang Seng", "https://en.wikipedia.org/wiki/Hang_Seng_Index", "INT", (75, 100), suffix="HK", pad=4),
+    # Europäische Nebenwerte: was davon schon im STOXX 600 steckt, bleibt im Markt Europa (merge)
+    IndexSource("FTSE 250", "https://en.wikipedia.org/wiki/FTSE_250_Index", "NEB", (130, 260), suffix="L", ohne_fonds=True),
+    IndexSource("SMI Mid", "https://en.wikipedia.org/wiki/SMI_MID", "NEB", (24, 36), suffix="SW"),
+    IndexSource("AMX", "https://en.wikipedia.org/wiki/AMX_index", "NEB", (20, 30), suffix="AS"),
+    IndexSource("FTSE Italia Mid Cap", "https://en.wikipedia.org/wiki/FTSE_Italia_Mid_Cap", "NEB", (40, 75), suffix="MI"),
 ]
+FONDS = re.compile(r"investment trust|investment compan|closed.end|collective investment|equity investment|hedge fund", re.I)
+FONDS_NAME = re.compile(r"\b(trust|fund|infrastructure|investment company)\b", re.I)
 
 # Yahoo-Börsenzusatz je Land der Hauptnotiz (Wikipedia nennt für Euronext nur „Euronext“)
 YAHOO_SUFFIX = {
@@ -131,12 +139,16 @@ def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict
                     log.warning("%s: kein Börsenzusatz für %s (%s)", src.index, n, r["Country"])
             else:
                 raw = r[sym] if sym else resolve(n)
+            if src.ohne_fonds and (FONDS_NAME.search(n) or any(
+                    FONDS.search(str(r[c])) for c in cols if re.search("sector|industry|classification", c, re.I))):
+                continue
             if not n or n.lower() == "nan" or raw is None or str(raw).strip().lower() in ("", "nan"):
                 continue
             if src.stoxx:
                 ticker = raw
             elif src.suffix:
-                ticker = f"{_clean_symbol(raw, 'US').zfill(src.pad)}.{src.suffix}"  # BBD.B -> BBD-B.TO
+                raw = str(raw).split(" / ")[-1]  # zwei Gattungen („SCHN / SCHP“): die liquidere zweite
+                ticker = f"{_clean_symbol(raw, 'US').rstrip('-').zfill(src.pad)}.{src.suffix}"  # BBD.B -> BBD-B.TO
             else:
                 ticker = _clean_symbol(raw, src.market)
             rows.append({"ticker": ticker, "name": n, "market": src.market})
@@ -150,9 +162,11 @@ def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict
 def merge(per_index: dict[str, list[dict]]) -> list[dict]:
     """Fasst die Indizes zusammen. Eine Aktie in mehreren Indizes erscheint einmal."""
     merged: dict[tuple[str, str], dict] = {}
-    for index, rows in per_index.items():
+    for index, rows in sorted(per_index.items(), key=lambda kv: any(r["market"] == "NEB" for r in kv[1])):
         for r in rows:
             key = (r["market"], r["ticker"])
+            if r["market"] == "NEB" and ("EU", r["ticker"]) in merged:  # nicht doppelt führen
+                key = ("EU", r["ticker"])
             entry = merged.setdefault(key, {**r, "indices": []})
             entry["indices"].append(index)
     out = [{**e, "indices": ";".join(e["indices"])} for e in merged.values()]

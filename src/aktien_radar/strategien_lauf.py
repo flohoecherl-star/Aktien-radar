@@ -39,6 +39,10 @@ BILANZ_NEU_JE_LAUF = int(os.getenv("STRATEGIE_BILANZEN_JE_LAUF") or 400)  # ca. 
 BILANZ_ALTER_TAGE = 90
 QUAL_MIN_ABDECKUNG = 0.7     # Qualitäts-Liste erst, wenn 70 % eines Marktes Abschlüsse haben
 INSIDER_MAX = 120
+INSIDER_YAHOO_MAX = 90
+# Nur Käufe am Markt; Zuteilungen, Optionen und Rückkäufe der Firma selbst zählen nicht
+KAUF_TEXTE = ("Bought at price", "Purchase at price", "Acquisition in the public market")
+OHNE_INSIDERDATEN = {"DE", "US"}   # DE: Yahoo hat keine Daten; US kommt über Finnhub
 PROFIL_SPITZE = 15           # je Markt und Profil: diese Werte bekommen Prüfschicht und Insider-Check
 
 SCHEMA = """
@@ -183,6 +187,97 @@ def insider_holen(ticker: str, key: str, heute: date) -> list[dict]:
         return insider_holen(ticker, key, heute)
     resp.raise_for_status()
     return (resp.json() or {}).get("data") or []
+
+
+_INSIDER_CACHE: dict[str, pd.DataFrame] = {}
+AUSFALL_TEXT = ("Diesmal waren die Insiderdaten außerhalb der USA bei Yahoo nicht abrufbar; "
+                "die Liste enthält nur die USA.")
+
+
+def insider_yahoo_holen(symbol: str) -> pd.DataFrame | None:
+    import yfinance as yf
+
+    if symbol in _INSIDER_CACHE:
+        return _INSIDER_CACHE[symbol]
+    return yf.Ticker(symbol).insider_transactions
+
+
+def insider_vorab(holen=insider_yahoo_holen, pause: float = 0.5) -> int:
+    """Holt die Yahoo-Insidertabellen der Spitzenwerte direkt nach der Rangliste. Am Ende des Laufs sperrt Yahoo
+    diese Abfrage nach den vielen Abrufen davor oft (Probelauf 21.12.2026: 0 von 90 mit Daten)."""
+    with db.connect() as conn:
+        spitze = spitzenwerte(conn, db.latest_ranking_date(conn))
+    for t, m in [k for k in spitze if k[1] not in OHNE_INSIDERDATEN][:INSIDER_YAHOO_MAX]:
+        sym = yahoo.yahoo_symbol(t, m)
+        try:
+            tabelle = holen(sym)
+            if tabelle is not None and not tabelle.empty:  # leer kann auch „gesperrt“ heißen: später neu fragen
+                _INSIDER_CACHE[sym] = tabelle
+        except Exception as e:
+            log.info("Insider %s: %s", t, e)
+        time.sleep(pause)
+    log.info("Insider-Tabellen vorab geholt: %d", len(_INSIDER_CACHE))
+    return len(_INSIDER_CACHE)
+
+
+def yahoo_kaeufe(tabelle: pd.DataFrame | None, kurs_usd: float) -> list[dict]:
+    """Yahoo-Insidertabelle -> Format von S.insider_cluster. Der Wert wird aus Stückzahl × aktuellem Kurs gerechnet,
+    weil Yahoos Preis bei Doppelnotierungen in wechselnden Währungen steht."""
+    if tabelle is None or tabelle.empty or not np.isfinite(kurs_usd) or kurs_usd <= 0:
+        return []
+    out = []
+    for r in tabelle.to_dict("records"):
+        text, name = str(r.get("Text") or ""), str(r.get("Insider") or "").strip()
+        stueck, datum = r.get("Shares"), r.get("Start Date")
+        if not text.startswith(KAUF_TEXTE) or str(r.get("Position") or "") == "Issuer" or not name:
+            continue
+        if pd.isna(stueck) or pd.isna(datum) or stueck <= 0:
+            continue
+        out.append({"transactionDate": str(pd.Timestamp(datum).date()), "change": float(stueck),
+                    "transactionPrice": kurs_usd, "transactionCode": "P", "name": name})
+    return out
+
+
+def treffer_insider_yahoo(kandidaten: list[tuple[str, str]], kerzen: dict, heute: date,
+                          holen=insider_yahoo_holen, pause: float = 0.5,
+                          status: dict | None = None) -> list[dict]:
+    """Insider-Käufe außerhalb der USA (Yahoo), nur für die Spitzenwerte."""
+    from .sektoren import waehrung
+
+    rows, geprueft, mit_daten = [], 0, 0
+    for t, m in [k for k in kandidaten if k[1] not in OHNE_INSIDERDATEN][:INSIDER_YAHOO_MAX]:
+        k = kerzen.get((t, m))
+        if k is None or k.empty:
+            continue
+        geprueft += 1
+        try:
+            tabelle = holen(yahoo.yahoo_symbol(t, m))
+            if tabelle is None or tabelle.empty:
+                continue
+            mit_daten += 1
+            fx = yahoo.fx_rate(waehrung(t, m), "USD")
+            kurs = float(k["Close"].dropna().iloc[-1])
+            if t.endswith(".L"):  # London: Kurse in Pence
+                kurs /= 100
+            c = S.insider_cluster(yahoo_kaeufe(tabelle, kurs * fx if fx else np.nan), heute)
+        except Exception as e:
+            log.info("Insider %s: %s", t, e)
+            c = None
+        time.sleep(pause)
+        if c:
+            summe = f"{c['usd']:,}".replace(",", ".")
+            rows.append({"strategie": "insider", "ticker": t, "market": m, "wert": c["usd"], "status": "Kauf-Cluster",
+                         "text": f"{c['personen']} Insider kauften {c['von']} bis {c['bis']} Aktien für heute rund "
+                                 f"{summe} $ (Yahoo, Routinekäufe nicht erkennbar)", "details": c})
+    for m in {r["market"] for r in rows}:
+        for i, r in enumerate(sorted([r for r in rows if r["market"] == m], key=lambda r: -r["wert"]), 1):
+            r["rang"] = i
+    log.info("Insider außerhalb USA: %d Cluster, %d geprüft, %d mit Daten", len(rows), geprueft, mit_daten)
+    if geprueft >= 10 and mit_daten == 0:
+        log.warning("Insider außerhalb USA: Yahoo liefert gerade keine Daten")
+        if status is not None:
+            status["insider_ausfall"] = True
+    return rows
 
 
 # ------------------------------------------------------------------ Rechnen
@@ -471,11 +566,12 @@ def briefing_lines(datum: str) -> list[str]:
         return []
 
 
-def web_export(datum: str, rows: list[dict], abdeckung: dict, rueck: dict) -> None:
+def web_export(datum: str, rows: list[dict], abdeckung: dict, rueck: dict, status: dict | None = None) -> None:
     WEB_DIR.mkdir(parents=True, exist_ok=True)
     data = {"datum": datum,
             "strategien": {k: {"label": s.label, "regel": s.regel, "beleg": s.beleg, "einstufung": s.einstufung,
-                               "grenzen": s.grenzen} for k, s in S.STRATEGIEN.items()},
+                               "grenzen": s.grenzen + (f" {AUSFALL_TEXT}" if k == "insider" and (status or {}).get(
+                                   "insider_ausfall") else "")} for k, s in S.STRATEGIEN.items()},
             "treffer": [{"s": r["strategie"], "t": r["ticker"], "m": r["market"], "r": r.get("rang"), "st": r["status"],
                          "x": r["text"]} for r in rows],
             "abdeckung_qualitaet": abdeckung, "darvas_rueckblick": rueck}
@@ -500,6 +596,7 @@ def run(heute: date | None = None) -> int:
     kurs_stand = max(d.index[-1] for d in kerzen.values()).date().isoformat()
     rows: list[dict] = []
     rueck, abdeckung, pruef, warnungen = {}, {}, {}, []
+    status: dict = {}
     with db.connect() as conn:
         _schema(conn)
         spitze = spitzenwerte(conn, db.latest_ranking_date(conn))
@@ -523,6 +620,10 @@ def run(heute: date | None = None) -> int:
             rows.extend(treffer_insider(list(dict.fromkeys(us)), load_settings().finnhub_api_key, heute))
         except Exception as e:
             log.error("Strategie Insider fehlgeschlagen: %s", e)
+        try:
+            rows.extend(treffer_insider_yahoo(spitze, kerzen, heute, status=status))
+        except Exception as e:
+            log.error("Strategie Insider (außerhalb USA) fehlgeschlagen: %s", e)
         warnungen = [(t, m, pruef[(t, m)]["warnungen"]) for t, m in spitze if pruef.get((t, m), {}).get("warnungen")]
         speichern(conn, datum, rows)
     labor = None
@@ -533,8 +634,10 @@ def run(heute: date | None = None) -> int:
         log.error("ETF-Labor fehlgeschlagen: %s", e)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     md = briefing_markdown(kurs_stand, rows, names, rueck, abdeckung, warnungen, labor)
+    if status.get("insider_ausfall"):
+        md += f"\n\n*{AUSFALL_TEXT}*\n"
     (OUT_DIR / f"briefing_{datum}.md").write_text(md, encoding="utf-8")
-    web_export(datum, rows, abdeckung, rueck)
+    web_export(datum, rows, abdeckung, rueck, status)
     log.info("Strategien: %d Treffer (%s)", len(rows), ", ".join(
         f"{k} {sum(r['strategie'] == k for r in rows)}" for k in S.STRATEGIEN))
     return 0

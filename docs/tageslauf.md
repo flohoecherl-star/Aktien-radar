@@ -34,10 +34,10 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
 3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
    Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
-   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json"}`
+   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json", "messlabor.json": "data/web/messlabor.json", "welt.json": "data/web/welt.json"}`
    (mit publish_files: dieselben Dateien unter diesen Namen).
-   Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json`, `depot.json`, `strategien.json` oder
-   `labor.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
+   Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json`, `depot.json`, `strategien.json`,
+   `labor.json`, `messlabor.json` oder `welt.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
    ist immer das aktuelle Format (Auswahl über die Profile Defensiv, Ausgewogen, Offensiv); deshalb jedes Mal mitschicken.
    Scheitert die Veröffentlichung, im Briefing kurz erwähnen.
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
@@ -64,6 +64,9 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Auswertungsterminen (docs/depot_festlegung.md) nichts bewiesen ist; keine Prognose, keine Kaufempfehlung. Die Regeln
    nie in der Routine ändern.
    Fehlt der Abschnitt, kurz sagen, dass das Depot heute nicht bewertet wurde.
+6b. Aus „Vergleichs-Score Neu“ höchstens einen Satz (welche Werte im Briefing-Profil dort anders vorn liegen) und immer
+   mit dem Zusatz, dass er nur ein Test ist. Aus „Datenprüfung“ nur Spitzenwerte mit gestrichenen Werten nennen. Aus
+   „Messlabor“ den Satz unverändert sinngemäß übernehmen; keine Deutung von Rang-IC-Werten als Beleg.
 7. Zusatzprüfungen (aus den Day-Trader-Skills trader-analyst, trader-news, trader-pelosi): Hinweise wie
    „Einmaleffekt im Gewinn“ oder „8-K-Warnung“ in der Spalte „Hinweis“ der Top-Listen bei den genannten Spitzenwerten
    immer mit erwähnen. Aus dem Abschnitt „Quartals-Check der Spitzenwerte“ höchstens drei Werte mit Hinweis nennen,

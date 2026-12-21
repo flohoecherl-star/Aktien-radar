@@ -322,8 +322,31 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   .duo{grid-template-columns:minmax(0,1fr)}
   .card{padding:12px}
   .seg.small button{font-size:.72rem;padding:4px 6px}
-  .top .views button{flex:1;padding:8px 2px;font-size:.82rem}
+  .top .views{flex-wrap:wrap}
+  .top .views button{flex:1 0 25%;padding:6px 2px;font-size:.84rem}
 }
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.form label{display:grid;gap:3px;font-size:.8rem;color:var(--muted);min-width:0}
+.form label.wide{grid-column:1/-1}
+.form input,.form select,.form textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-width:0;width:100%;box-sizing:border-box}
+.form textarea{min-height:64px;resize:vertical}
+.primary{font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:8px;padding:9px 16px;cursor:pointer;justify-self:start}
+.primary:disabled{opacity:.5;cursor:default}
+.holds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.hold h3{margin:0;font-family:var(--f-display);font-size:1rem}
+.hold .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hold .nums span{display:block;font-size:.72rem;color:var(--muted)}
+.hold .nums b{font-family:var(--f-num);font-weight:500;font-size:1.05rem}
+.hold p{margin:0;font-size:.85rem;overflow-wrap:anywhere;white-space:pre-line}
+.flag{border-left:3px solid var(--warn);padding:2px 0 2px 10px;font-size:.85rem}
+.flag.ok{border-color:var(--good)}
+.neubar{margin:0;font-size:.85rem;border:1px dashed var(--accent);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.icbar{display:grid;grid-template-columns:minmax(9rem,14rem) minmax(0,1fr) 4.5rem;gap:10px;align-items:center;font-size:.85rem;padding:3px 0}
+.icbar .axis{position:relative;height:10px;background:var(--line);border-radius:3px}
+.icbar .axis i{position:absolute;top:0;bottom:0;border-radius:3px}
+.icbar .axis::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.icbar .v{font-family:var(--f-num);text-align:right}
+@media (max-width:640px){.icbar{grid-template-columns:minmax(0,1fr) 4.5rem}.icbar .axis{grid-column:1/-1;order:3}}
 </style>
 
 <div class="top"><div class="in">
@@ -345,6 +368,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     <button type="button" role="tab" data-v="strat" aria-selected="false">Strategien</button>
     <button type="button" role="tab" data-v="sek" aria-selected="false">Sektoren</button>
     <button type="button" role="tab" data-v="dep" aria-selected="false">Test-Depot</button>
+    <button type="button" role="tab" data-v="mein" aria-selected="false">Meine Aktien</button>
+    <button type="button" role="tab" data-v="lab" aria-selected="false">Messlabor</button>
   </nav>
 </div></div>
 
@@ -354,14 +379,16 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   <section class="stack" id="v-start" aria-label="Überblick">
     <div class="toolbar">
       <div class="seg wide-only" id="startmarket" role="group" aria-label="Markt">
-        <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button>
+        <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="NEB" title="Europäische Nebenwerte: FTSE 250, SMI Mid, AMX, Italien Mid Cap">Nebenwerte</button>
       </div>
       <div class="seg wide-only" id="startprofile" role="group" aria-label="Profil">
         <button type="button" data-p="defensiv">Defensiv</button><button type="button" data-p="ausgewogen">Ausgewogen</button><button type="button" data-p="offensiv">Offensiv</button>
       </div>
-      <select class="msel" id="stmsel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option></select>
+      <div class="seg neuseg" role="group" aria-label="Score" title="Vergleichs-Score: nur ein Test, das Depot und das Briefing nutzen den bisherigen"><button type="button" data-n="0">Score bisher</button><button type="button" data-n="1">Neu (Test)</button></div>
+      <select class="msel" id="stmsel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option><option value="NEB">Nebenwerte</option></select>
       <select class="msel" id="stpsel" aria-label="Profil"><option value="defensiv">Defensiv</option><option value="ausgewogen">Ausgewogen</option><option value="offensiv">Offensiv</option></select>
     </div>
+    <p class="neubar" id="neubar2" hidden></p>
     <div class="tiles" id="tiles"></div>
     <div class="cardhead"><h2 class="h2" id="leadtitle">Die fünf an der Spitze</h2><button type="button" class="linkbtn" id="toall">Ganze Rangliste ansehen</button></div>
     <div class="leaders" id="leaders"></div>
@@ -393,12 +420,12 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   <div class="stack" id="v-rang" hidden>
   <div class="toolbar main">
     <div class="seg wide-only" id="market" role="group" aria-label="Markt">
-      <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="ALL">Alle</button>
+      <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="NEB" title="Europäische Nebenwerte: FTSE 250, SMI Mid, AMX, Italien Mid Cap">Nebenwerte</button><button type="button" data-m="ALL">Alle</button>
     </div>
     <div class="seg wide-only" id="profile" role="group" aria-label="Profil">
       <button type="button" data-p="defensiv">Defensiv</button><button type="button" data-p="ausgewogen">Ausgewogen</button><button type="button" data-p="offensiv">Offensiv</button>
     </div>
-    <select class="msel" id="msel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option><option value="ALL">Alle Märkte</option></select>
+    <select class="msel" id="msel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option><option value="NEB">Nebenwerte</option><option value="ALL">Alle Märkte</option></select>
     <select class="msel" id="psel" aria-label="Profil"><option value="defensiv">Defensiv</option><option value="ausgewogen">Ausgewogen</option><option value="offensiv">Offensiv</option></select>
     <input type="search" id="q" placeholder="Name oder Kürzel" aria-label="Suche">
     <button type="button" class="btn" id="fbtn" aria-expanded="false" aria-controls="filterbox">Filter</button>
@@ -430,10 +457,12 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     <button type="button" class="linkbtn" id="freset">Filter zurücksetzen</button>
   </div>
 
+  <p class="neubar" id="neubar" hidden></p>
   <p class="cluster" id="cluster" hidden></p>
 
   <div class="listhead">
     <div><p class="profline" id="profline"></p><span class="stand" id="count"></span></div>
+    <div class="seg neuseg" role="group" aria-label="Score" title="Vergleichs-Score: nur ein Test, das Depot und das Briefing nutzen den bisherigen"><button type="button" data-n="0">Score bisher</button><button type="button" data-n="1">Neu (Test)</button></div>
     <div class="seg wide-only" id="cols" role="group" aria-label="Spalten">
       <button type="button" data-c="ueber">Überblick</button><button type="button" data-c="kurs">Kursverlauf</button>
     </div>
@@ -457,9 +486,9 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     <p class="note">Feste Regeln, die jede Woche über alle Aktien laufen. Sie ändern weder Punkte noch Rang. Die Plakette sagt, wie gut die Regel in der Forschung belegt ist.</p>
     <div class="toolbar">
       <div class="seg wide-only" id="stratmarket" role="group" aria-label="Markt">
-        <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="ALL">Alle</button>
+        <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="NEB" title="Europäische Nebenwerte: FTSE 250, SMI Mid, AMX, Italien Mid Cap">Nebenwerte</button><button type="button" data-m="ALL">Alle</button>
       </div>
-      <select class="msel" id="smsel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option><option value="ALL">Alle Märkte</option></select>
+      <select class="msel" id="smsel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option><option value="NEB">Nebenwerte</option><option value="ALL">Alle Märkte</option></select>
     </div>
     <div class="stratbar" id="stratbar"></div>
     <div class="depbox" id="stratinfo"></div>
@@ -511,7 +540,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
         <button type="button" data-m="DE" aria-pressed="true">Deutschland</button>
         <button type="button" data-m="EU" aria-pressed="false">Europa</button>
         <button type="button" data-m="US" aria-pressed="false">USA</button>
-        <button type="button" data-m="INT" aria-pressed="false" title="Kanada, Australien, Hongkong">Welt</button>
+        <button type="button" data-m="INT" aria-pressed="false" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="NEB" title="Europäische Nebenwerte: FTSE 250, SMI Mid, AMX, Italien Mid Cap">Nebenwerte</button>
         <button type="button" data-m="ALL" aria-pressed="false">Alle</button>
       </div>
       <div class="seg" id="sekwin" role="group" aria-label="Zeitraum">
@@ -576,6 +605,36 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     <div class="depbox" id="depwechsel"></div>
     <p class="note" id="depnote"></p>
   </section>
+
+  <section class="stack" id="v-mein" hidden aria-label="Meine Aktien">
+    <p class="note">Deine echten Käufe. Die Seite vergleicht jeden mit dem Welt-ETF seit dem Kauftag und meldet sich, wenn deine eigene Verkaufsregel greift. Keine Anlageberatung.</p>
+    <p class="warnbox" id="holdwarn" hidden></p>
+    <div class="kpis" id="holdkpi"></div>
+    <div class="holds" id="holds"></div>
+    <div class="card">
+      <h2 id="holdtitle">Kauf eintragen</h2>
+      <form class="form" id="holdform" autocomplete="off">
+        <label class="wide">Aktie (Name oder Kürzel)<input type="text" id="hname" list="hliste" required></label>
+        <datalist id="hliste"></datalist>
+        <label>Kaufdatum<input type="date" id="hdatum" required></label>
+        <label>Kaufkurs je Aktie in €<input type="number" id="hkurs" step="0.0001" min="0.0001" required inputmode="decimal"></label>
+        <label>Stückzahl<input type="number" id="hstk" step="0.0001" min="0.0001" required inputmode="decimal"></label>
+        <label>Verkaufen prüfen, wenn Rang schlechter als<input type="number" id="hrang" min="1" step="1" value="50" inputmode="numeric"></label>
+        <label>… oder Verlust größer als (%)<input type="number" id="hverlust" min="1" max="100" step="1" placeholder="keine Grenze" inputmode="numeric"></label>
+        <label>Nächster Prüftermin<input type="date" id="hpruefen"></label>
+        <label class="wide">Warum gekauft, und woran würdest du merken, dass du falsch lagst?<textarea id="hthese" maxlength="1500" required></textarea></label>
+        <button type="submit" class="primary" id="hsave">Speichern</button>
+      </form>
+      <p class="note" id="holdstore"></p>
+    </div>
+  </section>
+
+  <section class="stack" id="v-lab" hidden aria-label="Messlabor">
+    <p class="note">Hier steht, ob hoch bewertete Aktien später wirklich besser liefen. Das ist die einzige Stelle, an der sich ein Vorteil zeigen kann. Es dauert lange.</p>
+    <div class="toolbar"><div class="seg" id="labh" role="group" aria-label="Zeitraum">
+      <button type="button" data-h="1">1 Monat</button><button type="button" data-h="3">3 Monate</button><button type="button" data-h="6">6 Monate</button><button type="button" data-h="12">12 Monate</button></div></div>
+    <div id="labbody" class="stack"></div>
+  </section>
 </div>
 
 <div id="scrim" hidden></div>
@@ -593,9 +652,9 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
 <script>
 (function(){
   const MAX_GAPS = 4, PAGE = 50;
-  const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", ALL:"gesamt"};
+  const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", NEB:"Nebenwerte", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
-    view:"start", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:""};
+    view:"start", neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   if (!st.v3) { st.view = "start"; st.v3 = true; }  // einmalig auf die neue Startseite führen
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
@@ -604,14 +663,17 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const round = v => v==null ? "–" : Math.round(v);
 
-  const B = ["Bewertung","var(--bar-b)",r=>r.b], Q = ["Qualität","var(--bar-q)",r=>r.q], M = ["Momentum","var(--bar-m)",r=>r.mo],
+  // Vergleichs-Score (Test): nur wenn die Daten ihn schon enthalten und der Schalter auf „Neu“ steht
+  let hatNeu = false;
+  const neu = () => st.neu && hatNeu;
+  const B = ["Bewertung","var(--bar-b)",r=>r.b], Q = ["Qualität","var(--bar-q)",r=>neu() ? r.qn : r.q], M = ["Momentum","var(--bar-m)",r=>neu() ? r.mn : r.mo],
         WG = ["Wachstum","var(--bar-w)",r=>r.wo], R = ["Niedriges Risiko","var(--bar-r)",r=>r.ri];
   const PROFILES = {
-    defensiv: {label:"Defensiv", x:0, risk:1, rank:r=>r.r, score:r=>r.sc, bars:[B,Q,M,R], mix:[[B,25],[Q,25],[M,25],[R,25]],
+    defensiv: {label:"Defensiv", x:0, risk:1, rank:r=>neu()?r.nr?.[0]:r.r, score:r=>neu()?r.ns?.[0]:r.sc, bars:[B,Q,M,R], mix:[[B,25],[Q,25],[M,25],[R,25]],
       short:"Günstig, Qualität, Schwung und Ruhe je ein Viertel."},
-    ausgewogen: {label:"Ausgewogen", x:1, risk:2, rank:r=>r.ra, score:r=>r.sa, bars:[B,Q,M,R], mix:[[B,33],[Q,33],[M,34]],
+    ausgewogen: {label:"Ausgewogen", x:1, risk:2, rank:r=>neu()?r.nr?.[1]:r.ra, score:r=>neu()?r.ns?.[1]:r.sa, bars:[B,Q,M,R], mix:[[B,33],[Q,33],[M,34]],
       short:"Günstig, Qualität, Schwung je ein Drittel. Sehr unruhige Aktien stehen hinten."},
-    offensiv: {label:"Offensiv", x:2, risk:3, rank:r=>r.ro, score:r=>r.so, bars:[M,WG,Q,R], mix:[[M,40],[WG,30],[Q,30]],
+    offensiv: {label:"Offensiv", x:2, risk:3, rank:r=>neu()?r.nr?.[2]:r.ro, score:r=>neu()?r.ns?.[2]:r.so, bars:[M,WG,Q,R], mix:[[M,40],[WG,30],[Q,30]],
       short:"Schwung 40 %, Wachstum 30 %, Qualität 30 %. Mehr Schwankung erlaubt."},
   };
   if (!PROFILES[st.p]) st.p = "ausgewogen";
@@ -643,6 +705,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     out.sort((a,b) => {
       let x = a[k], y = b[k];
       if (k==="r") { x = P().rank(a); y = P().rank(b); }
+      if (k==="q") { x = Q[2](a); y = Q[2](b); }
+      if (k==="mo") { x = M[2](a); y = M[2](b); }
       if (k==="sc") { x = P().score(a); y = P().score(b); }
       if (k==="th") { x = themeOf(a); y = themeOf(b); }
       if (k==="n") return dir * String(x).localeCompare(String(y), "de");
@@ -664,6 +728,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   // Warnhinweise in fester Rangfolge; in der Liste steht nur der erste
   function warnings(r){
     const w = [], ax = r.x ? r.x[P().x] : "";
+    if (r.fe) w.push({t:"Datenwert gestrichen", bad:false});
     if (ax) w.push({t:"Zurückgestuft: "+ax, bad:false});
     if (r.zp) r.zp.h.filter(h => h[2]).forEach(h => w.push({t:h[1], bad:true}));
     if (r.w.length) w.push({t:"Negative Nachricht", bad:true});
@@ -808,7 +873,14 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       <p class="note">Prüfhinweise, sie ändern den Rang nicht. Insider- und Kongress-Trades sind kein Kaufsignal.</p></div>` : "";
     const profile = Object.entries(PROFILES).map(([,o]) => `<tr><th scope="row">${o.label}</th><td class="num">${round(o.score(r))} Punkte</td><td class="num">${o.rank(r) ? "Rang "+o.rank(r) : "–"}</td><td>${esc(r.x&&r.x[o.x] ? "zurückgestuft: "+r.x[o.x] : "")}</td></tr>`).join("");
     const sek = sektorKontext(r);
-    return `${kz}${zp}
+    const neuT = r.nr && r.nr[1]!=null ? `<div><h3>Zusätzliche Kennzahlen (Vergleichs-Score)</h3><table class="mini"><tbody>
+        <tr><th scope="row">Bruttogewinn / Bilanzsumme</th><td>${r.gp==null?"–":num(r.gp,0)+" %"}</td></tr>
+        <tr><th scope="row">Aktienzahl zum Vorjahr</th><td>${r.ak==null?"–":`${r.ak>0?"+":""}${num(r.ak,1)} % <span class="note">${r.ak>1?"Verwässerung":r.ak<-1?"Rückkäufe":""}</span>`}</td></tr>
+        <tr><th scope="row">Gewinnschätzung in 90 Tagen</th><td>${r.rv==null?"–":`${r.rv>0?"+":""}${num(r.rv,1)} %`}</td></tr>
+        <tr><th scope="row">Änderungen letzte 30 Tage</th><td>${r.rb==null?"–":r.rb>0.2?"mehr Anhebungen":r.rb<-0.2?"mehr Senkungen":"ausgeglichen"}</td></tr>
+        <tr><th scope="row">Rang im Vergleichs-Score</th><td>${Object.values(PROFILES).map(o => `${o.label} ${r.nr[o.x] ?? "–"}`).join(" · ")}</td></tr></tbody></table></div>` : "";
+    const fehler = r.fe ? `<p class="warnbox">Als unplausibel gestrichen: ${esc(r.fe)}</p>` : "";
+    return `${fehler}${kz}${zp}${neuT}
       <div><h3>Kursverlauf (ändert den Rang nicht)</h3><table class="mini"><tbody>
         <tr><th scope="row">1 Jahr</th><td>${chg(r.l1)}</td></tr>
         <tr><th scope="row">10 Jahre</th><td>${chg(r.l10)}${r.l10p==null?"":` · besser als ${num(r.l10p,0)} % im Markt`}</td></tr>
@@ -818,6 +890,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
         <tr><th scope="row">Fehlende Kennzahlen</th><td>${r.l}</td></tr></tbody></table>
         ${sek ? `<p class="note">${esc(sek)}</p>` : ""}</div>
       <div><h3>Alle drei Profile</h3><table class="mini"><tbody>${profile}</tbody></table></div>
+      <p><button type="button" class="btn" data-kauf="${esc(id(r))}">Als Kauf eintragen</button></p>
       ${chartLinks(r)}`;
   }
 
@@ -1192,6 +1265,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     {k:"ohne_puffer", lab:"ohne Haltepuffer", kurz:"ohne Puffer", col:"var(--c4)", dash:true},
     {k:"regel", lab:"mit Kasse-Regel", kurz:"Kasse-Regel", col:"var(--c2)", dash:true},
     {k:"index", lab:"Index", kurz:"Index", col:"var(--c7)", dash:true},
+    {k:"bremse", lab:"Handelsbremse (bis Rang 30)", kurz:"Bremse", col:"var(--c5)", dash:false},
+    {k:"breit", lab:"Breit (25 Werte)", kurz:"Breit", col:"var(--c6)", dash:false},
   ];
   const DEP_STANDARD = {voll:true, markt:true, welt:true};
   let DW = 720, DH = 280, DR = 130;
@@ -1201,7 +1276,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   function depSerien(m, x){
     return DSER.map(z => ({...z, lab: z.k==="index" ? `Index: ${m.index_info.label}` : z.lab,
       kurz: z.k==="index" ? m.index_info.label : z.kurz,
-      v: ["markt","welt","index"].includes(z.k) ? m[z.k] : x.varianten[z.k].w})).filter(z => z.v && z.v.some(v => v!=null));
+      v: ["markt","welt","index"].includes(z.k) ? m[z.k] : x.varianten[z.k]?.w})).filter(z => z.v && z.v.some(v => v!=null));
   }
   function depChartSvg(m, x){
     DW = Math.max(300, Math.round($("depchart").clientWidth || 720));
@@ -1278,6 +1353,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       ["Kosten", eur(v.kosten), `${v.orders||0} Orders · bei ${num((DEP.annahmen||{}).gebuehr_test||2,0)} € je Order ${eur(v.kosten_test)}`],
       ["Max. Rückgang", v.max_dd==null ? "–" : pctS(v.max_dd, 1), `ohne Puffer ${pctF(V.ohne_puffer.rendite, 1)}`],
       ["Kasse-Regel", pctS(V.regel.rendite, 2), `${x.liste.kasse ? "in Kasse" : "investiert"} · Markt ${ab==null?"–":`<span class="${regKlasse}">${pctF(ab,1)}</span>`} zur 200-T-Linie`],
+      ...[["bremse","Handelsbremse"],["breit","Breit (25 Werte)"]].filter(([k]) => V[k] && V[k].rendite!=null).map(([k,l]) =>
+        [l, pctS(V[k].rendite, 2), `Vorsprung ${pctF(V[k].vorsprung, 2)} · ${V[k].orders||0} Orders, ${eur(V[k].kosten)}`]),
     ].map(([k,val,s]) => `<div class="kpi"><span class="k">${esc(k)}</span><span class="v">${val}</span><span class="s">${s}</span></div>`).join("");
     $("deptitle").textContent = `Verlauf ${MARKT[st.dm]} · ${PNAME[st.dp]}, Start = 100 (in Euro)`;
     $("deplegend").innerHTML = depSerien(m, x).map(z => `<button type="button" class="golink" data-l="${z.k}" aria-pressed="${!!depAn(z.k)}" style="${depAn(z.k)?"":"opacity:.5"}"><i class="${z.dash?"dash":""}" style="--c:${z.col}"></i>${esc(z.lab)}</button>`).join("")
@@ -1299,6 +1376,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     const kr = krAlle.length > 6 ? [`${krAlle.length} Wochen, zuletzt ${krAlle.slice(-3).join(", ")}`] : krAlle;
     $("depwechsel").innerHTML = `<h2>Wechsel je Woche</h2>${w ? `<ul>${w}</ul>` : `<p class="sekmsg">Noch kein ausgeführter Kauf.</p>`}`
       + `<p class="note">${ruhig ? `${ruhig} ${ruhig===1?"Woche":"Wochen"} ohne Änderung. ` : ""}Ohne Haltepuffer bisher ${V.ohne_puffer.orders||0} Orders statt ${v.orders||0}. Kasse-Regel: ${kr.length ? `Kasse nach den Läufen: ${esc(kr.join(", "))}` : "bisher nie in Kasse"}.</p>`;
+    if (!V.bremse && !V.breit) $("depwechsel").insertAdjacentHTML("beforeend", `<p class="note">Die Nebenlinien „Handelsbremse“ und „Breit (25 Werte)“ starten mit der ersten Wochenliste nach dem 21. Dezember 2026. Sie werden nicht zurückgerechnet.</p>`);
     $("depehrlich").innerHTML = ehrlichText(m, v);
     const a = DEP.annahmen || {};
     $("depnote").innerHTML = esc(`Regeln (Version ${DEP.regel_version||1}, festgelegt am ${DEP.festgelegt ? datLang(DEP.festgelegt) : "–"}): Start ${datLang(DEP.start)} mit ${num(a.startwert||10000,0)} € je Depot, gleich verteilt auf die ersten ${a.top_n||5} der Briefing-Liste des Profils (höchstens 2 Werte je Sektor, Offensiv 3, ohne Werte mit vielen Datenlücken). `
@@ -1334,6 +1412,145 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   }
 
 
+  // ---------- Meine Aktien ----------
+  // Speicher: privater Bereich der Artifact-Datenbank; ohne ihn nur dieser Browser
+  let HOLDS = null, hcol = null, hlokal = false, hedit = null, welt = null, hdel = null;
+  const LKEY = "ar-kaeufe";
+  const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
+  function lokal(){ hlokal = true; HOLDS = lokalLesen(); if (st.view==="mein") renderMein(); }
+  async function holdInit(){
+    try {
+      const db = window.claude && await window.claude.use("db"), user = window.claude && await window.claude.use("user");
+      const uid = user && await user.id();
+      if (!db || !uid) return lokal();
+      hcol = db.collection("data/users/"+uid);
+      hcol.onSnapshot(snap => { HOLDS = snap.docs.map(d => ({...d.data(), id:d.id})); if (st.view==="mein") renderMein(); },
+        () => { hcol = null; lokal(); });
+    } catch(e) { lokal(); }
+  }
+  async function holdSave(doc){
+    if (hcol) { const {id:hid, ...body} = doc; if (hid) await hcol.doc(hid).set(body); else await hcol.add(body); return; }
+    const l = lokalLesen(), hid = doc.id || "k"+Date.now().toString(36);
+    const i = l.findIndex(x => x.id===hid); if (i<0) l.push({...doc, id:hid}); else l[i] = {...doc, id:hid};
+    localStorage.setItem(LKEY, JSON.stringify(l)); HOLDS = l;
+  }
+  async function holdDelete(hid){
+    if (hcol) return hcol.doc(hid).delete();
+    HOLDS = lokalLesen().filter(x => x.id!==hid); localStorage.setItem(LKEY, JSON.stringify(HOLDS));
+  }
+  function weltSeit(datumStr){
+    if (!welt) return null;
+    const i = welt.d.findIndex(d => d >= datumStr);
+    if (i<0 || datumStr < welt.d[0]) return null;
+    return welt.k[welt.k.length-1] / welt.k[i] - 1;
+  }
+  const heute = () => new Date().toLocaleDateString("sv-SE");
+  function holdRechnen(h){
+    const r = byId(h.k), kurs = r && r.k!=null ? r.k : null;
+    const rendite = kurs!=null && h.kurs>0 ? kurs/h.kurs - 1 : null;
+    const wert = kurs!=null ? kurs*h.stk : null, einsatz = h.kurs*h.stk;
+    const gewinn = wert!=null ? wert - einsatz : null;
+    const rang = r ? P().rank(r) : null, flags = [];
+    if (!r) flags.push("Nicht mehr im Radar (Index gewechselt oder übernommen). Selbst prüfen.");
+    if (rang!=null && h.rang>0 && rang > h.rang) flags.push(`Rang ${rang} ist schlechter als deine Grenze ${h.rang}.`);
+    if (rendite!=null && h.verlust>0 && rendite*100 <= -h.verlust) flags.push(`Verlust ${num(-rendite*100,0)} % über deiner Grenze ${h.verlust} %.`);
+    if (h.pruefen && h.pruefen <= heute()) flags.push(`Prüftermin ${datum(h.pruefen)} ist erreicht.`);
+    if (r && r.w.length) flags.push("Es gibt eine negative Nachricht.");
+    // Verkaufskosten: 26,375 % auf den Gewinn (ohne Sparerpauschbetrag) plus 1 € Ordergebühr
+    const steuer = gewinn!=null ? Math.max(0, gewinn)*0.26375 : null;
+    return {r, kurs, rendite, wert, einsatz, gewinn, rang, flags, steuer, welt: weltSeit(h.datum)};
+  }
+  function renderMein(){
+    $("hliste").innerHTML = D.map(r => `<option value="${esc(r.n)} (${esc(r.t)}, ${esc(MARKT[r.m])})"></option>`).join("");
+    $("holdstore").textContent = HOLDS==null ? "Speicher wird geladen …" : hlokal ? "Gespeichert nur in diesem Browser auf diesem Gerät." : "Gespeichert im privaten Bereich dieser Seite. Die Daten stehen nicht auf GitHub.";
+    $("hsave").disabled = HOLDS==null;
+    if (!D.some(r => r.k!=null)) { $("holdwarn").hidden = false; $("holdwarn").textContent = "Die aktuellen Kurse kommen erst mit dem nächsten Wochenlauf. Du kannst Käufe schon eintragen."; }
+    const list = (HOLDS||[]).map(h => ({h, x:holdRechnen(h)})).sort((a,b) => b.x.flags.length - a.x.flags.length);
+    const mit = list.filter(z => z.x.wert!=null && z.x.welt!=null);
+    const einsatz = mit.reduce((a,z) => a+z.x.einsatz, 0), wert = mit.reduce((a,z) => a+z.x.wert, 0);
+    const alsEtf = mit.reduce((a,z) => a+z.x.einsatz*(1+z.x.welt), 0);
+    $("holdkpi").innerHTML = mit.length ? [
+      ["Deine Aktien", pctS(wert/einsatz-1, 1), `${eur(wert)} aus ${eur(einsatz)}`],
+      ["Gleiches Geld im Welt-ETF", pctS(alsEtf/einsatz-1, 1), eur(alsEtf)],
+      ["Unterschied", pctS((wert-alsEtf)/einsatz, 1), "Aktien ohne Dividenden, ETF mit"],
+      ["Zu prüfen", String(list.filter(z => z.x.flags.length).length), `von ${list.length} Käufen`],
+    ].map(([k,v,s]) => `<div class="kpi"><span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("") : "";
+    $("holds").innerHTML = list.map(({h,x}) => `<article class="card hold">
+      <div class="cardhead"><h3>${esc(x.r ? x.r.n : h.name)}</h3><span class="chip">${esc(h.k.split(":")[1])} · ${datum(h.datum)}</span></div>
+      <div class="nums"><div><span>Seit Kauf</span><b>${x.rendite==null?"–":pctS(x.rendite,1)}</b></div>
+        <div><span>Welt-ETF</span><b>${x.welt==null?"–":pctS(x.welt,1)}</b></div>
+        <div><span>Rang ${esc(P().label)}</span><b>${x.rang ?? "–"}</b></div></div>
+      ${x.flags.length ? x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("") : `<div class="flag ok">Keine deiner Regeln greift.</div>`}
+      <p>${esc(h.these)}</p>
+      <p class="note">${x.wert==null ? "" : `Wert ${eur(x.wert)}. Verkauf heute kostet rund ${eur(x.steuer+1)} (Steuer auf den Gewinn ohne Sparerpauschbetrag, 1 € Order). `}Regel: Rang über ${h.rang||"–"}${h.verlust?`, Verlust über ${h.verlust} %`:""}.</p>
+      <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
+        <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div></article>`).join("")
+      || (HOLDS ? `<p class="note">Noch kein Kauf eingetragen.</p>` : "");
+  }
+  function holdForm(h){
+    hedit = h ? h.id : null;
+    const r = h && byId(h.k);
+    $("holdtitle").textContent = h && h.id ? "Kauf ändern" : "Kauf eintragen";
+    $("hname").value = r ? `${r.n} (${r.t}, ${MARKT[r.m]})` : h ? h.name : "";
+    $("hname").dataset.k = h ? h.k : "";
+    $("hdatum").value = h?.datum || heute(); $("hkurs").value = h?.kurs ?? (r && r.k!=null ? r.k : ""); $("hstk").value = h?.stk ?? "";
+    $("hrang").value = h?.rang ?? 50; $("hverlust").value = h?.verlust || ""; $("hpruefen").value = h?.pruefen || ""; $("hthese").value = h?.these || "";
+  }
+  $("holdform").addEventListener("submit", async e => {
+    e.preventDefault();
+    const eingabe = $("hname").value.trim();
+    const r = D.find(x => eingabe===`${x.n} (${x.t}, ${MARKT[x.m]})`) || D.find(x => x.t.toLowerCase()===eingabe.toLowerCase());
+    const alt = (HOLDS||[]).find(x => x.id===hedit);
+    const k = r ? id(r) : alt && eingabe.startsWith(alt.name) ? alt.k : "";
+    if (!k) { $("hname").setCustomValidity("Bitte eine Aktie aus der Liste wählen."); $("hname").reportValidity(); return; }
+    const doc = {k, name: r ? r.n : alt.name, datum:$("hdatum").value, kurs:+$("hkurs").value, stk:+$("hstk").value,
+      rang:+$("hrang").value||0, verlust:+$("hverlust").value||0, pruefen:$("hpruefen").value, these:$("hthese").value.trim()};
+    if (hedit) doc.id = hedit;
+    $("hsave").disabled = true;
+    try { await holdSave(doc); holdForm(null); $("holdwarn").hidden = true; }
+    catch(err) { $("holdwarn").hidden = false; $("holdwarn").textContent = "Speichern hat nicht geklappt. Die Eingaben stehen noch im Formular."; }
+    $("hsave").disabled = false; renderMein();
+  });
+  $("hname").addEventListener("input", () => $("hname").setCustomValidity(""));
+  $("holds").addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.zeig) return openDetail(b.dataset.zeig, (HOLDS||[]).map(h => h.k).filter(byId));
+    if (b.dataset.edit) { holdForm((HOLDS||[]).find(h => h.id===b.dataset.edit)); $("holdform").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+    if (b.dataset.del) {
+      if (hdel!==b.dataset.del) { hdel = b.dataset.del; return renderMein(); }
+      hdel = null;
+      try { await holdDelete(b.dataset.del); } catch(err) { $("holdwarn").hidden = false; $("holdwarn").textContent = "Löschen hat nicht geklappt."; }
+      renderMein();
+    }
+  });
+  $("dbody").addEventListener("click", e => {
+    const b = e.target.closest("button[data-kauf]"); if (!b) return;
+    const k = b.dataset.kauf; closeDetail(); set({view:"mein"}); holdForm({k, name:byId(k).n}); $("holdform").scrollIntoView({block:"start"});
+  });
+
+  // ---------- Messlabor ----------
+  let MESS = null;
+  function renderLab(){
+    if (!MESS) { $("labbody").innerHTML = `<div class="card"><p class="note">Die Auswertung entsteht beim nächsten Wochenlauf.</p></div>`; return; }
+    const h = st.labh, e = MESS.ergebnisse[h], namen = Object.fromEntries(MESS.signale.map(s => [s.key, s]));
+    const kpi = [["Gespeicherte Wochen", String(MESS.wochen), MESS.start ? `seit ${datum(MESS.start)}` : ""],
+      ["Ausgewertete Läufe", String(e.laeufe), `Zeitraum ${h} ${h==="1"?"Monat":"Monate"}`],
+      ["Belastbar ab", "12", "getrennten Zeiträumen; vorher ist es Rauschen"]]
+      .map(([k,v,x]) => `<div class="kpi"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${esc(x)}</span></div>`).join("");
+    const erklaerung = `<p class="note"><b>So liest du das:</b> Der Wert (Rang-IC) sagt, wie gut die Reihenfolge am Lauftag zur Reihenfolge der Kursgewinne danach passte. 0 heißt Zufall, +0,05 wäre schon stark, unter 0 lag das Signal falsch herum. „t“ erscheint erst ab 12 getrennten Zeiträumen; unter 3 ist nichts bewiesen, weil viele Signale gleichzeitig getestet werden.</p>`;
+    if (!e.laeufe) { $("labbody").innerHTML = `<div class="kpis">${kpi}</div><div class="card"><h2>Noch nichts zu messen</h2><p>Die erste Auswertung für ${h} ${h==="1"?"Monat":"Monate"} erscheint ${e.erste_messung ? "um den "+datum(e.erste_messung) : "später"}. Bis dahin wäre jede Zahl geraten.</p>${erklaerung}</div>`; return; }
+    const gruppen = [...new Set(MESS.signale.map(s => s.gruppe))];
+    const max = Math.max(0.1, ...Object.values(e.signale).map(x => Math.abs(x.ic)));
+    const bar = (k, x) => { const w = Math.min(50, Math.abs(x.ic)/max*50);
+      return `<div class="icbar" title="${x.n} Läufe, ${x.n_getrennt} getrennt${x.spread==null?"":`, Spitze 20 minus Markt ${num(x.spread*100,1)} %`}"><span>${esc(namen[k].label)}</span>
+        <span class="axis"><i style="${x.ic>=0?`left:50%`:`right:50%`};width:${w}%;background:var(--${x.ic>=0?"div-up":"div-down"})"></i></span>
+        <span class="v">${x.ic>0?"+":""}${num(x.ic,3)}${x.t==null?"":`<br><span class="note">t ${num(x.t,1)}</span>`}</span></div>`; };
+    $("labbody").innerHTML = `<div class="kpis">${kpi}</div>` + gruppen.map(g => {
+      const z = MESS.signale.filter(s => s.gruppe===g && e.signale[s.key]);
+      return z.length ? `<div class="card"><h2>${esc(g)}</h2>${z.map(s => bar(s.key, e.signale[s.key])).join("")}</div>` : ""; }).join("")
+      + `<div class="card">${erklaerung}<p class="note">Für ${num((e.abdeckung||0)*100,0)} % der damals bewerteten Aktien gibt es heute noch Kurse.</p></div>`;
+  }
+
   // ---------- Überblick ----------
   const AXES = {
     bm: {x:["b","Günstig"], y:["mo","Schwung"], q:["günstig und im Aufwind","teuer, aber im Aufwind","günstig, aber schwach","teuer und schwach"]},
@@ -1365,7 +1582,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     const dm = DEP && DEP.maerkte && DEP.maerkte[mk], v = dm && dm.profile[st.p] && dm.profile[st.p].varianten.voll;
     out.push(["Test-Depot gegen Markt", v && v.vorsprung!=null ? `${pctS(v.vorsprung,1)} <small>Pkt.</small>` : "–",
       v ? spark(v.w.map((x,i) => x!=null && dm.markt[i]!=null ? x-dm.markt[i] : null), 200, 34, "var(--accent)", 0) : "",
-      v ? `${v.wochen||0} ${v.wochen===1?"Woche":"Wochen"}, noch ohne Aussagekraft` : "noch keine Bewertung"]);
+      v ? `${v.wochen||0} ${v.wochen===1?"Woche":"Wochen"}, noch ohne Aussagekraft` : mk==="NEB" ? "Nebenwerte führt das Depot nicht" : "noch keine Bewertung"]);
     const top = marktRows().slice(0,10), n = {}; top.forEach(r => n[r.s] = (n[r.s]||0)+1);
     const [sek,c] = Object.entries(n).sort((a,b) => b[1]-a[1])[0] || ["",0];
     out.push(["Klumpen in den Top 10", `${c} <small>von ${top.length}</small>`, `<div class="segbar">${Array.from({length:10},(_,i) => `<i class="${i<c?"on":""}"></i>`).join("")}</div>`,
@@ -1492,6 +1709,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     if (st.view==="dep") { renderDep(); return; }
     if (st.view==="sek") { renderSek(); return; }
     if (st.view==="strat") { renderStrat(); return; }
+    if (st.view==="mein") { renderMein(); return; }
+    if (st.view==="lab") { renderLab(); return; }
     if (st.view==="info") return;
     clusterWarn(); renderRank();
   }
@@ -1504,11 +1723,15 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     document.querySelectorAll("#startprofile button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p===st.p));
     document.querySelectorAll("#mapaxes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.a===(AXES[st.axes]?st.axes:"bm")));
     $("stmsel").value = startM(); $("stpsel").value = st.p;
+    document.querySelectorAll(".neuseg").forEach(b => b.hidden = !hatNeu);
+    document.querySelectorAll(".neuseg button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.n==="1")===neu()));
+    ["neubar","neubar2"].forEach(x => { $(x).hidden = !neu(); $(x).innerHTML = "<b>Vergleichs-Score (Test).</b> Zusätzlich Bruttogewinn je Bilanzsumme, Aktienausgabe und Gewinnschätzungen. Ob er besser ist, ist offen; Depot und Briefing nutzen den bisherigen."; });
+    document.querySelectorAll("#labh button").forEach(b => b.setAttribute("aria-pressed", b.dataset.h===st.labh));
     document.querySelectorAll("#profile button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p===st.p));
     document.querySelectorAll("#cols button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.cols));
     $("msel").value = st.m; $("smsel").value = st.m; $("psel").value = st.p; $("sortsel").value = st.key;
     document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.v===st.view));
-    ["start","rang","strat","sek","dep","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
+    ["start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));
@@ -1522,6 +1745,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   const onSeg = (box, fn) => $(box).addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) fn(b); });
   const onVal = (el, key) => $(el).addEventListener("change", e => set({[key]:e.target.value}));
   onSeg("views", b => set({view:b.dataset.v}));
+  document.querySelectorAll(".neuseg").forEach(box => box.addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({neu:b.dataset.n==="1", key:"r", asc:true}); }));
+  onSeg("labh", b => set({labh:b.dataset.h}));
   onSeg("startmarket", b => set({m:b.dataset.m}));
   onSeg("startprofile", b => set({p:b.dataset.p, key:"r", asc:true}));
   onSeg("mapaxes", b => set({axes:b.dataset.a}));
@@ -1608,6 +1833,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   $("sekchart").addEventListener("pointerdown", sekHover);  // Handy: Antippen zeigt die Werte des Tages
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="start") renderStart(); if (st.view==="sek") renderSek(); if (st.view==="dep") renderDep(); }, 150); });
   $("sekchart").addEventListener("mouseleave", () => { const t = $("sekchart").querySelector(".tip"), xh = $("sekchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
+  const messDaten = fetch("messlabor.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const weltDaten = fetch("welt.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const charts = fetch("charts.json").then(r => r.ok ? r.json() : {charts:{}}).catch(() => ({charts:{}}));
   const sekDaten = fetch("sektoren.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const depDaten = fetch("depot.json").then(r => r.ok ? r.json() : null).catch(() => null);
@@ -1620,6 +1847,13 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     T = await stratDaten;
     L = await laborDaten;
     D = data.rows;
+    MESS = await messDaten;
+    welt = await weltDaten;
+    hatNeu = D.some(r => r.nr && r.nr[1]!=null);
+    if (!D.some(r => r.m==="NEB")) {  // Daten aus der Zeit vor den Nebenwerten
+      document.querySelectorAll('[data-m="NEB"],option[value="NEB"]').forEach(b => b.remove());
+      if (st.m==="NEB") st.m = "DE";
+    }
     if (!D.some(r => r.sa!=null)) {  // Daten aus der Zeit vor den Profilen: nur Defensiv (alte Rechnung) vorhanden
       document.querySelectorAll('#profile button:not([data-p="defensiv"]),#psel option:not([value="defensiv"])').forEach(b => b.hidden = true);
       st.p = "defensiv";
@@ -1641,7 +1875,9 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     if (!WIN[st.sw]) st.sw = "3M";
     if (st.theme || st.sector || !st.gaps || st.chartf || st.lang) { $("filterbox").hidden = false; $("fbtn").setAttribute("aria-expanded", true); }
     st.open = null;
+    holdForm(null);
     sync(); render();
+    holdInit();
   }).catch(err => {
     $("stand").textContent = "Daten nicht geladen";
     $("cards").innerHTML = `<li class="empty">Die Ranglisten-Daten konnten nicht geladen werden. Seite neu laden.</li>`;

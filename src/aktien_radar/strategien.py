@@ -12,7 +12,7 @@ Jede Strategie trägt ihre Belegstärke mit sich, damit das Briefing sie ehrlich
 |               |                               | kaum noch messbar (Martineau 2022)                        |                   |
 | qualitaet_hh  | Qualität nach Homm/Hessel     | deckt sich mit Profitabilität/Qualität (Novy-Marx 2013,   | teilweise belegt  |
 |               |                               | Asness/Frazzini/Pedersen 2019); Punkteschema eigen        |                   |
-| insider       | Insider-Kauf-Cluster (USA)    | Cohen/Malloy/Pomorski 2012                                | belegt (USA)      |
+| insider       | Insider-Kauf-Cluster          | Cohen/Malloy/Pomorski 2012                                | belegt (USA)      |
 
 Prüfschicht ohne eigene Liste: Piotroski F-Score (Piotroski 2000) und Altman-Z (Altman 1968) als Warnzeichen.
 """
@@ -75,13 +75,15 @@ STRATEGIEN: dict[str, Strategie] = {s.key: s for s in [
               "teilweise belegt",
               "Überschneidet sich stark mit den Säulen Bewertung und Qualität des Faktor-Scores. Der faire Wert hängt "
               "an Annahmen (9 % Zins, höchstens 12 % Wachstum). Kein offizieller Score der Autoren."),
-    Strategie("insider", "Insider-Kauf-Cluster (USA)",
+    Strategie("insider", "Insider-Kauf-Cluster",
               "Mindestens zwei verschiedene Insider kaufen innerhalb von 30 Tagen zusammen für mindestens "
               "100.000 $ Aktien am Markt (Meldecode P), in den letzten 90 Tagen. Wer in den drei Vorjahren "
               "jeweils im selben Monat kaufte, zählt als Routine-Käufer und wird ignoriert.",
               "Cohen, Malloy & Pomorski 2012 (opportunistische Insider-Käufe)", "belegt (USA)",
-              "Nur USA (SEC-Meldungen über Finnhub). Finnhub nennt keine Funktion des Insiders, Großaktionäre "
-              "über 10 % zählen deshalb mit. Nur für die Spitzenwerte und Screen-Treffer geprüft."),
+              "USA: SEC-Meldungen über Finnhub; Finnhub nennt keine Funktion des Insiders, Großaktionäre über 10 % "
+              "zählen mit. Europa und Welt: Yahoo, nur wo es Daten gibt (vor allem Großbritannien, Spanien, Kanada, "
+              "Hongkong, Australien; für Deutschland, Frankreich, Niederlande und die Schweiz meist nichts). Dort lassen "
+              "sich Routine-Käufe nicht erkennen, und die Studie dazu stammt aus den USA. Nur für die Spitzenwerte geprüft."),
 ]}
 
 

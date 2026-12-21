@@ -40,6 +40,25 @@ def _pct(v):
     return None if v is None or pd.isna(v) else round(float(v) * 100)
 
 
+def _mal100(v):
+    return None if v is None or pd.isna(v) else float(v) * 100
+
+
+def welt_export() -> None:
+    """Tageskurse des Welt-ETF für den Vergleich in „Meine Aktien“ (data/web/welt.json)."""
+    from .depot import WELT
+
+    p = yahoo.fetch_prices([WELT["symbol"]], period="5y")
+    s = p[WELT["symbol"]].dropna() if WELT["symbol"] in p else pd.Series(dtype=float)
+    if len(s) < 20:
+        log.warning("Welt-ETF-Kurse nicht verfügbar, welt.json bleibt unverändert")
+        return
+    WEB_DIR.mkdir(parents=True, exist_ok=True)
+    (WEB_DIR / "welt.json").write_text(json.dumps(
+        {"label": WELT["label"], "d": [str(t.date()) for t in s.index], "k": [round(float(v), 2) for v in s]},
+        separators=(",", ":")), encoding="utf-8")
+
+
 def chart_auswahl(today: pd.DataFrame) -> list[tuple[str, str]]:
     ok = today[today["daten_luecken"] < MAX_LUECKEN]
     picked: list[tuple[str, str]] = []
@@ -132,6 +151,14 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "ahj": _int(getattr(r, "ath_jahr", None)),
             "th": th.get(k, []), "w": w.get(k, []), "d": desc.get(k, ""),
         })
+        # Vergleichs-Score, Datenprüfung und Kurs (ab 21.12.2026; ältere Läufe haben die Spalten leer)
+        rows[-1].update({
+            "ns": [_num(getattr(r, f"neu_score_{n}", None)) for n in PROFILES],
+            "nr": [_int(getattr(r, f"neu_rang_{n}", None)) for n in PROFILES],
+            "qn": _num(getattr(r, "qualitaet_neu", None)), "mn": _num(getattr(r, "momentum_neu", None)),
+            "gp": _pct(getattr(r, "gp_assets", None)), "ak": _num(_mal100(getattr(r, "aktien_aenderung", None))),
+            "rv": _num(_mal100(getattr(r, "rev_90t", None))), "rb": _num(getattr(r, "rev_breite", None), 2),
+            "k": _num(getattr(r, "kurs_eur", None), 4), "fe": _txt(getattr(r, "datenfehler", None))})
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
         if k in pz:  # Zusatzprüfungen der Spitzenwerte (Quartals-Check, 8-K, Insider, Kongress)
@@ -169,6 +196,10 @@ def run() -> int:
             return 1
         today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     export(datum, charts(datum, chart_auswahl(today)))
+    try:
+        welt_export()
+    except Exception as e:
+        log.warning("Welt-ETF-Export fehlgeschlagen: %s", e)
     return 0
 
 

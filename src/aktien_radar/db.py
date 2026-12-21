@@ -57,6 +57,11 @@ CREATE TABLE IF NOT EXISTS rankings (
     o_wachstum REAL, score_ausgewogen REAL, rang_ausgewogen INTEGER, score_offensiv REAL, rang_offensiv INTEGER,
     ax_defensiv TEXT, ax_ausgewogen TEXT, ax_offensiv TEXT, volatility REAL,
     rendite_10j REAL, rendite_10j_perz REAL, rendite_1j REAL, abstand_ath REAL, ath_jahr INTEGER,
+    -- ab 21.12.2026: für das Messlabor (Kurs, Version, Vergleichs-Score) und die Datenprüfung
+    kurs REAL, waehrung TEXT, kurs_eur REAL, market_cap REAL, score_version TEXT, datenfehler TEXT,
+    gp_assets REAL, aktien_aenderung REAL, rev_90t REAL, rev_breite REAL, qualitaet_neu REAL, momentum_neu REAL,
+    neu_score_defensiv REAL, neu_rang_defensiv INTEGER, neu_score_ausgewogen REAL, neu_rang_ausgewogen INTEGER,
+    neu_score_offensiv REAL, neu_rang_offensiv INTEGER,
     PRIMARY KEY (datum, ticker, market)
 );
 
@@ -100,6 +105,8 @@ CREATE TABLE IF NOT EXISTS depot_signale (
     datum TEXT NOT NULL, profil TEXT NOT NULL, market TEXT NOT NULL,
     tickers TEXT NOT NULL,           -- Top 5, Komma-getrennt, in Rangfolge
     liste TEXT,                      -- Briefing-Liste bis Rang 15 (Haltepuffer)
+    liste_bremse TEXT,               -- Nebenlinie „Handelsbremse“: Liste bis Rang 30 (ab 22.12.2026)
+    liste_breit TEXT,                -- Nebenlinie „Breit“: Liste bis Rang 50, höchstens 5 je Sektor (ab 22.12.2026)
     regime INTEGER,                  -- Marktregime vor dem Kauftag: 1 über, 0 unter der 200-Tage-Linie, NULL unbekannt
     regime_stand TEXT,               -- Handelstag, von dem das Regime stammt
     regime_abstand REAL,             -- gleichgewichteter Markt / 200-Tage-Linie - 1 (Band der Kasse-Regel)
@@ -145,6 +152,15 @@ CREATE TABLE IF NOT EXISTS api_usage (
 """
 
 
+# Spalten ab 21.12.2026 (Messlabor, Vergleichs-Score, Datenprüfung)
+NEUE_SPALTEN = (("kurs", "REAL"), ("waehrung", "TEXT"), ("kurs_eur", "REAL"), ("market_cap", "REAL"),
+                ("score_version", "TEXT"),
+                ("datenfehler", "TEXT"), ("gp_assets", "REAL"), ("aktien_aenderung", "REAL"), ("rev_90t", "REAL"),
+                ("rev_breite", "REAL"), ("qualitaet_neu", "REAL"), ("momentum_neu", "REAL"),
+                ("neu_score_defensiv", "REAL"), ("neu_rang_defensiv", "INTEGER"), ("neu_score_ausgewogen", "REAL"),
+                ("neu_rang_ausgewogen", "INTEGER"), ("neu_score_offensiv", "REAL"), ("neu_rang_offensiv", "INTEGER"))
+
+
 def _migrate(conn: sqlite3.Connection) -> None:
     """Ergänzt Spalten, die in älteren Datenbanken fehlen."""
     cols = {r[1] for r in conn.execute("PRAGMA table_info(rankings)")}
@@ -156,11 +172,11 @@ def _migrate(conn: sqlite3.Connection) -> None:
                      ("score_offensiv", "REAL"), ("rang_offensiv", "INTEGER"), ("ax_defensiv", "TEXT"),
                      ("ax_ausgewogen", "TEXT"), ("ax_offensiv", "TEXT"), ("volatility", "REAL"),
                      ("rendite_10j", "REAL"), ("rendite_10j_perz", "REAL"), ("rendite_1j", "REAL"),
-                     ("abstand_ath", "REAL"), ("ath_jahr", "INTEGER")):
+                     ("abstand_ath", "REAL"), ("ath_jahr", "INTEGER"), *NEUE_SPALTEN):
         if col not in cols:
             conn.execute(f"ALTER TABLE rankings ADD COLUMN {col} {typ}")
     dep_cols = {r[1] for r in conn.execute("PRAGMA table_info(depot_signale)")}
-    for col, typ in (("liste", "TEXT"), ("regime_abstand", "REAL")):
+    for col, typ in (("liste", "TEXT"), ("regime_abstand", "REAL"), ("liste_bremse", "TEXT"), ("liste_breit", "TEXT")):
         if col not in dep_cols:
             conn.execute(f"ALTER TABLE depot_signale ADD COLUMN {col} {typ}")
     news_cols = {r[1] for r in conn.execute("PRAGMA table_info(news)")}
@@ -234,7 +250,8 @@ RANKING_COLS = ["ticker", "market", "sector", "bewertung", "qualitaet", "momentu
                 "risiko_marken", "o_wachstum", "score_ausgewogen", "rang_ausgewogen", "score_offensiv",
                 "rang_offensiv", "ax_defensiv", "ax_ausgewogen", "ax_offensiv", "volatility",
                 # Langfrist-Anzeige (langfrist.py), ohne Einfluss auf den Rang
-                "rendite_10j", "rendite_10j_perz", "rendite_1j", "abstand_ath", "ath_jahr"]
+                "rendite_10j", "rendite_10j_perz", "rendite_1j", "abstand_ath", "ath_jahr",
+                *[n for n, _ in NEUE_SPALTEN]]
 
 
 def save_ranking(conn: sqlite3.Connection, datum: str, ranked) -> None:
