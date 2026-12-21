@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
-/* Layout: oben drei Profil-Karten als Hauptauswahl, darunter Markt und aufklappbare Filter, dann die Rangtabelle; Zeile antippen klappt Details auf */
+/* Aufbau: eine Werkzeugleiste, darunter die Rangliste; ein Klick öffnet das Detail als Seitenfenster mit Reitern */
 :root{
   --bg:#f4f6f9; --panel:#ffffff; --ink:#17202c; --muted:#5b6777; --line:#dde2ea;
   --accent:#2a5bd7; --accent-soft:#e6edfc; --good:#1f8a5b; --warn:#b7791f; --bad:#c2413b;
@@ -36,8 +36,7 @@ label.f{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.85
 select,input[type=search]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
 input[type=search]{width:12rem;max-width:100%}
 input[type=range]{width:7rem;accent-color:var(--accent)}
-button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.count{margin-left:auto;color:var(--muted);font-size:.85rem}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tablebox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:8px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -50,47 +49,10 @@ tbody tr.main:hover{background:var(--accent-soft)}
 .name{font-weight:500;white-space:normal;min-width:11rem}
 .tick{font-family:var(--f-num);color:var(--muted);font-size:.8rem;margin-left:4px}
 .score{display:inline-block;min-width:2.6rem;text-align:center;border-radius:6px;padding:1px 6px;font-weight:500;background:var(--accent-soft);color:var(--accent)}
-.pills{display:flex;flex-wrap:wrap;gap:4px}
-.pill{font-size:.72rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);white-space:nowrap}
-.pill.warn{border-color:var(--bad);color:var(--bad)}
-.pill.gap{border-color:var(--warn);color:var(--warn)}
 .pos{color:var(--good)} .neg{color:var(--bad)}
-.minibars{display:grid;grid-auto-flow:column;grid-auto-columns:18px;gap:3px;align-items:end;height:22px}
-.minibars i{display:block;border-radius:2px 2px 0 0;min-height:2px}
-tr.detail td{background:var(--bg);white-space:normal}
-.det{position:sticky;left:0;max-width:calc(100vw - 2*max(16px,env(safe-area-inset-left,0px)) - 26px);box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:6px 0}
-.det h3{font-family:var(--f-display);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;font-weight:500}
-.bar{display:grid;grid-template-columns:6.5rem 1fr 2.4rem;align-items:center;gap:8px;font-size:.85rem;margin-bottom:4px}
-.bar .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-.bar .fill{height:100%}
-.bar .v{font-family:var(--f-num);text-align:right}
-.det ul{margin:0;padding-left:18px}
-.det a{color:var(--accent)}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
-.pill.good{border-color:var(--good);color:var(--good)}
-.brief{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.brief p{margin:0 0 6px}.links{font-size:.85rem}.links a{color:var(--accent)}.brief ul{margin:0 0 6px;padding-left:1.1rem}.brief li{margin-bottom:3px}
-.dos{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
-.dos .lead{grid-column:1/-1;margin:0}
-.dos ul{margin:0;padding-left:1.1rem}.dos li{margin-bottom:4px}
-.dos h3.pro{color:var(--good)}.dos h3.con{color:var(--bad)}
-.beleg{font-size:.7rem;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted);white-space:nowrap;margin-left:4px}
-.beleg.ki{border-style:dashed}
-.dos .wide{grid-column:1/-1}
-.dos .src{font-size:.8rem;color:var(--muted)}.dos .src a{color:var(--accent)}
-.dos p{margin:0}
-table.kz{width:100%;border-collapse:collapse;font-size:.88rem}
-table.kz th,table.kz td{white-space:normal;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;position:static;background:none;text-transform:none;letter-spacing:0;font-size:inherit;cursor:default}
-table.kz th{color:var(--ink);font-weight:500;width:28%}
-table.kz td.num{font-family:var(--f-num);white-space:nowrap;width:14%;text-align:right}
-details.dmore summary{cursor:pointer;color:var(--accent);font-size:.85rem;padding:4px 0}
-.dos.inner{border-bottom:0;padding-bottom:0;margin-top:8px}
-.zp{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:12px}
-.zp dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:4px 12px;margin:0;font-size:.88rem}
-.zp dt{color:var(--muted)}.zp dd{margin:0}
-@media (max-width:640px){table.kz,table.kz tbody,table.kz tr{display:block}table.kz th,table.kz td{display:block;width:auto;text-align:left;border:0;padding:2px 0}table.kz tr{border-bottom:1px solid var(--line);padding:6px 0}}
 .tech{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(220px,1fr);gap:16px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:760px){.tech{grid-template-columns:1fr}}
 .chartbox{position:relative;min-width:0}
@@ -104,36 +66,11 @@ details.dmore summary{cursor:pointer;color:var(--accent);font-size:.85rem;paddin
 .facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.85rem}
 .facts dt{color:var(--muted)} .facts dd{margin:0;font-family:var(--f-num)}
 .status{font-weight:500;margin:0 0 8px}
-@media (max-width:640px){.hide-sm{display:none}.count{margin-left:0;width:100%}}
+@media (max-width:640px){.hide-sm{display:none}}
 @media (prefers-reduced-motion:no-preference){tbody tr.main{transition:background .12s}}
-.profiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media (max-width:760px){.profiles{grid-template-columns:1fr;gap:8px}
-  .pcard:not([aria-pressed="true"]) :is(p,.top3,.stats,.mix){display:none}}
-.pcard{font:inherit;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;display:grid;gap:8px;align-content:start;min-width:0}
-.pcard:hover{border-color:var(--accent)}
-.pcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:var(--accent-soft)}
-.pcard .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.pcard h2{font-family:var(--f-display);font-size:1.15rem;font-weight:600;margin:0}
-.risk{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.risk i{display:inline-block;width:7px;height:12px;border-radius:2px;background:var(--line)}
-.risk i.on{background:var(--warn)}
-.pcard p{margin:0;font-size:.85rem;color:var(--muted)}
-.pcard .mix{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px}
-.pcard .mix span{display:block;height:100%}
-.pcard .stats{font-family:var(--f-num);font-size:.78rem;color:var(--muted)}
-.pcard .top3{font-size:.85rem;color:var(--ink)}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
-details.more{background:var(--panel);border:1px solid var(--line);border-radius:10px}
-details.more summary{cursor:pointer;padding:9px 14px;color:var(--muted);font-size:.85rem;list-style:none}
-details.more summary::-webkit-details-marker{display:none}
-details.more summary::before{content:"▸ ";color:var(--accent)}
-details.more[open] summary::before{content:"▾ "}
-details.more .filters{border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;background:transparent}
 .sub{display:block;color:var(--muted);font-size:.75rem;font-weight:400}
 .morebtn{font:inherit;color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;justify-self:center}
-.cmp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.cmp span{font-size:.78rem;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-family:var(--f-num)}
-.cmp span b{font-family:var(--f-body);font-weight:500}
 /* Ansichten: Rangliste | Sektor-Performance */
 .views{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
 .views button{font:inherit;font-family:var(--f-display);font-weight:500;font-size:1rem;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:6px 12px;cursor:pointer;margin-bottom:-1px;white-space:nowrap}
@@ -178,86 +115,249 @@ table.dep tbody tr[data-m]{cursor:pointer}
 @media (max-width:640px){table.dep th,table.dep td{padding:6px 5px}table.dep{font-size:.84rem}}
 .warnbox{border-left:3px solid var(--warn);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.85rem}
 .warnbox p{margin:0 0 6px}.warnbox p:last-child{margin:0}
+/* Kopf */
+[hidden]{display:none!important}
+.wrap,.stack{grid-template-columns:minmax(0,1fr)}
+select{max-width:100%}
+.filters label.f{min-width:0;max-width:100%}
+.headr{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.linkbtn{font:inherit;font-size:.85rem;color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.stale{border-left:3px solid var(--warn);background:var(--panel);border-radius:0 8px 8px 0;padding:8px 12px;font-size:.85rem;margin:0}
+/* Werkzeugleiste */
+select.msel{display:none}
+.seg button{white-space:nowrap}
+.btn{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn[aria-pressed="true"],.btn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.profline{margin:0;font-size:.85rem;color:var(--muted)}
+.profline b{color:var(--ink);font-weight:600}
+.cluster{margin:0;font-size:.85rem;border:1px solid var(--warn);border-radius:8px;padding:8px 12px;background:var(--panel)}
+.listhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-end}
+.listhead>div:first-child{min-width:0}
+/* Rangliste als Tabelle (breit) und als Liste (schmal) */
+.tablebox.rank{overflow:visible}
+@media (max-width:1100px){.tablebox.rank{overflow-x:auto}}
+table.rt th{z-index:1}
+table.rt td{vertical-align:middle}
+table.rt td.name{white-space:normal;min-width:13rem}
+tbody tr.main.sel{background:var(--accent-soft)}
+.kimark{font-size:.68rem;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted);margin-left:6px;vertical-align:1px}
+.meter{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-family:var(--f-num);font-size:.82rem}
+.meter .track{width:40px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
+.meter .fill{display:block;height:100%;background:var(--accent)}
+.meter .n{min-width:1.8rem;text-align:right}
+.chip{font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;color:var(--muted)}
+.chip.good{border-color:var(--good);color:var(--good)}
+.hint{display:inline-block;font-size:.78rem;color:var(--ink);border-left:3px solid var(--warn);padding-left:6px;white-space:normal;line-height:1.3;max-width:15rem}
+.hint.bad{border-color:var(--bad)}
+.cards{display:none;list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.cards li+li{border-top:1px solid var(--line)}
+.cards button{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.cards .rk{font-family:var(--f-num);color:var(--muted);font-size:.85rem;grid-row:1/span 3;align-self:start;padding-top:2px}
+.cards .nm{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cards .meta{grid-column:2;font-size:.78rem;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cards .side{grid-column:3;justify-self:end;font-size:.75rem}
+.cards .hint{grid-column:2/-1;justify-self:start;max-width:none;margin-top:2px}
+.cards .empty{padding:24px}
+@media (max-width:760px){
+  .wide-only{display:none!important}
+  .wrap{gap:10px;padding-top:12px}
+  h1{font-size:1.3rem}
+  .toolbar{gap:8px}
+  .stale,.cluster{font-size:.8rem;padding-block:6px}
+  .profline{display:none}
+  .listhead{flex-wrap:nowrap;align-items:center}
+  .listhead .stand{font-size:.75rem}
+  .listhead select{flex:none}
+  select.msel{display:inline-block}
+  .tablebox.rank{display:none}
+  .cards{display:block}
+  .views button{flex:1;padding:8px 4px;font-size:.9rem}
+  .toolbar.main select.msel{flex:1 1 40%}
+  .toolbar.main select.msel{min-width:0}
+  .toolbar.main input[type=search]{flex:1 1 50%;width:auto}
+}
+/* Detail */
+#scrim{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:20}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(660px,100%);background:var(--bg);color:var(--ink);z-index:21;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.2);border-left:1px solid var(--line)}
+#drawer[hidden],#scrim[hidden]{display:none}
+.dhead{background:var(--panel);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 16px;display:grid;gap:8px}
+.dtop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.dhead h2{font-family:var(--f-display);font-size:1.2rem;margin:0;line-height:1.25}
+.dnav{display:flex;gap:4px;flex:none}
+.dnav button{font:inherit;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.dnav button:disabled{opacity:.35;cursor:default}
+.dmeta{margin:0;font-size:.82rem;color:var(--muted)}
+.dkey{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.88rem}
+.dhead .hint{max-width:none;justify-self:start}
+.dtabs{display:flex;gap:2px;overflow-x:auto;margin-top:2px}
+.dtabs button{font:inherit;font-weight:500;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 12px;cursor:pointer;white-space:nowrap}
+.dtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.dbody{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(32px + env(safe-area-inset-bottom,0px));display:grid;gap:18px;align-content:start;flex:1;min-width:0}
+.dbody>*{min-width:0}
+.dbody h3{font-family:var(--f-display);font-size:.95rem;font-weight:600;margin:0 0 6px}
+.dbody h3.pro{color:var(--good)}.dbody h3.con{color:var(--bad)}
+.dbody p{margin:0}
+.dbody ul{margin:0;padding-left:1.1rem}.dbody li{margin-bottom:4px}
+.dbody a,.dhead a{color:var(--accent)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.bar{display:grid;grid-template-columns:6.5rem 1fr 2.4rem;align-items:center;gap:8px;font-size:.85rem;margin-bottom:5px}
+.bar .track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar .fill{display:block;height:100%;background:var(--accent)}
+.bar .v{font-family:var(--f-num);text-align:right}
+.beleg{font-size:.7rem;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted);white-space:nowrap;margin-left:4px}
+.beleg.ki{border-style:dashed}
+.src{font-size:.8rem;color:var(--muted)}
+table.mini{font-size:.88rem}
+table.mini th,table.mini td{padding:6px 8px 6px 0;white-space:normal;vertical-align:top;position:static;background:none;text-transform:none;letter-spacing:0;font-size:inherit;cursor:default}
+table.mini th{color:var(--muted);font-weight:400}
+table.mini thead th{font-size:.75rem}
+table.mini td.num{font-family:var(--f-num);white-space:nowrap;text-align:right}
+/* Strategien und Methode */
+.stratbar{display:flex;flex-wrap:wrap;gap:6px}
+.stratbar button{text-align:left}
+.stratbar .c{font-family:var(--f-num);color:var(--muted);margin-left:6px}
+.badge{font-size:.75rem;border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--muted);white-space:nowrap}
+.badge.gut{border-color:var(--good);color:var(--good)}
+.badge.schwach{border-color:var(--warn);color:var(--warn)}
+details.plain summary{cursor:pointer;color:var(--accent);font-size:.85rem;padding:4px 0}
+.depbox p{margin:0}
+table.st td{white-space:normal;vertical-align:top}
+table.st td.name{min-width:10rem}
+table.st tbody tr{cursor:pointer}
+table.st tbody tr:hover{background:var(--accent-soft)}
+table.st .why{font-size:.82rem;color:var(--muted)}
+@media (max-width:760px){table.st th,table.st td{padding:6px 6px;font-size:.84rem}table.st td.name{min-width:7rem}}
+.doc{max-width:70ch}
 </style>
 
 <div class="wrap">
   <header>
-    <h1>Aktien-Radar Rangliste</h1>
-    <span class="stand" id="stand">Daten werden geladen …</span>
+    <h1>Aktien-Radar</h1>
+    <span class="headr"><span class="stand" id="stand">Daten werden geladen …</span><button type="button" class="linkbtn" id="infobtn">Methode &amp; Grenzen</button></span>
   </header>
+
+  <p class="stale" id="stale" hidden></p>
 
   <nav class="views" id="views" role="tablist" aria-label="Ansicht">
     <button type="button" role="tab" data-v="rang" aria-selected="true">Rangliste</button>
-    <button type="button" role="tab" data-v="sek" aria-selected="false">Sektor-Performance</button>
-    <button type="button" role="tab" data-v="dep" aria-selected="false">Top-5-Depot</button>
+    <button type="button" role="tab" data-v="strat" aria-selected="false">Strategien</button>
+    <button type="button" role="tab" data-v="sek" aria-selected="false">Sektoren</button>
+    <button type="button" role="tab" data-v="dep" aria-selected="false">Test-Depot</button>
   </nav>
 
   <div class="stack" id="v-rang">
-
-  <section class="profiles" id="profile" aria-label="Anlageprofil wählen">
-    <button type="button" class="pcard" data-p="defensiv" aria-pressed="false"></button>
-    <button type="button" class="pcard" data-p="ausgewogen" aria-pressed="true"></button>
-    <button type="button" class="pcard" data-p="offensiv" aria-pressed="false"></button>
-  </section>
-
-  <div class="toolbar">
-    <div class="seg" id="market" role="group" aria-label="Markt">
-      <button type="button" data-m="DE" aria-pressed="true">Deutschland</button>
-      <button type="button" data-m="EU" aria-pressed="false">Europa</button>
-      <button type="button" data-m="US" aria-pressed="false">USA</button>
-      <button type="button" data-m="INT" aria-pressed="false" title="Kanada, Australien, Hongkong">Welt</button>
-      <button type="button" data-m="ALL" aria-pressed="false">Alle</button>
+  <div class="toolbar main">
+    <div class="seg wide-only" id="market" role="group" aria-label="Markt">
+      <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="ALL">Alle</button>
     </div>
-    <label class="f" for="q"><input type="search" id="q" placeholder="Name oder Kürzel" aria-label="Suche"></label>
-    <div class="legend" id="legend" aria-hidden="true"></div>
-    <span class="count" id="count"></span>
+    <div class="seg wide-only" id="profile" role="group" aria-label="Profil">
+      <button type="button" data-p="defensiv">Defensiv</button><button type="button" data-p="ausgewogen">Ausgewogen</button><button type="button" data-p="offensiv">Offensiv</button>
+    </div>
+    <select class="msel" id="msel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option><option value="ALL">Alle Märkte</option></select>
+    <select class="msel" id="psel" aria-label="Profil"><option value="defensiv">Defensiv</option><option value="ausgewogen">Ausgewogen</option><option value="offensiv">Offensiv</option></select>
+    <input type="search" id="q" placeholder="Name oder Kürzel" aria-label="Suche">
+    <button type="button" class="btn" id="fbtn" aria-expanded="false" aria-controls="filterbox">Filter</button>
   </div>
 
-  <details class="more" id="more">
-    <summary id="moresum">Weitere Filter: Thema, Sektor, Langfrist, Datenlücken</summary>
-    <div class="filters" role="group" aria-label="Weitere Filter">
-      <label class="f" for="theme">Thema
-        <select id="theme"><option value="">Alle Themen</option></select>
-      </label>
-      <label class="f" for="minstr">Themenstärke ab <b id="minstrv">6</b>
-        <input type="range" id="minstr" min="1" max="10" value="6">
-      </label>
-      <label class="f" for="sector">Sektor
-        <select id="sector"><option value="">Alle Sektoren</option></select>
-      </label>
-      <label class="f" for="lang">Langfrist
-        <select id="lang">
-          <option value="">Alle Werte</option>
-          <option value="top">10 Jahre im oberen Drittel des Markts</option>
-          <option value="top1">… und 1 Jahr mindestens +20 %</option>
-          <option value="post">… und mindestens 10 % unter dem Allzeithoch</option>
-          <option value="nah">Höchstens 10 % unter dem Allzeithoch</option>
-        </select>
-      </label>
-      <label class="f" for="gaps"><input type="checkbox" id="gaps" checked> Werte mit vielen Datenlücken ausblenden</label>
-      <label class="f" for="onlychart"><input type="checkbox" id="onlychart"> Nur Werte mit Charttechnik</label>
-      <p class="note" style="flex-basis:100%;margin:0">Langfrist-Werte sind reine Anzeige und ändern den Rang nicht. Im Rücktest 2006–2026 brachte eine hohe 10-Jahres-Rendite keinen Vorsprung, „unter dem Hoch kaufen“ nur einen unsicheren. Allzeithoch = höchster Monatsschluss inklusive Dividenden.</p>
-    </div>
-  </details>
+  <div class="filters" id="filterbox" role="group" aria-label="Filter" hidden>
+    <label class="f" for="sector">Sektor
+      <select id="sector"><option value="">Alle Sektoren</option></select>
+    </label>
+    <label class="f" for="theme">Thema
+      <select id="theme"><option value="">Alle Themen</option></select>
+    </label>
+    <label class="f" for="minstr" id="minstrl">Themenstärke ab <b id="minstrv">6</b>
+      <input type="range" id="minstr" min="1" max="10" value="6">
+    </label>
+    <label class="f" for="chartf">Chartlage
+      <select id="chartf"><option value="">Alle</option><option value="zone">In der Kaufzone</option><option value="trend">Im Aufwärtstrend</option><option value="geprueft">Nur mit Chartprüfung</option></select>
+    </label>
+    <label class="f" for="lang">Langfrist
+      <select id="lang">
+        <option value="">Alle Werte</option>
+        <option value="top">10 Jahre im oberen Drittel des Markts</option>
+        <option value="top1">… und 1 Jahr mindestens +20 %</option>
+        <option value="post">… und mindestens 10 % unter dem Allzeithoch</option>
+        <option value="nah">Höchstens 10 % unter dem Allzeithoch</option>
+      </select>
+    </label>
+    <label class="f" for="gaps"><input type="checkbox" id="gaps" checked> Werte mit vielen Datenlücken ausblenden</label>
+    <button type="button" class="linkbtn" id="freset">Filter zurücksetzen</button>
+  </div>
 
-  <div class="tablebox">
-    <table>
-      <thead><tr>
-        <th class="num" data-k="r" aria-sort="ascending">Rang</th>
-        <th data-k="n">Aktie</th>
-        <th class="num" data-k="sc">Score</th>
-        <th data-k="bars" class="hide-sm">Säulen</th>
-        <th class="num hide-sm" data-k="tr">200-T-Linie</th>
-        <th class="num hide-sm" data-k="l10" title="Rendite der letzten 10 Jahre inklusive Dividenden, ändert den Rang nicht">10 Jahre</th>
-        <th class="num hide-sm" data-k="ah" title="Abstand zum Allzeithoch (höchster Monatsschluss inklusive Dividenden), ändert den Rang nicht">vom Hoch</th>
-        <th data-k="th">Themen &amp; Hinweise</th>
-      </tr></thead>
-      <tbody id="tb"><tr><td colspan="8" class="empty">Rangliste wird geladen …</td></tr></tbody>
+  <p class="cluster" id="cluster" hidden></p>
+
+  <div class="listhead">
+    <div><p class="profline" id="profline"></p><span class="stand" id="count"></span></div>
+    <div class="seg wide-only" id="cols" role="group" aria-label="Spalten">
+      <button type="button" data-c="ueber">Überblick</button><button type="button" data-c="kurs">Kursverlauf</button>
+    </div>
+    <select class="msel" id="sortsel" aria-label="Sortierung">
+      <option value="r">Nach Rang</option><option value="sc">Nach Punkten</option><option value="b">Günstigste zuerst</option><option value="q">Beste Qualität zuerst</option><option value="mo">Stärkster Schwung zuerst</option><option value="l1">Beste 1 Jahr zuerst</option><option value="n">Nach Name</option>
+    </select>
+  </div>
+
+  <div class="tablebox rank">
+    <table class="rt">
+      <thead id="th"></thead>
+      <tbody id="tb"><tr><td class="empty">Rangliste wird geladen …</td></tr></tbody>
     </table>
   </div>
+  <ol class="cards" id="cards"></ol>
   <button type="button" class="morebtn" id="showall" hidden></button>
-  <p class="note">Persönliches Analysewerkzeug, keine Anlageberatung. Alle Säulen 0–100, hoch = gut. Bewertung und Qualität werden im Sektor verglichen, Momentum, Wachstum und Risiko im ganzen Markt. Werte, die ein Profil nach hinten stellt, zeigen den Grund. Mehr Risiko heißt bei Einzelaktien nicht automatisch mehr Rendite: Die schwankungsreichsten Aktien schneiden historisch im Schnitt schlechter ab.</p>
+  <p class="note">Persönliches Analysewerkzeug, keine Anlageberatung. Stärken von 0 bis 100, hoch ist gut. Ein Klick auf eine Aktie öffnet die Einzelheiten.</p>
   </div>
+
+  <section class="stack" id="v-strat" hidden aria-label="Strategien">
+    <p class="note">Feste Regeln, die jede Woche über alle Aktien laufen. Sie ändern weder Punkte noch Rang. Die Plakette sagt, wie gut die Regel in der Forschung belegt ist.</p>
+    <div class="toolbar">
+      <div class="seg wide-only" id="stratmarket" role="group" aria-label="Markt">
+        <button type="button" data-m="DE">Deutschland</button><button type="button" data-m="EU">Europa</button><button type="button" data-m="US">USA</button><button type="button" data-m="INT" title="Kanada, Australien, Hongkong">Welt</button><button type="button" data-m="ALL">Alle</button>
+      </div>
+      <select class="msel" id="smsel" aria-label="Markt"><option value="DE">Deutschland</option><option value="EU">Europa</option><option value="US">USA</option><option value="INT">Welt</option><option value="ALL">Alle Märkte</option></select>
+    </div>
+    <div class="stratbar" id="stratbar"></div>
+    <div class="depbox" id="stratinfo"></div>
+    <div class="tablebox">
+      <table class="st">
+        <thead><tr><th>Aktie</th><th>Status und Grund</th><th class="num">Punkte</th><th class="num wide-only">Rang</th></tr></thead>
+        <tbody id="stb"><tr><td colspan="4" class="empty">Strategien werden geladen …</td></tr></tbody>
+      </table>
+    </div>
+    <div class="depbox" id="etfbox" hidden></div>
+  </section>
+
+  <section class="stack" id="v-info" hidden aria-label="Methode und Grenzen">
+    <button type="button" class="linkbtn" id="infoback" style="justify-self:start">← Zurück zur Rangliste</button>
+    <div class="depbox doc">
+      <h2>Was die Punkte bedeuten</h2>
+      <p>Jede Aktie wird mit den anderen Aktien ihres Markts verglichen. 90 heißt: besser als etwa 90 % der Vergleichswerte. Hoch ist immer gut.</p>
+      <ul>
+        <li><b>Günstig:</b> Bewertung (operativer Gewinn zum Unternehmenswert, freier Geldfluss, Gewinnrendite), Vergleich im Sektor.</li>
+        <li><b>Qualität:</b> Bruttomarge, Kapitalrendite, niedrige Schulden, Vergleich im Sektor.</li>
+        <li><b>Schwung:</b> Kursrendite der letzten 12 Monate ohne den letzten Monat, Vergleich im Markt.</li>
+        <li><b>Wachstum:</b> Umsatz- und Gewinnwachstum (zählt nur bei Offensiv).</li>
+        <li><b>Ruhe:</b> geringe Kursschwankung (zählt bei Ausgewogen und Offensiv nicht in die Punkte).</li>
+      </ul>
+      <p><b>Defensiv:</b> Günstig, Qualität, Schwung, Ruhe je 25 %. <b>Ausgewogen:</b> Günstig, Qualität, Schwung je ein Drittel; die volatilsten 15 % stehen hinten. <b>Offensiv:</b> Schwung 40 %, Wachstum 30 %, Qualität 30 %; die volatilsten 5 % und Verlustfirmen mit hoher Schwankung stehen hinten. Schwacher Trend (Schwung unter 30) kommt in keinem Profil nach oben.</p>
+    </div>
+    <div class="depbox doc">
+      <h2>Was du nicht daraus lesen darfst</h2>
+      <ul>
+        <li>Ein hoher Rang ist keine Kaufempfehlung. Ob die Rangliste den Markt schlägt, ist noch nicht gemessen.</li>
+        <li>Die Kennzahlen kommen kostenlos von Yahoo und sind teils lückenhaft oder falsch. Extreme Werte vor jeder Entscheidung im Geschäftsbericht prüfen.</li>
+        <li>Mehr Risiko heißt bei Einzelaktien nicht automatisch mehr Rendite. Die schwankungsreichsten Aktien schneiden im Schnitt schlechter ab.</li>
+        <li>Kaufzone: Im Test über 5 Jahre (638 Aktien, nach Kosten) brachte Kaufen in der Zone keinen messbaren Vorteil. Unterstützungen, Widerstände und RSI sind kaum belegt.</li>
+        <li>10-Jahres-Rendite und Abstand vom Allzeithoch sind reine Anzeige. Im Rücktest 2006 bis 2026 brachte eine hohe 10-Jahres-Rendite keinen Vorsprung.</li>
+        <li>KI-Texte erklären den Rang, sie ändern ihn nicht. „KI-Wissen“ ist Modellwissen ohne Beleg in den Daten.</li>
+        <li>Die Klumpenwarnung zählt nur Sektoren unter den ersten 10. Gemeinsame Treiber wie Ölpreis oder Dollar erkennt sie nicht.</li>
+      </ul>
+    </div>
+    <div class="depbox doc">
+      <h2>Wie die Chartlage entsteht</h2>
+      <p>Geprüft werden nur die besten Werte je Markt und Profil. Eine Kaufzone gibt es nur im Aufwärtstrend (Kurs und 50-Tage-Linie über der steigenden 200-Tage-Linie): von der 50-Tage-Linie −1 ATR bis +0,5 ATR. Stopp-Marke: 50-Tage-Linie −2 ATR. ATR ist die übliche Tagesbewegung.</p>
+    </div>
+  </section>
 
   <section class="stack" id="v-sek" hidden aria-label="Sektor-Performance">
     <p class="note">Wie sich die Sektoren im Vergleich entwickeln, Startwert = 100. Gerechnet aus den Aktien des Radars (heutige Indexmitglieder), Kurse inklusive Dividenden. Zeile antippen blendet einen Sektor ein oder aus.</p>
@@ -333,15 +433,27 @@ table.dep tbody tr[data-m]{cursor:pointer}
   </section>
 </div>
 
+<div id="scrim" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dname" hidden>
+  <div class="dhead">
+    <div class="dtop"><div><h2 id="dname"></h2><p class="dmeta" id="dmeta"></p></div>
+      <div class="dnav"><button type="button" id="dprev" aria-label="Vorige Aktie">‹</button><button type="button" id="dnext" aria-label="Nächste Aktie">›</button><button type="button" id="dclose" aria-label="Schließen">✕</button></div></div>
+    <div class="dkey" id="dkey"></div>
+    <div id="dwarn"></div>
+    <div class="dtabs" id="dtabs" role="tablist" aria-label="Einzelheiten"></div>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
 <script>
 (function(){
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", ALL:"gesamt"};
-  const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, onlychart:false, key:"r", asc:true, open:null, all:false,
+  const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
     view:"rang", dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
-  let D = [], C = {}, S = null;
+  let D = [], C = {}, S = null, T = null, L = null, shown = [], stratNav = [], nav = [];
   const $ = id => document.getElementById(id);
   const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const round = v => v==null ? "–" : Math.round(v);
@@ -350,17 +462,17 @@ table.dep tbody tr[data-m]{cursor:pointer}
         WG = ["Wachstum","var(--bar-w)",r=>r.wo], R = ["Niedriges Risiko","var(--bar-r)",r=>r.ri];
   const PROFILES = {
     defensiv: {label:"Defensiv", x:0, risk:1, rank:r=>r.r, score:r=>r.sc, bars:[B,Q,M,R], mix:[[B,25],[Q,25],[M,25],[R,25]],
-      text:"Bewertung, Qualität, Momentum und niedrige Schwankung je 25 %. Schützt eher im Crash, bleibt in starken Aufwärtsphasen zurück."},
+      short:"Günstig, Qualität, Schwung und Ruhe je ein Viertel."},
     ausgewogen: {label:"Ausgewogen", x:1, risk:2, rank:r=>r.ra, score:r=>r.sa, bars:[B,Q,M,R], mix:[[B,33],[Q,33],[M,34]],
-      text:"Bewertung, Qualität und Momentum je ein Drittel. Schwankung wird nicht belohnt, die volatilsten 15 % stehen hinten."},
+      short:"Günstig, Qualität, Schwung je ein Drittel. Sehr unruhige Aktien stehen hinten."},
     offensiv: {label:"Offensiv", x:2, risk:3, rank:r=>r.ro, score:r=>r.so, bars:[M,WG,Q,R], mix:[[M,40],[WG,30],[Q,30]],
-      text:"Momentum 40 %, Wachstum 30 %, Qualität 30 %. Mehr Schwankung und Wachstumsbranchen; die volatilsten 5 % und Verlustfirmen mit hoher Schwankung stehen hinten."},
+      short:"Schwung 40 %, Wachstum 30 %, Qualität 30 %. Mehr Schwankung erlaubt."},
   };
   if (!PROFILES[st.p]) st.p = "ausgewogen";
   if (!PROFILES[st.dp]) st.dp = st.p;
   if (!["DE","EU","US","INT"].includes(st.dm)) st.dm = "DE";  // alte Einstellungen („radar“, „cc“) aus dem Browser
   const P = () => PROFILES[st.p];
-  const RISK = ["", "Risiko niedrig", "Risiko mittel", "Risiko höher"];
+  const RISK = ["", "niedriges Risiko", "mittleres Risiko", "höheres Risiko"];
 
   function themeOf(r){ return st.theme ? (r.th.find(t => t[0]===st.theme)||[null,0])[1] : null; }
   const inMarket = r => st.m==="ALL" || r.m===st.m;
@@ -377,7 +489,7 @@ table.dep tbody tr[data-m]{cursor:pointer}
     let out = D.filter(r => inMarket(r) &&
       (!st.gaps || r.l < MAX_GAPS) &&
       (!st.sector || r.s===st.sector) &&
-      (!st.onlychart || C[r.m+":"+r.t]) &&
+      (!st.chartf || chartOk(r, st.chartf)) &&
       (!LANG[st.lang] || LANG[st.lang](r)) &&
       (!st.theme || themeOf(r) >= st.minstr) &&
       (!q || r.n.toLowerCase().includes(q) || r.t.toLowerCase().includes(q)));
@@ -386,7 +498,7 @@ table.dep tbody tr[data-m]{cursor:pointer}
       let x = a[k], y = b[k];
       if (k==="r") { x = P().rank(a); y = P().rank(b); }
       if (k==="sc") { x = P().score(a); y = P().score(b); }
-      if (k==="th") { x = themeOf(a) ?? (a.th[0]||[,0])[1]; y = themeOf(b) ?? (b.th[0]||[,0])[1]; }
+      if (k==="th") { x = themeOf(a); y = themeOf(b); }
       if (k==="n") return dir * String(x).localeCompare(String(y), "de");
       if (x==null) return 1; if (y==null) return -1;
       if (k==="r" && st.m==="ALL" && x===y) return a.m.localeCompare(b.m);
@@ -395,25 +507,265 @@ table.dep tbody tr[data-m]{cursor:pointer}
     return out;
   }
 
-  function cards(){
-    document.querySelectorAll(".pcard").forEach(b => {
-      const pr = PROFILES[b.dataset.p];
-      const pool = D.filter(r => inMarket(r) && r.l < MAX_GAPS && pr.rank(r)!=null).sort((a,c) => pr.rank(a)-pr.rank(c) || a.m.localeCompare(c.m));
-      const top = pool.slice(0, 10);
-      const vols = top.map(r => r.v).filter(v => v!=null).sort((a,c)=>a-c);
-      const med = vols.length ? vols[Math.floor(vols.length/2)] : null;
-      const meter = [1,2,3].map(i => `<i class="${i<=pr.risk?"on":""}"></i>`).join("");
-      b.innerHTML = `<div class="ph"><h2>${pr.label}</h2><span class="risk">${meter}${RISK[pr.risk]}</span></div>
-        <div class="mix" aria-hidden="true">${pr.mix.map(([[lab,col],w]) => `<span style="width:${w}%;background:${col}" title="${lab} ${w} %"></span>`).join("")}</div>
-        <p>${pr.text}</p>
-        <div class="top3"><span class="sub">Spitze ${MARKT[st.m]}</span>${top.slice(0,3).map(r=>esc(r.n)).join(" · ") || "–"}</div>
-        <div class="stats">${med==null?"":`Top 10: Schwankung im Mittel ${Math.round(med*100)} % p. a.`}</div>`;
-      b.setAttribute("aria-pressed", b.dataset.p===st.p);
-    });
+  const id = r => r.m+":"+r.t;
+  function chartOk(r, f){ const c = C[id(r)]; return !!c && (f==="geprueft" || (f==="zone" && c.status==="in der Kaufzone") || (f==="trend" && !!c.zone)); }
+  function chartChip(r){
+    const c = C[id(r)];
+    if (!c) return `<span class="note" title="Charttechnik wird nur für die besten Werte je Markt und Profil gerechnet">–</span>`;
+    if (c.status==="in der Kaufzone") return `<span class="chip good">● In Kaufzone</span>`;
+    return `<span class="chip">${c.zone ? (c.status.startsWith("über") ? "▲ Über Zone" : "▼ Unter Zone") : "Kein Aufwärtstrend"}</span>`;
+  }
+  // Warnhinweise in fester Rangfolge; in der Liste steht nur der erste
+  function warnings(r){
+    const w = [], ax = r.x ? r.x[P().x] : "";
+    if (ax) w.push({t:"Zurückgestuft: "+ax, bad:false});
+    if (r.zp) r.zp.h.filter(h => h[2]).forEach(h => w.push({t:h[1], bad:true}));
+    if (r.w.length) w.push({t:"Negative Nachricht", bad:true});
+    if (r.l >= MAX_GAPS) w.push({t:`${r.l} Kennzahlen fehlen`, bad:false});
+    return w;
+  }
+  function firstHint(r){
+    const w = warnings(r); if (!w.length) return "";
+    return `<span class="hint ${w[0].bad?"bad":""}" title="${esc(w.map(x=>x.t).join(" · "))}">${esc(w[0].t)}${w.length>1?` +${w.length-1}`:""}</span>`;
+  }
+  const meter = v => `<span class="meter"><span class="track" aria-hidden="true"><span class="fill" style="width:${v??0}%"></span></span><span class="n">${round(v)}</span></span>`;
+  // Vorzeichen-Farbe nur für echte Kursveränderungen; Abstände zum Hoch bleiben neutral
+  const chg = v => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,0)} %</span>`;
+  const plain = v => v==null ? "–" : `${v>0?"+":""}${num(v,0)} %`;
+  const athTxt = v => v==null ? "–" : (v>=0 ? "am Hoch" : `${num(-v,0)} %`);
+  const colLabel = lab => ({"Bewertung":"Günstig","Momentum":"Schwung","Niedriges Risiko":"Ruhe"}[lab] || lab);
+
+  function columns(){
+    const pr = P();
+    const name = {k:"n", h:"Aktie", cls:"name", f:r => `${esc(r.n)}${r.p?`<span class="kimark" title="KI-Analyse mit Pro und Contra vorhanden">KI</span>`:""}<span class="sub">${esc(r.t)} · ${esc(sname(r.s))}</span>`};
+    const rank = {k:"r", h:"#", cls:"num", f:r => `${pr.rank(r) ?? "–"}${st.m==="ALL"?` <span class="tick">${r.m}</span>`:""}`};
+    const score = {k:"sc", h:"Punkte", cls:"num", f:r => `<span class="score">${round(pr.score(r))}</span>`};
+    const chart = {k:"", h:"Chartlage", cls:"", f:chartChip};
+    const year = {k:"l1", h:"1 Jahr", cls:"num", f:r => chg(r.l1)};
+    const hint = {k:"", h:"Hinweis", cls:"", f:firstHint};
+    const theme = st.theme ? [{k:"th", h:"Thema", cls:"num", f:r => `${themeOf(r)}/10`}] : [];
+    if (st.cols==="kurs") return [rank, name, score, year,
+      {k:"l10", h:"10 Jahre", cls:"num", f:r => chg(r.l10)},
+      {k:"ah", h:"Unter Allzeithoch", cls:"num", f:r => `${athTxt(r.ah)}${r.ahj && r.ah<0 && r.ahj < new Date().getFullYear()-10 ? `<span class="tick">Hoch ${r.ahj}</span>` : ""}`},
+      {k:"tr", h:"Zum 200-Tage-Schnitt", cls:"num", f:r => plain(r.tr)},
+      chart, ...theme, hint];
+    const keys = {"Bewertung":"b","Qualität":"q","Momentum":"mo","Wachstum":"wo","Niedriges Risiko":"ri"};
+    const strengths = pr.bars.map(([lab,,get]) => ({k:keys[lab], h:colLabel(lab), cls:"num", f:r => meter(get(r))}));
+    return [rank, name, score, ...strengths, chart, year, ...theme, hint];
+  }
+
+  function clusterWarn(){
+    const el = $("cluster"); el.hidden = true;
+    if (st.m==="ALL") return;
+    const top = D.filter(r => r.m===st.m && r.l < MAX_GAPS && P().rank(r)!=null).sort((a,b) => P().rank(a)-P().rank(b)).slice(0,10);
+    const n = {}; top.forEach(r => { if (r.s) n[r.s] = (n[r.s]||0)+1; });
+    const [s,c] = Object.entries(n).sort((a,b)=>b[1]-a[1])[0] || [null,0];
+    if (c < 4) return;
+    el.innerHTML = `<b>Klumpen:</b> ${c} der ersten 10 sind aus dem Sektor ${esc(sname(s))}. Mehrere davon zu kaufen heißt, mehrfach auf dasselbe zu setzen.`;
+    el.hidden = false;
+  }
+
+  function renderRank(){
+    const all = rows(); shown = all;
+    const list = st.all ? all : all.slice(0, PAGE);
+    const hidden = st.gaps ? D.filter(r => inMarket(r) && r.l >= MAX_GAPS).length : 0;
+    $("count").textContent = `${all.length} Aktien` + (hidden ? ` · ${hidden} mit Datenlücken ausgeblendet` : "");
+    $("showall").hidden = all.length <= PAGE;
+    $("showall").textContent = st.all ? `Nur die ersten ${PAGE} zeigen` : `Alle ${all.length} Aktien zeigen`;
+    const cols = columns();
+    $("th").innerHTML = `<tr>${cols.map(c => `<th class="${c.cls}" ${c.k?`data-k="${c.k}"`:""} ${c.k===st.key?`aria-sort="${st.asc?"ascending":"descending"}"`:""} ${c.h==="Ruhe"&&st.p!=="defensiv"?'title="Zählt in diesem Profil nicht in die Punkte"':""}>${c.h}${c.h==="Ruhe"&&st.p!=="defensiv"?"*":""}</th>`).join("")}</tr>`;
+    const none = "Keine Aktie passt zu diesen Filtern. Setze die Filter zurück oder wähle „Alle“.";
+    if (!list.length) { $("tb").innerHTML = `<tr><td colspan="${cols.length}" class="empty">${none}</td></tr>`; $("cards").innerHTML = `<li class="empty">${none}</li>`; return; }
+    $("tb").innerHTML = list.map(r => `<tr class="main ${st.open===id(r)?"sel":""}" tabindex="0" data-id="${esc(id(r))}">${cols.map(c => `<td class="${c.cls}">${c.f(r)}</td>`).join("")}</tr>`).join("");
+    const pr = P();
+    $("cards").innerHTML = list.map(r => {
+      const extra = st.key==="l1" ? `1 J ${chg(r.l1)}` : st.key==="b" ? `Günstig ${round(r.b)}` : st.key==="q" ? `Qualität ${round(r.q)}` : st.key==="mo" ? `Schwung ${round(r.mo)}` : (C[id(r)] ? chartChip(r) : "");
+      return `<li><button type="button" data-id="${esc(id(r))}"><span class="rk">${pr.rank(r) ?? "–"}</span><span class="nm">${esc(r.n)}</span><span class="score">${round(pr.score(r))}</span>
+        <span class="meta">${esc(r.t)} · ${esc(sname(r.s))}${st.m==="ALL"?" · "+r.m:""}</span><span class="side">${extra}</span>${firstHint(r)}</button></li>`;
+    }).join("");
+  }
+
+  const STAERKE = {
+    Bewertung: v => `Im Branchenvergleich günstig: günstiger als rund ${v} % der Vergleichswerte.`,
+    Qualität: v => `Ertragsstark und solide finanziert: besser als rund ${v} % der Branche.`,
+    Momentum: v => `Starker Kurstrend über 12 Monate: stärker als rund ${v} % des Marktes.`,
+    Wachstum: v => `Wächst schneller als rund ${v} % des Marktes.`,
+    "Niedriges Risiko": v => `Ruhiger Kurs: schwankt weniger als rund ${v} % des Marktes.`,
+  };
+  const SCHWAECHE = {
+    Bewertung: "teuer bewertet", Qualität: "schwache Ertragskraft oder hohe Schulden", Momentum: "schwacher Kurstrend",
+    Wachstum: "wenig Wachstum", "Niedriges Risiko": "starke Kursschwankungen",
+  };
+
+  // KI-Dossier: jeder Punkt zeigt seinen Beleg; „KI-Wissen“ ist Modellwissen ohne Quelle und gestrichelt markiert
+  const datum = t => t.split("-").reverse().join(".");
+  function belegHtml(p, x){
+    const nr = n => p.news[n-1] ? `<a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener" title="${esc(p.news[n-1].h)} (${esc(p.news[n-1].q)}, ${esc(p.news[n-1].d)})">${n}</a>` : n;
+    return x.beleg==="News" ? `<span class="beleg">News ${x.news_nr.map(nr).join(", ")}</span>`
+      : x.beleg==="KI-Wissen" ? `<span class="beleg ki" title="Wissen des KI-Modells, nicht durch die Daten belegt, eventuell veraltet">KI-Wissen</span>`
+      : `<span class="beleg">Kennzahl</span>`;
+  }
+  const punkt = (p, x, cls, titel) => x ? `<div><h3 class="${cls}">${titel}: ${esc(x.schlagwort)}</h3><p>${esc(x.text)}${belegHtml(p,x)}</p></div>` : "";
+
+  function tabUeber(r){
+    const pr = P(), p = r.p;
+    const vals = pr.mix.map(([[lab,,get]]) => [lab, get(r)]).filter(([,v]) => v!=null);
+    const plus = vals.filter(([,v]) => v>=70).sort((a,b) => b[1]-a[1]).map(([lab,v]) => STAERKE[lab](Math.round(v)));
+    const minus = vals.filter(([,v]) => v<=30).map(([lab,v]) => `${SCHWAECHE[lab]} (${Math.round(v)} von 100)`);
+    // Schwung misst 12 Monate bis vor einem Monat; ein frischer Einbruch zeigt sich erst an der 200-Tage-Linie
+    if (r.tr!=null && r.tr<0) minus.push(`Kurs ${num(Math.abs(r.tr),0)} % unter dem 200-Tage-Schnitt`);
+    const bars = pr.bars.map(([lab,,get]) => { const v = get(r); return `<div class="bar"><span>${colLabel(lab)}</span><span class="track"><span class="fill" style="width:${v??0}%"></span></span><span class="v">${round(v)}</span></div>`; }).join("");
+    const themen = r.th.slice(0,3).map(t => `<span class="chip" title="${esc(t[2]||"")}">${esc(t[0])} ${t[1]}/10</span>`).join(" ");
+    const treffer = ((T && T.treffer) || []).filter(x => x.m===r.m && x.t===r.t);
+    const strat = treffer.length ? `<p><b>Trifft außerdem zu:</b> ${treffer.map(x => `${esc(T.strategien[x.s].label)} (${esc(T.strategien[x.s].einstufung)}, Status: ${esc(x.st)})`).join(" · ")}</p>` : "";
+    const news = r.w.length ? `<div><h3 class="con">Negative Nachrichten</h3><ul>${r.w.map(w=>`<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.h)}</a></li>`).join("")}</ul></div>` : "";
+    return `${news}
+      <div><h3>Was die Firma macht</h3><p>${r.d ? esc(r.d) : `<span class="note">Noch keine Beschreibung.</span>`}</p></div>
+      <div><h3>Stärken im Profil ${pr.label}</h3>${bars}
+        ${plus.length ? `<ul>${plus.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Nichts sticht deutlich heraus (kein Wert über 70).</p>"}
+        ${minus.length ? `<p><b>Schwachpunkte:</b> ${esc(minus.join(", "))}.</p>` : ""}</div>
+      ${p ? `<div class="two">${punkt(p, p.chance, "pro", "Chance")}${punkt(p, p.risiko, "con", "Risiko")}</div><p class="note">Chance und Risiko: KI-Text vom ${datum(p.e)}.</p>` : ""}
+      ${themen ? `<div><h3>Themen</h3>${themen}</div>` : ""}${strat}`;
+  }
+
+  function tabChart(r){
+    const c = C[id(r)];
+    if (!c) return `<p>Für diesen Wert rechnet das Radar keine eigene Charttechnik (nur für die besten Werte je Markt und Profil).</p>${chartLinks(r)}`;
+    const z = c.zone, schmal = window.innerWidth < 760;
+    W = schmal ? 380 : 720; H = schmal ? 250 : 280;
+    const dl = l => `<dl class="facts">${l.filter(Boolean).map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+    const cls = c.status==="in der Kaufzone" ? "pos" : (z ? "" : "neg");
+    return `<div><p class="status ${cls}">${esc((c.status[0].toUpperCase()+c.status.slice(1)).replace(/(\d)\.(\d)/g,"$1,$2"))}</p>
+      ${dl([["Kurs", `${num(c.kurs)} ${waehrung(r)} (${datum(c.datum)})`], ["Trend", c.trend],
+        z ? ["Kaufzone", `${num(z.lo)} – ${num(z.hi)}`] : null, z ? ["Stopp-Marke", num(z.stop)] : null])}
+      <p class="note" style="margin-top:6px">Im 5-Jahres-Test brachte Kaufen in der Zone keinen messbaren Vorteil. Sie ist nur ein Hinweis zum Zeitpunkt.</p></div>
+      <div class="chartbox" data-id="${esc(id(r))}">
+        <div class="clegend"><span><i style="--c:var(--ink)"></i>Kurs</span><span><i style="--c:var(--s50)"></i>50-Tage-Linie</span><span><i style="--c:var(--s200)"></i>200-Tage-Linie</span>${z?`<span><i class="band"></i>Kaufzone</span><span><i class="dash" style="--c:var(--bad)"></i>Stopp-Marke</span>`:""}<span><i class="dash" style="--c:var(--muted)"></i>Unterstützung / Widerstand</span></div>
+        ${chartSvg(c)}<div class="tip"></div>
+      </div>
+      <div><h3>Weitere Chartwerte</h3>${dl([
+        ["50-Tage-Linie", `${num(c.sma50)} (${c.abstand_sma50_atr>0?"+":""}${num(c.abstand_sma50_atr,1)} ATR)`],
+        ["200-Tage-Linie", num(c.sma200)],
+        ["Unterstützungen", c.unterstuetzungen.length ? c.unterstuetzungen.map(v=>num(v)).join(" · ") : "–"],
+        ["Widerstände", c.widerstaende.length ? c.widerstaende.map(v=>num(v)).join(" · ") : "keine (nahe Hoch)"],
+        ["52-Wochen-Hoch (Tageskurse)", `${num(c.hoch52)} (${num(c.abstand_hoch52_pct,1)} %)`],
+        ["RSI 14", `${num(c.rsi,0)} · ${c.rsi_text}`],
+        ["Übliche Tagesbewegung", `${num(c.atr)} = ${num(c.atr_pct,1)} %`]])}</div>
+      ${chartLinks(r)}`;
+  }
+
+  function tabZahlen(r){
+    const p = r.p;
+    const kz = p && (p.kennzahlen||[]).length ? `<div><h3>3 Kennzahlen (KI-Auswahl vom ${datum(p.e)})</h3><table class="mini"><tbody>${p.kennzahlen.map(k =>
+      `<tr><th scope="row">${esc(k.name)}</th><td class="num">${esc(k.wert)}</td><td>${esc(k.einordnung)}</td></tr>`).join("")}</tbody></table></div>` : "";
+    const zp = r.zp && r.zp.t.length ? `<div><h3>Zusatzprüfungen</h3><table class="mini"><tbody>${r.zp.t.map(([t,s]) => `<tr><th scope="row">${esc(t)}</th><td>${esc(s)}</td></tr>`).join("")}</tbody></table>
+      <p class="note">Prüfhinweise, sie ändern den Rang nicht. Insider- und Kongress-Trades sind kein Kaufsignal.</p></div>` : "";
+    const profile = Object.entries(PROFILES).map(([,o]) => `<tr><th scope="row">${o.label}</th><td class="num">${round(o.score(r))} Punkte</td><td class="num">${o.rank(r) ? "Rang "+o.rank(r) : "–"}</td><td>${esc(r.x&&r.x[o.x] ? "zurückgestuft: "+r.x[o.x] : "")}</td></tr>`).join("");
+    const sek = sektorKontext(r);
+    return `${kz}${zp}
+      <div><h3>Kursverlauf (ändert den Rang nicht)</h3><table class="mini"><tbody>
+        <tr><th scope="row">1 Jahr</th><td>${chg(r.l1)}</td></tr>
+        <tr><th scope="row">10 Jahre</th><td>${chg(r.l10)}${r.l10p==null?"":` · besser als ${num(r.l10p,0)} % im Markt`}</td></tr>
+        <tr><th scope="row">Unter Allzeithoch</th><td>${athTxt(r.ah)}${r.ahj?` · Hoch ${r.ahj} (Monatsschluss, mit Dividenden)`:""}</td></tr>
+        <tr><th scope="row">Zum 200-Tage-Schnitt</th><td>${plain(r.tr)}</td></tr>
+        <tr><th scope="row">Schwankung pro Jahr</th><td>${r.v==null?"–":Math.round(r.v*100)+" %"}</td></tr>
+        <tr><th scope="row">Fehlende Kennzahlen</th><td>${r.l}</td></tr></tbody></table>
+        ${sek ? `<p class="note">${esc(sek)}</p>` : ""}</div>
+      <div><h3>Alle drei Profile</h3><table class="mini"><tbody>${profile}</tbody></table></div>
+      ${chartLinks(r)}`;
+  }
+
+  function tabKi(r){
+    const p = r.p; if (!p) return "";
+    const list = xs => `<ul>${(xs||[]).map(x => `<li>${esc(x.text)}${belegHtml(p,x)}</li>`).join("")}</ul>`;
+    const teile = ["besonderheit","dafuer","dagegen"].flatMap(k => p[k]||[]).concat([p.chance, p.risiko].filter(Boolean));
+    const used = [...new Set(teile.flatMap(x => x.news_nr||[]))].sort((a,b)=>a-b).filter(n=>p.news[n-1]);
+    return `<p class="note">KI-Text vom ${datum(p.e)}. Kurse und Zahlen darin haben diesen Stand. Er erklärt den Rang, ändert ihn nicht.</p>
+      <p>${esc(p.kurzfassung)}</p>
+      <div><h3>Was sie besonders macht</h3>${list(p.besonderheit)}</div>
+      <div class="two"><div><h3 class="pro">Dafür</h3>${list(p.dafuer)}</div><div><h3 class="con">Dagegen</h3>${list(p.dagegen)}</div></div>
+      <div><h3>Warum der Markt sie günstig bewertet</h3><p>${esc(p.warum_guenstig)}</p></div>
+      <div><h3>Die positive Lesart wäre widerlegt, wenn</h3><ul>${(p.these_falsch_wenn||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="note">${esc(p.datenlage)}</p></div>
+      ${used.length ? `<div class="src"><h3>Meldungen</h3><ul>${used.map(n => `<li>${n}: <a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener">${esc(p.news[n-1].h)}</a> (${esc(p.news[n-1].q)}, ${datum(p.news[n-1].d)})</li>`).join("")}</ul></div>` : ""}`;
+  }
+
+  const TABS = {ueber:["Überblick",tabUeber], chart:["Chart",tabChart], zahlen:["Zahlen",tabZahlen], ki:["Pro & Contra",tabKi]};
+  const byId = k => D.find(r => id(r)===k);
+
+  function renderDrawer(resetScroll){
+    const r = st.open && byId(st.open);
+    $("drawer").hidden = !r; $("scrim").hidden = !r;
+    document.documentElement.style.overflow = r ? "hidden" : "";
+    if (!r) return;
+    const pr = P(), n = D.filter(x => x.m===r.m && pr.rank(x)!=null).length, rk = pr.rank(r);
+    const i = nav.indexOf(st.open);
+    $("dname").textContent = r.n;
+    $("dmeta").textContent = [r.t, r.i, sname(r.s)].filter(Boolean).join(" · ");
+    $("dkey").innerHTML = `<span><span class="score">${round(pr.score(r))}</span> ${pr.label}</span>${rk?`<span>Rang ${rk} von ${n} in ${esc(MARKT[r.m])}</span>`:""}${C[id(r)]?chartChip(r):""}`;
+    $("dwarn").innerHTML = warnings(r).map(w => `<div><span class="hint ${w.bad?"bad":""}">${esc(w.t)}</span></div>`).join("");
+    $("dprev").disabled = i<=0; $("dnext").disabled = i<0 || i>=nav.length-1;
+    const tab = st.tab==="ki" && !r.p ? "ueber" : (TABS[st.tab] ? st.tab : "ueber");
+    $("dtabs").innerHTML = Object.entries(TABS).filter(([k]) => k!=="ki" || r.p).map(([k,[l]]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("");
+    $("dbody").innerHTML = TABS[tab][1](r);
+    if (resetScroll) $("dbody").scrollTop = 0;
+  }
+  let opener = null;
+  function openDetail(k, list){
+    opener = document.activeElement;
+    nav = list; st.open = k; save(); render(); renderDrawer(true); $("dclose").focus();
+  }
+  function closeDetail(){
+    const k = st.open; st.open = null; render(); renderDrawer();
+    const back = [...document.querySelectorAll(`[data-id="${CSS.escape(k||"")}"]`)].find(e => e.offsetParent);
+    (back || opener)?.focus?.({preventScroll:true});
+  }
+  function step(d){
+    const i = nav.indexOf(st.open), k = nav[i+d];
+    if (i<0 || !k) return;
+    st.open = k; render(); renderDrawer(true);
+  }
+
+  // ---------- Strategien (strategien.json) und ETF-Labor (labor.json) ----------
+  const STRAT = ["momentum","insider","qualitaet_hh","dauerlaeufer","darvas","nach_zahlen"];
+  function renderStrat(){
+    if (!T) { $("stratbar").innerHTML = ""; $("stratinfo").innerHTML = "<p>Noch keine Strategie-Daten. Sie entstehen beim nächsten Wochenlauf.</p>"; $("stb").innerHTML = ""; renderEtf(); return; }
+    const inM = x => st.m==="ALL" || x.m===st.m;
+    const keys = STRAT.filter(k => T.strategien[k]).concat(Object.keys(T.strategien).filter(k => !STRAT.includes(k)));
+    if (!keys.includes(st.strat)) st.strat = keys[0];
+    $("stratbar").innerHTML = keys.map(k => `<button type="button" class="btn" data-s="${k}" aria-pressed="${k===st.strat}">${esc(T.strategien[k].label)}<span class="c">${T.treffer.filter(x => x.s===k && inM(x)).length}</span></button>`).join("");
+    const s = T.strategien[st.strat];
+    const hits = T.treffer.filter(x => x.s===st.strat && inM(x));
+    // Ausbrüche (Signal) vor wartenden Boxen
+    hits.sort((a,b) => (a.st==="Ausbruch"?0:1)-(b.st==="Ausbruch"?0:1) || a.m.localeCompare(b.m) || a.r-b.r);
+    const kasse = st.strat==="momentum" && hits.length && hits.every(x => x.st.startsWith("Kasse"));
+    const bew = /^gut|^belegt/.test(s.einstufung) ? "gut" : /schwach/.test(s.einstufung) ? "schwach" : "";
+    const rb = st.strat==="darvas" && T.darvas_rueckblick && T.darvas_rueckblick[st.m];
+    $("stratinfo").innerHTML = `<h2>${esc(s.label)} <span class="badge ${bew}">${esc(s.einstufung)}</span></h2>
+      ${kasse ? `<p class="warnbox">Die Regel hält derzeit Kasse: Der Markt liegt unter seinem 200-Tage-Schnitt. Die Liste zeigt nur, welche Aktien sonst im Depot wären.</p>` : ""}
+      <p>${esc(s.regel)}</p>
+      <details class="plain"><summary>Belege und Grenzen</summary><p><b>Beleg:</b> ${esc(s.beleg)}</p><p><b>Grenzen:</b> ${esc(s.grenzen)}</p>
+      ${rb ? `<p><b>Eigener Rückblick ${esc(MARKT[st.m])}:</b> ${rb.n} Fälle, ${num(rb.treffer*100,0)} % Treffer, ${num(rb.mehrrendite*100,1)} Prozentpunkte Mehrrendite, t-Wert ${num(rb.t,2)} (erst ab etwa 3 belastbar).</p>` : ""}</details>`;
+    const pr = P(), list = hits.map(x => ({x, r: D.find(r => r.m===x.m && r.t===x.t)}));
+    stratNav = list.filter(o => o.r).map(o => id(o.r));
+    $("stb").innerHTML = list.map(({x,r}) => `<tr tabindex="0" ${r?`data-id="${esc(id(r))}"`:""}><td class="name">${esc(r?r.n:x.t)}<span class="sub">${esc(x.t)}${st.m==="ALL"?" · "+x.m:""}</span></td>
+      <td><b>${esc(x.st)}</b><div class="why">${esc(x.x)}</div></td><td class="num">${r?`<span class="score">${round(pr.score(r))}</span>`:"–"}</td><td class="num wide-only">${r&&pr.rank(r)?pr.rank(r):"–"}</td></tr>`).join("")
+      || `<tr><td colspan="4" class="empty">Heute keine Treffer in ${esc(MARKT[st.m])}.</td></tr>`;
+    renderEtf();
+  }
+  function renderEtf(){
+    const box = $("etfbox"); box.hidden = !(L && L.rows);
+    if (box.hidden) return;
+    const open = box.querySelector("details")?.open;
+    const z = v => v==null ? "–" : num(v*100,1)+" %";
+    box.innerHTML = `<h2>ETF-Strategien im Rücktest</h2><p class="note">Fünf Regeln zum Verteilen auf ETFs, letzte 10 Jahre bis ${datum(L.ende)}, nach Handelskosten, vor Steuern, in US-Dollar.</p>
+      <details class="plain" ${open?"open":""}><summary>Ergebnis anzeigen</summary><table class="mini"><thead><tr><th>Regel</th><th class="num">pro Jahr</th><th class="num">größter Verlust</th><th>Urteil</th></tr></thead>
+      <tbody>${L.rows.map(r => `<tr><th scope="row">${esc(r.name)}</th><td class="num">${z(r.last10?.cagr)}</td><td class="num">${z(r.last10?.max_dd)}</td><td>${esc(r.verdict||"")}</td></tr>`).join("")}</tbody></table>
+      <p class="note">${esc(L.ucits_hinweis||"")}</p></details>`;
   }
 
   const num = (v, d=2) => v==null ? "–" : v.toLocaleString("de-DE",{minimumFractionDigits:d, maximumFractionDigits:d});
-  const W = 720, H = 280, PL = 8, PR = 92, PT = 10, PB = 22;
+  let W = 720, H = 280;   // am Handy schmaler gezeichnet, damit die Schrift lesbar bleibt
+  const PL = 8, PR = 92, PT = 10, PB = 22;
 
   function chartSvg(c){
     const R = c.reihe, n = R.c.length;
@@ -446,7 +798,7 @@ table.dep tbody tr[data-m]{cursor:pointer}
     c.widerstaende.forEach(v => { if (inRange(v)) lv += `<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--muted)" stroke-dasharray="2 4" stroke-width="1.2"/>`; });
     // Rechte Beschriftung nur für die wichtigsten Marken, ohne Überlappung
     const tags = [];
-    if (c.zone) { tags.push([(c.zone.lo+c.zone.hi)/2, "Kaufzone", "var(--good)"]); tags.push([c.zone.stop, "Absich.", "var(--bad)"]); }
+    if (c.zone) { tags.push([(c.zone.lo+c.zone.hi)/2, "Kaufzone", "var(--good)"]); tags.push([c.zone.stop, "Stopp", "var(--bad)"]); }
     tags.push([c.kurs, "Kurs", "var(--ink)"]);
     let used = [], tagSvg = "";
     tags.filter(t => inRange(t[0])).sort((a,b)=>b[0]-a[0]).forEach(([v,t,col]) => {
@@ -482,75 +834,6 @@ table.dep tbody tr[data-m]{cursor:pointer}
     tip.style.top = "28px";
   }
 
-  // Steckbrief: was die Firma macht (KI-Satz aus der Themen-Einordnung) und was sie im gewählten Profil
-  // heraushebt. Die Stärken kommen aus den Säulen, die in das Profil eingehen; die Themen-Sätze aus der Einordnung.
-  const STAERKE = {
-    Bewertung: v => `Im Branchenvergleich günstig bewertet: günstiger als rund ${v} % der Vergleichswerte.`,
-    Qualität: v => `Ertragsstark und solide finanziert: besser als rund ${v} % der Branche.`,
-    Momentum: v => `Starker Kurstrend der letzten 12 Monate: stärker als bei rund ${v} % des Marktes.`,
-    Wachstum: v => `Wächst bei Umsatz und Gewinn schneller als rund ${v} % des Marktes.`,
-    "Niedriges Risiko": v => `Ruhiger Kursverlauf: schwankt weniger als rund ${v} % des Marktes.`,
-  };
-  const SCHWAECHE = {
-    Bewertung: "teuer bewertet", Qualität: "schwache Ertragskraft oder hohe Schulden", Momentum: "schwacher Kurstrend",
-    Wachstum: "wenig Wachstum", "Niedriges Risiko": "starke Kursschwankungen",
-  };
-  function steckbrief(r, pr, ax){
-    const vals = pr.mix.map(([[lab,,get]]) => [lab, get(r)]).filter(([,v]) => v!=null);
-    const plus = vals.filter(([,v]) => v>=70).sort((a,b) => b[1]-a[1]).map(([lab,v]) => STAERKE[lab](Math.round(v)));
-    r.th.filter(t => t[1]>=7 && t[2]).slice(0,2).forEach(t => plus.push(`Thema ${t[0]}: ${t[2]}`));
-    const minus = vals.filter(([,v]) => v<=30).map(([lab,v]) => `${SCHWAECHE[lab]} (${Math.round(v)} von 100)`);
-    // Momentum misst 12 Monate bis vor einem Monat; ein frischer Einbruch zeigt sich erst an der 200-Tage-Linie
-    if (r.tr!=null && r.tr<0) minus.push(`Kurs aktuell ${Math.abs(r.tr).toFixed(0)} % unter der 200-Tage-Linie`);
-    const n = D.filter(x => x.m===r.m).length, rk = pr.rank(r);
-    const lage = (rk ? `Rang ${rk} von ${n} in ${MARKT[r.m]} im Profil ${pr.label}. ` : "") + sektorKontext(r);
-    const was = r.d ? esc(r.d) : `<span class="note">Noch keine Beschreibung. Neue Firmen werden in den ersten Tagen nach und nach eingeordnet.</span>`;
-    return `<div class="brief">
-      <div><h3>Was die Firma macht</h3><p>${was}</p>${chartLinks(r)}</div>
-      <div><h3>Was sie im Profil ${pr.label} heraushebt</h3>
-        ${plus.length ? `<ul>${plus.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>` : "<p>Keine Säule sticht deutlich heraus (keine über 70).</p>"}
-        <p class="note">${esc(lage)}${minus.length ? " Schwachpunkte: "+esc(minus.join(", "))+"." : ""}${ax ? " Steht hinten: "+esc(ax)+"." : ""}
-        Das ist die Lesart der Kennzahlen, keine Kaufempfehlung.</p></div>
-    </div>`;
-  }
-
-  // Pro und Contra: KI-Dossier für die Spitzenwerte des Briefing-Profils. Jeder Punkt zeigt seinen Beleg;
-  // „KI-Wissen“ ist Modellwissen ohne Quelle in den Daten und wird gestrichelt markiert.
-  function dossierBlock(r){
-    const p = r.p; if (!p) return "";
-    const nr = n => p.news[n-1] ? `<a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener" title="${esc(p.news[n-1].h)} (${esc(p.news[n-1].q)}, ${esc(p.news[n-1].d)})">${n}</a>` : n;
-    const beleg = x => x.beleg==="News" ? `<span class="beleg">News ${x.news_nr.map(nr).join(", ")}</span>`
-      : x.beleg==="KI-Wissen" ? `<span class="beleg ki" title="Wissen des KI-Modells, nicht durch die Daten belegt, eventuell veraltet">KI-Wissen</span>`
-      : `<span class="beleg">Kennzahl</span>`;
-    const list = xs => `<ul>${xs.map(x => `<li>${esc(x.text)}${beleg(x)}</li>`).join("")}</ul>`;
-    const teile = ["besonderheit","dafuer","dagegen"].flatMap(k => p[k]||[]).concat([p.chance, p.risiko].filter(Boolean));
-    const used = [...new Set(teile.flatMap(x => x.news_nr||[]))].sort((a,b)=>a-b);
-    const src = used.length ? `<p class="src wide">Meldungen: ${used.filter(n=>p.news[n-1]).map(n => `${n} <a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener">${esc(p.news[n-1].h)}</a> (${esc(p.news[n-1].q)}, ${p.news[n-1].d.split("-").reverse().join(".")})`).join(" · ")}</p>` : "";
-    const kz = (p.kennzahlen||[]).length ? `<div class="wide"><h3>3 Kennzahlen</h3><table class="kz"><tbody>${p.kennzahlen.map(k =>
-      `<tr><th scope="row">${esc(k.name)}</th><td class="num">${esc(k.wert)}</td><td>${esc(k.einordnung)}</td></tr>`).join("")}</tbody></table></div>` : "";
-    const sp = (x, cls, titel) => x ? `<div><h3 class="${cls}">${titel}: ${esc(x.schlagwort)}</h3><p>${esc(x.text)}${beleg(x)}</p></div>` : "";
-    return `<div class="dos">
-      <p class="lead">${esc(p.kurzfassung)} <span class="note">KI-Dossier vom ${p.e.split("-").reverse().join(".")}; erklärt den Rang, ändert ihn nicht.</span></p>
-      ${kz}${sp(p.chance, "pro", "Chance")}${sp(p.risiko, "con", "Risiko")}
-      <details class="wide dmore"><summary>Ausführlich: dafür, dagegen, Bewertungsfalle, Widerlegung</summary><div class="dos inner">
-        <div><h3>Was sie besonders macht</h3>${list(p.besonderheit)}</div>
-        <div><h3 class="pro">Dafür</h3>${list(p.dafuer)}</div>
-        <div><h3 class="con">Dagegen</h3>${list(p.dagegen)}</div>
-        <div><h3>Warum der Markt sie günstig bewertet</h3><p>${esc(p.warum_guenstig)}</p></div>
-        <div><h3>Widerlegt wäre die positive Lesart, wenn</h3><ul>${p.these_falsch_wenn.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
-          <p class="note">${esc(p.datenlage)}</p></div>
-      </div></details>
-      ${src}
-    </div>`;
-  }
-
-  // Zusatzprüfungen der Spitzenwerte (Quartalszahlen, 8-K, Insider-Kauf-Cluster, Kongress-Trades): Daten, kein Urteil
-  function zpBlock(r){
-    if (!r.zp || !r.zp.t.length) return "";
-    return `<div class="zp"><h3>Zusatzprüfungen</h3><dl>${r.zp.t.map(([t,s]) => `<dt>${esc(t)}</dt><dd>${esc(s)}</dd>`).join("")}</dl>
-      <p class="note">Prüfhinweise aus Quartalszahlen und Pflichtmeldungen. Sie ändern den Rang nicht. Insider- und Kongress-Trades sind nur Info, kein Kaufsignal.</p></div>`;
-  }
-
   // Externe Charts für jede Aktie. Yahoo nutzt dieselben Symbole wie das Werkzeug (geprüft),
   // TradingView braucht Börse:Kürzel in eigener Schreibweise (VOLV-B.ST -> OMXSTO:VOLV_B).
   const TV_BOERSE = {L:"LSE", PA:"EURONEXT", AS:"EURONEXT", BR:"EURONEXT", LS:"EURONEXT", IR:"EURONEXT", SW:"SIX",
@@ -570,7 +853,7 @@ table.dep tbody tr[data-m]{cursor:pointer}
   }
   function chartLinks(r){
     const y = encodeURIComponent(yahooSym(r)), tv = tvSym(r);
-    return `<p class="links">Chart: <a href="https://finance.yahoo.com/chart/${y}" target="_blank" rel="noopener">Yahoo Finance</a>`
+    return `<p class="links">Extern: <a href="https://finance.yahoo.com/chart/${y}" target="_blank" rel="noopener">Yahoo Finance</a>`
       + (tv ? ` · <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}" target="_blank" rel="noopener">TradingView</a>` : "")
       + ` · <a href="https://finance.yahoo.com/quote/${y}/" target="_blank" rel="noopener">Kennzahlen</a></p>`;
   }
@@ -582,37 +865,6 @@ table.dep tbody tr[data-m]{cursor:pointer}
     if (r.m==="DE") return "EUR";
     return WAEHRUNG[r.t.split(".").pop()] || "EUR";
   }
-
-  function techBlock(c, r){
-    const z = c.zone;
-    const facts = [
-      ["Kurs", `${num(c.kurs)} ${waehrung(r)} (${c.datum.split("-").reverse().join(".")})`],
-      ["Trend", c.trend],
-      z ? ["Kaufzone", `${num(z.lo)} – ${num(z.hi)}`] : null,
-      z ? ["Absicherungsmarke", num(z.stop)] : null,
-      ["50-Tage-Linie", `${num(c.sma50)} (${c.abstand_sma50_atr>0?"+":""}${num(c.abstand_sma50_atr,1)} ATR)`],
-      ["200-Tage-Linie", num(c.sma200)],
-      ["Unterstützungen", c.unterstuetzungen.length ? c.unterstuetzungen.map(v=>num(v)).join(" · ") : "–"],
-      ["Widerstände", c.widerstaende.length ? c.widerstaende.map(v=>num(v)).join(" · ") : "keine (nahe Hoch)"],
-      ["52-Wochen-Hoch", `${num(c.hoch52)} (${num(c.abstand_hoch52_pct,1)} %)`],
-      ["RSI 14", `${num(c.rsi,0)} · ${c.rsi_text}`],
-      ["Schwankung (ATR)", `${num(c.atr)} = ${num(c.atr_pct,1)} % pro Tag`],
-    ].filter(Boolean).map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
-    const cls = c.status==="in der Kaufzone" ? "pos" : (c.zone ? "" : "neg");
-    return `<div class="tech">
-      <div class="chartbox" data-id="${r.m}:${r.t}">
-        <h3>Chart, 1 Jahr</h3>
-        <div class="clegend"><span><i style="--c:var(--ink)"></i>Kurs</span><span><i style="--c:var(--s50)"></i>50-Tage-Linie</span><span><i style="--c:var(--s200)"></i>200-Tage-Linie</span>${z?`<span><i class="band"></i>Kaufzone</span><span><i class="dash" style="--c:var(--bad)"></i>Absicherungsmarke</span>`:""}<span><i class="dash" style="--c:var(--muted)"></i>Unterstützung / Widerstand</span></div>
-        ${chartSvg(c)}<div class="tip"></div>
-      </div>
-      <div><h3>Technische Analyse</h3>
-        <p class="status ${cls}">${esc(c.status[0].toUpperCase()+c.status.slice(1))}</p>
-        <dl class="facts">${facts}</dl>
-        <p class="note" style="margin-top:8px"><b>Backtest (5 Jahre, 638 Aktien, nach Kosten):</b> Kaufen in der Kaufzone brachte keinen messbaren Vorteil gegenüber Kaufen an beliebigen Tagen im Aufwärtstrend (nach 20 Tagen −0,04, nach 60 Tagen +0,21 Prozentpunkte). Die Zone ist ein Hinweis zum Einstiegszeitpunkt, kein Renditesignal.</p>
-        <p class="note" style="margin-top:8px">Regel statt Prognose: Kaufzone nur im Aufwärtstrend (Kurs und 50-Tage-Linie über der steigenden 200-Tage-Linie), von 50-Tage-Linie −1 ATR bis +0,5 ATR. Absicherungsmarke = 50-Tage-Linie −2 ATR. Unterstützungen, Widerstände und RSI sind wissenschaftlich kaum belegt und nur Orientierung.</p>
-      </div></div>`;
-  }
-
 
   // ---------- Sektor-Performance ----------
   // Daten: sektoren.json aus sektoren.py. Je Markt und Zeitraum eine Reihe pro Sektor, Basis 100,
@@ -938,87 +1190,90 @@ table.dep tbody tr[data-m]{cursor:pointer}
   function render(){
     if (st.view==="dep") { renderDep(); return; }
     if (st.view==="sek") { renderSek(); return; }
-    const all = rows(), list = st.all ? all : all.slice(0, PAGE);
-    $("count").textContent = `${all.length} Aktien`;
-    $("showall").hidden = all.length <= PAGE;
-    $("showall").textContent = st.all ? `Nur die ersten ${PAGE} zeigen` : `Alle ${all.length} Aktien zeigen`;
-    document.querySelectorAll("th[data-k]").forEach(th => {
-      if (th.dataset.k===st.key) th.setAttribute("aria-sort", st.asc ? "ascending" : "descending");
-      else th.removeAttribute("aria-sort");
-    });
-    if (!list.length) { $("tb").innerHTML = `<tr><td colspan="8" class="empty">Keine Aktie passt zu diesen Filtern. Senke die Themenstärke oder wähle „Alle“.</td></tr>`; return; }
-    const pr = P();
-    $("tb").innerHTML = list.map(r => {
-      const id = r.m+":"+r.t;
-      const bars = pr.bars.map(([lab,col,get]) => { const v = get(r); return `<i style="height:${Math.max(2,(v??50)/100*22)}px;background:${col}" title="${lab} ${round(v)}"></i>`; }).join("");
-      const themes = (st.theme ? r.th.filter(t=>t[0]===st.theme) : r.th.slice(0,2)).map(t => `<span class="pill">${esc(t[0])} ${t[1]}</span>`);
-      const hints = [];
-      const ax = r.x ? r.x[pr.x] : "";
-      if (ax) hints.push(`<span class="pill gap" title="Steht deshalb hinter allen anderen Werten">hinten: ${esc(ax)}</span>`);
-      if (r.w.length) hints.push(`<span class="pill warn">negative News</span>`);
-      if (r.p) hints.push(`<span class="pill" title="Aufklappen: Pro und Contra mit Belegen">Pro & Contra</span>`);
-      if (r.l >= MAX_GAPS) hints.push(`<span class="pill gap">${r.l} Datenlücken</span>`);
-      // Zusatzprüfungen: in der Liste nur die Warnhinweise (Quartals-Check, 8-K), alles andere im aufgeklappten Teil
-      if (r.zp) r.zp.h.filter(h => h[2]).forEach(h => hints.push(`<span class="pill warn" title="Prüfhinweis, ändert den Rang nicht">${esc(h[1])}</span>`));
-      const ch = C[id];
-      if (ch) hints.push(ch.status==="in der Kaufzone" ? `<span class="pill good">in Kaufzone</span>`
-        : ch.zone ? `<span class="pill">${ch.status.startsWith("über") ? "über Kaufzone" : "unter Kaufzone"}</span>`
-        : `<span class="pill">kein Aufwärtstrend</span>`);
-      const tr = r.tr==null ? "–" : `<span class="${r.tr<0?"neg":"pos"}">${r.tr>0?"+":""}${r.tr.toFixed(0)} %</span>`;
-      const main = `<tr class="main" tabindex="0" data-id="${id}" aria-expanded="${st.open===id}">
-        <td class="num">${pr.rank(r) ?? "–"}${st.m==="ALL"?` <span class="tick">${r.m}</span>`:""}</td>
-        <td class="name">${esc(r.n)}<span class="tick">${esc(r.t)}</span><span class="sub">${esc(sname(r.s))}</span></td>
-        <td class="num"><span class="score">${round(pr.score(r))}</span></td>
-        <td class="hide-sm"><div class="minibars">${bars}</div></td>
-        <td class="num hide-sm">${tr}</td>
-        <td class="num hide-sm">${pct(r.l10, 0)}</td>
-        <td class="num hide-sm" title="${r.ahj?`Allzeithoch ${r.ahj}`:""}">${r.ah==null?"–":`${pct(r.ah, 0)}${r.ahj && r.ahj < new Date().getFullYear()-10 ? `<span class="tick">Hoch ${r.ahj}</span>` : ""}`}</td>
-        <td><div class="pills">${themes.concat(hints).join("")}</div></td></tr>`;
-      if (st.open!==id) return main;
-      const barBlock = pr.bars.map(([lab,col,get]) => { const v = get(r); return `<div class="bar"><span>${lab}</span><div class="track"><div class="fill" style="width:${v??0}%;background:${col}"></div></div><span class="v">${round(v)}</span></div>`; }).join("");
-      const cmp = Object.entries(PROFILES).map(([k,o]) => `<span><b>${o.label}</b> ${round(o.score(r))}${o.rank(r)?` · Rang ${o.rank(r)}`:""}${r.x&&r.x[o.x]?" · hinten":""}</span>`).join("");
-      const allThemes = r.th.length ? `<ul>${r.th.map(t=>`<li>${esc(t[0])}: Stärke ${t[1]} von 10</li>`).join("")}</ul>` : "<p>Keine Themen zugeordnet.</p>";
-      const news = r.w.length ? `<ul>${r.w.map(w=>`<li><a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.h)}</a></li>`).join("")}</ul>` : "<p>Keine Warnhinweise in den letzten 3 Tagen.</p>";
-      return main + `<tr class="detail"><td colspan="8"><div class="det">
-        ${steckbrief(r, pr, ax)}${dossierBlock(r)}${zpBlock(r)}
-        <div><h3>Säulen im Profil ${pr.label}</h3>${barBlock}<div class="cmp">${cmp}</div>
-          <p class="note" style="margin-top:8px">${ax?`Steht in diesem Profil hinten: ${esc(ax)}. `:""}Schwankung ${r.v==null?"–":Math.round(r.v*100)+" % p. a."} · 200-Tage-Linie ${r.tr==null?"keine Daten":(r.tr>0?"+":"")+r.tr+" %"} · Datenlücken ${r.l}</p>
-          <p class="note">Langfrist (ändert den Rang nicht): 10 Jahre ${r.l10==null?"keine Daten":(r.l10>0?"+":"")+r.l10+" %"}${r.l10p==null?"":` (besser als ${Math.round(r.l10p)} % im Markt)`} · 1 Jahr ${r.l1==null?"–":(r.l1>0?"+":"")+r.l1+" %"} · Allzeithoch ${r.ah==null?"–":r.ah+" %"}${r.ahj?` (${r.ahj})`:""}</p></div>
-        <div><h3>Themen</h3>${allThemes}<p class="note">${esc(r.s ? sname(r.s) : "Sektor unbekannt")}${r.i?" · "+esc(r.i):""}</p></div>
-        <div><h3>Warnhinweise aus News</h3>${news}</div>${ch ? techBlock(ch, r) : `<p class="note" style="grid-column:1/-1">Eigene Charttechnik gibt es nur für die besten Werte je Markt und Profil. Für alle anderen: Chart-Links oben.</p>`}</div></td></tr>`;
-    }).join("");
+    if (st.view==="strat") { renderStrat(); return; }
+    if (st.view==="info") return;
+    clusterWarn(); renderRank();
   }
 
   function sync(){
-    cards();
-    $("legend").innerHTML = P().bars.map(([lab,col]) => `<span style="--c:${col}">${lab}</span>`).join("");
-    document.querySelectorAll("#market button, #sekmarket button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===st.m));
+    const pr = P();
+    $("profline").innerHTML = `<b>${pr.label}, ${RISK[pr.risk]}:</b> ${pr.short}`;
+    document.querySelectorAll("#market button, #sekmarket button, #stratmarket button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m===st.m));
+    document.querySelectorAll("#profile button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p===st.p));
+    document.querySelectorAll("#cols button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.cols));
+    $("msel").value = st.m; $("smsel").value = st.m; $("psel").value = st.p; $("sortsel").value = st.key;
     document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.v===st.view));
-    $("v-rang").hidden = st.view!=="rang"; $("v-sek").hidden = st.view!=="sek"; $("v-dep").hidden = st.view!=="dep";
+    ["rang","strat","sek","dep","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));
-    $("theme").value = st.theme; $("minstr").value = st.minstr; $("minstrv").textContent = st.minstr;
-    $("sector").value = st.sector; $("q").value = st.q; $("gaps").checked = st.gaps; $("onlychart").checked = st.onlychart; $("lang").value = st.lang||"";
-    const active = [st.theme && "Thema", st.sector && "Sektor", !st.gaps && "mit Datenlücken", st.onlychart && "nur Charttechnik", st.lang && "Langfrist"].filter(Boolean);
-    $("moresum").textContent = active.length ? `Weitere Filter aktiv: ${active.join(", ")}` : "Weitere Filter: Thema, Sektor, Langfrist, Datenlücken";
+    $("theme").value = st.theme; $("minstr").value = st.minstr; $("minstrv").textContent = st.minstr; $("minstrl").hidden = !st.theme;
+    $("sector").value = st.sector; $("q").value = st.q; $("gaps").checked = st.gaps; $("chartf").value = st.chartf; $("lang").value = st.lang||"";
+    const active = [st.theme, st.sector, !st.gaps, st.chartf, st.lang].filter(Boolean).length;
+    $("fbtn").textContent = active ? `Filter (${active})` : "Filter";
   }
   const set = patch => { Object.assign(st, patch); save(); sync(); render(); };
 
-  $("profile").addEventListener("click", e => { const b = e.target.closest(".pcard"); if (!b) return; set({p:b.dataset.p, key:"r", asc:true, open:null}); });
-  $("market").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; set({m:b.dataset.m, open:null}); });
-  $("views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({view:b.dataset.v}); });
-  $("sekmarket").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({m:b.dataset.m}); });
-  $("sekwin").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({sw:b.dataset.w}); });
-  $("sekgew").addEventListener("click", e => { const b = e.target.closest("button"); if (b) set({sg:b.dataset.g}); });
-  $("sekcur").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) set({sc:b.dataset.c}); });
+  const onSeg = (box, fn) => $(box).addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) fn(b); });
+  const onVal = (el, key) => $(el).addEventListener("change", e => set({[key]:e.target.value}));
+  onSeg("views", b => set({view:b.dataset.v}));
+  onSeg("market", b => set({m:b.dataset.m}));
+  onSeg("stratmarket", b => set({m:b.dataset.m}));
+  onSeg("sekmarket", b => set({m:b.dataset.m}));
+  onSeg("profile", b => set({p:b.dataset.p, key:"r", asc:true}));
+  onSeg("cols", b => set({cols:b.dataset.c}));
+  onSeg("stratbar", b => set({strat:b.dataset.s}));
+  onVal("msel","m"); onVal("smsel","m"); onVal("theme","theme"); onVal("sector","sector"); onVal("chartf","chartf"); onVal("lang","lang");
+  $("psel").addEventListener("change", e => set({p:e.target.value, key:"r", asc:true}));
+  $("sortsel").addEventListener("change", e => set({key:e.target.value, asc:e.target.value==="r"||e.target.value==="n"}));
+  $("fbtn").addEventListener("click", () => { const o = $("filterbox").hidden; $("filterbox").hidden = !o; $("fbtn").setAttribute("aria-expanded", o); });
+  $("freset").addEventListener("click", () => set({theme:"", sector:"", gaps:true, chartf:"", lang:""}));
+  $("minstr").addEventListener("input", e => set({minstr:+e.target.value}));
+  $("q").addEventListener("input", e => { st.q = e.target.value; save(); render(); });
+  $("gaps").addEventListener("change", e => set({gaps:e.target.checked}));
+  $("showall").addEventListener("click", () => { st.all = !st.all; render(); });
+  $("infobtn").addEventListener("click", () => { set({view:"info"}); window.scrollTo(0,0); });
+  $("infoback").addEventListener("click", () => set({view:"rang"}));
+  $("th").addEventListener("click", e => {
+    const th = e.target.closest("th[data-k]"); if (!th) return;
+    const k = th.dataset.k; set({key:k, asc: st.key===k ? !st.asc : (k==="r"||k==="n")});
+  });
+  const rowClick = (box, sel, list) => {
+    const go = e => { const el = e.target.closest(sel); if (el && el.dataset.id) openDetail(el.dataset.id, list()); };
+    $(box).addEventListener("click", e => { if (!e.target.closest("a")) go(e); });
+    $(box).addEventListener("keydown", e => { if (e.target.tagName==="TR" && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); go(e); } });
+  };
+  rowClick("tb", "tr.main", () => shown.map(id));
+  rowClick("cards", "button[data-id]", () => shown.map(id));
+  rowClick("stb", "tr[data-id]", () => stratNav);
+  $("dclose").addEventListener("click", closeDetail);
+  $("scrim").addEventListener("click", closeDetail);
+  $("dprev").addEventListener("click", () => step(-1));
+  $("dnext").addEventListener("click", () => step(1));
+  onSeg("dtabs", b => { st.tab = b.dataset.t; save(); renderDrawer(true); $("dtabs").querySelector(`[data-t="${st.tab}"]`)?.focus(); });
+  document.addEventListener("keydown", e => {
+    if (!st.open) return;
+    if (e.key==="Escape") closeDetail();
+    else if (e.key==="ArrowLeft" || e.key==="ArrowRight") step(e.key==="ArrowLeft" ? -1 : 1);
+    else if (e.key==="Tab") {   // Fokus bleibt im Detail
+      const f = [...$("drawer").querySelectorAll("button:not(:disabled),a[href],summary")];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length-1];
+      if (e.shiftKey && document.activeElement===first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement===last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  $("dbody").addEventListener("pointermove", hover);
+  $("dbody").addEventListener("pointerdown", hover);
+  $("dbody").addEventListener("mouseout", e => { const svg = e.target.closest && e.target.closest("svg.chart");
+    if (svg && !svg.contains(e.relatedTarget)) { const box = svg.closest(".chartbox"); box.querySelector(".tip").style.display="none"; svg.querySelector(".xh").style.display="none"; svg.querySelector(".xd").style.display="none"; } });
   document.querySelector("table.sek thead").addEventListener("click", e => {
     const th = e.target.closest("th[data-s]"); if (!th) return;
     const k = th.dataset.s; set({sk:k, sasc: st.sk===k ? !st.sasc : k==="n"});
   });
   $("sektb").addEventListener("click", e => {
     const go = e.target.closest("button[data-go]");
-    if (go) { $("more").open = true; set({view:"rang", sector:go.dataset.go, key:"r", asc:true, open:null}); window.scrollTo(0,0); return; }
+    if (go) { $("filterbox").hidden = false; $("fbtn").setAttribute("aria-expanded", true); set({view:"rang", sector:go.dataset.go, key:"r", asc:true}); window.scrollTo(0,0); return; }
     const tr = e.target.closest("tr[data-s]"); if (tr) umschalten(tr.dataset.s);
   });
   $("sektb").addEventListener("keydown", e => { const tr = e.target.closest("tr[data-s]"); if (tr && e.target===tr && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); umschalten(tr.dataset.s); } });
@@ -1036,40 +1291,30 @@ table.dep tbody tr[data-m]{cursor:pointer}
   $("sekchart").addEventListener("pointerdown", sekHover);  // Handy: Antippen zeigt die Werte des Tages
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="sek") renderSek(); if (st.view==="dep") renderDep(); }, 150); });
   $("sekchart").addEventListener("mouseleave", () => { const t = $("sekchart").querySelector(".tip"), xh = $("sekchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
-  $("theme").addEventListener("change", e => set({theme:e.target.value}));
-  $("minstr").addEventListener("input", e => { $("minstrv").textContent = e.target.value; set({minstr:+e.target.value}); });
-  $("sector").addEventListener("change", e => set({sector:e.target.value}));
-  $("q").addEventListener("input", e => { Object.assign(st, {q:e.target.value}); save(); render(); });
-  $("gaps").addEventListener("change", e => set({gaps:e.target.checked}));
-  $("onlychart").addEventListener("change", e => set({onlychart:e.target.checked}));
-  $("lang").addEventListener("change", e => set({lang:e.target.value, open:null}));
-  $("showall").addEventListener("click", () => { st.all = !st.all; render(); });
-  $("tb").addEventListener("mousemove", hover);
-  $("tb").addEventListener("mouseout", e => { const svg = e.target.closest && e.target.closest("svg.chart");
-    if (svg && !svg.contains(e.relatedTarget)) { const b = svg.closest(".chartbox"); b.querySelector(".tip").style.display="none";
-      svg.querySelector(".xh").style.display="none"; svg.querySelector(".xd").style.display="none"; } });
-  document.querySelector("thead").addEventListener("click", e => {
-    const th = e.target.closest("th[data-k]"); if (!th || th.dataset.k==="bars") return;
-    const k = th.dataset.k; set({key:k, asc: st.key===k ? !st.asc : (k==="r"||k==="n")});
-  });
-  const toggle = tr => { const id = tr.dataset.id; st.open = st.open===id ? null : id; render(); };
-  $("tb").addEventListener("click", e => { if (e.target.closest("a")) return; const tr = e.target.closest("tr.main"); if (tr) toggle(tr); });
-  $("tb").addEventListener("keydown", e => { const tr = e.target.closest("tr.main"); if (tr && (e.key==="Enter"||e.key===" ")) { e.preventDefault(); toggle(tr); } });
-
   const charts = fetch("charts.json").then(r => r.ok ? r.json() : {charts:{}}).catch(() => ({charts:{}}));
   const sekDaten = fetch("sektoren.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const depDaten = fetch("depot.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const stratDaten = fetch("strategien.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const laborDaten = fetch("labor.json").then(r => r.ok ? r.json() : null).catch(() => null);
   fetch("ranking.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async data => {
     C = (await charts).charts || {};
     S = await sekDaten;
     DEP = await depDaten;
+    T = await stratDaten;
+    L = await laborDaten;
     D = data.rows;
     if (!D.some(r => r.sa!=null)) {  // Daten aus der Zeit vor den Profilen: nur Defensiv (alte Rechnung) vorhanden
-      document.querySelectorAll('.pcard[data-p="ausgewogen"],.pcard[data-p="offensiv"]').forEach(b => b.hidden = true);
+      document.querySelectorAll('#profile button:not([data-p="defensiv"]),#psel option:not([value="defensiv"])').forEach(b => b.hidden = true);
       st.p = "defensiv";
     }
     const d = new Date(data.datum + "T12:00:00");
     $("stand").textContent = `Stand ${d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})} · ${D.length} Aktien`;
+    const alter = Math.floor((Date.now() - d.getTime()) / 864e5);
+    const ki = D.map(r => r.p && r.p.e).filter(Boolean).sort().pop();
+    const alt = [];
+    if (alter > 8) alt.push(`Die Daten sind ${alter} Tage alt. Der Wochenlauf ist offenbar ausgefallen.`);
+    if (ki && (d - new Date(ki+"T12:00:00")) / 864e5 >= 6) $("stand").textContent += ` · KI-Texte vom ${datum(ki)}`;
+    $("stale").textContent = alt.join(" "); $("stale").hidden = !alt.length;
     const themes = [...new Set(D.flatMap(r => r.th.map(t=>t[0])))].sort((a,b)=>a.localeCompare(b,"de"));
     const sectors = [...new Set(D.map(r=>r.s).filter(Boolean))].sort();
     $("theme").insertAdjacentHTML("beforeend", themes.map(t=>`<option>${esc(t)}</option>`).join(""));
@@ -1077,11 +1322,13 @@ table.dep tbody tr[data-m]{cursor:pointer}
     if (st.theme && !themes.includes(st.theme)) st.theme = "";
     if (st.sector && !sectors.includes(st.sector)) st.sector = "";
     if (!WIN[st.sw]) st.sw = "3M";
-    if (st.theme || st.sector || !st.gaps || st.onlychart) $("more").open = true;
+    if (st.theme || st.sector || !st.gaps || st.chartf || st.lang) { $("filterbox").hidden = false; $("fbtn").setAttribute("aria-expanded", true); }
+    st.open = null;
     sync(); render();
   }).catch(err => {
     $("stand").textContent = "Daten nicht geladen";
-    $("tb").innerHTML = `<tr><td colspan="8" class="empty">Die Ranglisten-Daten konnten nicht geladen werden (${esc(err.message)}). Seite neu laden.</td></tr>`;
+    $("cards").innerHTML = `<li class="empty">Die Ranglisten-Daten konnten nicht geladen werden. Seite neu laden.</li>`;
+    $("tb").innerHTML = `<tr><td class="empty">Die Ranglisten-Daten konnten nicht geladen werden (${esc(err.message)}). Seite neu laden.</td></tr>`;
   });
 })();
 </script>

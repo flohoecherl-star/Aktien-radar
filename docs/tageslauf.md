@@ -23,10 +23,10 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
 3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
    Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
-   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json"}`
+   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json"}`
    (mit publish_files: dieselben Dateien unter diesen Namen).
-   Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json` oder `depot.json`, ohne sie veröffentlichen
-   und im Briefing erwähnen; der Reiter Sektor-Performance zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
+   Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json`, `depot.json`, `strategien.json` oder
+   `labor.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
    ist immer das aktuelle Format (Auswahl über die Profile Defensiv, Ausgewogen, Offensiv); deshalb jedes Mal mitschicken.
    Scheitert die Veröffentlichung, im Briefing kurz erwähnen.
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
