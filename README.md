@@ -49,9 +49,13 @@ Deutschland, Europa (STOXX Europe 600 ohne deutsche Werte), USA und Welt (Kanada
 
 News fließen nicht in den Score ein, sie erscheinen nur als Warnhinweis. Jedes Tagesranking wird gespeichert, damit sich später messen lässt, ob die oberen Ränge besser abschneiden (`scripts/profilvergleich.py`). Datenquelle ist vorerst Yahoo Finance (inoffiziell), später EODHD.
 
+## Die Ranglisten-Seite
+
+Reiter **Rangliste**, **Strategien**, **Sektoren** und **Test-Depot**, dazu „Methode & Grenzen“ oben rechts. In der Rangliste wählst du Markt und Profil; die Spalten lassen sich zwischen „Überblick“ (Stärken) und „Kursverlauf“ umschalten. Ein Klick auf eine Aktie öffnet die Einzelheiten mit den Reitern Überblick, Chart, Zahlen und (wenn ein KI-Dossier vorliegt) Pro & Contra. Eine Klumpenwarnung erscheint, wenn mindestens 4 der ersten 10 aus demselben Sektor stammen.
+
 ## Sektor-Performance
 
-Die Ranglisten-Seite hat einen zweiten Reiter **Sektor-Performance**: ein Linienchart mit Startwert 100 (1 Monat, 3 Monate, 1 Jahr), Sektoren zum Ein- und Ausblenden und eine sortierbare Tabelle mit der Veränderung am letzten Tag, über 1 Monat, 3 Monate und 1 Jahr. „Aktien“ springt in die Rangliste, gefiltert auf den Sektor. Im Steckbrief jeder Aktie steht, wie ihr Sektor in den letzten 3 Monaten lief.
+Die Ranglisten-Seite hat einen Reiter **Sektoren** (Sektor-Performance): ein Linienchart mit Startwert 100 (1 Monat, 3 Monate, 1 Jahr), Sektoren zum Ein- und Ausblenden und eine sortierbare Tabelle mit der Veränderung am letzten Tag, über 1 Monat, 3 Monate und 1 Jahr. „Aktien“ springt in die Rangliste, gefiltert auf den Sektor. Im Steckbrief jeder Aktie steht, wie ihr Sektor in den letzten 3 Monaten lief.
 
 | Einstellung | Bedeutung |
 |---|---|
@@ -66,7 +70,7 @@ Sektortrends fließen **nicht** in den Score ein. Das Momentum wird marktweit ge
 
 ## Top-5-Depot (Paper-Depot ab 8.12.2026)
 
-Dritter Reiter der Ranglisten-Seite: Was wäre, wenn man ab dem 8. Dezember 2026 jeweils die Top 5 gekauft hätte? Ein virtuelles Depot mit 10.000 € je Markt und Profil (12 Depots), gerechnet nur mit Kursen, ohne KI-Kosten (`python -m aktien_radar.depot`, im Tageslauf automatisch). Die Regeln sind vorab festgelegt in [docs/depot_festlegung.md](docs/depot_festlegung.md) (Version 2 vom 9.12.2026).
+Reiter **Test-Depot** der Ranglisten-Seite: Was wäre, wenn man ab dem 8. Dezember 2026 jeweils die Top 5 gekauft hätte? Ein virtuelles Depot mit 10.000 € je Markt und Profil (12 Depots), gerechnet nur mit Kursen, ohne KI-Kosten (`python -m aktien_radar.depot`, im Tageslauf automatisch). Die Regeln sind vorab festgelegt in [docs/depot_festlegung.md](docs/depot_festlegung.md) (Version 2 vom 9.12.2026).
 
 | Regel | Umsetzung |
 |---|---|
@@ -115,7 +119,7 @@ Die Yahoo-Webseite `finance.yahoo.com` ist in der Cloud gesperrt. Termin, Schät
 
 ## Strategie-Screens aus Driftwerk
 
-Zusätzlich zum Faktor-Score laufen jeden Morgen feste Strategie-Regeln aus dem Projekt Driftwerk über das ganze Universum (`python -m aktien_radar.strategien_lauf`, im Tageslauf automatisch). Sie ändern **keinen Rang**, sondern erscheinen als eigene Listen im Briefing, als Markierung `sg` je Aktie in `ranking.json` und in `data/web/strategien.json`. Jeder Tag wird in der Tabelle `strategie_treffer` gespeichert, damit sich später messen lässt, was die Listen taugten.
+Zusätzlich zum Faktor-Score laufen jeden Morgen feste Strategie-Regeln aus dem Projekt Driftwerk über das ganze Universum (`python -m aktien_radar.strategien_lauf`, im Tageslauf automatisch). Sie ändern **keinen Rang**, sondern erscheinen als eigene Listen im Briefing, im Reiter „Strategien“ der Seite (aus `data/web/strategien.json`, das ETF-Labor aus `labor.json`) und als Markierung `sg` je Aktie in `ranking.json`. Jeder Tag wird in der Tabelle `strategie_treffer` gespeichert, damit sich später messen lässt, was die Listen taugten.
 
 | Strategie | Regel in Kurzform | Belegstärke |
 |---|---|---|
