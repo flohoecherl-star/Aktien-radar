@@ -1,15 +1,16 @@
 """Kompletter Tageslauf für das Morgenbriefing. Aufruf: python -m aktien_radar.daily
 
 1. Universum auffrischen (wenn älter als 7 Tage)
-2. Themen für neue Firmen zuordnen (nur mit AKTIENRADAR_CLAUDE_KEY)
+2. Themen für neue Firmen zuordnen (nur bei KI_MODUS=api; sonst Auftrag in Schritt 7)
 3. Faktor-Ranking für alle Aktien
-4. Nachrichten für die besten 30 holen und bewerten (je Profil und Markt die Spitze)
+4. Nachrichten für die Spitze holen (je Profil und Markt; bei KI_MODUS=api gleich bewerten)
 5. Strategie-Screens aus Driftwerk und ETF-Labor (eigene Listen, ändern keinen Rang)
 5b. Top-5-Depot: Kaufliste festschreiben, Depots mit Kursen bewerten (ohne KI)
 5c. Zusatzprüfungen der Spitzenwerte (ohne KI, ändern keinen Rang): Quartals-Check, 8-K, Kongress-Trades
     (Insider-Kauf-Cluster laufen schon in Schritt 5 als Strategie-Screen und werden nur mit angezeigt)
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
-7. Pro und Contra (Dossier) für die Spitze des Briefing-Profils, danach Seiten-Daten mit Dossiers
+7. KI-Texte: Standard ist ein Auftrag in data/ki/, den die Wochenaufgabe selbst bearbeitet (ki.py, keine
+   API-Kosten). Nur bei KI_MODUS=api: Dossiers über die bezahlte Schnittstelle, danach Seiten-Daten
 8. Briefing-Datengrundlage schreiben
 Ein fehlgeschlagener Schritt stoppt nur, wenn ohne ihn nichts Sinnvolles mehr entstehen kann.
 """
@@ -23,8 +24,8 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, db, depot, dossier, kongress, quartale, rank, sec8k, strategien_lauf, themes, universe,
-               web)
+from . import (briefing, collect, db, depot, dossier, ki, kongress, quartale, rank, sec8k, strategien_lauf, themes,
+               universe, web)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -39,8 +40,11 @@ def run() -> int:
     # Hartes KI-Budget je Lauf (KI_BUDGET_EUR, Standard 1 €). Themen laufen zuerst und lassen die Reserven
     # für News und Dossiers stehen; was nicht mehr passt, holt der nächste Lauf nach.
     TRACKER.budget_setzen(DAILY_BUDGET_EUR, RESERVEN_EUR)
-    log.info("KI-Budget dieses Laufs: %.2f € (Reserven: %s)", DAILY_BUDGET_EUR,
-             ", ".join(f"{k} {v:.2f} €" for k, v in RESERVEN_EUR.items()))
+    if settings.ki_modus == "api":
+        log.info("KI-Budget dieses Laufs: %.2f € (Reserven: %s)", DAILY_BUDGET_EUR,
+                 ", ".join(f"{k} {v:.2f} €" for k, v in RESERVEN_EUR.items()))
+    else:
+        log.info("KI-Modus Wochenaufgabe: keine kostenpflichtigen API-Aufrufe")
     path = universe.UNIVERSE_PATH
     stale = not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400
     missing = universe.missing_indices(universe.load_universe())
@@ -55,7 +59,7 @@ def run() -> int:
 
     if settings.anthropic_api_key:
         themes.run()
-    else:
+    elif settings.ki_modus == "api":
         log.warning("Kein Claude-Key (AKTIENRADAR_CLAUDE_KEY): Themen und News-Bewertung werden übersprungen")
 
     if rank.run() != 0:
@@ -88,11 +92,14 @@ def run() -> int:
     except Exception as e:
         log.error("Charttechnik/Webdaten fehlgeschlagen: %s", e)
 
-    try:  # Dossiers sind eine Erklärung, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
-        dossier.run()
-        web.export(datum)  # ranking.json neu, damit die Seite die Dossiers zeigt (charts.json bleibt)
+    try:  # KI-Texte sind eine Erklärung, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
+        if settings.ki_modus == "api":
+            dossier.run()
+            web.export(datum)  # ranking.json neu, damit die Seite die Dossiers zeigt (charts.json bleibt)
+        else:
+            ki.auftraege_schreiben(top)
     except Exception as e:
-        log.error("Dossiers fehlgeschlagen: %s", e)
+        log.error("KI-Texte fehlgeschlagen: %s", e)
     TRACKER.reserve_freigeben("dossier")
 
     save_usage()

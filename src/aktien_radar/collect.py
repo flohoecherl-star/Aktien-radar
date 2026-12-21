@@ -71,7 +71,10 @@ def run(tickers: list[tuple] | None = None) -> int:
         log.info("%d Meldungen geholt, davon %d neu", len(collected), new)
 
         if not settings.anthropic_api_key:
-            log.warning("Kein Claude-Key gesetzt (AKTIENRADAR_CLAUDE_KEY), Bewertung wird übersprungen")
+            if settings.ki_modus == "api":
+                log.warning("Kein Claude-Key gesetzt (AKTIENRADAR_CLAUDE_KEY), Bewertung wird übersprungen")
+            else:
+                log.info("Bewertung der Meldungen übernimmt die Wochenaufgabe (ki.py)")
             return 0
         main = NewsScorer(settings.scoring_model, settings.scoring_effort, api_key=settings.anthropic_api_key)
         pre = (NewsScorer(settings.prefilter_model, settings.scoring_effort, api_key=settings.anthropic_api_key)

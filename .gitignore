@@ -6,4 +6,5 @@ data/*.db
 data/history/
 data/briefings/
 data/logs/
+data/ki/
 .pytest_cache/
