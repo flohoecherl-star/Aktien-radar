@@ -1419,6 +1419,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
   function lokal(){ hlokal = true; HOLDS = lokalLesen(); if (st.view==="mein") renderMein(); }
   async function holdInit(){
+    setTimeout(() => { if (HOLDS===null) $("holdstore").textContent = "Der Speicher antwortet noch nicht. Bitte die Seite später neu laden."; }, 10000);
     try {
       const db = window.claude && await window.claude.use("db"), user = window.claude && await window.claude.use("user");
       const uid = user && await user.id();
