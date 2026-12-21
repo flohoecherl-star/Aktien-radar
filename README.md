@@ -51,7 +51,7 @@ News fließen nicht in den Score ein, sie erscheinen nur als Warnhinweis. Jedes 
 
 ## Die Ranglisten-Seite
 
-Reiter **Rangliste**, **Strategien**, **Sektoren** und **Test-Depot**, dazu „Methode & Grenzen“ oben rechts. In der Rangliste wählst du Markt und Profil; die Spalten lassen sich zwischen „Überblick“ (Stärken) und „Kursverlauf“ umschalten. Ein Klick auf eine Aktie öffnet die Einzelheiten mit den Reitern Überblick, Chart, Zahlen und (wenn ein KI-Dossier vorliegt) Pro & Contra. Eine Klumpenwarnung erscheint, wenn mindestens 4 der ersten 10 aus demselben Sektor stammen.
+Reiter **Überblick**, **Rangliste**, **Strategien**, **Sektoren** und **Test-Depot**, dazu „Methode & Grenzen“ oben rechts. Der Überblick (Startseite) zeigt Kennzahlen zum Markt, die fünf Spitzenwerte, eine Punktwolke aller Aktien, eine Sektor-Wärmekarte, den Klumpen in den Top 20 und die Kurve des Test-Depots. In der Rangliste wählst du Markt und Profil; die Spalten lassen sich zwischen „Überblick“ (Stärken) und „Kursverlauf“ umschalten. Ein Klick auf eine Aktie öffnet die Einzelheiten mit den Reitern Überblick, Chart, Zahlen und (wenn ein KI-Dossier vorliegt) Pro & Contra. Eine Klumpenwarnung erscheint, wenn mindestens 4 der ersten 10 aus demselben Sektor stammen.
 
 ## Sektor-Performance
 
