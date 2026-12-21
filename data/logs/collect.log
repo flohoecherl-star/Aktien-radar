@@ -2805,3 +2805,1134 @@
 2026-12-14 21:32:23,926 INFO aktien_radar: KI-Budget: dossier, 5 verschoben
 2026-12-14 21:32:23,926 INFO aktien_radar: KI-Budget: themen, 75 verschoben
 2026-12-14 21:32:23,926 INFO aktien_radar: KI-Kosten dieses Laufs: ca. 0.95 € (Schätzung, Budget 1.00 €)
+2026-12-21 06:35:23,959 INFO aktien_radar: KI-Budget dieses Laufs: 1.00 € (Reserven: news 0.35 €, dossier 0.35 €)
+2026-12-21 06:35:24,028 INFO aktien_radar.themes: 75 Firmen werden eingeordnet
+2026-12-21 06:35:24,175 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,236 ERROR aktien_radar.themes: ENB.TO: Claude-Fehler 403
+2026-12-21 06:35:24,318 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,319 ERROR aktien_radar.themes: EVN.AX: Claude-Fehler 403
+2026-12-21 06:35:24,397 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,399 ERROR aktien_radar.themes: FFH.TO: Claude-Fehler 403
+2026-12-21 06:35:24,472 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,474 ERROR aktien_radar.themes: FM.TO: Claude-Fehler 403
+2026-12-21 06:35:24,561 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,562 ERROR aktien_radar.themes: FMG.AX: Claude-Fehler 403
+2026-12-21 06:35:24,643 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,644 ERROR aktien_radar.themes: FNV.TO: Claude-Fehler 403
+2026-12-21 06:35:24,726 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,727 ERROR aktien_radar.themes: FPH.AX: Claude-Fehler 403
+2026-12-21 06:35:24,805 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,806 ERROR aktien_radar.themes: FSV.TO: Claude-Fehler 403
+2026-12-21 06:35:24,879 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,880 ERROR aktien_radar.themes: FTS.TO: Claude-Fehler 403
+2026-12-21 06:35:24,961 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:24,962 ERROR aktien_radar.themes: GIB-A.TO: Claude-Fehler 403
+2026-12-21 06:35:25,041 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,042 ERROR aktien_radar.themes: GIL.TO: Claude-Fehler 403
+2026-12-21 06:35:25,121 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,122 ERROR aktien_radar.themes: GMG.AX: Claude-Fehler 403
+2026-12-21 06:35:25,200 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,201 ERROR aktien_radar.themes: H.TO: Claude-Fehler 403
+2026-12-21 06:35:25,287 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,288 ERROR aktien_radar.themes: IAG.AX: Claude-Fehler 403
+2026-12-21 06:35:25,363 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,364 ERROR aktien_radar.themes: IFC.TO: Claude-Fehler 403
+2026-12-21 06:35:25,417 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,418 ERROR aktien_radar.themes: IMO.TO: Claude-Fehler 403
+2026-12-21 06:35:25,494 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,495 ERROR aktien_radar.themes: JBH.AX: Claude-Fehler 403
+2026-12-21 06:35:25,576 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,578 ERROR aktien_radar.themes: JHX.AX: Claude-Fehler 403
+2026-12-21 06:35:25,669 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,670 ERROR aktien_radar.themes: K.TO: Claude-Fehler 403
+2026-12-21 06:35:25,744 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,745 ERROR aktien_radar.themes: L.TO: Claude-Fehler 403
+2026-12-21 06:35:25,826 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,826 ERROR aktien_radar.themes: LYC.AX: Claude-Fehler 403
+2026-12-21 06:35:25,911 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:25,912 ERROR aktien_radar.themes: MFC.TO: Claude-Fehler 403
+2026-12-21 06:35:25,998 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,000 ERROR aktien_radar.themes: MG.TO: Claude-Fehler 403
+2026-12-21 06:35:26,082 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,083 ERROR aktien_radar.themes: MPL.AX: Claude-Fehler 403
+2026-12-21 06:35:26,162 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,164 ERROR aktien_radar.themes: MQG.AX: Claude-Fehler 403
+2026-12-21 06:35:26,261 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,262 ERROR aktien_radar.themes: MRU.TO: Claude-Fehler 403
+2026-12-21 06:35:26,348 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,350 ERROR aktien_radar.themes: NAB.AX: Claude-Fehler 403
+2026-12-21 06:35:26,424 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,425 ERROR aktien_radar.themes: NEM.AX: Claude-Fehler 403
+2026-12-21 06:35:26,504 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,505 ERROR aktien_radar.themes: NST.AX: Claude-Fehler 403
+2026-12-21 06:35:26,585 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,587 ERROR aktien_radar.themes: NTR.TO: Claude-Fehler 403
+2026-12-21 06:35:26,669 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,670 ERROR aktien_radar.themes: NWS.AX: Claude-Fehler 403
+2026-12-21 06:35:26,748 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,749 ERROR aktien_radar.themes: ORG.AX: Claude-Fehler 403
+2026-12-21 06:35:26,826 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,828 ERROR aktien_radar.themes: OTEX.TO: Claude-Fehler 403
+2026-12-21 06:35:26,907 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,908 ERROR aktien_radar.themes: PME.AX: Claude-Fehler 403
+2026-12-21 06:35:26,989 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:26,990 ERROR aktien_radar.themes: POW.TO: Claude-Fehler 403
+2026-12-21 06:35:27,066 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,067 ERROR aktien_radar.themes: PPL.TO: Claude-Fehler 403
+2026-12-21 06:35:27,140 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,141 ERROR aktien_radar.themes: QAN.AX: Claude-Fehler 403
+2026-12-21 06:35:27,217 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,218 ERROR aktien_radar.themes: QBE.AX: Claude-Fehler 403
+2026-12-21 06:35:27,295 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,299 ERROR aktien_radar.themes: QSR.TO: Claude-Fehler 403
+2026-12-21 06:35:27,382 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,383 ERROR aktien_radar.themes: RCI-B.TO: Claude-Fehler 403
+2026-12-21 06:35:27,464 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,465 ERROR aktien_radar.themes: REA.AX: Claude-Fehler 403
+2026-12-21 06:35:27,545 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,546 ERROR aktien_radar.themes: RIO.AX: Claude-Fehler 403
+2026-12-21 06:35:27,625 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,626 ERROR aktien_radar.themes: RMD.AX: Claude-Fehler 403
+2026-12-21 06:35:27,701 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,702 ERROR aktien_radar.themes: RY.TO: Claude-Fehler 403
+2026-12-21 06:35:27,781 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,782 ERROR aktien_radar.themes: S32.AX: Claude-Fehler 403
+2026-12-21 06:35:27,860 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,862 ERROR aktien_radar.themes: SAP.TO: Claude-Fehler 403
+2026-12-21 06:35:27,937 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:27,938 ERROR aktien_radar.themes: SCG.AX: Claude-Fehler 403
+2026-12-21 06:35:28,014 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,015 ERROR aktien_radar.themes: SGH.AX: Claude-Fehler 403
+2026-12-21 06:35:28,096 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,097 ERROR aktien_radar.themes: SGP.AX: Claude-Fehler 403
+2026-12-21 06:35:28,177 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,178 ERROR aktien_radar.themes: SHOP.TO: Claude-Fehler 403
+2026-12-21 06:35:28,178 INFO aktien_radar.themes: 50/75 erledigt
+2026-12-21 06:35:28,258 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,259 ERROR aktien_radar.themes: SIG.AX: Claude-Fehler 403
+2026-12-21 06:35:28,340 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,341 ERROR aktien_radar.themes: SLF.TO: Claude-Fehler 403
+2026-12-21 06:35:28,416 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,417 ERROR aktien_radar.themes: SOL.AX: Claude-Fehler 403
+2026-12-21 06:35:28,491 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,492 ERROR aktien_radar.themes: STO.AX: Claude-Fehler 403
+2026-12-21 06:35:28,576 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,577 ERROR aktien_radar.themes: SU.TO: Claude-Fehler 403
+2026-12-21 06:35:28,657 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,659 ERROR aktien_radar.themes: SUN.AX: Claude-Fehler 403
+2026-12-21 06:35:28,735 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,736 ERROR aktien_radar.themes: T.TO: Claude-Fehler 403
+2026-12-21 06:35:28,817 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,818 ERROR aktien_radar.themes: TCL.AX: Claude-Fehler 403
+2026-12-21 06:35:28,904 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,905 ERROR aktien_radar.themes: TD.TO: Claude-Fehler 403
+2026-12-21 06:35:28,983 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:28,984 ERROR aktien_radar.themes: TECK-B.TO: Claude-Fehler 403
+2026-12-21 06:35:29,059 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,060 ERROR aktien_radar.themes: TLS.AX: Claude-Fehler 403
+2026-12-21 06:35:29,137 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,138 ERROR aktien_radar.themes: TOU.TO: Claude-Fehler 403
+2026-12-21 06:35:29,217 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,218 ERROR aktien_radar.themes: TRI.TO: Claude-Fehler 403
+2026-12-21 06:35:29,316 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,317 ERROR aktien_radar.themes: TRP.TO: Claude-Fehler 403
+2026-12-21 06:35:29,389 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,390 ERROR aktien_radar.themes: VAS.AX: Claude-Fehler 403
+2026-12-21 06:35:29,467 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,468 ERROR aktien_radar.themes: WBC.AX: Claude-Fehler 403
+2026-12-21 06:35:29,553 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,553 ERROR aktien_radar.themes: WCN.TO: Claude-Fehler 403
+2026-12-21 06:35:29,622 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,623 ERROR aktien_radar.themes: WDS.AX: Claude-Fehler 403
+2026-12-21 06:35:29,691 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,692 ERROR aktien_radar.themes: WES.AX: Claude-Fehler 403
+2026-12-21 06:35:29,767 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,768 ERROR aktien_radar.themes: WN.TO: Claude-Fehler 403
+2026-12-21 06:35:29,841 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,842 ERROR aktien_radar.themes: WOW.AX: Claude-Fehler 403
+2026-12-21 06:35:29,929 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:29,930 ERROR aktien_radar.themes: WPM.TO: Claude-Fehler 403
+2026-12-21 06:35:30,006 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:30,007 ERROR aktien_radar.themes: WSP.TO: Claude-Fehler 403
+2026-12-21 06:35:30,085 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:30,086 ERROR aktien_radar.themes: XRO.AX: Claude-Fehler 403
+2026-12-21 06:35:30,161 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 06:35:30,163 ERROR aktien_radar.themes: XYZ.AX: Claude-Fehler 403
+2026-12-21 06:35:30,651 INFO yfinance: Failed to create TzCache, reason: Error creating TzCache folder: '/root/.cache/py-yfinance' reason: [Errno 17] File exists: '/root/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'
+2026-12-21 06:35:41,701 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-21 06:35:41,703 ERROR yfinance: 
+1 Failed download:
+2026-12-21 06:35:41,703 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-21 06:37:46,308 INFO aktien_radar: Kurse für 1379 von 1379 Aktien
+2026-12-21 06:38:59,506 INFO aktien_radar: Kennzahlen 100/1379
+2026-12-21 06:40:15,425 INFO aktien_radar: Kennzahlen 200/1379
+2026-12-21 06:40:34,158 ERROR yfinance: $GELGBP=X: No data found, symbol may be delisted
+2026-12-21 06:40:34,160 ERROR yfinance: 
+1 Failed download:
+2026-12-21 06:40:34,160 ERROR yfinance: ['GELGBP=X']: No data found, symbol may be delisted
+2026-12-21 06:41:49,070 INFO aktien_radar: Kennzahlen 300/1379
+2026-12-21 06:42:35,469 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:43:13,324 INFO aktien_radar: Kennzahlen 400/1379
+2026-12-21 06:43:52,412 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:43:52,810 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:43:55,350 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:43:55,731 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:00,127 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:00,501 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:00,502 WARNING aktien_radar.sources.yahoo: Kennzahlen MRL.MC nicht verfügbar: fast leere Antwort
+2026-12-21 06:44:01,369 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:01,783 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:04,333 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:04,731 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:09,148 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:09,586 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:09,586 WARNING aktien_radar.sources.yahoo: Kennzahlen MRO.L nicht verfügbar: fast leere Antwort
+2026-12-21 06:44:10,273 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:10,659 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:13,262 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:13,679 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:18,264 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:29,073 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:29,499 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:32,177 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:32,594 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:36,997 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:37,383 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:37,384 WARNING aktien_radar.sources.yahoo: Kennzahlen NN.AS nicht verfügbar: fast leere Antwort
+2026-12-21 06:44:38,076 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:38,460 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:41,020 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:41,408 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:45,842 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:46,257 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:46,257 WARNING aktien_radar.sources.yahoo: Kennzahlen NOD.OL nicht verfügbar: fast leere Antwort
+2026-12-21 06:44:46,954 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:47,329 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:49,924 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:50,306 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:54,749 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:55,197 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:55,198 WARNING aktien_radar.sources.yahoo: Kennzahlen NOKIA.HE nicht verfügbar: fast leere Antwort
+2026-12-21 06:44:55,889 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:56,326 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:44:58,889 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:44:59,314 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:03,775 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:45:04,172 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:04,172 WARNING aktien_radar.sources.yahoo: Kennzahlen NOVN.SW nicht verfügbar: fast leere Antwort
+2026-12-21 06:45:04,848 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:45:05,224 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:07,788 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:45:08,186 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:12,631 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:45:13,018 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:13,019 WARNING aktien_radar.sources.yahoo: Kennzahlen NOVO-B.CO nicht verfügbar: fast leere Antwort
+2026-12-21 06:45:13,725 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:45:14,154 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:16,764 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:45:17,242 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:21,746 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 06:45:22,374 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-21 06:45:22,374 WARNING aktien_radar.sources.yahoo: Kennzahlen NSIS-B.CO nicht verfügbar: fast leere Antwort
+2026-12-21 06:45:43,092 INFO aktien_radar: Kennzahlen 500/1379
+2026-12-21 06:47:15,240 INFO aktien_radar: Kennzahlen 600/1379
+2026-12-21 06:49:29,316 INFO aktien_radar: Kennzahlen 700/1379
+2026-12-21 06:51:38,091 INFO aktien_radar: Kennzahlen 800/1379
+2026-12-21 06:53:43,460 INFO aktien_radar: Kennzahlen 900/1379
+2026-12-21 06:55:45,404 INFO aktien_radar: Kennzahlen 1000/1379
+2026-12-21 06:57:50,726 INFO aktien_radar: Kennzahlen 1100/1379
+2026-12-21 06:59:22,367 INFO aktien_radar: Kennzahlen 1200/1379
+2026-12-21 07:00:51,785 INFO aktien_radar: Kennzahlen 1300/1379
+2026-12-21 07:01:58,558 INFO aktien_radar: 9 Aktien ohne Kennzahlen, zweiter Versuch in 30 s
+2026-12-21 07:02:39,011 INFO aktien_radar: Zweiter Versuch: 9 von 9 nachgeladen
+2026-12-21 07:02:39,043 INFO aktien_radar: F&E-Quote für 5 Aktien nachladen
+2026-12-21 07:02:52,617 ERROR yfinance: $ECV.DE: possibly delisted; no timezone found
+2026-12-21 07:02:52,670 ERROR yfinance: 
+1 Failed download:
+2026-12-21 07:02:52,670 ERROR yfinance: ['ECV.DE']: possibly delisted; no timezone found
+2026-12-21 07:04:59,066 INFO aktien_radar.langfrist: Langfrist-Kurse für 1379 von 1379 Aktien
+2026-12-21 07:05:00,029 INFO aktien_radar.langfrist: Langfrist: 10-Jahres-Rendite für 1240, Allzeithoch für 1378 Aktien
+2026-12-21 07:05:00,033 INFO aktien_radar: 1379 Aktien bewertet, 8 mit großen Datenlücken
+2026-12-21 07:05:05,330 INFO aktien_radar: Sektor-Performance: DE 8 Sektoren, EU 11 Sektoren, US 11 Sektoren, INT 11 Sektoren, ALL 11 Sektoren
+2026-12-21 07:06:00,128 WARNING aktien_radar.sources.googlenews: Google News: zu viele Abfragen bei XTB.WA, später erneut
+2026-12-21 07:06:20,367 INFO aktien_radar: 303 Meldungen geholt, davon 270 neu
+2026-12-21 07:06:20,533 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:20,534 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuwZM7DB2PfFowFdPP, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:20,616 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:20,618 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESux386uEVQM3t8TSah, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:20,699 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:20,700 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuxPhzPYn1maBRt6jd, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:20,776 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:20,777 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuxiYsnqbA1DHs9Srz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:20,853 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:20,854 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuy2u5ENJaLTS1S1H6, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:20,929 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:20,930 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuyNjrhiGXFgRW97wd, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,011 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,012 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuyipxvgoj4nxvGYyU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,098 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,099 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuz4fXw9sTyx3myZR8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,173 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,174 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuzQzvA7acepvEGRQg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,264 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,265 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESuznpHZNgup9zcXCT9, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,341 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,342 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv17umNvh21Q4US9fQ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,430 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,431 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv1UzJFmg9yeUZAiwi, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,506 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,507 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv1qpac7DkJ3Un9ATX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,585 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,586 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv2BQhSdaUUewbXJYF, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,664 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,665 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv2X14jsmj3bzjRcFT, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,734 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,735 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv2p7FhwtjaX1JZmnV, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,810 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,811 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv38xYyQ7SmSUwuNgJ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,885 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,886 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv3TYtHRn7fB8m6zZ4, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:21,953 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:21,954 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv3kfHL5gNNWNsaMKr, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,026 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,027 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv43XLi7HwxJWkyahi, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,112 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,113 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv4QMosyZdsJoMLfPZ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,192 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,193 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv4mvju6tLUs489pky, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,261 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,261 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv54YjeV4Zw3kjqBCn, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,342 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,343 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv5QPKGbkb2PuBqqGf, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,404 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,405 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv5gkQaxULaSBL2Ntg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,486 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,487 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv626A6AabAT7sCtYm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,562 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,563 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv6MS53y65dCZU2gFN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,655 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,656 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv6h2Ue2GC5okojFMm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,740 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,742 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv77a8L8uQprijgUS6, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,818 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,819 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv7SfTkSVDXw7nYa7C, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,892 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,893 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv7mGHgmMT3Kf43wv8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:22,964 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:22,965 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv84NWfRhxysmXajuC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,025 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,025 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv8LVng1r94sR3g7Cb, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,117 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,118 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv8h5YaHKRLDkw7Vnn, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,212 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,213 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv98cqNP8rUchWfPqc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,293 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,294 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv9UhuN5CfDcVXQR94, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,359 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,361 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESv9kpc4aFaFy911ynv, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,445 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,447 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvA89ZvdzLCnPwh3NQ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,521 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,522 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvATjWAu6ES1EaZbvY, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,611 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,612 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvAqK3MsyijZvMZrWM, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,689 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,690 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvBB9nc5oEXyB8VJ7L, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,769 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,770 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvBWk1dUP4kwfNUfCW, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,846 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,848 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvBqqS4dsPnJagVJwp, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:23,927 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:23,928 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvCCAUrv2KFRb1GGnA, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,005 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,006 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvCXG5criU61CUsbDW, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,086 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,087 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvCs6pShjrxXn5M3Ns, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,176 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,177 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvDCCLHXzApFeUsNRo, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,258 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,259 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvDa1rBz26CbYPmwzR, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,340 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,341 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvDxaUrJeYF6WFD7c2, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,417 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,418 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvEHg56bT2qwZ5v57Y, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,498 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,499 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvEdGArTqSgbhrg9RE, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,575 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,576 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvExbwxmrJ5wN57mcd, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,652 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,653 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvFHCqmSWsAeHCoTz8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,739 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,740 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvFf2VZh385gjBhEFd, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,803 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,805 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvG2Mc3UptUMCNLEnN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,874 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,875 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvGEzh8k81QDCbDaPR, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:24,943 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:24,944 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvGXNDwvVRTMEedVF1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,036 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,037 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvGuBgX13E5351XZLS, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,115 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,117 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvHGWvncdCzU2LjHMJ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,199 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,201 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvHcMPXx4PiaTVxbgb, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,281 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,282 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvHyBS9kZqyapfCoDR, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,363 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,364 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvJKm9SpXM2VShUqDF, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,438 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,439 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvJdNApYJhoBumYjM9, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,512 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,514 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvJxxSWx9mHGGmsc2R, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,585 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,586 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvKHZAvrNHjPD7WCKj, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,666 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,667 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvKdPreZM3gXsmq85m, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,734 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,736 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvKv1NmK41jLsBBFWU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,800 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,802 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvLCd5iEVpaAMp3CzL, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,866 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,867 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvLUzWqQVxK3znLJ9p, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:25,946 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:25,947 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvLppvAHN3axLotPt6, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,032 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,033 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvMBf58LztcUkZMrrG, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,109 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,110 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvMWkmSwr385fTknvC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,181 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,182 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvMpcJTXbLEg25kSRy, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,258 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,259 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvN9x3gVx9ycsNBcwP, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,335 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,336 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvNV3DjNLHwUFZT7W8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,419 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,420 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvNotTUNKiaQen2SJX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,524 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,525 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvPEgdNMKwQ87B1vLJ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,594 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,595 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvPbWh1yyh3vDnSaHQ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,670 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,671 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvPvN9WjfLM1bRcG5G, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,738 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,739 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvQCyiBqpVfgsUUH1M, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,805 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,806 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvQVbRPWkUpsxwsuha, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,873 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,874 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvQrfxghokcKv5G1o8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:26,939 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:26,940 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvR54yMgmdPpGy6Lqi, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,015 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,016 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvRPQzT3e1ghk4ANPN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,098 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,100 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvRikwb4DVtPdc8CSB, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,173 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,174 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvS4r8gXtimXibtgmu, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,260 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,261 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvSPwL1KVF88frjsKc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,342 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,343 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvSnkaAikP2GZuEt22, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,419 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,420 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvT7bs99wt1x4RetFQ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,502 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,503 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvTTw7h5KMDVooW4T7, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,576 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,577 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvTnnKQchv1jr5dfkM, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,637 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,639 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvU8cj2wVmeWsb2WHn, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,724 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,725 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvUQVTG3CxbfQJjDK1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,800 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,801 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvUk5WxJUZngw3Kc9t, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,886 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,887 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvV7exzEvy2u7HCxpT, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:27,963 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:27,964 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvVSk4MWeqLsTkFLdU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,037 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,038 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvVm6aRG95zFhVzrcj, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,128 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,129 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvW7g61cPfxvMrDiwt, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,201 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,202 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvWTX3G1JqcBLcazQh, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,259 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,260 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvWo6zw8EiEGHsXubm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,328 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,329 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvX1WKSNURHoocmXt1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,408 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,409 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvXLrA4zy1NiZkxMFW, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,485 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,487 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvXfwMecAWBQNcMGxa, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,566 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,567 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvY1n415mXL4z5YQ3V, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,640 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,641 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvYLsVAMTmRSHcZMnX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,720 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,721 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvYeyZrfk1Vts9Uhu1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,799 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,800 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvZ2Ye7Nt2FPtqxmqC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,872 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,873 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvZL9xUmNgtLD4zpNF, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:28,943 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:28,944 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvZdm5j2XFo3trBQHh, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,010 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,011 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvZvcyp61Xsvq5bxVa, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,094 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,095 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvaFDs4H1R7cH5vEJ5, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,184 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,185 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvafXVFutCRsVsmgWg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,263 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,264 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvb17PBGtEbh1PxJX1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,352 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,353 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvbNgzFzCWD1oeGshD, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,434 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,435 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvbjmS9LUp1HLZrfhE, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,500 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,501 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvc1drSJpEPBeiKUuq, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,580 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,582 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvcMyAAccPmcUCdaf1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,657 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,658 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvcgKg6x7hu2Vf12UC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,743 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,744 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvd29xaVwf1Jib4PCn, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,831 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,832 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvdRxakwFDCf7n51h8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:29,921 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:29,922 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvdn3yT1UvXoUNsQP4, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,005 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,006 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESveA7rThUnMWUwfJvg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,082 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,083 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESveWCuD3eEPptwoNb4, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,161 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,162 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESveqJ8YQEUjLAknvaP, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,239 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,240 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvfB8zd1akKvxHNmHi, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,317 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,318 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvfWiwLbuJencFsVLQ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,391 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,392 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvfqKzQwAnvZ9hnFo8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,470 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,471 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvgARAJuLudcwXcGoZ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,550 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,552 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvgWFp6GY1NjAu7TYa, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,639 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,641 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvgtaAg2UUp4RX9LZn, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,713 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,714 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvhCvo7bDwb5vWVJod, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,790 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,791 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvhXmcmifwExX7jE3r, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,865 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,866 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvhrN9HSwSeYyFMrpk, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:30,948 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:30,949 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESviCTZ26Wp4qBmbSwa, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,012 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,013 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESviUpa2SJAjb8nM8ui, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,090 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,091 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvipAPPvHEvM1nwgqX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,168 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,169 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvj9kWAFDGtnyfJE4h, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,249 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,250 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvjVbSigribV6Rb7He, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,317 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,319 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvjnhorV5DyWHGeg53, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,397 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,398 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvk8Y9wnqtMeg3sRZQ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,485 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,486 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvkUNyNmewSGbcu8tX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,561 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,563 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvkpU3mGie43v2awBm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,637 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,638 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvm9ZP1MEUzqQq5XZC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,718 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,719 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvmUQT9ab5yUw3ueEg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,799 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,800 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvmqV2xCePThH7xCFF, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,878 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,879 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvnBpQRWUg9tfaQpLc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:31,956 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:31,958 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvnWub6cm3X7KXwgDB, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,025 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,027 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvnpGVeiFQAkfnHgZm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,105 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,106 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvo9rkmwBVK67w4Rrm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,180 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,181 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvoUCzBE4UzDZtJtLe, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,261 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,262 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvopYSVyEnoxN5ZtRm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,346 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,348 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvpBNg6nbfp8wkKX2q, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,417 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,418 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvpUjDQ2m6Aj6G4UmC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,494 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,496 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvpopi514wPGYKRvgw, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,585 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,586 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvqD8nrjRHgAjP36yi, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,668 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,669 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvqZDouvcms38zy462, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,753 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,754 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvqtZjcSyHwt4G3a4E, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,828 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,829 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvrE9cP913MshByfAC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,906 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,907 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvrajeZrP8bQQARUnC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:32,986 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:32,988 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvrvaKLnm1zCg4kjJb, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,058 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,059 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvsERVHbHtGZpnKuwX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,131 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,132 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvsXnbWYHwPEXbn5SV, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,213 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,214 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvstcMHiFpt6LH4kpR, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,298 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,299 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvtFSYcMRpP8upQabe, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,376 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,377 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvtanQhBtbk7bDiZRS, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,444 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,445 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvtseU3efu73qa4uxR, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,511 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,512 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvuAm36dwUgQsjWYNz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,585 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,586 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvuUN6mNHM6peiheno, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,662 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,663 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvuoht9qT8dHkAH93C, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,731 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,732 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvv6pHbQakwHycGV3D, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,797 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,798 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvvPRz7GwiJbFrgwwE, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,854 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,855 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvviXdUcKjspSZqx9M, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:33,933 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:33,934 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvvyACvcDrqWqbRyz4, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,004 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,005 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvwF2XuisSiekxR3hD, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,089 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,090 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvwdLoYDb3hTZu1wpu, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,162 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,163 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvwxSJqTvXE5Umz2S4, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,235 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,236 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvxG3XaWL8GzCGNJV9, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,312 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,313 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvxatptwtWZtKGnzoh, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,385 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,386 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvxuVNvSF8vkcB7hEB, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,449 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,450 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvyBMzr47yHmqSeUVk, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,539 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,540 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvyXh4mLbEMpC2odAy, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,623 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,623 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvyumGhkf1ko5EsGSj, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,698 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,699 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvzEMmfxuVGWXxcpG6, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,784 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,785 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvzah3cBnm6seQbCH3, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,846 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,847 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESvzsoZ4FxyCZ67DTub, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,924 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,925 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw1DQ3xFuTSky3Z69G, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:34,987 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:34,988 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw1UmmcSoHY19Lcr1n, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,071 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,072 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw1prbqG5ENJpwoSvd, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,139 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,140 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw27xq1kmgmB6qACiE, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,209 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,210 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw2Ra7ZffhZm4Mg6wb, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,276 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,277 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw2hguRETZGnkQWs3R, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,346 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,347 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw31YaLvptgH3ar34g, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,426 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,427 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw3MdcfE1KvcEjPtiS, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,512 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,513 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw3gySRf8xjH1uCbTG, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,589 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,590 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw43oNmWGRMLTVUcLg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,673 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,674 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw4QdcVpbnYNFH9j7H, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,750 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,751 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw4jUe4x3zvzY8s2d8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,826 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,827 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw54a8YmM3peozyaSx, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,902 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,903 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw5PRA1S2qnmWy5cqN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:35,979 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:35,980 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw5iWUC3rfbbUa8xd1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,058 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,059 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw64MJQrdAxC1NPpr3, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,136 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,137 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw6Ph7SZxZvcbGmNLN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,221 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,222 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw6m27YTMztXdBSoi7, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,289 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,290 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw73PMEtCWYMnCd5qL, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,355 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,356 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw7KW6mxAhVQup75vF, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,450 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,452 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw7jZB9nnLNmZXYmjS, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,516 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,517 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw81ftvSZ48WLFjgm7, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,594 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,595 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw8M1sd4VFWQRBSTFg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,677 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,678 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw8frtg1MUp2vRJ7M9, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,752 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,753 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw91hns6fuEKK94oUG, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,812 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,813 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw9HpKkY6Ek2kUw6uq, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,888 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,889 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw9bvd1LQhNeDRCxJH, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:36,955 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:36,957 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESw9tnWPsNcWRdbjXPS, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,027 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,028 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwABeRrWovAMkJ8KCZ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,111 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,112 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwAYyDSAzHpsY9Wn9a, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,180 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,181 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwArLLxSsKBmAvSdWJ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,256 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,257 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwBAvybHbCTtUefnsc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,342 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,343 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwBX1t3B47VnUDbUL3, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,430 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,431 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwBvKsYYLRkti5n5Fs, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,508 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,509 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwCFfWi8zxMpHdrnuc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,586 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,587 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwCaWgCN5JwdP6wf28, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,666 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,667 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwCvqsLKvjuCeq85ja, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,739 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,740 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwDFSmHvcCi6d6nKo5, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,818 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,819 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwDanR3VwnRAG8vJv3, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,907 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,908 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwDvNkRHwCQHtM9MNo, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:37,996 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:37,997 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwEKwCWq5NYrvxZBxZ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,063 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,064 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwEdHnoe55jfCD25Cs, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,141 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,142 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwEwPdLvMF3kgYWmJj, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,213 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,215 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwFGzDXypL9ZdjpaxH, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,302 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,303 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwFeZSSm6UWvHhQomz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,390 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,391 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwG2PED7bqq42Mc6Xy, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,460 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,461 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwGKjsyFrVf2yx78iY, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,546 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,547 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwGfaaU1uEjaJ89RpJ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,624 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,625 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwH2ew8iME79YL3AdM, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,698 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,699 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwHM1K8DvDkbTuobqu, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,791 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,792 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwHhatDoogMzpdnQSg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,856 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,857 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwJ1SX8zaNeRn5AA7E, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:38,937 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:38,938 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwJNGhhRLWXg5FyJ3x, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,014 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,015 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwJhceZqSMEh1Zg49k, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,095 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,096 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwK2xRJgK6r7x5arbH, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,169 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,170 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwKN3anM5LmStph5sK, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,249 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,250 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwKh9AHvz75ZfU1SgK, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,322 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,323 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwL1jqvB1Ksiyi2tpV, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,396 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,397 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwLJrLLJuWmYtYJ7LJ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,489 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,490 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwLfSEDXxTz7rMzrRk, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,576 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,577 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwM6EDURPSbyFwWmU6, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,645 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,646 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwMPb6wquz5eR4Nru9, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,726 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,728 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwMjBRDQ1ugqirPLya, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,798 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,799 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwN42ZmpnR5z3X64S1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,883 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,884 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwNPs8Ea27ecDwKNat, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:39,975 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:39,976 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwNkCYLvx24cpHdM9D, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,055 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,056 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwP9kfyFqRwyfVwbkp, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,132 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,133 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwPUbwX9NcurjWFHdN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,226 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,228 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwPqgBEk1kTvuGg2wU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,304 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,305 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwQD17m88D4CRirTuu, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,383 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,385 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwQYbYWVst8PkNxF4e, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,452 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,453 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwQqCt36cnv8LNNfRU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,539 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,540 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwRAo8LwN1DbFxcABr, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,607 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,608 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwRWPMbhngMeCCxfKF, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,676 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,677 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwRnkhK7VMAjgW3tXD, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,747 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,748 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwS7MXf94sDXDsn6gn, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,817 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,818 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwSPieWF871Nj9JwSn, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,886 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,887 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwSha3fLPFHvynR4RN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:40,965 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:40,966 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwT2RBS3WkL9S73B6i, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,039 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,041 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwTMmGCw1ieT77M2hu, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,103 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,104 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwTdPK4Sez9rNMwwY8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,178 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,179 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwTwyppRmTFn3kZUGU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,254 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,255 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwUGajPUsi2nbd27ie, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,323 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,324 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwUZC4fA6dKPYgEzgr, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,387 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,388 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwUqozUfuiMb55iQA7, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,465 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,466 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwVAuEUN16au9C83Qm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,535 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,537 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwVUWTmy7oTUvsBVc2, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,623 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,624 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwVpbLeRRVxn3PHb9F, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,714 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,715 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwWEekjDx5LtyjNNYh, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,790 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,791 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwWZFUAC8egT7duNPY, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,869 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,870 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwWs6o2VoERepxuNu1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:41,953 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:41,954 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwXGARihkVANj16URu, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,024 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,026 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwXZXJWvi1nfmHMsLT, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,111 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,112 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwXu7UpDuD5dRk4EGv, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,182 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,183 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwYEwsqHL2T5DdejVY, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,260 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,262 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwYaYSpGyBkw6yDs9u, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,346 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,347 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwYuP84VhSLsu9wkNi, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,412 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,413 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwZEEZenNbboXK4vXE, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,488 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,489 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwZYaZekmiLGGpa3YU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,561 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,562 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwZrgVuWtEqzvGL8Aq, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,655 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,657 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwaFVhjkSEzre4bHhW, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,728 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,729 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwaa6iBBmHCZEEaHYU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,797 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,798 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwasChiGjp6TicofZV, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,861 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,863 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwb9a9aKaXToFLHfZT, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:42,937 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:42,938 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwbTRV42GP8xmRGt4b, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,011 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,012 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwbnXFg8TM3krrirGA, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,080 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,081 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwc5P5xL5o9GL6WeJy, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,155 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,156 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwcNVKSfmtETr5eKsm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,230 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,232 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwciaLPAVHD7f9ZoeA, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,310 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,311 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwd4Ap5mkNq5YhSQFs, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,394 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,395 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwdPWi4bcoESE1UVWt, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,478 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,479 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwdm5uwYnDyk5n1rTj, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,557 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,558 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwe7R4APzNPAw1Wqzq, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,631 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,632 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESweSGUgjqdRAomRYgR, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,699 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,701 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwei8qKigKUo83RPLv, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,778 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,779 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwf4Tz7fJ2Q1V7wE3W, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,850 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,851 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwfM5z2kaNzXRLSoqz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:43,937 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:43,938 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwfkPqZBhE7qpzMmCM, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,015 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,015 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwg4zWLjVBwFcmrJFm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,087 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,088 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwgPLZ5NuZqqFmsysU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,165 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,166 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwgiBsD7Uw3UEGux4g, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,241 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,243 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwh3HQ84xvxUF3zLek, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,318 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,319 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwhMsnsyen8dEmc8BR, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,383 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,384 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwhejwwztHkii6bLPC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,455 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,456 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwhxLwRBVFvU5Q8Psz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,519 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,520 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwiEDRuWqWR8TiXbNJ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,584 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,585 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwiWLfvuid6VsppywY, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,666 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,667 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwirvPLbhTkMuNS9WA, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,741 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,742 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwjAXGqQWUSLjrXxbt, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,817 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,818 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwjW7rBnDZ5AtVhdaB, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,897 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,898 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwjqxQQgZwoqGdqtVy, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:44,950 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:44,951 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwkAJPpZNLPz3p65ae, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,017 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,019 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwkNCu5ETYH88N6Q1X, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,084 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,085 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwkeaMC4rnuZTqnrMX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,154 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,155 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwkwS6gtP7p55xDL47, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,227 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,228 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwmFnY8YZP9fVhbEX6, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,287 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,288 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwmbNdvYavYqMHaTx9, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,358 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,359 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwmpmYQySbp5B1QhJ8, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,430 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,430 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwn7sbCHZ1EKoxmHNX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,478 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,479 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwnQz9s5M6XjhpgaRb, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,558 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,560 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwnesXRudV5RUj9Jbo, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,637 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,639 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwo1TLDq9S9kG4ooYM, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,708 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,709 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwoHKoADZaJt3qnS69, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,789 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,790 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwoetuaPs3ajf2v3no, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,877 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,878 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwp2idXFi5RqacWwK9, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:45,957 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:45,958 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwpP4AHXH7RzFKpv7N, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,037 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,038 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwphebDnBTvCEbUf1Q, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,113 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,114 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwq3jnZXQCtyCZ7qWA, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,203 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,204 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwqPKsui4oWemBpWZf, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,280 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,281 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwqmPwwcggDpGqa72y, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,347 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,348 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwr3GbDQM8TMAaUMZ1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,420 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,421 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwrMcvRNZ2pNHnmMrU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,489 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,491 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwreEMZaWPBcWhDckC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,569 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,570 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwrzZuegbuJ3523fjg, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,644 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,645 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwsKALXzmfhRdjXG7h, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,725 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,726 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwsfVoBrgxLu2M5WSM, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,800 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,801 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwsybrWP2J2ENg59Db, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,880 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,881 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwtKgfiumUZuPHKeeA, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:46,949 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:46,950 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwtcYox4NNiF94sJCM, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,029 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,030 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwtxPRuJHgD7VyJfFx, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,095 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,096 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwuFFaAni139F1vTcX, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,158 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,159 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwuWdDjkXeFBvZaGmm, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,235 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,236 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwuqiQYENYhTepDWod, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,309 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,310 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwvAK74AqveR4h1RVc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,376 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,377 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwvSSGV47kYJJvhFfr, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,442 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,443 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwvjJ97AmLcWniPaF3, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,518 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,518 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESww3eQmsurWbehRY3L, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,594 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,595 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwwNk16g1ztMa6m5i1, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,682 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,683 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwwkZWdtdwPXToAwbv, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,759 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,760 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwx5fAmJmqpjVBnbxq, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,837 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,838 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwxQzkoLXghHZxLW3q, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,901 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,902 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwxh7vgetam5MdoUp7, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:47,969 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:47,971 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwxyyj21gYZD6HsCiz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,033 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,033 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwyFrDvv34BptNmrp3, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,109 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,110 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwyYiHY83Z7HQndJwT, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,190 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,190 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwyvXxagtDCHmNfnJz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,256 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,257 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwzCtzud1hGBGMucsF, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,333 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,334 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwzXkNVRf66CkDLPX4, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,412 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,413 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESwzsanaT2JxfHbmuvp, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,498 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,499 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx1EupBUrb1hWxCdCG, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,576 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,577 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx1akYxHmadzfSt6SN, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,650 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,651 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx1t7N9Y2c4gDLNbuA, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,731 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,732 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx2AyBT6BiZRjBMpwj, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,809 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,810 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx2ZnC4C4mYkaRgMvZ, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,878 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,879 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx2se4k6Vx5gAPTVt5, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:48,946 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:48,947 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx39WCLSTV5Ykoxc6B, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,026 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,027 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx3VbCVsnU14Ee896Z, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,103 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,104 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx3pwJzP9Q2PnZD2Vh, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,169 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,170 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx47JFbA2wbZbf2a6m, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,229 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,230 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx4NBbUdy3HA5f3232, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,305 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,306 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx4h2WE7jzJsGXfqsU, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,383 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,384 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx4zdn6nkxEMw31Awr, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,461 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,462 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx5MThufmf71mVuZwG, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,528 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,529 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx5ea6WQrmP7Wm5dhe, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,609 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,610 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx5zQdE5tBswo1emgc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,675 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,676 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx6GmpwCD1Xn8h7bSo, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,749 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,751 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx6asjPBexPPgVM9Sj, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,802 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,803 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx6uUqGaMXPo7gDmNc, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,875 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,876 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx78NVASSZW2KsBzLq, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:49,948 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:49,949 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx7SE2zCNrNpMxUNxY, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,017 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,018 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx7j64EHuBMTeh3j9f, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,085 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,086 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx82h8VjfgRJsK6jtq, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,166 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,167 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx8Nn4MeX4W8Yvgo9R, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,249 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,250 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx8hdJhFUHaGeMvXGW, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,326 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,327 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx93U8ituZdrkV4Fxi, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,393 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,394 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx9LpWM1VGBB1zyp7y, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,478 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,479 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESx9i9VAZfCA6PWdkDY, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,548 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,549 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxA1G1mckNxhaqcUjL, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,620 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,621 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxAJNPtTqVsYKtxQSS, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,701 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,702 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxAfCVH8i6eU9TBVMC, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,786 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,787 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxB13KLQYRG9cuv3Pf, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,862 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,864 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxBLscViYwpi9GLt7p, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:50,932 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:50,933 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxBej7q17CNQFJCdUz, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:51,014 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:51,015 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxByptbBcTAeDPZi56, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:51,091 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:06:51,092 ERROR aktien_radar.scoring: Claude-Fehler 403: 403 Access restricted by network policy. Contact IT Administrator. (request_id: req_011CiESxCKQpzPJqDQoDSHM2, path: /v1/messages, type: permission_error)
+2026-12-21 07:06:51,092 INFO aktien_radar: 0 Meldungen bewertet, davon 0 mit claude-opus-5-5 nachbewertet
+2026-12-21 07:06:56,977 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-21 07:06:57,033 ERROR yfinance: 
+1 Failed download:
+2026-12-21 07:06:57,033 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-21 07:09:20,326 INFO aktien_radar: Strategien: Kerzen für 1378 von 1379 Aktien
+2026-12-21 07:09:21,909 INFO aktien_radar: Marktregime: 240 Tage gespeichert
+2026-12-21 07:09:43,423 INFO aktien_radar: Nach Zahlen: 171 Kurslücken, prüfe 150 auf Quartalszahlen
+2026-12-21 07:09:43,728 INFO aktien_radar.sources.earnings: Finnhub-Zahlenkalender: 455 US-Firmen mit Meldung seit 2026-11-30
+2026-12-21 07:09:44,792 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-21 07:09:45,801 INFO aktien_radar.sources.earnings: finance.yahoo.com gesperrt, Webseite wird in diesem Lauf nicht mehr gefragt
+2026-12-21 07:11:42,253 INFO aktien_radar: Nach Zahlen: Quartalszahlen gefunden für 11 (Finnhub 10, Yahoo 1, Yahoo-Webseite 0), ohne 139; 2 Treffer
+2026-12-21 07:11:42,277 INFO aktien_radar: Jahresabschlüsse: 179 fehlen oder sind alt, lade 179
+2026-12-21 07:13:33,974 INFO aktien_radar: Jahresabschlüsse 50/179
+2026-12-21 07:15:15,413 INFO aktien_radar: Jahresabschlüsse 100/179
+2026-12-21 07:16:39,856 INFO aktien_radar: Jahresabschlüsse 150/179
+2026-12-21 07:20:38,350 INFO aktien_radar: Insider: 4 Cluster bei 120 geprüften US-Werten
+2026-12-21 07:20:42,501 INFO aktien_radar: Strategien: 710 Treffer (momentum 53, dauerlaeufer 268, darvas 210, nach_zahlen 2, qualitaet_hh 173, insider 4)
+2026-12-21 07:20:42,660 INFO aktien_radar: Depot: 12 Listen neu, 3 Wochen seit 2026-12-08
+2026-12-21 07:21:30,636 ERROR yfinance: $ECV.DE: possibly delisted; no timezone found
+2026-12-21 07:21:30,868 ERROR yfinance: 
+1 Failed download:
+2026-12-21 07:21:30,868 ERROR yfinance: ['ECV.DE']: possibly delisted; no timezone found
+2026-12-21 07:22:17,341 ERROR yfinance: $REC.MI: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-21)
+2026-12-21 07:22:24,178 ERROR yfinance: 
+1 Failed download:
+2026-12-21 07:22:24,178 ERROR yfinance: ['REC.MI']: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-21)
+2026-12-21 07:22:51,875 INFO aktien_radar: Depot: Kurse für 1377 von 1379 Aktien
+2026-12-21 07:22:52,484 INFO aktien_radar: Depot: Kurse bis 2026-12-18, Vorsprung zum gleichgewichteten Markt: DE defensiv -1,9 %, DE ausgewogen +0,5 %, DE offensiv +6,0 %, EU defensiv -1,0 %, EU ausgewogen -1,0 %, EU offensiv -0,8 %, US defensiv -3,8 %, US ausgewogen -5,4 %, US offensiv -1,0 %, INT defensiv -1,1 %, INT ausgewogen -3,2 %, INT offensiv -3,3 %
+2026-12-21 07:23:41,832 INFO aktien_radar: Quartals-Check: 64 Spitzenwerte, 64 neu geprüft (15 mit Hinweis), 0 aus dem Speicher, 0 Abrufe gescheitert
+2026-12-21 07:23:41,833 INFO aktien_radar: Quartals-Check: 49 s
+2026-12-21 07:23:47,966 INFO aktien_radar: 8-K: 16 US-Spitzenwerte, 16 neu geprüft, 0 ohne CIK, 0 Abrufe gescheitert
+2026-12-21 07:23:47,970 INFO aktien_radar: 8-K-Meldungen: 6 s
+2026-12-21 07:23:57,458 INFO aktien_radar: Kongress-Trades: 11 Meldungen gelesen (122 Zeilen), 0 eingescannt ohne Text, 0 gescheitert, 0 auf nächste Woche
+2026-12-21 07:23:57,459 INFO aktien_radar: Kongress-Trades: 9 s
+2026-12-21 07:24:07,223 INFO aktien_radar: Charttechnik: 86 von 86 Werten
+2026-12-21 07:24:08,404 INFO aktien_radar: Webdaten geschrieben: 1379 Aktien, 86 Charts
+2026-12-21 07:24:08,994 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:08,995 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:09,588 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:09,589 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:10,356 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:10,358 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:11,145 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:11,147 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:11,743 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:11,744 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:12,561 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:12,562 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:13,537 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:13,538 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:14,251 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:14,252 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:15,056 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:15,057 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:15,747 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:15,748 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:16,980 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:16,981 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:17,567 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:17,568 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:18,338 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:18,339 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:19,133 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:19,135 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:20,352 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:20,353 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:21,226 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:21,228 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:21,935 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:21,937 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:22,592 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:22,593 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:23,701 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:23,702 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:24,490 INFO httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 403 Forbidden"
+2026-12-21 07:24:24,492 ERROR aktien_radar: Dossier: Claude-Fehler 403
+2026-12-21 07:24:24,492 INFO aktien_radar: Dossiers: 0 neu geschrieben, 0 wegen KI-Budget auf morgen verschoben, 20 Spitzenwerte insgesamt
+2026-12-21 07:24:25,427 INFO aktien_radar: Webdaten geschrieben: 1379 Aktien, Charts unverändert
+2026-12-21 07:24:25,434 INFO aktien_radar: KI-Kosten dieses Laufs: ca. 0.00 € (Schätzung, Budget 1.00 €)
