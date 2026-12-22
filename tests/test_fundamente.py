@@ -1,0 +1,101 @@
+"""Zusatz-Kennzahlen und Kursdateien. Alle Zahlen sind erfunden."""
+
+import json
+from datetime import date
+
+import pandas as pd
+
+from aktien_radar import db, fundamente as f
+
+
+def jahr(**neu):
+    j = {"OperatingRevenue": 1000.0, "NetIncome": 100.0, "EBIT": 200.0, "GrossProfit": 400.0, "CostOfRevenue": 600.0,
+         "TotalAssets": 2000.0, "CurrentAssets": 500.0, "CurrentLiabilities": 250.0, "LongTermDebt": 300.0,
+         "OperatingCashFlow": 150.0, "FreeCashFlow": 90.0, "OrdinarySharesNumber": 1000.0,
+         "InvestedCapital": 900.0, "CashCashEquivalentsAndShortTermInvestments": 100.0}
+    return {**j, **neu}
+
+
+def drei(letztes=None, davor=None):
+    return {"2023-12-31": davor or jahr(), "2024-12-31": davor or jahr(), "2025-12-31": letztes or jahr()}
+
+
+def test_kennzahlen_grundfall():
+    z = f.kennzahlen(drei(), mg=10.0)
+    assert (z["ni3"], z["ccs"], z["fn"], z["cc"]) == (1, 1, 0, 90)
+    assert z["ro"] == round(200 * f.STEUERFAKTOR / 800 * 100, 1)
+    assert z["om"] == 20.0 and z["pk"] == 1.0
+
+
+def test_verlustjahr_und_minus_cashflow():
+    z = f.kennzahlen(drei(jahr(NetIncome=-10.0, FreeCashFlow=-500.0)), mg=-1.0)
+    assert (z["ni3"], z["ccs"], z["fn"]) == (0, 0, 1)
+
+
+def test_nenner_nicht_positiv_ist_kein_fehler():
+    cash = jahr(InvestedCapital=50.0)
+    z = f.kennzahlen({"2024-12-31": cash, "2025-12-31": cash}, mg=10.0)
+    assert z["ro"] == f.UEBER
+
+
+def test_gewinnspitze_braucht_zwei_vorjahre_und_positiven_schnitt():
+    assert "pk" not in f.kennzahlen({"2024-12-31": jahr(), "2025-12-31": jahr()}, mg=10.0)
+    assert f.kennzahlen(drei(jahr(), davor=jahr(EBIT=-5.0)), mg=10.0)["pk"] == f.UEBER
+
+
+def test_doppelt_gezaehlter_umsatz():
+    doppelt = jahr(OperatingRevenue=2000.0)
+    assert f._umsaetze([doppelt], mg=10.0) == [1000.0]      # Bruttogewinn + Umsatzkosten
+    assert f._umsaetze([doppelt], mg=60.0) == [None]        # passt auch nicht: kein Wert
+    z = f.kennzahlen(drei(doppelt, davor=doppelt), mg=60.0)
+    assert "om" not in z and "pk" not in z
+
+
+def test_fscore_nur_vollstaendig():
+    besser = jahr(NetIncome=130.0, OperatingCashFlow=200.0, LongTermDebt=200.0, CurrentAssets=600.0,
+                  GrossProfit=480.0, OperatingRevenue=1100.0)
+    assert f._fscore(jahr(), besser, 1000.0, 1100.0) == 9
+    assert f._fscore(jahr(), jahr(CurrentAssets=None), 1000.0, 1000.0) is None
+
+
+def test_finanzfirmen_und_leer():
+    z = f.kennzahlen(drei(), mg=10.0, finanzfirma=True)
+    assert set(z) == {"ni3"}
+    assert f.kennzahlen({}) == {}
+
+
+def test_reihe_freitage_und_linie():
+    tage = pd.bdate_range("2025-01-01", periods=300)
+    wochen = pd.date_range("2025-01-06", periods=60, freq="W-MON")
+    r = f.reihe(pd.Series(range(1, 61), index=wochen, dtype=float), pd.Series(range(100, 400), index=tage, dtype=float),
+                date(2027, 1, 1))
+    assert len(r["d"]) == len(r["dc"]) == len(r["ds"]) and len(r["wc"]) == 60
+    assert date.fromordinal(date(1970, 1, 1).toordinal() + r["w0"]).weekday() == 4
+    assert r["ds"][-1] == round(sum(range(200, 400)) / 200, 1)
+    assert f.reihe(pd.Series(dtype=float), pd.Series([1.0], index=tage[:1]), date(2027, 1, 1)) is None
+
+
+def test_kursdateien_und_sperre(tmp_path):
+    uni = [{"ticker": "AAA", "market": "US", "yahoo": "AAA"}, {"ticker": "BBB", "market": "US", "yahoo": "BBB"}]
+    tage = pd.bdate_range("2025-01-01", periods=60)
+
+    def holen(symbole, **kw):
+        return pd.DataFrame({s: range(1, 61) for s in symbole}, index=tage, dtype=float)
+
+    assert f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=holen) == 2
+    datei = tmp_path / f"{f.teil('US:AAA'):02d}.json"
+    assert "US:AAA" in json.loads(datei.read_text())
+    assert f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=lambda s, **kw: pd.DataFrame()) == 0
+    assert "US:AAA" in json.loads(datei.read_text())  # alte Datei bleibt
+
+
+def test_holen_cache(tmp_path, monkeypatch):
+    verbinden = db.connect
+    monkeypatch.setattr(db, "connect", lambda path=tmp_path / "t.db": verbinden(path))
+    uni = [{"ticker": "AAA", "market": "US", "yahoo": "AAA"}]
+    rufe = []
+    abruf = lambda s: rufe.append(s) or drei()
+    assert f.holen(uni, date(2026, 1, 1), abruf=abruf) == 1
+    assert f.holen(uni, date(2026, 1, 8), abruf=abruf) == 0 and len(rufe) == 1
+    with db.connect() as conn:
+        assert f.laden(conn)[("AAA", "US")] == drei()

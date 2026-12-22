@@ -1,0 +1,268 @@
+"""Zusätzliche Kennzahlen aus den Yahoo-Jahresabschlüssen und Kursverläufe für die Ranglisten-Seite.
+
+Gerechnet wird für alle Aktien gleich. Ab wann ein Wert gut oder schlecht ist, entscheidet allein der private
+Speicher der Seite; dieses Modul kennt keine Schwellen. Nichts davon ändert Score, Rang, Depot oder Briefing.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import os
+import time
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+from pathlib import Path
+
+import pandas as pd
+
+from . import db
+from .sources import yahoo
+from .sources.yahoo import yahoo_symbol
+
+log = logging.getLogger("aktien_radar")
+
+FELDER = ("OperatingRevenue", "TotalRevenue", "NetIncome", "EBIT", "GrossProfit", "CostOfRevenue", "TotalAssets",
+          "CurrentAssets", "CurrentLiabilities", "LongTermDebt", "OperatingCashFlow", "FreeCashFlow",
+          "OrdinarySharesNumber", "InvestedCapital", "CashCashEquivalentsAndShortTermInvestments",
+          "CashAndCashEquivalents")
+STEUERFAKTOR = 0.75        # Teil der Definition: ROIC = EBIT × 0,75 / eingesetztes Kapital ohne Bargeld
+UEBER = 999.0              # Nenner nicht positiv: die Seite zeigt „über 100 %“ bzw. „auffällig“
+AKTIEN_SPIEL = 1.002       # F-Score: bis 0,2 % mehr Aktien (Rundung, Mitarbeiteraktien) zählt nicht als Ausgabe
+NEU_NACH_TAGEN = 90
+LEER_NACH_TAGEN = 6
+JE_LAUF = int(os.getenv("FUNDAMENTE_JE_LAUF") or 2000)
+ABRUF_THREADS = 4
+BLOCK = 50
+TEILE = 48                 # Kursdateien: je Gruppe eine, geladen erst beim Öffnen einer Aktie
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS jahreswerte_cache (     -- Jahreswerte je Aktie: {Geschäftsjahresende: {Feld: Wert}}
+    ticker TEXT NOT NULL, market TEXT NOT NULL, abgerufen TEXT NOT NULL, daten TEXT NOT NULL,
+    PRIMARY KEY (ticker, market)
+);
+"""
+
+
+def _zahl(v) -> float | None:
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+# ------------------------------------------------------------------ Kennzahlen (reine Funktion)
+
+def _netto_passt(gewinn, umsatz, mg) -> bool:
+    """Passt die Netto-Marge mit diesem Umsatz zur Marge aus dem Radar (mg, in %)?"""
+    if mg is None or gewinn is None or not umsatz:
+        return True
+    return abs(gewinn / umsatz * 100 - mg) <= max(2.0, abs(mg) * 0.2)
+
+
+def _umsaetze(jahre: list[dict], mg) -> list[float | None]:
+    """Umsatz je Jahr. Yahoo zählt ihn teils doppelt: Weicht die Netto-Marge des letzten Jahres deutlich von mg ab,
+    gilt Bruttogewinn plus Umsatzkosten; passt auch das nicht, gibt es keinen Umsatz."""
+    roh = [j.get("OperatingRevenue") or j.get("TotalRevenue") for j in jahre]
+    if _netto_passt(jahre[-1].get("NetIncome"), roh[-1], mg):
+        return roh
+    ersatz = [j["GrossProfit"] + j["CostOfRevenue"] if j.get("GrossProfit") is not None
+              and j.get("CostOfRevenue") is not None else None for j in jahre]
+    return ersatz if _netto_passt(jahre[-1].get("NetIncome"), ersatz[-1], mg) else [None] * len(jahre)
+
+
+def _bargeld(j: dict) -> float | None:
+    v = j.get("CashCashEquivalentsAndShortTermInvestments")
+    return j.get("CashAndCashEquivalents") if v is None else v
+
+
+def _fscore(vor: dict, neu: dict, u_vor, u_neu) -> int | None:
+    """Piotroski 0 bis 9. Fehlt ein Teil, gibt es keinen Wert. Ohne Langfristschulden-Zeile gelten sie als 0."""
+    teile = ("NetIncome", "TotalAssets", "CurrentAssets", "CurrentLiabilities", "OperatingCashFlow",
+             "OrdinarySharesNumber", "GrossProfit")
+    if any(j.get(k) is None for j in (vor, neu) for k in teile) or not u_vor or not u_neu:
+        return None
+    if min(vor["TotalAssets"], neu["TotalAssets"], vor["CurrentLiabilities"], neu["CurrentLiabilities"]) <= 0:
+        return None
+    roa = [j["NetIncome"] / j["TotalAssets"] for j in (vor, neu)]
+    schuld = [(j.get("LongTermDebt") or 0.0) / j["TotalAssets"] for j in (vor, neu)]
+    liquid = [j["CurrentAssets"] / j["CurrentLiabilities"] for j in (vor, neu)]
+    brutto = [vor["GrossProfit"] / u_vor, neu["GrossProfit"] / u_neu]
+    umschlag = [u_vor / vor["TotalAssets"], u_neu / neu["TotalAssets"]]
+    return int(sum((
+        roa[1] > 0, neu["OperatingCashFlow"] > 0, roa[1] > roa[0], neu["OperatingCashFlow"] > neu["NetIncome"],
+        schuld[1] < schuld[0] or schuld[1] == 0, liquid[1] > liquid[0],
+        neu["OrdinarySharesNumber"] <= vor["OrdinarySharesNumber"] * AKTIEN_SPIEL, brutto[1] > brutto[0], umschlag[1] > umschlag[0],
+    )))
+
+
+def kennzahlen(daten: dict[str, dict], mg: float | None = None, finanzfirma: bool = False) -> dict:
+    """daten: {Geschäftsjahresende: {Feld: Wert}}. Liefert die Felder für `kz`; was fehlt, fehlt ganz."""
+    jahre = [daten[k] for k in sorted(daten)]
+    jahre = [j for j in jahre if j.get("NetIncome") is not None or j.get("TotalAssets") is not None]
+    if not jahre:
+        return {}
+    out: dict = {}
+    g3 = [j.get("NetIncome") for j in jahre[-3:]]
+    f3 = [j.get("FreeCashFlow") for j in jahre[-3:]]
+    if len(g3) == 3 and None not in g3:
+        out["ni3"] = int(all(v > 0 for v in g3))
+    if len(f3) == 3 and None not in f3 and not finanzfirma:
+        out["ccs"] = int(sum(f3) > 0)
+        out["fn"] = sum(v < 0 for v in f3)
+        if None not in g3 and len(g3) == 3 and sum(g3) > 0:
+            out["cc"] = round(sum(f3) / sum(g3) * 100)
+    if finanzfirma:  # Kapitalrendite, F-Score und Gewinnspitze sind bei Banken und Versicherern nicht sinnvoll
+        return out
+    u = _umsaetze(jahre, mg)
+    ebit = jahre[-1].get("EBIT")
+    kapital = [j["InvestedCapital"] - _bargeld(j) for j in jahre[-2:]
+               if j.get("InvestedCapital") is not None and _bargeld(j) is not None]
+    if ebit is not None and len(kapital) == 2:
+        schnitt = sum(kapital) / 2
+        out["ro"] = round(ebit * STEUERFAKTOR / schnitt * 100, 1) if schnitt > 0 else (UEBER if ebit > 0 else 0.0)
+    if len(jahre) >= 2:
+        fs = _fscore(jahre[-2], jahre[-1], u[-2], u[-1])
+        if fs is not None:
+            out["fs"] = fs
+    marge = [j["EBIT"] / x if j.get("EBIT") is not None and x else None for j, x in zip(jahre, u)]
+    if marge[-1] is not None:
+        out["om"] = round(marge[-1] * 100, 1)
+        davor = [m for m in marge[-5:-1] if m is not None]
+        if len(davor) >= 2:
+            schnitt = sum(davor) / len(davor)
+            out["pk"] = round(marge[-1] / schnitt, 2) if schnitt > 0 else UEBER
+    return out
+
+
+# ------------------------------------------------------------------ Abruf der Jahresabschlüsse
+
+def abrufen(symbol: str) -> dict | None:
+    """{Jahresende: {Feld: Wert}}; None, wenn der Abruf scheitert, {} ohne Daten."""
+    import yfinance as yf
+
+    try:
+        tk = yf.Ticker(symbol)
+        teile = [tk.get_income_stmt(pretty=False), tk.get_balance_sheet(pretty=False), tk.get_cashflow(pretty=False)]
+    except Exception as e:  # ein Wert darf den Lauf nicht stoppen
+        log.debug("Jahreswerte %s: %s", symbol, e)
+        return None
+    out: dict[str, dict] = {}
+    for df in teile:
+        if not isinstance(df, pd.DataFrame) or df.empty:
+            continue
+        for feld in FELDER:
+            if feld in df.index:
+                for ende, v in df.loc[feld].items():
+                    v = _zahl(v)
+                    if v is not None:
+                        out.setdefault(str(pd.Timestamp(ende).date()), {}).setdefault(feld, v)
+    return out
+
+
+def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_neu: int = JE_LAUF,
+          threads: int = ABRUF_THREADS) -> int:
+    heute = heute or date.today()
+    with db.connect() as conn:
+        conn.executescript(SCHEMA)
+        stand = {(r["ticker"], r["market"]): (r["abgerufen"], r["daten"] != "{}")
+                 for r in conn.execute("SELECT * FROM jahreswerte_cache")}
+
+    def faellig(u):
+        e = stand.get((u["ticker"], u["market"]))
+        return e is None or (heute - date.fromisoformat(e[0])).days >= (NEU_NACH_TAGEN if e[1] else LEER_NACH_TAGEN)
+
+    picked = sorted((u for u in universe if faellig(u)), key=lambda u: (u["ticker"], u["market"]) in stand)[:max_neu]
+    mit = 0
+    with ThreadPoolExecutor(max_workers=threads) as pool:
+        for i in range(0, len(picked), BLOCK):
+            block = picked[i:i + BLOCK]
+            ergebnisse = list(pool.map(lambda u: abruf(yahoo_symbol(u["ticker"], u["market"])), block))
+            with db.connect() as conn:
+                for u, d in zip(block, ergebnisse):
+                    if d is None:
+                        continue
+                    conn.execute("INSERT OR REPLACE INTO jahreswerte_cache VALUES (?,?,?,?)",
+                                 (u["ticker"], u["market"], heute.isoformat(), json.dumps(d, separators=(",", ":"))))
+                    mit += bool(d)
+            if len(block) == BLOCK and not any(ergebnisse):  # Yahoo sperrt: Rest beim nächsten Lauf
+                log.warning("Jahreswerte: %d Abrufe ohne Ergebnis, Rest beim nächsten Lauf", BLOCK)
+                break
+    log.info("Jahreswerte: %d fällig, %d mit Zahlen", len(picked), mit)
+    return mit
+
+
+def laden(conn) -> dict[tuple[str, str], dict]:
+    conn.executescript(SCHEMA)
+    return {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM jahreswerte_cache")}
+
+
+# ------------------------------------------------------------------ Kursverläufe
+
+def teil(key: str) -> int:
+    """Nummer der Kursdatei einer Aktie („US:AAPL“)."""
+    return zlib.crc32(key.encode()) % TEILE
+
+
+def _tag(t) -> int:
+    return (pd.Timestamp(t).date() - date(1970, 1, 1)).days
+
+
+def reihe(woche: pd.Series, tag: pd.Series, heute: date) -> dict | None:
+    """10 Jahre Freitagsschlüsse und 1 Jahr Tagesschlüsse mit 200-Tage-Linie, ohne Dividendenbereinigung."""
+    from .factors import fix_unit_jumps
+
+    d = tag.dropna()
+    if len(d) < 20:
+        return None
+    d = fix_unit_jumps(d)
+    linie = d.rolling(200).mean()
+    ein_jahr = d[d.index >= d.index[-1] - timedelta(days=366)]
+    w = woche.dropna()
+    w = fix_unit_jumps(w).resample("W-FRI").last() if len(w) else w
+    w = w[[t.date() < heute for t in w.index]]
+    r = lambda v: None if pd.isna(v) else float(f"{v:.5g}")
+    return {"w0": _tag(w.index[0]) if len(w) else None, "wc": [r(v) for v in w],
+            "d": [_tag(t) for t in ein_jahr.index], "dc": [r(v) for v in ein_jahr],
+            "ds": [r(linie[t]) for t in ein_jahr.index]}
+
+
+def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None, holen=None) -> int:
+    """data/web/kurse/NN.json für alle Aktien (ohne Auswahl, damit sie keine Schwellen verrät)."""
+    heute = heute or date.today()
+    holen = holen or (lambda s, **kw: yahoo.fetch_prices(s, bereinigt=False, **kw))
+    ziel.mkdir(parents=True, exist_ok=True)
+    gruppen: list[list[dict]] = [[] for _ in range(TEILE)]
+    for u in universe:
+        gruppen[teil(f"{u['market']}:{u['ticker']}")].append(u)
+    start = time.time()
+    n = 0
+    for nr, gruppe in enumerate(gruppen):
+        symbole = [yahoo_symbol(u["ticker"], u["market"]) for u in gruppe]
+        woche = holen(symbole, period="10y", interval="1wk") if symbole else pd.DataFrame()
+        tag = holen(symbole, period="2y") if symbole else pd.DataFrame()
+        out = {}
+        for u, s in zip(gruppe, symbole):
+            if s not in tag:
+                continue
+            x = reihe(woche[s] if s in woche else pd.Series(dtype=float), tag[s], heute)
+            if x:
+                out[f"{u['market']}:{u['ticker']}"] = x
+        if out or not symbole:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
+            (ziel / f"{nr:02d}.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+        n += len(out)
+    log.info("Kursverläufe: %d von %d Aktien, %.0f s", n, len(universe), time.time() - start)
+    return n
+
+
+def run(heute: date | None = None) -> int:
+    from .config import DATA_DIR
+    from .universe import load_universe
+
+    uni = load_universe()
+    holen(uni, heute)
+    kurse_schreiben(uni, DATA_DIR / "web" / "kurse", heute)
+    return 0

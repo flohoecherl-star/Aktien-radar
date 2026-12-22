@@ -10,7 +10,7 @@ import sys
 
 import pandas as pd
 
-from . import db, dossier, eignung, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import PROFILES
@@ -135,6 +135,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     abschluss = eignung.abschluesse(conn)
     bekannt = meine.branchen(conn)
     _, signale = meine.laden(conn, datum)
+    jahreswerte = fundamente.laden(conn)
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)
@@ -170,6 +171,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             kgv_neu=getattr(r, "kgv_erwartet", None), kgv_lfd=getattr(r, "kgv_laufend", None),
             kgv_alt=getattr(r, "kgv_letzte12", None), market_cap=getattr(r, "market_cap", None),
             kurs=getattr(r, "kurs", None), kurs_eur=getattr(r, "kurs_eur", None), waehrung=getattr(r, "waehrung", None))
+        kz = rows[-1]["kz"]  # Kennzahlen aus mehreren Jahresabschlüssen (fundamente.py)
+        kz.update(fundamente.kennzahlen(jahreswerte.get(k, {}), kz.get("mg"), bool(kz.get("fin"))))
+        rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
+        rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
         rows[-1].update(signale.get(k, {}))  # Freitagswerte, Zahlentermin, Quartalsumsätze (meine.py)
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
