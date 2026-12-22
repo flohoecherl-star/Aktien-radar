@@ -152,6 +152,23 @@ tbody tr.main.sel{background:var(--accent-soft)}
 .chip.good{border-color:var(--good);color:var(--good)}
 .hint{display:inline-block;font-size:.78rem;color:var(--ink);border-left:3px solid var(--warn);padding-left:6px;white-space:normal;line-height:1.3;max-width:15rem}
 .hint.bad{border-color:var(--bad)}
+/* Kriterien-Check: Zeichen und Text tragen die Aussage, Farbe nur zusätzlich */
+.chip.miss{border-color:var(--bad);color:var(--bad)}
+.chip.fast{border-color:var(--warn);color:var(--ink)}
+.kritbar{border-left:4px solid var(--bad);background:var(--bg);border-radius:0 8px 8px 0;padding:8px 12px;font-size:.88rem}
+.kritbar.ok{border-color:var(--good)}
+.kritbar b{font-weight:600}
+table.krit td:first-child{width:1.6rem;font-size:1rem}
+table.krit .note{display:block;font-size:.76rem}
+.kritliste{display:grid;gap:8px}
+.kritliste>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kritliste .mk{font-size:.8rem;color:var(--muted);min-width:7.5rem}
+.kritliste button{font:inherit;font-size:.82rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 11px;cursor:pointer}
+.kritliste button:hover{border-color:var(--accent)}
+.kritliste button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.form label.check{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:.85rem}
+.form label.check input{width:auto;margin-top:3px;flex:none}
+@media (max-width:760px){.kritliste .mk{min-width:100%}.kritliste button{padding:7px 12px}}
 .cards{display:none;list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .cards li+li{border-top:1px solid var(--line)}
 .cards button{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:2px 8px;align-items:center}
@@ -159,6 +176,7 @@ tbody tr.main.sel{background:var(--accent-soft)}
 .cards .nm{font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cards .meta{grid-column:2;font-size:.78rem;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cards .side{grid-column:3;justify-self:end;font-size:.75rem}
+.cards .kr{grid-column:2/-1;justify-self:start;margin-top:2px}
 .cards .hint{grid-column:2/-1;justify-self:start;max-width:none;margin-top:2px}
 .cards .empty{padding:24px}
 @media (max-width:760px){
@@ -168,7 +186,7 @@ tbody tr.main.sel{background:var(--accent-soft)}
   .toolbar{gap:8px}
   .stale,.cluster{font-size:.8rem;padding-block:6px}
   .profline{display:none}
-  .listhead{flex-wrap:nowrap;align-items:center}
+  .listhead{flex-wrap:wrap;align-items:center}
   .listhead .stand{font-size:.75rem}
   .listhead select{flex:none}
   select.msel{display:inline-block}
@@ -389,6 +407,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       <select class="msel" id="stpsel" aria-label="Profil"><option value="defensiv">Defensiv</option><option value="ausgewogen">Ausgewogen</option><option value="offensiv">Offensiv</option></select>
     </div>
     <p class="neubar" id="neubar2" hidden></p>
+    <div class="card" id="kritcard" hidden></div>
     <div class="tiles" id="tiles"></div>
     <div class="cardhead"><h2 class="h2" id="leadtitle">Die fünf an der Spitze</h2><button type="button" class="linkbtn" id="toall">Ganze Rangliste ansehen</button></div>
     <div class="leaders" id="leaders"></div>
@@ -432,6 +451,9 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   </div>
 
   <div class="filters" id="filterbox" role="group" aria-label="Filter" hidden>
+    <label class="f" for="krit" id="kritl" hidden>Meine Kriterien
+      <select id="krit"><option value="">Alle Aktien</option><option value="alle">Erfüllt alle</option><option value="eins">Höchstens eins fehlt</option></select>
+    </label>
     <label class="f" for="sector">Sektor
       <select id="sector"><option value="">Alle Sektoren</option></select>
     </label>
@@ -467,7 +489,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       <button type="button" data-c="ueber">Überblick</button><button type="button" data-c="kurs">Kursverlauf</button>
     </div>
     <select class="msel" id="sortsel" aria-label="Sortierung">
-      <option value="r">Nach Rang</option><option value="sc">Nach Punkten</option><option value="b">Günstigste zuerst</option><option value="q">Beste Qualität zuerst</option><option value="mo">Stärkster Schwung zuerst</option><option value="l1">Beste 1 Jahr zuerst</option><option value="n">Nach Name</option>
+      <option value="r">Nach Rang</option><option value="sc">Nach Punkten</option><option value="b">Günstigste zuerst</option><option value="q">Beste Qualität zuerst</option><option value="mo">Stärkster Schwung zuerst</option><option value="kr">Meiste Kriterien zuerst</option><option value="l1">Beste 1 Jahr zuerst</option><option value="n">Nach Name</option>
     </select>
   </div>
 
@@ -514,6 +536,16 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
         <li><b>Ruhe:</b> geringe Kursschwankung (zählt bei Ausgewogen und Offensiv nicht in die Punkte).</li>
       </ul>
       <p><b>Defensiv:</b> Günstig, Qualität, Schwung, Ruhe je 25 %. <b>Ausgewogen:</b> Günstig, Qualität, Schwung je ein Drittel; die volatilsten 15 % stehen hinten. <b>Offensiv:</b> Schwung 40 %, Wachstum 30 %, Qualität 30 %; die volatilsten 5 % und Verlustfirmen mit hoher Schwankung stehen hinten. Schwacher Trend (Schwung unter 30) kommt in keinem Profil nach oben.</p>
+    </div>
+    <div class="depbox doc">
+      <h2>Rang und Kriterien sind zwei verschiedene Dinge</h2>
+      <p>Der Rang vergleicht Aktien miteinander: Platz 1 ist nur besser als die anderen. Die Kriterien sind feste Mindestwerte, die du selbst gewählt hast. Eine Aktie kann auf Platz 1 stehen und trotzdem mehrere davon verfehlen.</p>
+      <ul>
+        <li>„Nicht prüfbar“ heißt, dass Yahoo die Zahl nicht liefert oder sie hier keinen Sinn ergibt. Das zählt nie als erfüllt.</li>
+        <li>„Billig nur durch Einmalgewinn?“ erscheint, wenn der letzte Gewinn mindestens doppelt so hoch war wie der erwartete. Dann sieht das KGV günstiger aus, als es ist.</li>
+        <li>Alle Kriterien erfüllt heißt nicht, dass der Kurs steigt. Die Schwellen sind eine Setzung, kein belegter Vorteil.</li>
+        <li>Deine Schwellen liegen nur im privaten Speicher dieser Seite. Ändern kannst du sie im Chat mit Claude.</li>
+      </ul>
     </div>
     <div class="depbox doc">
       <h2>Was du nicht daraus lesen darfst</h2>
@@ -616,6 +648,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       <form class="form" id="holdform" autocomplete="off">
         <label class="wide">Aktie (Name oder Kürzel)<input type="text" id="hname" list="hliste" required></label>
         <datalist id="hliste"></datalist>
+        <div class="wide" id="hcheck" style="grid-column:1/-1" hidden></div>
+        <label class="wide check" id="htrotzl" hidden><input type="checkbox" id="htrotz"> <span>Mir ist bewusst, dass diese Aktie meine Kriterien nicht erfüllt. Den Grund für die Ausnahme schreibe ich unten auf.</span></label>
         <label>Kaufdatum<input type="date" id="hdatum" required></label>
         <label>Kaufkurs je Aktie in €<input type="number" id="hkurs" step="0.0001" min="0.0001" required inputmode="decimal"></label>
         <label>Stückzahl<input type="number" id="hstk" step="0.0001" min="0.0001" required inputmode="decimal"></label>
@@ -654,7 +688,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", NEB:"Nebenwerte", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
-    view:"start", neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:""};
+    view:"start", neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   if (!st.v3) { st.view = "start"; st.v3 = true; }  // einmalig auf die neue Startseite führen
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
@@ -692,13 +726,83 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     nah: r => r.ah!=null && r.ah > -10,
   };
 
+  // ---------- Kriterien-Check ----------
+  // Messwerte (r.kz, eignung.py) sind für alle gleich; die Schwellen liegen privat im Speicher der Seite (Dokument _kriterien)
+  const KDOC = "_kriterien";
+  let KRIT = null, kzStand = "", kCache = new Map();
+  const z1 = v => num(v, Math.abs(v)<10 && v%1 ? 1 : 0);
+  const pz = v => `${v>0?"+":""}${z1(v)} %`;
+  const LEER = {v:null, t:"keine Daten"};
+  const wert = (v, f) => v==null ? LEER : {v, t:f(v)};
+  const KDEF = [
+    {k:"ug", n:"Umsatzwachstum pro Jahr", e:"Wie viel mehr die Firma im Schnitt der letzten drei Geschäftsjahre verkauft hat", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.ug,pz)},
+    {k:"uq", n:"Umsatz im letzten Quartal", e:"Verkäufe gegenüber dem gleichen Quartal im Vorjahr: Wächst die Firma jetzt noch?", soll:w=>`mindestens +${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.uq,pz)},
+    {k:"gw", n:"Gewinn oder Cashflow pro Jahr", e:"Ob vom Wachstum auch Geld übrig bleibt; der bessere der beiden Werte zählt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
+      get:(r,z)=>{ const a = [[z.gg,"Gewinn"],[z.fg,"Cashflow"]].filter(x=>x[0]!=null).sort((x,y)=>y[0]-x[0])[0];
+        return a ? {v:a[0], t:`${pz(a[0])} (${a[1]})`} : {v:null, t:z.gj ? "nicht berechenbar, weil ein Verlustjahr dabei ist oder Zahlen fehlen" : "keine Daten"}; }},
+    {k:"mg", n:"Marge", e:"Wie viel von 100 € Umsatz als Gewinn übrig bleibt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.mg,v=>z1(v)+" %")},
+    {k:"nd", n:"Verschuldung", e:"Schulden minus Bargeld, geteilt durch EBITDA (operativer Gewinn vor Abschreibungen): Jahre bis zur Tilgung", soll:w=>`höchstens ${z1(w)}`, ok:(v,w)=>v<=w,
+      get:(r,z)=> z.fin ? {v:null, t:"bei Banken und Versicherern nicht sinnvoll"} : z.ev ? {v:Infinity, t:"operativer Verlust"} : z.nd==null ? LEER : {v:z.nd, t:z.nd<0 ? "mehr Bargeld als Schulden" : num(z.nd,1)}},
+    {k:"kgv", n:"KGV auf erwarteten Gewinn", e:"Wie viele der erwarteten Jahresgewinne du für die Aktie bezahlst (Schätzung der Analysten)", soll:w=>`höchstens ${z1(w)}`, ok:(v,w)=>v>0 && v<=w,
+      get:(r,z)=> z.kn==null ? LEER : z.kn<=0 ? {v:-1, t:"Verlust erwartet"} : {v:z.kn, t:num(z.kn,0)}},
+    {k:"mc", n:"Größe der Firma", e:"Börsenwert: was die ganze Firma an der Börse kostet", soll:w=>`mindestens ${z1(w)} Mrd. €`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.mc,v=>`${num(v,v<10?1:0)} Mrd. €`)},
+    {k:"tr", n:"Kurs zur 200-Tage-Linie", e:"Abstand des Kurses zu seinem Schnitt der letzten 200 Handelstage", soll:()=>"darüber", ok:v=>v>0, get:r=>wert(r.tr,v=>`${v>0?"+":""}${num(v,1)} %`)},
+    {k:"rv", n:"Gewinnschätzungen in 90 Tagen", e:"Ob Analysten zuletzt optimistischer oder pessimistischer wurden", soll:()=>"nicht gesunken", ok:v=>v>=0, get:r=>wert(r.rv,v=>`${v>0?"+":""}${num(v,1)} %`)},
+    {k:"mk", n:"Markt", e:"Wo du suchst", soll:w=>w.map(m=>MARKT[m]).join(", "), ok:(v,w)=>w.includes(v), get:r=>({v:r.m, t:MARKT[r.m]})},
+  ];
+  // Ergebnis je Aktie; ok ist true, false oder null (nicht prüfbar). Hinweis-Kriterien zählen nicht mit.
+  function krit(r){
+    if (!KRIT || !r || !r.kz) return null;
+    const key = id(r); if (kCache.has(key)) return kCache.get(key);
+    const zeilen = KDEF.filter(c => KRIT[c.k]!=null).map(c => {
+      const w = KRIT[c.k], g = c.get(r, r.kz);
+      return {k:c.k, n:c.n, e:c.e, t:g.t, soll:c.soll(w), ok:g.v==null ? null : !!c.ok(g.v, w), muss:!(KRIT.hinweis||[]).includes(c.k)};
+    });
+    const m = zeilen.filter(x => x.muss), fehlt = m.filter(x => x.ok===false), offen = m.filter(x => x.ok===null);
+    const x = {zeilen, n:m.length, gut:m.length-fehlt.length-offen.length, fehlt, offen, alle:m.length>0 && !fehlt.length && !offen.length};
+    kCache.set(key, x); return x;
+  }
+  function kritSatz(x){
+    const l = a => a.map(y => y.n).join(", ");
+    if (x.alle) return `<b>Erfüllt alle ${x.n} deiner Kriterien.</b> Das ist eine Vorauswahl, kein Kaufsignal.`;
+    return `<b>Erfüllt ${x.gut} von ${x.n} deiner Kriterien.</b>${x.fehlt.length?` Verfehlt: ${esc(l(x.fehlt))}.`:""}${x.offen.length?` Nicht prüfbar: ${esc(l(x.offen))}.`:""}`;
+  }
+  function kritChip(r, lang){
+    const x = krit(r); if (!x) return "";
+    const tip = x.alle ? "" : [...x.fehlt.map(y => `${y.n}: ${y.t}`), ...x.offen.map(y => `${y.n}: nicht prüfbar`)].join(" · ");
+    return `<span class="chip ${x.alle?"good":x.n-x.gut===1?"fast":"miss"}" title="${esc(tip)}">${x.alle?`✓ erfüllt alle${lang?" Kriterien":""}`:`✗ ${x.gut} von ${x.n}${lang?" Kriterien":""}`}</span>`;
+  }
+  const kritFilter = {alle:x => x.alle, eins:x => x.n-x.gut <= 1};
+  function tabKrit(r){
+    const x = krit(r);
+    if (!x) return `<p>${KRIT ? "Für diese Aktie liegen noch keine Messwerte vor. Sie kommen mit dem nächsten Wochenlauf." : "Deine Kriterien sind noch nicht geladen."}</p>`;
+    const z = r.kz, hin = [];
+    if (z.eg) hin.push(`Der letzte Jahresgewinn war mindestens doppelt so hoch wie der erwartete. Auf den alten Gewinn gerechnet ist das KGV ${num(z.ka,1)}, auf den erwarteten ${num(z.kn,0)}. Das deutet auf einen Einmalgewinn oder einen Gewinneinbruch hin.`);
+    if (KRIT.kgv!=null && z.kl>KRIT.kgv && z.kn>0 && z.kn<=KRIT.kgv) hin.push(`Auf das laufende Geschäftsjahr gerechnet liegt das KGV bei ${num(z.kl,0)} und damit über deiner Grenze. Es passt nur, wenn der Gewinn danach wie geschätzt steigt.`);
+    const symbol = y => y.ok===null ? "–" : y.ok ? "✅" : "❌";
+    return `<table class="mini krit"><thead><tr><th></th><th>Kriterium</th><th>Wert</th><th>Deine Schwelle</th></tr></thead><tbody>${x.zeilen.map(y =>
+      `<tr><td aria-label="${y.ok===null?"nicht prüfbar":y.ok?"erfüllt":"verfehlt"}">${symbol(y)}</td><td>${esc(y.n)}${y.muss?"":" (nur Hinweis)"}<span class="note">${esc(y.e)}</span></td><td>${esc(y.t)}</td><td>${esc(y.soll)}</td></tr>`).join("")}</tbody></table>
+      ${hin.map(h => `<p class="warnbox">${esc(h)}</p>`).join("")}
+      <p class="note">Quelle: Yahoo Finance, Stand ${datum(kzStand)}.${z.gj?` Letzter Jahresabschluss: ${datum(z.gj)}.`:""} Kurs zur 200-Tage-Linie und Schätzungen vom letzten Radar-Lauf. „–“ heißt nicht prüfbar und zählt nicht als erfüllt. Deine Schwellen: Stand ${KRIT.stand ? datum(KRIT.stand) : "unbekannt"}.</p>
+      <p><button type="button" class="btn" data-kauf="${esc(id(r))}">Als Kauf eintragen</button></p>`;
+  }
+  function kritCard(){
+    const el = $("kritcard"); el.hidden = !KRIT || !D.some(r => r.kz); if (el.hidden) return;
+    const treffer = D.filter(r => krit(r)?.alle), top = marktRows().slice(0,5), topOk = top.filter(r => krit(r)?.alle).length;
+    const maerkte = ["DE","EU","NEB","US","INT"].map(m => [m, treffer.filter(r => r.m===m).sort((a,b) => a.n.localeCompare(b.n,"de"))]).filter(([m,l]) => l.length || (KRIT.mk||[]).includes(m));
+    el.innerHTML = `<div class="cardhead"><h2>${treffer.length} von ${num(D.length,0)} Aktien erfüllen alle deine Kriterien</h2><button type="button" class="linkbtn" data-kritalle>In der Rangliste ansehen</button></div>
+      <div class="kritliste">${maerkte.map(([m,l]) => `<div><span class="mk">${esc(MARKT[m])} (${l.length})</span>${l.map(r => `<button type="button" data-id="${esc(id(r))}">${esc(r.n)}</button>`).join("") || `<span class="note">keine</span>`}</div>`).join("")}</div>
+      <p class="note">Alphabetisch, nicht nach Güte. Von den fünf an der Spitze unten (${esc(MARKT[startM()])}, ${esc(P().label)}) ${topOk===0?"erfüllt keine":topOk===1?"erfüllt eine":`erfüllen ${topOk}`} alle deine Kriterien. Der Rang prüft sie nicht.</p>`;
+  }
+
   function rows(){
     const q = st.q.trim().toLowerCase();
     let out = D.filter(r => inMarket(r) &&
-      (!st.gaps || r.l < MAX_GAPS) &&
+      (!st.gaps || r.l < MAX_GAPS || (KRIT && st.krit==="alle")) &&  // alle Kriterien erfüllt: nötige Zahlen sind da
       (!st.sector || r.s===st.sector) &&
       (!st.chartf || chartOk(r, st.chartf)) &&
       (!LANG[st.lang] || LANG[st.lang](r)) &&
+      (!KRIT || !kritFilter[st.krit] || (krit(r) && kritFilter[st.krit](krit(r)))) &&
       (!st.theme || themeOf(r) >= st.minstr) &&
       (!q || r.n.toLowerCase().includes(q) || r.t.toLowerCase().includes(q)));
     const k = st.key, dir = st.asc ? 1 : -1;
@@ -707,6 +811,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       if (k==="r") { x = P().rank(a); y = P().rank(b); }
       if (k==="q") { x = Q[2](a); y = Q[2](b); }
       if (k==="mo") { x = M[2](a); y = M[2](b); }
+      if (k==="kr") { x = krit(a); y = krit(b); x = x && x.n-x.gut; y = y && y.n-y.gut; }
       if (k==="sc") { x = P().score(a); y = P().score(b); }
       if (k==="th") { x = themeOf(a); y = themeOf(b); }
       if (k==="n") return dir * String(x).localeCompare(String(y), "de");
@@ -728,6 +833,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   // Warnhinweise in fester Rangfolge; in der Liste steht nur der erste
   function warnings(r){
     const w = [], ax = r.x ? r.x[P().x] : "";
+    if (r.kz && r.kz.eg) w.push({t:"Billig nur durch Einmalgewinn?", bad:true});
+    if (r.tr!=null && r.tr<0) w.push({t:`${num(-r.tr,0)} % unter der 200-Tage-Linie`, bad:false});
     if (r.fe) w.push({t:"Datenwert gestrichen", bad:false});
     if (ax) w.push({t:"Zurückgestuft: "+ax, bad:false});
     if (r.zp) r.zp.h.filter(h => h[2]).forEach(h => w.push({t:h[1], bad:true}));
@@ -754,15 +861,16 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     const chart = {k:"", h:"Chartlage", cls:"", f:chartChip};
     const year = {k:"l1", h:"1 Jahr", cls:"num", f:r => chg(r.l1)};
     const hint = {k:"", h:"Hinweis", cls:"", f:firstHint};
+    const kr = KRIT ? [{k:"kr", h:"Kriterien", cls:"", f:r => kritChip(r) || "–"}] : [];
     const theme = st.theme ? [{k:"th", h:"Thema", cls:"num", f:r => `${themeOf(r)}/10`}] : [];
-    if (st.cols==="kurs") return [rank, name, score, year,
+    if (st.cols==="kurs") return [rank, name, ...kr, score, year,
       {k:"l10", h:"10 Jahre", cls:"num", f:r => chg(r.l10)},
       {k:"ah", h:"Unter Allzeithoch", cls:"num", f:r => `${athTxt(r.ah)}${r.ahj && r.ah<0 && r.ahj < new Date().getFullYear()-10 ? `<span class="tick">Hoch ${r.ahj}</span>` : ""}`},
       {k:"tr", h:"Zum 200-Tage-Schnitt", cls:"num", f:r => plain(r.tr)},
       chart, ...theme, hint];
     const keys = {"Bewertung":"b","Qualität":"q","Momentum":"mo","Wachstum":"wo","Niedriges Risiko":"ri"};
     const strengths = pr.bars.map(([lab,,get]) => ({k:keys[lab], h:colLabel(lab), cls:"num", f:r => meter(get(r))}));
-    return [rank, name, score, ...strengths, chart, year, ...theme, hint];
+    return [rank, name, ...kr, score, ...strengths, chart, year, ...theme, hint];
   }
 
   function clusterWarn(){
@@ -779,7 +887,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   function renderRank(){
     const all = rows(); shown = all;
     const list = st.all ? all : all.slice(0, PAGE);
-    const hidden = st.gaps ? D.filter(r => inMarket(r) && r.l >= MAX_GAPS).length : 0;
+    const hidden = st.gaps && !(KRIT && st.krit==="alle") ? D.filter(r => inMarket(r) && r.l >= MAX_GAPS).length : 0;
     $("count").textContent = `${all.length} Aktien` + (hidden ? ` · ${hidden} mit Datenlücken ausgeblendet` : "");
     $("showall").hidden = all.length <= PAGE;
     $("showall").textContent = st.all ? `Nur die ersten ${PAGE} zeigen` : `Alle ${all.length} Aktien zeigen`;
@@ -792,7 +900,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     $("cards").innerHTML = list.map(r => {
       const extra = st.key==="l1" ? `1 J ${chg(r.l1)}` : st.key==="b" ? `Günstig ${round(r.b)}` : st.key==="q" ? `Qualität ${round(r.q)}` : st.key==="mo" ? `Schwung ${round(r.mo)}` : (C[id(r)] ? chartChip(r) : "");
       return `<li><button type="button" data-id="${esc(id(r))}"><span class="rk">${pr.rank(r) ?? "–"}</span><span class="nm">${esc(r.n)}</span><span class="score">${round(pr.score(r))}</span>
-        <span class="meta">${esc(r.t)} · ${esc(sname(r.s))}${st.m==="ALL"?" · "+r.m:""}</span><span class="side">${extra}</span>${firstHint(r)}</button></li>`;
+        <span class="meta">${esc(r.t)} · ${esc(sname(r.s))}${st.m==="ALL"?" · "+r.m:""}</span><span class="side">${extra}</span>${KRIT?`<span class="kr">${kritChip(r, true)}</span>`:""}${firstHint(r)}</button></li>`;
     }).join("");
   }
 
@@ -908,7 +1016,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       ${used.length ? `<div class="src"><h3>Meldungen</h3><ul>${used.map(n => `<li>${n}: <a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener">${esc(p.news[n-1].h)}</a> (${esc(p.news[n-1].q)}, ${datum(p.news[n-1].d)})</li>`).join("")}</ul></div>` : ""}`;
   }
 
-  const TABS = {ueber:["Überblick",tabUeber], chart:["Chart",tabChart], zahlen:["Zahlen",tabZahlen], ki:["Pro & Contra",tabKi]};
+  const TABS = {ueber:["Überblick",tabUeber], krit:["Kriterien",tabKrit], chart:["Chart",tabChart], zahlen:["Zahlen",tabZahlen], ki:["Pro & Contra",tabKi]};
   const byId = k => D.find(r => id(r)===k);
 
   function renderDrawer(resetScroll){
@@ -921,7 +1029,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     $("dname").textContent = r.n;
     $("dmeta").textContent = [r.t, r.i, sname(r.s)].filter(Boolean).join(" · ");
     $("dkey").innerHTML = `<span><span class="score">${round(pr.score(r))}</span> ${pr.label}</span>${rk?`<span>Rang ${rk} von ${n} in ${esc(MARKT[r.m])}</span>`:""}${C[id(r)]?chartChip(r):""}`;
-    $("dwarn").innerHTML = warnings(r).map(w => `<div><span class="hint ${w.bad?"bad":""}">${esc(w.t)}</span></div>`).join("");
+    const kx = krit(r);
+    $("dwarn").innerHTML = (kx ? `<div class="kritbar ${kx.alle?"ok":""}">${kritSatz(kx)}</div>` : "") + warnings(r).map(w => `<div><span class="hint ${w.bad?"bad":""}">${esc(w.t)}</span></div>`).join("");
     $("dprev").disabled = i<=0; $("dnext").disabled = i<0 || i>=nav.length-1;
     const tab = st.tab==="ki" && !r.p ? "ueber" : (TABS[st.tab] ? st.tab : "ueber");
     $("dtabs").innerHTML = Object.entries(TABS).filter(([k]) => k!=="ki" || r.p).map(([k,[l]]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("");
@@ -1425,7 +1534,13 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       const uid = user && await user.id();
       if (!db || !uid) return lokal();
       hcol = db.collection("data/users/"+uid);
-      hcol.onSnapshot(snap => { HOLDS = snap.docs.map(d => ({...d.data(), id:d.id})); if (st.view==="mein") renderMein(); },
+      hcol.onSnapshot(snap => {
+          const alle = snap.docs.map(d => ({...d.data(), id:d.id}));
+          HOLDS = alle.filter(d => d.id!==KDOC);
+          const neuK = alle.find(d => d.id===KDOC) || null;
+          if (JSON.stringify(neuK)!==JSON.stringify(KRIT)) { KRIT = neuK; kCache.clear(); sync(); render(); if (st.open) renderDrawer(); holdCheck(); }
+          else if (st.view==="mein") renderMein();
+        },
         () => { hcol = null; lokal(); });
     } catch(e) { lokal(); }
   }
@@ -1482,11 +1597,21 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
         <div><span>Welt-ETF</span><b>${x.welt==null?"–":pctS(x.welt,1)}</b></div>
         <div><span>Rang ${esc(P().label)}</span><b>${x.rang ?? "–"}</b></div></div>
       ${x.flags.length ? x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("") : `<div class="flag ok">Keine deiner Regeln greift.</div>`}
+      ${x.r && krit(x.r) ? `<div>${kritChip(x.r)} <span class="note">deiner Kriterien heute${h.krit?`, beim Kauf ${h.krit.gut} von ${h.krit.n}`:""}</span></div>` : ""}
       <p>${esc(h.these)}</p>
       <p class="note">${x.wert==null ? "" : `Wert ${eur(x.wert)}. Verkauf heute kostet rund ${eur(x.steuer+1)} (Steuer auf den Gewinn ohne Sparerpauschbetrag, 1 € Order). `}Regel: Rang über ${h.rang||"–"}${h.verlust?`, Verlust über ${h.verlust} %`:""}.</p>
       <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
         <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div></article>`).join("")
       || (HOLDS ? `<p class="note">Noch kein Kauf eingetragen.</p>` : "");
+  }
+  const holdAktie = () => { const e = $("hname").value.trim();
+    return D.find(x => e===`${x.n} (${x.t}, ${MARKT[x.m]})`) || D.find(x => x.t.toLowerCase()===e.toLowerCase()); };
+  // Vor dem Speichern sichtbar: Passt die Aktie zu den eigenen Kriterien? Verfehlt sie welche, ist ein Häkchen nötig.
+  function holdCheck(){
+    const r = holdAktie(), x = krit(r), warn = !!x && !x.alle && !hedit;
+    $("hcheck").hidden = !x; $("htrotzl").hidden = !warn; $("htrotz").required = warn;
+    if (!warn) $("htrotz").checked = false;
+    $("hcheck").innerHTML = x ? `<div class="kritbar ${x.alle?"ok":""}">${kritSatz(x)}${r.kz.eg?" Achtung: Der letzte Gewinn war vermutlich ein Einmaleffekt.":""}</div>` : "";
   }
   function holdForm(h){
     hedit = h ? h.id : null;
@@ -1496,23 +1621,25 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     $("hname").dataset.k = h ? h.k : "";
     $("hdatum").value = h?.datum || heute(); $("hkurs").value = h?.kurs ?? (r && r.k!=null ? r.k : ""); $("hstk").value = h?.stk ?? "";
     $("hrang").value = h?.rang ?? 50; $("hverlust").value = h?.verlust || ""; $("hpruefen").value = h?.pruefen || ""; $("hthese").value = h?.these || "";
+    $("htrotz").checked = false; holdCheck();
   }
   $("holdform").addEventListener("submit", async e => {
     e.preventDefault();
     const eingabe = $("hname").value.trim();
-    const r = D.find(x => eingabe===`${x.n} (${x.t}, ${MARKT[x.m]})`) || D.find(x => x.t.toLowerCase()===eingabe.toLowerCase());
+    const r = holdAktie();
     const alt = (HOLDS||[]).find(x => x.id===hedit);
     const k = r ? id(r) : alt && eingabe.startsWith(alt.name) ? alt.k : "";
     if (!k) { $("hname").setCustomValidity("Bitte eine Aktie aus der Liste wählen."); $("hname").reportValidity(); return; }
     const doc = {k, name: r ? r.n : alt.name, datum:$("hdatum").value, kurs:+$("hkurs").value, stk:+$("hstk").value,
       rang:+$("hrang").value||0, verlust:+$("hverlust").value||0, pruefen:$("hpruefen").value, these:$("hthese").value.trim()};
-    if (hedit) doc.id = hedit;
+    if (hedit) { doc.id = hedit; if (alt && alt.krit) doc.krit = alt.krit; }
+    else { const x = krit(r); if (x) doc.krit = {d:heute(), gut:x.gut, n:x.n, fehlt:[...x.fehlt, ...x.offen].map(y => y.n)}; }  // Stand beim Kauf festhalten
     $("hsave").disabled = true;
     try { await holdSave(doc); holdForm(null); $("holdwarn").hidden = true; }
     catch(err) { $("holdwarn").hidden = false; $("holdwarn").textContent = "Speichern hat nicht geklappt. Die Eingaben stehen noch im Formular."; }
     $("hsave").disabled = false; renderMein();
   });
-  $("hname").addEventListener("input", () => $("hname").setCustomValidity(""));
+  $("hname").addEventListener("input", () => { $("hname").setCustomValidity(""); holdCheck(); });
   $("holds").addEventListener("click", async e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.zeig) return openDetail(b.dataset.zeig, (HOLDS||[]).map(h => h.k).filter(byId));
@@ -1603,7 +1730,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
         <span>${bars}</span>
         <span class="lspark" title="Kurs, letzte 12 Monate">${kurs ? spark(kurs, 200, 42, "var(--muted)") : ""}</span>
         <span class="lfoot"><span>1 Jahr ${chg(r.l1)}</span>${c?chartChip(r):""}</span>
-        <span>${firstHint(r)}</span></button>`;
+        <span>${kritChip(r, true)}</span><span>${firstHint(r)}</span></button>`;
     }).join("") || `<p class="note">Keine Daten für diesen Markt.</p>`;
   }
 
@@ -1702,7 +1829,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
 
   function renderStart(){
     if (!D.length) return;
-    tiles(); leaders(); map(); heat(); share(); miniDep();
+    tiles(); kritCard(); leaders(); map(); heat(); share(); miniDep();
   }
 
   function render(){
@@ -1738,7 +1865,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));
     $("theme").value = st.theme; $("minstr").value = st.minstr; $("minstrv").textContent = st.minstr; $("minstrl").hidden = !st.theme;
     $("sector").value = st.sector; $("q").value = st.q; $("gaps").checked = st.gaps; $("chartf").value = st.chartf; $("lang").value = st.lang||"";
-    const active = [st.theme, st.sector, !st.gaps, st.chartf, st.lang].filter(Boolean).length;
+    $("kritl").hidden = !KRIT; $("krit").value = st.krit||"";
+    const active = [KRIT && st.krit, st.theme, st.sector, !st.gaps, st.chartf, st.lang].filter(Boolean).length;
     $("fbtn").textContent = active ? `Filter (${active})` : "Filter";
   }
   const set = patch => { Object.assign(st, patch); save(); sync(); render(); };
@@ -1754,6 +1882,10 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   onVal("stmsel","m");
   $("stpsel").addEventListener("change", e => set({p:e.target.value, key:"r", asc:true}));
   $("leaders").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) openDetail(b.dataset.id, marktRows().slice(0,5).map(id)); });
+  $("kritcard").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.id) return openDetail(b.dataset.id, [...$("kritcard").querySelectorAll("button[data-id]")].map(x => x.dataset.id));
+    $("filterbox").hidden = false; $("fbtn").setAttribute("aria-expanded", true);
+    set({view:"rang", m:"ALL", krit:"alle", theme:"", sector:"", chartf:"", lang:"", q:"", key:"r", asc:true}); window.scrollTo(0,0); });
   $("toall").addEventListener("click", () => { set({view:"rang", m:startM()}); window.scrollTo(0,0); });
   $("map").addEventListener("pointermove", mapHover);
   $("map").addEventListener("mouseleave", () => { const t = $("map").querySelector(".tip"), h = $("map").querySelector(".hl"); if (t) t.style.display="none"; if (h) h.style.display="none"; });
@@ -1766,11 +1898,11 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   onSeg("profile", b => set({p:b.dataset.p, key:"r", asc:true}));
   onSeg("cols", b => set({cols:b.dataset.c}));
   onSeg("stratbar", b => set({strat:b.dataset.s}));
-  onVal("msel","m"); onVal("smsel","m"); onVal("theme","theme"); onVal("sector","sector"); onVal("chartf","chartf"); onVal("lang","lang");
+  onVal("msel","m"); onVal("smsel","m"); onVal("theme","theme"); onVal("sector","sector"); onVal("chartf","chartf"); onVal("lang","lang"); onVal("krit","krit");
   $("psel").addEventListener("change", e => set({p:e.target.value, key:"r", asc:true}));
-  $("sortsel").addEventListener("change", e => set({key:e.target.value, asc:e.target.value==="r"||e.target.value==="n"}));
+  $("sortsel").addEventListener("change", e => set({key:e.target.value, asc:["r","n","kr"].includes(e.target.value)}));
   $("fbtn").addEventListener("click", () => { const o = $("filterbox").hidden; $("filterbox").hidden = !o; $("fbtn").setAttribute("aria-expanded", o); });
-  $("freset").addEventListener("click", () => set({theme:"", sector:"", gaps:true, chartf:"", lang:""}));
+  $("freset").addEventListener("click", () => set({theme:"", sector:"", gaps:true, chartf:"", lang:"", krit:""}));
   $("minstr").addEventListener("input", e => set({minstr:+e.target.value}));
   $("q").addEventListener("input", e => { st.q = e.target.value; save(); render(); });
   $("gaps").addEventListener("change", e => set({gaps:e.target.checked}));
@@ -1779,7 +1911,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   $("infoback").addEventListener("click", () => set({view:"rang"}));
   $("th").addEventListener("click", e => {
     const th = e.target.closest("th[data-k]"); if (!th) return;
-    const k = th.dataset.k; set({key:k, asc: st.key===k ? !st.asc : (k==="r"||k==="n")});
+    const k = th.dataset.k; set({key:k, asc: st.key===k ? !st.asc : (k==="r"||k==="n"||k==="kr")});
   });
   const rowClick = (box, sel, list) => {
     const go = e => { const el = e.target.closest(sel); if (el && el.dataset.id) openDetail(el.dataset.id, list()); };
@@ -1848,6 +1980,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     T = await stratDaten;
     L = await laborDaten;
     D = data.rows;
+    kzStand = data.kz_stand || data.datum;
     MESS = await messDaten;
     welt = await weltDaten;
     hatNeu = D.some(r => r.nr && r.nr[1]!=null);
@@ -1874,7 +2007,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     if (st.theme && !themes.includes(st.theme)) st.theme = "";
     if (st.sector && !sectors.includes(st.sector)) st.sector = "";
     if (!WIN[st.sw]) st.sw = "3M";
-    if (st.theme || st.sector || !st.gaps || st.chartf || st.lang) { $("filterbox").hidden = false; $("fbtn").setAttribute("aria-expanded", true); }
+    if (st.theme || st.sector || !st.gaps || st.chartf || st.lang || st.krit) { $("filterbox").hidden = false; $("fbtn").setAttribute("aria-expanded", true); }
     st.open = null;
     holdForm(null);
     sync(); render();

@@ -1,0 +1,118 @@
+"""Messwerte für den persönlichen Kriterien-Check auf der Ranglisten-Seite (Feld `kz` in ranking.json).
+
+Der Rang sagt nur, wie eine Aktie im Vergleich zu anderen dasteht. Der Kriterien-Check fragt etwas anderes:
+Erfüllt sie feste, selbst gewählte Mindestwerte? Hier werden nur die Messwerte gerechnet, für alle gleich.
+Die persönlichen Schwellen stehen NICHT in diesem (öffentlichen) Repo, sondern im privaten Speicher der Seite.
+
+Fehlt ein Wert oder ist er rechnerisch sinnlos (z. B. Wachstum ab einem Verlustjahr), bleibt er leer. Die Seite
+zeigt dann „nicht prüfbar“ und wertet das nie als erfüllt. Kein Wert hier ändert den Rang.
+"""
+
+from __future__ import annotations
+
+import io
+import logging
+import math
+
+import pandas as pd
+
+from .factors import MINOR_UNITS, fin_kind
+
+log = logging.getLogger("aktien_radar")
+
+JAHRE = 3                 # Wachstum über drei Geschäftsjahre = vier Abschlüsse
+MIN_JAHRE = 1.8           # weniger als zwei Jahre Abstand ist kein Mehrjahres-Wachstum
+EINMAL_FAKTOR = 2.0       # letzter Gewinn mindestens doppelt so hoch wie der erwartete: Einmalgewinn oder Einbruch
+
+
+def _ok(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _reihe(fin: pd.DataFrame, spalte: str) -> pd.Series:
+    if fin is None or fin.empty or spalte not in fin:
+        return pd.Series(dtype=float)
+    return pd.to_numeric(fin[spalte].iloc[-(JAHRE + 1):], errors="coerce").dropna()
+
+
+def wachstum_pro_jahr(s: pd.Series) -> float | None:
+    """Durchschnittliches Wachstum pro Jahr vom ersten zum letzten Abschluss. Nur bei positivem Anfang und Ende."""
+    if len(s) < 3:
+        return None
+    jahre = (s.index[-1] - s.index[0]).days / 365.25
+    if jahre < MIN_JAHRE or s.iloc[0] <= 0 or s.iloc[-1] <= 0:
+        return None
+    return float((s.iloc[-1] / s.iloc[0]) ** (1 / jahre) - 1)
+
+
+def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False) -> dict:
+    """fin: eine Zeile je Geschäftsjahr, älteste zuerst (strategien.tidy)."""
+    umsatz, gewinn, fcf = _reihe(fin, "revenue"), _reihe(fin, "net"), _reihe(fin, "fcf")
+    out: dict = {"ug": wachstum_pro_jahr(umsatz), "gg": wachstum_pro_jahr(gewinn), "fg": wachstum_pro_jahr(fcf),
+                 "mg": None, "nd": None, "gj": str(umsatz.index[-1].date()) if len(umsatz) else ""}
+    if len(umsatz) and len(gewinn) and umsatz.index[-1] == gewinn.index[-1] and umsatz.iloc[-1] > 0:
+        out["mg"] = float(gewinn.iloc[-1] / umsatz.iloc[-1])
+    if finanzfirma:
+        out["fin"] = 1  # Schulden gehören bei Banken und Versicherern zum Geschäft: nicht prüfbar
+        return out
+    if fin is not None and {"debt", "cash", "ebitda"} <= set(fin):
+        k = fin[["debt", "cash", "ebitda"]].apply(pd.to_numeric, errors="coerce").dropna()
+        if len(k):
+            z = k.iloc[-1]
+            if z["ebitda"] > 0:
+                out["nd"] = float((z["debt"] - z["cash"]) / z["ebitda"])
+            else:
+                out["ev"] = 1  # operativer Verlust: Schulden lassen sich daraus nicht zurückzahlen
+    return out
+
+
+def einmalgewinn(kgv_alt, kgv_neu) -> bool:
+    """Wirkt die Aktie nur günstig, weil der letzte Gewinn weit über dem erwarteten lag?"""
+    return bool(_ok(kgv_alt) and _ok(kgv_neu) and kgv_alt > 0 and kgv_neu >= EINMAL_FAKTOR * kgv_alt)
+
+
+def boersenwert_eur(market_cap, kurs, kurs_eur, waehrung) -> float | None:
+    """Börsenwert in Mrd. €. Der Wechselkurs steckt schon in Kurs und Euro-Kurs (London: Kurs in Pence)."""
+    if not (_ok(market_cap) and _ok(kurs) and _ok(kurs_eur) and kurs > 0):
+        return None
+    haupt = kurs / 100 if waehrung in MINOR_UNITS else kurs
+    return market_cap * kurs_eur / haupt / 1e9
+
+
+def _r(v, n):
+    return round(float(v), n) if _ok(v) else None
+
+
+def web(fin: pd.DataFrame, finanzfirma: bool, *, umsatz_quartal=None, kgv_neu=None, kgv_lfd=None, kgv_alt=None,
+        market_cap=None, kurs=None, kurs_eur=None, waehrung=None) -> dict:
+    """Kompakte Form für ranking.json; Anteile in Prozent. Leere Felder fehlen ganz, damit die Datei klein bleibt."""
+    a = aus_abschluss(fin, finanzfirma)
+    out = {**{k: _r(a[k] * 100, 1) if _ok(a[k]) else None for k in ("ug", "gg", "fg", "mg")},
+           "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
+           "uq": _r(umsatz_quartal * 100, 1) if _ok(umsatz_quartal) else None,
+           # negatives erwartetes KGV = erwarteter Verlust; bleibt stehen, damit die Seite es als verfehlt zeigt
+           "kn": _r(kgv_neu, 1), "kl": _r(kgv_lfd, 1), "ka": _r(kgv_alt, 1),
+           "mc": _r(boersenwert_eur(market_cap, kurs, kurs_eur, waehrung), 2),
+           "eg": 1 if einmalgewinn(kgv_alt, kgv_neu) else None}
+    return {k: v for k, v in out.items() if v is not None and v != ""}
+
+
+def abschluesse(conn) -> dict[tuple[str, str], tuple[pd.DataFrame, bool]]:
+    """Zwischengespeicherte Jahresabschlüsse je Aktie und ob es eine Bank oder ein Versicherer ist
+    (nur dort sind Schulden Teil des Geschäfts; Börsenbetreiber oder Kartenanbieter bleiben prüfbar)."""
+    out = {}
+    try:
+        rows = conn.execute("SELECT ticker, market, industry, daten FROM bilanz_cache").fetchall()
+    except Exception:  # erster Lauf: Tabelle gibt es noch nicht
+        return out
+    for r in rows:
+        fin = pd.DataFrame()
+        if r["daten"]:
+            try:
+                fin = pd.read_json(io.StringIO(r["daten"]))
+                fin.index = pd.to_datetime(fin.index)
+                fin = fin.sort_index()
+            except ValueError:
+                fin = pd.DataFrame()
+        out[(r["ticker"], r["market"])] = (fin, fin_kind(r["industry"]) is not None)
+    return out

@@ -1,0 +1,68 @@
+"""Messwerte für den Kriterien-Check (Feld kz in ranking.json)."""
+
+import json
+
+import pandas as pd
+import pytest
+
+from aktien_radar import db, eignung, rank, web
+
+
+def _fin(**spalten):
+    n = len(next(iter(spalten.values())))
+    return pd.DataFrame(spalten, index=pd.to_datetime([f"{2026 - n + i}-12-31" for i in range(n)]))
+
+
+def test_wachstum_marge_schulden():
+    fin = _fin(revenue=[50.0, 100.0, 110.0, 121.0, 133.1], net=[1.0, 10.0, 11.0, 12.0, 20.0], fcf=[1.0, 8.0, 8.0, 8.0, 8.0],
+               debt=[0, 0, 0, 0, 60.0], cash=[0, 0, 0, 0, 10.0], ebitda=[9, 9, 9, 9, 25.0])
+    a = eignung.aus_abschluss(fin)
+    assert a["ug"] == pytest.approx(0.10, abs=1e-3)  # nur die letzten drei Jahre, das fünfte (50) zählt nicht
+    assert a["gg"] == pytest.approx(0.26, abs=1e-3) and a["fg"] == pytest.approx(0, abs=1e-3)
+    assert a["mg"] == pytest.approx(20 / 133.1) and a["nd"] == pytest.approx(2.0) and a["gj"] == "2025-12-31"
+
+
+def test_sinnloses_bleibt_leer():
+    a = eignung.aus_abschluss(_fin(revenue=[100.0, 110.0, 120.0], net=[-5.0, 1.0, 9.0], debt=[1.0] * 3, cash=[1.0] * 3,
+                                   ebitda=[5.0, 5.0, -2.0]))
+    assert a["gg"] is None            # Wachstum ab einem Verlustjahr ist nicht berechenbar
+    assert a["nd"] is None and a["ev"] == 1  # operativer Verlust: verfehlt, nicht „keine Schulden“
+    assert eignung.aus_abschluss(_fin(revenue=[100.0, 200.0]))["ug"] is None  # ein Jahr ist kein Mehrjahres-Wachstum
+    bank = eignung.aus_abschluss(_fin(revenue=[1.0] * 3, debt=[9.0] * 3, cash=[1.0] * 3, ebitda=[1.0] * 3), finanzfirma=True)
+    assert bank["nd"] is None and bank["fin"] == 1
+    leer = eignung.web(pd.DataFrame(), False)
+    assert leer == {}
+
+
+def test_einmalgewinn():
+    assert eignung.einmalgewinn(2.6, 38.6)      # letzter Gewinn 15-mal so hoch wie der erwartete
+    assert not eignung.einmalgewinn(23.8, 18.1)  # erwarteter Gewinn liegt höher
+    assert not eignung.einmalgewinn(None, 20) and not eignung.einmalgewinn(5, float("nan")) and not eignung.einmalgewinn(5, -3)
+
+
+def test_boersenwert_in_euro_auch_fuer_pence():
+    assert eignung.boersenwert_eur(120e9, 1472.0, 16.8, "GBp") == pytest.approx(120 * 16.8 / 14.72)
+    assert eignung.boersenwert_eur(75e9, 1014.0, 95.0, "NOK") == pytest.approx(75 * 95 / 1014)
+    assert eignung.boersenwert_eur(None, 1.0, 1.0, "EUR") is None
+
+
+def test_kgv_aus_yahoo_info_london():
+    assert rank._kgv({"currency": "GBp", "forwardPE": 28.9, "priceEpsCurrentYear": 3316.4, "trailingPE": 40.8}) == {
+        "kgv_erwartet": 28.9, "kgv_laufend": pytest.approx(33.164), "kgv_letzte12": 40.8}
+    assert rank._kgv({}) == {"kgv_erwartet": None, "kgv_laufend": None, "kgv_letzte12": None}
+
+
+def test_ranking_json_enthaelt_messwerte(tmp_path):
+    ranked = pd.DataFrame([{"ticker": "AAA", "market": "DE", "sector": "Technology", "rang": 1, "score": 80.0,
+                            "daten_luecken": 0, "revenue_growth": 0.073, "kgv_erwartet": 30.0, "kgv_letzte12": 10.0,
+                            "market_cap": 5e9, "kurs": 50.0, "kurs_eur": 50.0, "waehrung": "EUR"}])
+    fin = _fin(revenue=[100.0, 110.0, 121.0], net=[10.0, 11.0, 12.1])
+    with db.connect(tmp_path / "t.db") as conn:
+        db.save_ranking(conn, "2026-12-22", ranked)
+        zeile = web.ranking_rows(conn, "2026-12-22", {}, {})[0]
+        assert zeile["kz"] == {"uq": 7.3, "kn": 30.0, "ka": 10.0, "mc": 5.0, "eg": 1}  # ohne Abschlüsse: Lücken fehlen
+        conn.execute("CREATE TABLE bilanz_cache (ticker TEXT, market TEXT, industry TEXT, daten TEXT)")
+        conn.execute("INSERT INTO bilanz_cache VALUES ('AAA','DE','Software',?)", (fin.to_json(date_format="iso"),))
+        kz = web.ranking_rows(conn, "2026-12-22", {}, {})[0]["kz"]
+    assert kz["ug"] == pytest.approx(10, abs=0.1) and kz["mg"] == 10.0 and kz["gj"] == "2025-12-31"
+    json.dumps(kz, allow_nan=False)

@@ -139,6 +139,14 @@ Dazu eine **Prüfschicht** für die Spitzenwerte der Profile (Piotroski F-Score 
 
 Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf sieht nur Tageskerzen), Small-Cap-Score und Zehnbagger-Analyse (das Universum hat keine Small Caps), SEC-Wächter und Lazy Prices (brauchen direkten SEC-Zugang), Tagebuch, Steuer- und Risikorechner (Depot-Werkzeuge, keine Strategien).
 
+## Kriterien-Check
+
+Der Rang vergleicht Aktien nur miteinander. Der Kriterien-Check prüft dagegen feste Mindestwerte, die der Nutzer selbst gewählt hat (Wachstum, Marge, Schulden, KGV, Größe, Trend, Gewinnschätzungen, Markt). `eignung.py` rechnet dafür neutrale Messwerte je Aktie (Feld `kz` in `ranking.json`), die Seite vergleicht sie mit den Schwellen: Spalte und Filter in der Rangliste, Reiter „Kriterien“ je Aktie, Trefferliste im Überblick und eine Kontrolle beim Eintragen eines Kaufs. Fehlende Werte gelten als „nicht prüfbar“, nie als erfüllt. Der Rang ändert sich dadurch nicht.
+
+Die Schwellen sind persönlich und stehen **nicht** in diesem öffentlichen Repo, sondern im privaten Speicher der Seite (Dokument `_kriterien`). Ohne dieses Dokument bleibt der Check ausgeblendet.
+
+Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?“ (erwartetes KGV mindestens doppelt so hoch wie das auf den letzten Gewinn) und der Abstand unter der 200-Tage-Linie.
+
 ## Zusatzprüfungen aus den Day-Trader-Skills
 
 Aus dem Skill-Paket „day-trader-skill“ (11 Skills für Tageshandel mit US-Aktien) sind die Teile übernommen, die zu einem

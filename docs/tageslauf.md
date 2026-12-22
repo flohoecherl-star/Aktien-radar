@@ -39,6 +39,8 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json`, `depot.json`, `strategien.json`,
    `labor.json`, `messlabor.json` oder `welt.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
    ist immer das aktuelle Format (Auswahl über die Profile Defensiv, Ausgewogen, Offensiv); deshalb jedes Mal mitschicken.
+   Der private Speicher der Seite (Käufe und das Dokument `_kriterien` mit Flos Schwellen) wird dabei nie angefasst,
+   und die Schwellen kommen nie ins Repo: `ranking.json` enthält nur neutrale Messwerte (Feld `kz`, eignung.py).
    Scheitert die Veröffentlichung, im Briefing kurz erwähnen.
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
    (Profil des Briefings nennen, Top-Werte je Markt in diesem Profil, Neueinsteiger, je 2–3 Werte aus der Kurzliste der
