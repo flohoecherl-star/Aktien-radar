@@ -1,0 +1,278 @@
+"""Daten für die Prüfhinweise im Reiter „Meine Aktien“ und für die Datenkorrekturen der Seite.
+
+Hier werden nur neutrale Messwerte je Aktie gerechnet, für alle gleich. Die Regelwerte und die Käufe liegen
+ausschließlich im privaten Speicher der Seite; dieses Modul kennt sie nicht. Nichts davon ändert Score, Rang,
+Test-Depot oder Briefing.
+
+- Freitagswerte: Abstand des Schlusskurses zur 200-Tage-Linie an den letzten abgeschlossenen Wochen.
+- Nächster Zahlentermin aus den Yahoo-Kursdaten.
+- Quartalsumsätze zum Vorjahresquartal. Yahoo liefert meist nur fünf Quartale, also nur einen Vergleich.
+  Deshalb werden die Quartale über die Läufe hinweg gesammelt.
+- Doppelnotierungen (dieselbe Firma unter zwei Kürzeln) und ein Ersatz für fehlende Sektoren.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import os
+import re
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+
+import pandas as pd
+
+from . import db, quartale
+from .factors import fix_unit_jumps
+from .sources.yahoo import yahoo_symbol
+
+log = logging.getLogger("aktien_radar")
+
+LINIE_TAGE = 200
+FREITAGE = 26           # so weit zurück gehen die Wochenwerte; mehr kann man auf der Seite nicht einstellen
+QUARTALE_EXPORT = 8
+NEU_NACH_TAGEN = 27     # Quartalszahlen erneut holen
+LEER_NACH_TAGEN = 6     # ohne Ergebnis schon im nächsten Lauf noch einmal (Yahoo drosselt zeitweise)
+ABRUF_THREADS = 4
+BLOCK = 50
+JE_LAUF = int(os.getenv("MEINE_QUARTALE_JE_LAUF") or 2000)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS kurs_signale (   -- je Aktie der neueste Stand: Freitagswerte und Zahlentermin
+    ticker TEXT NOT NULL, market TEXT NOT NULL, datum TEXT NOT NULL,
+    freitage TEXT, termin TEXT, termin_ca INTEGER,
+    PRIMARY KEY (ticker, market)
+);
+CREATE TABLE IF NOT EXISTS quartal_umsatz ( -- über die Läufe gesammelt: {Quartalsende: Umsatz}
+    ticker TEXT NOT NULL, market TEXT NOT NULL, abgerufen TEXT NOT NULL, daten TEXT NOT NULL,
+    PRIMARY KEY (ticker, market)
+);
+"""
+
+
+def _tabellen(conn) -> None:
+    conn.executescript(SCHEMA)
+
+
+# ------------------------------------------------------------------ 200-Tage-Linie an Freitagen
+
+def freitage(close: pd.Series, heute: date, n: int = FREITAGE) -> dict[str, float]:
+    """{Freitag der Woche: Abstand zur 200-Tage-Linie in %} für die letzten n abgeschlossenen Wochen.
+    Gezählt wird der letzte Handelstag der Woche (an Feiertagen der Donnerstag)."""
+    c = close.dropna()
+    if len(c) < LINIE_TAGE:
+        return {}
+    c = fix_unit_jumps(c)
+    abstand = (c / c.rolling(LINIE_TAGE).mean() - 1) * 100
+    woche = abstand.dropna().resample("W-FRI").last().dropna()
+    woche = woche[[t.date() < heute for t in woche.index]].tail(n)
+    return {t.date().isoformat(): round(float(v), 2) for t, v in woche.items()}
+
+
+# ------------------------------------------------------------------ Zahlentermin
+
+def naechster_termin(info: dict, heute: date) -> tuple[str | None, int]:
+    """(Datum, geschätzt) des nächsten Zahlentermins. Vergangene Termine zählen nicht."""
+    tage = {}
+    for k in ("earningsTimestamp", "earningsTimestampStart", "earningsTimestampEnd"):
+        v = info.get(k)
+        if isinstance(v, (int, float)) and v > 0:
+            tag = datetime.fromtimestamp(v, tz=timezone.utc).date()
+            if tag >= heute:
+                tage[k] = tag
+    if not tage:
+        return None, 0
+    erster = min(tage.values())
+    ende = tage.get("earningsTimestampEnd")
+    return erster.isoformat(), int(bool(info.get("isEarningsDateEstimate")) or bool(ende and ende != erster))
+
+
+def speichern(conn, metrics: pd.DataFrame, prices: pd.DataFrame, heute: date) -> None:
+    """Freitagswerte und Termin je Aktie nach dem Ranking. Ohne neuen Termin bleibt ein noch künftiger stehen."""
+    _tabellen(conn)
+    alt = {(r["ticker"], r["market"]): r for r in conn.execute("SELECT * FROM kurs_signale")}
+    for r in metrics.to_dict("records"):
+        t, m = r["ticker"], r["market"]
+        sym = yahoo_symbol(t, m)
+        werte = freitage(prices[sym], heute) if sym in prices else {}
+        termin, ca = r.get("termin"), r.get("termin_ca")
+        if not isinstance(termin, str):
+            vorher = alt.get((t, m))
+            termin, ca = ((vorher["termin"], vorher["termin_ca"])
+                          if vorher and (vorher["termin"] or "") >= heute.isoformat() else (None, 0))
+        conn.execute("INSERT OR REPLACE INTO kurs_signale VALUES (?,?,?,?,?,?)",
+                     (t, m, heute.isoformat(), json.dumps(werte, separators=(",", ":")), termin, int(ca or 0)))
+
+
+# ------------------------------------------------------------------ Quartalsumsätze
+
+def zusammenfuehren(alt: dict[str, float], neu: list[dict]) -> dict[str, float]:
+    """Neue Quartale ergänzen die gesammelten. Ein neuer Wert ersetzt den alten desselben Quartals."""
+    frisch = {q["ende"]: q["umsatz"] for q in neu if q.get("umsatz") is not None}
+    daten = [date.fromisoformat(e) for e in frisch]
+    out = {e: v for e, v in alt.items()
+           if not any(abs((date.fromisoformat(e) - d).days) <= quartale.VORJAHR_SPIELRAUM for d in daten)}
+    out.update(frisch)
+    return dict(sorted(out.items(), reverse=True)[:QUARTALE_EXPORT + 4])
+
+
+def vorjahresvergleiche(umsatz: dict[str, float], stand: date) -> list[list]:
+    """[[Quartalsende, Veränderung zum Vorjahresquartal in %], …], neuestes zuerst, ohne Lücke in der Reihe.
+    Leer, wenn das neueste Quartal zu alt ist oder kein Vergleich möglich ist."""
+    q = [{"ende": e, "umsatz": v} for e, v in sorted(umsatz.items(), reverse=True)]
+    if not q or (stand - date.fromisoformat(q[0]["ende"])).days > quartale.VERALTET_TAGE:
+        return []
+    out: list[list] = []
+    for i, cur in enumerate(q[:QUARTALE_EXPORT]):
+        if i and not 60 <= (date.fromisoformat(q[i - 1]["ende"]) - date.fromisoformat(cur["ende"])).days <= 120:
+            break  # ein Quartal fehlt (oder die Firma meldet halbjährlich): nicht mehr „in Folge“
+        vj = quartale.vorjahresquartal(q[i + 1:], cur["ende"])
+        alt, neu = (vj or {}).get("umsatz"), cur["umsatz"]
+        if alt is None or alt <= 0:
+            break
+        out.append([cur["ende"], round(100 * (neu - alt) / alt, 1)])
+    return out
+
+
+def _faellig(universe: list[dict], stand: dict, heute: date, max_neu: int) -> list[dict]:
+    def alter(u):
+        eintrag = stand.get((u["ticker"], u["market"]))
+        if eintrag is None:
+            return None
+        return (heute - date.fromisoformat(eintrag[0])).days, bool(eintrag[1])
+
+    offen = []
+    for u in universe:
+        a = alter(u)
+        if a is None or a[0] >= (NEU_NACH_TAGEN if a[1] else LEER_NACH_TAGEN):
+            offen.append((-1 if a is None else 0, -(a[0] if a else 0), len(offen), u))
+    return [x[-1] for x in sorted(offen, key=lambda x: x[:3])][:max_neu]
+
+
+def quartale_holen(universe: list[dict], heute: date | None = None, holen=None, max_neu: int = JE_LAUF,
+                   threads: int = ABRUF_THREADS) -> int:
+    """Holt fällige Quartalszahlen und sammelt die Umsätze. Gibt die Zahl der Aktien mit neuen Zahlen zurück."""
+    heute = heute or date.today()
+    holen = holen or (lambda symbol: quartale.abrufen(symbol, retries=1))
+    with db.connect() as conn:
+        _tabellen(conn)
+        stand = {(r["ticker"], r["market"]): (r["abgerufen"], json.loads(r["daten"]))
+                 for r in conn.execute("SELECT * FROM quartal_umsatz")}
+    picked = _faellig(universe, stand, heute, max_neu)
+    ergebnisse: list = []
+    with ThreadPoolExecutor(max_workers=threads) as pool:
+        for i in range(0, len(picked), BLOCK):
+            block = list(pool.map(lambda u: holen(yahoo_symbol(u["ticker"], u["market"])), picked[i:i + BLOCK]))
+            ergebnisse += block
+            if len(block) == BLOCK and all(q is None for q in block):  # Yahoo sperrt: nicht eine Stunde weiter probieren
+                log.warning("Quartalsumsätze: %d Abrufe in Folge gescheitert, Rest beim nächsten Lauf", BLOCK)
+                break
+    mit = 0
+    with db.connect() as conn:
+        for u, q in zip(picked, ergebnisse):
+            if q is None:  # Abruf gescheitert: beim nächsten Lauf erneut
+                continue
+            k = (u["ticker"], u["market"])
+            daten = zusammenfuehren(stand.get(k, ("", {}))[1], q)
+            conn.execute("INSERT OR REPLACE INTO quartal_umsatz VALUES (?,?,?,?)",
+                         (*k, heute.isoformat(), json.dumps(daten, separators=(",", ":"))))
+            mit += bool(q)
+    log.info("Quartalsumsätze: %d fällig, %d mit Zahlen", len(picked), mit)
+    return mit
+
+
+def run(heute: date | None = None) -> int:
+    from .universe import load_universe
+
+    quartale_holen(load_universe(), heute)
+    return 0
+
+
+# ------------------------------------------------------------------ Seiten-Daten
+
+def laden(conn, datum: str) -> tuple[list[str], dict[tuple[str, str], dict]]:
+    """(Freitage, neuester zuerst; je Aktie die Zusatzfelder fr, et, ee, uy für ranking.json)."""
+    _tabellen(conn)
+    stand = date.fromisoformat(datum)
+    signale = {(r["ticker"], r["market"]): r for r in conn.execute("SELECT * FROM kurs_signale")}
+    werte = {k: json.loads(r["freitage"] or "{}") for k, r in signale.items()}
+    tage = sorted({t for w in werte.values() for t in w if t < datum}, reverse=True)[:FREITAGE]
+    out: dict[tuple[str, str], dict] = {}
+    for k, r in signale.items():
+        x = out.setdefault(k, {})
+        fr = [werte[k].get(t) for t in tage]
+        while fr and fr[-1] is None:
+            fr.pop()
+        if fr:
+            x["fr"] = fr
+        if (r["termin"] or "") >= datum:
+            x["et"] = r["termin"]
+            if r["termin_ca"]:
+                x["ee"] = 1
+    for r in conn.execute("SELECT * FROM quartal_umsatz"):
+        uy = vorjahresvergleiche(json.loads(r["daten"]), stand)
+        if uy:
+            out.setdefault((r["ticker"], r["market"]), {})["uy"] = uy
+    return tage, out
+
+
+def marktlinie(conn, datum: str) -> dict[str, list]:
+    """{Markt: [Abstand des gleichgewichteten Markts zu seiner 200-Tage-Linie in %, Stand]}."""
+    try:
+        rows = conn.execute("""SELECT r.market, r.abstand, r.datum FROM markt_regime r
+                               JOIN (SELECT market, MAX(datum) AS d FROM markt_regime WHERE datum<=? GROUP BY market) m
+                                 ON m.market=r.market AND m.d=r.datum""", (datum,)).fetchall()
+    except Exception:  # Tabelle gibt es erst nach dem ersten Strategie-Lauf
+        return {}
+    return {r["market"]: [round(r["abstand"] * 100, 1), r["datum"]] for r in rows
+            if r["abstand"] is not None and math.isfinite(r["abstand"])}
+
+
+def branchen(conn) -> dict[tuple[str, str], tuple[str | None, str | None]]:
+    """(Sektor, Branche) je Aktie aus den früher geholten Daten: letzter bekannter Sektor, Branche aus den Abschlüssen."""
+    out: dict[tuple[str, str], tuple] = {}
+    for r in conn.execute("SELECT ticker, market, sector FROM rankings WHERE sector IS NOT NULL "
+                          "AND sector NOT IN ('', 'Unbekannt') ORDER BY datum"):
+        out[(r["ticker"], r["market"])] = (r["sector"], None)
+    try:
+        for r in conn.execute("SELECT ticker, market, sector, industry FROM bilanz_cache"):
+            k = (r["ticker"], r["market"])
+            out[k] = (r["sector"] or out.get(k, (None, None))[0], r["industry"])
+    except Exception:  # erster Lauf: Tabelle gibt es noch nicht
+        pass
+    return out
+
+
+RECHTSFORM = re.compile(r"\((class|klasse) [a-z]\)|\b(inc|incorporated|corporation|corp|company|plc|nv|sa|se|ag|ltd|"
+                        r"limited|holding|holdings|the)\b")
+
+
+def _name(n: str) -> str:
+    n = re.sub(r"(?<=\b[a-z])\.", "", n.lower())  # n.v. -> nv
+    return re.sub(r"[^a-z0-9]", "", RECHTSFORM.sub("", n))
+
+
+def _gleiche_zahlen(a: dict, b: dict) -> bool:
+    """Gleicher Abschluss: Stichtag, Marge und Wachstum passen. Trennt z. B. Heineken von Heineken Holding."""
+    if a.get("gj") != b.get("gj"):
+        return False
+    return all((a.get(k) is None) == (b.get(k) is None) and (a.get(k) is None or abs(a[k] - b[k]) <= 1)
+               for k in ("ug", "mg"))
+
+
+def doppelnotierungen(rows: list[dict]) -> None:
+    """Setzt `dl` (gemeinsamer Schlüssel) bei Zeilen, die dieselbe Firma unter zwei Kürzeln sind."""
+    nach_name: dict[str, list[dict]] = {}
+    for r in rows:
+        if _name(r["n"]):
+            nach_name.setdefault(_name(r["n"]), []).append(r)
+    for gruppe in nach_name.values():
+        rest = gruppe
+        while len(rest) > 1:
+            erste = rest[0]
+            gleich = [r for r in rest if r is erste or _gleiche_zahlen(erste.get("kz", {}), r.get("kz", {}))]
+            if len(gleich) > 1:
+                for r in gleich:
+                    r["dl"] = f"{erste['m']}:{erste['t']}"
+            rest = [r for r in rest if all(r is not g for g in gleich)]

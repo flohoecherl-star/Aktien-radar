@@ -1,0 +1,99 @@
+"""Werte für „Meine Aktien“ (meine.py) und die Datenkorrekturen der Seite."""
+
+from datetime import date, datetime, timezone
+
+import pandas as pd
+import pytest
+
+from aktien_radar import db, eignung, meine, web
+
+
+def _sek(tag):
+    return datetime.fromisoformat(tag).replace(tzinfo=timezone.utc).timestamp()
+
+
+def test_freitage_nur_abgeschlossene_wochen():
+    tage = pd.bdate_range("2026-01-05", "2026-12-23")
+    kurs = pd.Series([100.0] * (len(tage) - 10) + [80.0] * 10, index=tage)
+    w = meine.freitage(kurs, date(2026, 12, 23))
+    assert max(w) == "2026-12-18" and w["2026-12-18"] < 0 and w["2026-12-04"] == 0
+    assert meine.freitage(kurs.iloc[:150], date(2026, 12, 23)) == {}  # zu kurz für die 200-Tage-Linie
+
+
+def test_naechster_termin_ohne_vergangene():
+    heute = date(2026, 12, 22)
+    info = {"earningsTimestamp": _sek("2026-11-03"), "earningsTimestampStart": _sek("2027-02-08"),
+            "earningsTimestampEnd": _sek("2027-02-08"), "isEarningsDateEstimate": True}
+    assert meine.naechster_termin(info, heute) == ("2027-02-08", 1)
+    assert meine.naechster_termin({"earningsTimestamp": _sek("2026-11-03")}, heute) == (None, 0)
+
+
+def _q(*paare):
+    return [{"ende": e, "umsatz": v} for e, v in paare]
+
+
+def test_quartale_sammeln_und_vergleichen():
+    alt = meine.zusammenfuehren({}, _q(("2026-06-30", 90.0), ("2026-03-31", 80.0), ("2025-06-28", 100.0)))
+    neu = meine.zusammenfuehren(alt, _q(("2026-09-30", 95.0), ("2026-06-30", 91.0), ("2025-09-30", 100.0),
+                                        ("2025-06-30", 101.0)))
+    assert "2025-06-28" not in neu and neu["2026-06-30"] == 91.0  # gleiches Quartal nur einmal
+    v = meine.vorjahresvergleiche(neu, date(2026, 12, 22))
+    assert v == [["2026-09-30", -5.0], ["2026-06-30", pytest.approx(-9.9)]]
+    assert meine.vorjahresvergleiche(neu, date(2027, 6, 1)) == []  # neuestes Quartal zu alt
+    halbjahr = {"2026-06-30": 5.0, "2025-12-31": 5.0, "2025-06-30": 6.0, "2024-12-31": 6.0}
+    assert len(meine.vorjahresvergleiche(halbjahr, date(2026, 9, 1))) == 1  # nie zwei Quartale „in Folge“
+
+
+def test_quartale_holen_speichert_und_wartet(tmp_path, monkeypatch):
+    pfad = tmp_path / "t.db"
+    original = db.connect
+    monkeypatch.setattr(meine.db, "connect", lambda: original(pfad))
+    uni = [{"ticker": "AAA", "market": "US"}, {"ticker": "BBB", "market": "US"}]
+    abrufe = []
+
+    def holen(symbol):
+        abrufe.append(symbol)
+        return _q(("2026-09-30", 2.0), ("2025-09-30", 1.0)) if symbol == "AAA" else None
+
+    assert meine.quartale_holen(uni, date(2026, 12, 22), holen) == 1
+    meine.quartale_holen(uni, date(2026, 12, 29), holen)
+    assert sorted(abrufe) == ["AAA", "BBB", "BBB"]  # gescheiterte erneut, frische erst nach vier Wochen
+
+
+def test_datenkorrekturen_margen_und_verwalter():
+    fin = pd.DataFrame({"revenue": [10.0] * 3, "net": [1.0, 1.0, 12.0], "debt": [5.0] * 3, "cash": [1.0] * 3,
+                        "ebitda": [2.0] * 3}, index=pd.to_datetime(["2023-12-31", "2024-12-31", "2025-12-31"]))
+    kz = eignung.web(fin, False)
+    assert "mg" not in kz and kz["mgx"] == 1 and kz["nd"] == 2.0
+    am = eignung.web(fin, False, verwalter=True)
+    assert "nd" not in am and am["am"] == 1
+
+
+def test_doppelnotierungen():
+    kz = {"gj": "2025-12-31", "ug": 10.0, "mg": 30.0}
+    rows = [{"t": "AAA", "m": "US", "n": "Alpha Inc. (Class C)", "kz": kz},
+            {"t": "AAAL", "m": "US", "n": "Alpha Inc. (Class A)", "kz": kz},
+            {"t": "BB", "m": "US", "n": "Beta Holding", "kz": kz},
+            {"t": "BB.AS", "m": "EU", "n": "Beta", "kz": dict(kz)},
+            {"t": "H.AS", "m": "EU", "n": "Gamma N.V.", "kz": kz},
+            {"t": "HH.AS", "m": "EU", "n": "Gamma Holding", "kz": {**kz, "mg": 15.0}}]
+    meine.doppelnotierungen(rows)
+    assert rows[0]["dl"] == rows[1]["dl"] == "US:AAA" and rows[2]["dl"] == rows[3]["dl"]
+    assert "dl" not in rows[4] and "dl" not in rows[5]  # eigene Abschlüsse: zwei Firmen
+
+
+def test_ranking_json_mit_signalen_und_sektor_ersatz(tmp_path):
+    ranked = pd.DataFrame([{"ticker": "AAA", "market": "US", "sector": "Technology", "rang": 1, "score": 1.0,
+                            "daten_luecken": 0}])
+    tage = pd.bdate_range("2026-01-05", "2026-12-21")
+    prices = pd.DataFrame({"AAA": range(100, 100 + len(tage))}, index=tage, dtype=float)
+    with db.connect(tmp_path / "t.db") as conn:
+        db.save_ranking(conn, "2026-12-15", ranked)
+        db.save_ranking(conn, "2026-12-22", ranked.assign(sector="Unbekannt"))
+        meine.speichern(conn, pd.DataFrame([{"ticker": "AAA", "market": "US", "termin": "2027-01-29", "termin_ca": 1}]),
+                        prices, date(2026, 12, 22))
+        zeile = web.ranking_rows(conn, "2026-12-22", {}, {})[0]
+        meine.speichern(conn, pd.DataFrame([{"ticker": "AAA", "market": "US"}]), prices, date(2026, 12, 29))
+        freitage, signale = meine.laden(conn, "2026-12-29")
+    assert zeile["s"] == "Technology" and zeile["et"] == "2027-01-29" and zeile["ee"] == 1 and zeile["fr"][0] > 0
+    assert freitage[0] == "2026-12-25" and signale[("AAA", "US")]["et"] == "2027-01-29"  # Termin bleibt stehen

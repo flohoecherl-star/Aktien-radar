@@ -147,6 +147,14 @@ Die Schwellen sind persönlich und stehen **nicht** in diesem öffentlichen Repo
 
 Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?“ (erwartetes KGV mindestens doppelt so hoch wie das auf den letzten Gewinn) und der Abstand unter der 200-Tage-Linie.
 
+## Meine Aktien: Prüfhinweise
+
+Die Seite meldet je Kauf „Prüfen“, nie „sofort verkaufen“: Kurs mehrere Freitage in Folge unter der 200-Tage-Linie, Umsatz mehrere Quartale in Folge unter dem Vorjahr, Gewinn/Cashflow, Marge oder Verschuldung außerhalb der eigenen Kriterien-Schwellen (das KGV zählt nur beim Kauf), Kurs deutlich unter dem Kaufkurs oder stark gestiegen. Dazu Obergrenzen für die Zahl der Aktien und je Sektor, auch beim Eintragen eines Kaufs. Die Regelwerte werden auf der Seite eingegeben und liegen nur im privaten Speicher (Dokument `_regeln`); im Code stehen keine Vorgaben. Was fehlt, heißt „nicht prüfbar“ und gilt nie als bestanden.
+
+Der Wochenlauf liefert dafür neutrale Werte je Aktie (`meine.py`): Abstand zur 200-Tage-Linie an den letzten Freitagen, Quartalsumsätze zum Vorjahresquartal und den nächsten Zahlentermin. Yahoo liefert meist nur fünf Quartale, also oft nur einen Vergleich; die Quartale werden deshalb über die Läufe gesammelt. Firmen mit Halbjahresberichten bleiben bei der Umsatzregel nicht prüfbar.
+
+Datenkorrekturen, ohne Einfluss auf Score, Depot und Briefing: Margen über 100 % und die Verschuldung von Vermögensverwaltern sind nicht prüfbar, Jahresabschlüsse älter als etwa 15 Monate werden markiert, fehlt heute der Sektor, zählt der zuletzt bekannte, und Doppelnotierungen stehen in den Trefferlisten nur einmal.
+
 ## Zusatzprüfungen aus den Day-Trader-Skills
 
 Aus dem Skill-Paket „day-trader-skill“ (11 Skills für Tageshandel mit US-Aktien) sind die Teile übernommen, die zu einem

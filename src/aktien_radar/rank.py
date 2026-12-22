@@ -10,7 +10,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from . import datencheck, db, langfrist, sektoren, zusatzkennzahlen
+from . import datencheck, db, langfrist, meine, sektoren, zusatzkennzahlen
 from .collect import setup_logging
 from .config import DATA_DIR
 from .factors import MINOR_UNITS, SCORE_VERSION, chance_score, currencies, fundamental_metrics, price_metrics, score
@@ -25,6 +25,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
     symbols = {yahoo.yahoo_symbol(u["ticker"], u["market"]): u for u in universe}
     if prices is None:
         prices = fetch_all_prices(universe)
+    heute = date.today()
     rows = []
     for i, (sym, u) in enumerate(symbols.items(), 1):
         info = yahoo.fetch_info(sym)
@@ -34,6 +35,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
             "sector": info.get("sector"), "industry": info.get("industry"),
             "currency": info.get("currency"), "market_cap": _market_cap(info),
             **_fundamentals(info), **_kgv(info), **price_metrics(close), "kurs": _letzter_kurs(close),
+            **_termin(info, heute),
         })
         if i % 100 == 0:
             log.info("Kennzahlen %d/%d", i, len(symbols))
@@ -86,6 +88,11 @@ def _market_cap(info: dict) -> float | None:
     """Börsenwert in der Handelswährung, Haupteinheit (bei London-Werten in Pfund, geprüft an SHEL.L, Dez. 2026)."""
     v = info.get("marketCap")
     return float(v) if isinstance(v, (int, float)) and v > 0 else None
+
+
+def _termin(info: dict, heute: date) -> dict:
+    tag, geschaetzt = meine.naechster_termin(info, heute)
+    return {"termin": tag, "termin_ca": geschaetzt}
 
 
 def _kgv(info: dict) -> dict:
@@ -152,6 +159,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
                 r["market_cap"] = _market_cap(info)
                 r.update(_fundamentals(info))
                 r.update(_kgv(info))
+                r.update(_termin(info, date.today()))
                 recovered += 1
             time.sleep(pause)
         log.info("%d. Versuch: %d von %d nachgeladen", runde, recovered, len(failed))
@@ -185,6 +193,11 @@ def run(today: date | None = None) -> int:
     ranked.to_csv(HISTORY_DIR / f"ranking_{today.isoformat()}.csv", index=False)
     with db.connect() as conn:
         db.save_ranking(conn, today.isoformat(), ranked)
+    try:  # Freitagswerte und Zahlentermine für „Meine Aktien“; kein Teil des Rankings
+        with db.connect() as conn:
+            meine.speichern(conn, metrics, prices, today)
+    except Exception as e:
+        log.error("Kurs-Signale fehlgeschlagen: %s", e)
     try:  # Sektor-Performance ist Kontext, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
         sektoren.run(prices, metrics, today)
     except Exception as e:

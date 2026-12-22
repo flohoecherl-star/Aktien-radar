@@ -45,7 +45,7 @@ def wachstum_pro_jahr(s: pd.Series) -> float | None:
     return float((s.iloc[-1] / s.iloc[0]) ** (1 / jahre) - 1)
 
 
-def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False) -> dict:
+def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool = False) -> dict:
     """fin: eine Zeile je Geschäftsjahr, älteste zuerst (strategien.tidy)."""
     umsatz, gewinn, fcf = _reihe(fin, "umsatz_gesamt"), _reihe(fin, "net"), _reihe(fin, "fcf")
     if not len(umsatz):  # älterer Zwischenspeicher oder Yahoo ohne „Total Revenue“
@@ -58,7 +58,11 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False) -> dict:
         out["ug2"] = zweit
     gemeinsam = umsatz.index.intersection(gewinn.index)  # Yahoo hat vom neuesten Jahr manchmal erst den Umsatz
     if len(gemeinsam) and umsatz[gemeinsam[-1]] > 0:
-        out["mg"] = float(gewinn[gemeinsam[-1]] / umsatz[gemeinsam[-1]])
+        marge = float(gewinn[gemeinsam[-1]] / umsatz[gemeinsam[-1]])
+        if marge <= 1:
+            out["mg"] = marge
+        else:  # mehr Gewinn als Umsatz: meist Beteiligungserträge, als Marge sinnlos
+            out["mgx"] = 1
     if not finanzfirma and fin is not None and {"net", "fcf"} <= set(fin):
         k = fin[["net", "fcf"]].apply(pd.to_numeric, errors="coerce").dropna().iloc[-JAHRE:]
         if len(k) == JAHRE:  # Gewinn UND freier Cashflow in jedem der letzten drei Jahre positiv?
@@ -66,6 +70,9 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False) -> dict:
             out["gp"], out["gpj"] = int(not schlecht), ", ".join(schlecht)
     if finanzfirma:
         out["fin"] = 1  # Schulden gehören bei Banken und Versicherern zum Geschäft: nicht prüfbar
+        return out
+    if verwalter:
+        out["am"] = 1  # Vermögensverwalter: Schulden und EBITDA enthalten das verwaltete Geschäft
         return out
     if fin is not None and {"debt", "cash", "ebitda"} <= set(fin):
         k = fin[["debt", "cash", "ebitda"]].apply(pd.to_numeric, errors="coerce").dropna()
@@ -95,13 +102,13 @@ def _r(v, n):
     return round(float(v), n) if _ok(v) else None
 
 
-def web(fin: pd.DataFrame, finanzfirma: bool, *, umsatz_quartal=None, kgv_neu=None, kgv_lfd=None, kgv_alt=None,
+def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz_quartal=None, kgv_neu=None, kgv_lfd=None, kgv_alt=None,
         market_cap=None, kurs=None, kurs_eur=None, waehrung=None) -> dict:
     """Kompakte Form für ranking.json; Anteile in Prozent. Leere Felder fehlen ganz, damit die Datei klein bleibt."""
-    a = aus_abschluss(fin, finanzfirma)
+    a = aus_abschluss(fin, finanzfirma, verwalter)
     out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg")},
            "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
-           "gp": a.get("gp"), "gpj": a.get("gpj"),
+           "gp": a.get("gp"), "gpj": a.get("gpj"), "mgx": a.get("mgx"), "am": a.get("am"),
            "uq": _r(umsatz_quartal * 100, 1) if _ok(umsatz_quartal) else None,
            # negatives erwartetes KGV = erwarteter Verlust; bleibt stehen, damit die Seite es als verfehlt zeigt
            "kn": _r(kgv_neu, 1), "kl": _r(kgv_lfd, 1), "ka": _r(kgv_alt, 1),
