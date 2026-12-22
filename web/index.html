@@ -452,7 +452,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
 
   <div class="filters" id="filterbox" role="group" aria-label="Filter" hidden>
     <label class="f" for="krit" id="kritl" hidden>Meine Kriterien
-      <select id="krit"><option value="">Alle Aktien</option><option value="alle">Erfüllt alle</option><option value="eins">Höchstens eins fehlt</option></select>
+      <select id="krit"><option value="">Alle Aktien</option><option value="alle">Erfüllt alle</option><option value="ohne">Erfüllt alle, ohne Hinweis</option><option value="eins">Höchstens eins fehlt</option></select>
     </label>
     <label class="f" for="sector">Sektor
       <select id="sector"><option value="">Alle Sektoren</option></select>
@@ -741,6 +741,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     {k:"gw", n:"Gewinn oder Cashflow pro Jahr", e:"Ob vom Wachstum auch Geld übrig bleibt; der bessere der beiden Werte zählt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
       get:(r,z)=>{ const a = [[z.gg,"Gewinn"],[z.fg,"Cashflow"]].filter(x=>x[0]!=null).sort((x,y)=>y[0]-x[0])[0];
         return a ? {v:a[0], t:`${pz(a[0])} (${a[1]})`} : {v:null, t:z.gj ? "nicht berechenbar, weil ein Verlustjahr dabei ist oder Zahlen fehlen" : "keine Daten"}; }},
+    {k:"gp", n:"Verdient dauerhaft Geld", e:"Gewinn und freier Cashflow (Geld, das nach allen Investitionen übrig bleibt) in jedem der letzten drei Geschäftsjahre", soll:()=>"immer positiv", ok:v=>v===1,
+      get:(r,z)=> z.fin ? {v:null, t:"bei Banken und Versicherern nicht sinnvoll"} : z.gp==null ? LEER : {v:z.gp, t:z.gp ? "immer positiv" : `negativ in ${z.gpj}`}},
     {k:"mg", n:"Marge", e:"Wie viel von 100 € Umsatz als Gewinn übrig bleibt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.mg,v=>z1(v)+" %")},
     {k:"nd", n:"Verschuldung", e:"Schulden minus Bargeld, geteilt durch EBITDA (operativer Gewinn vor Abschreibungen): Jahre bis zur Tilgung", soll:w=>`höchstens ${z1(w)}`, ok:(v,w)=>v<=w,
       get:(r,z)=> z.fin ? {v:null, t:"bei Banken und Versicherern nicht sinnvoll"} : z.ev ? {v:Infinity, t:"operativer Verlust"} : z.nd==null ? LEER : {v:z.nd, t:z.nd<0 ? "mehr Bargeld als Schulden" : num(z.nd,1)}},
@@ -749,6 +751,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     {k:"mc", n:"Größe der Firma", e:"Börsenwert: was die ganze Firma an der Börse kostet", soll:w=>`mindestens ${z1(w)} Mrd. €`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.mc,v=>`${num(v,v<10?1:0)} Mrd. €`)},
     {k:"tr", n:"Kurs zur 200-Tage-Linie", e:"Abstand des Kurses zu seinem Schnitt der letzten 200 Handelstage", soll:()=>"darüber", ok:v=>v>0, get:r=>wert(r.tr,v=>`${v>0?"+":""}${num(v,1)} %`)},
     {k:"rv", n:"Gewinnschätzungen in 90 Tagen", e:"Ob Analysten zuletzt optimistischer oder pessimistischer wurden", soll:()=>"nicht gesunken", ok:v=>v>=0, get:r=>wert(r.rv,v=>`${v>0?"+":""}${num(v,1)} %`)},
+    {k:"ak", n:"Aktienzahl zum Vorjahr", e:"Gibt die Firma neue Aktien aus, gehört dir ein kleinerer Teil davon", soll:w=>`höchstens +${z1(w)} %`, ok:(v,w)=>v<=w, get:r=>wert(r.ak,v=>`${v>0?"+":""}${num(v,1)} %`)},
     {k:"mk", n:"Markt", e:"Wo du suchst", soll:w=>w.map(m=>MARKT[m]).join(", "), ok:(v,w)=>w.includes(v), get:r=>({v:r.m, t:MARKT[r.m]})},
   ];
   // Ergebnis je Aktie; ok ist true, false oder null (nicht prüfbar). Hinweis-Kriterien zählen nicht mit.
@@ -760,20 +763,22 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       return {k:c.k, n:c.n, e:c.e, t:g.t, soll:c.soll(w), ok:g.v==null ? null : !!c.ok(g.v, w), muss:!(KRIT.hinweis||[]).includes(c.k)};
     });
     const m = zeilen.filter(x => x.muss), fehlt = m.filter(x => x.ok===false), offen = m.filter(x => x.ok===null);
-    const x = {zeilen, n:m.length, gut:m.length-fehlt.length-offen.length, fehlt, offen, alle:m.length>0 && !fehlt.length && !offen.length};
+    const hin = zeilen.filter(x => !x.muss && x.ok!==true);  // auch „nicht prüfbar“ zählt als Hinweis
+    const x = {zeilen, n:m.length, gut:m.length-fehlt.length-offen.length, fehlt, offen, hin, alle:m.length>0 && !fehlt.length && !offen.length};
     kCache.set(key, x); return x;
   }
   function kritSatz(x){
     const l = a => a.map(y => y.n).join(", ");
-    if (x.alle) return `<b>Erfüllt alle ${x.n} deiner Kriterien.</b> Das ist eine Vorauswahl, kein Kaufsignal.`;
-    return `<b>Erfüllt ${x.gut} von ${x.n} deiner Kriterien.</b>${x.fehlt.length?` Verfehlt: ${esc(l(x.fehlt))}.`:""}${x.offen.length?` Nicht prüfbar: ${esc(l(x.offen))}.`:""}`;
+    const hin = x.hin.length ? ` Hinweis: ${esc(x.hin.map(y => `${y.n} ${y.t}`).join(", "))}.` : "";
+    if (x.alle) return `<b>Erfüllt alle ${x.n} deiner Pflicht-Kriterien.</b>${hin} Das ist eine Vorauswahl, kein Kaufsignal.`;
+    return `<b>Erfüllt ${x.gut} von ${x.n} deiner Kriterien.</b>${x.fehlt.length?` Verfehlt: ${esc(l(x.fehlt))}.`:""}${x.offen.length?` Nicht prüfbar: ${esc(l(x.offen))}.`:""}${hin}`;
   }
   function kritChip(r, lang){
     const x = krit(r); if (!x) return "";
-    const tip = x.alle ? "" : [...x.fehlt.map(y => `${y.n}: ${y.t}`), ...x.offen.map(y => `${y.n}: nicht prüfbar`)].join(" · ");
-    return `<span class="chip ${x.alle?"good":x.n-x.gut===1?"fast":"miss"}" title="${esc(tip)}">${x.alle?`✓ erfüllt alle${lang?" Kriterien":""}`:`✗ ${x.gut} von ${x.n}${lang?" Kriterien":""}`}</span>`;
+    const tip = [...x.hin.map(y => `Hinweis: ${y.n} ${y.t}`), ...x.fehlt.map(y => `${y.n}: ${y.t}`), ...x.offen.map(y => `${y.n}: nicht prüfbar`)].join(" · ");
+    return `<span class="chip ${x.alle?"good":x.n-x.gut===1?"fast":"miss"}" title="${esc(tip)}">${x.alle?`✓ erfüllt alle${lang?" Kriterien":""}${x.hin.length?` · ⚠ ${x.hin.length}`:""}`:`✗ ${x.gut} von ${x.n}${lang?" Kriterien":""}`}</span>`;
   }
-  const kritFilter = {alle:x => x.alle, eins:x => x.n-x.gut <= 1};
+  const kritFilter = {alle:x => x.alle, ohne:x => x.alle && !x.hin.length, eins:x => x.n-x.gut <= 1};
   function tabKrit(r){
     const x = krit(r);
     if (!x) return `<p>${KRIT ? "Für diese Aktie liegen noch keine Messwerte vor. Sie kommen mit dem nächsten Wochenlauf." : "Deine Kriterien sind noch nicht geladen."}</p>`;
@@ -789,17 +794,17 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   }
   function kritCard(){
     const el = $("kritcard"); el.hidden = !KRIT || !D.some(r => r.kz); if (el.hidden) return;
-    const treffer = D.filter(r => krit(r)?.alle), top = marktRows().slice(0,5), topOk = top.filter(r => krit(r)?.alle).length;
+    const treffer = D.filter(r => krit(r)?.alle), ohne = treffer.filter(r => !krit(r).hin.length).length, top = marktRows().slice(0,5), topOk = top.filter(r => krit(r)?.alle).length;
     const maerkte = ["DE","EU","NEB","US","INT"].map(m => [m, treffer.filter(r => r.m===m).sort((a,b) => a.n.localeCompare(b.n,"de"))]).filter(([m,l]) => l.length || (KRIT.mk||[]).includes(m));
-    el.innerHTML = `<div class="cardhead"><h2>${treffer.length} von ${num(D.length,0)} Aktien erfüllen alle deine Kriterien</h2><button type="button" class="linkbtn" data-kritalle>In der Rangliste ansehen</button></div>
-      <div class="kritliste">${maerkte.map(([m,l]) => `<div><span class="mk">${esc(MARKT[m])} (${l.length})</span>${l.map(r => `<button type="button" data-id="${esc(id(r))}">${esc(r.n)}</button>`).join("") || `<span class="note">keine</span>`}</div>`).join("")}</div>
-      <p class="note">Alphabetisch, nicht nach Güte. Von den fünf an der Spitze unten (${esc(MARKT[startM()])}, ${esc(P().label)}) ${topOk===0?"erfüllt keine":topOk===1?"erfüllt eine":`erfüllen ${topOk}`} alle deine Kriterien. Der Rang prüft sie nicht.</p>`;
+    el.innerHTML = `<div class="cardhead"><h2>${treffer.length} von ${num(D.length,0)} Aktien erfüllen alle deine Pflicht-Kriterien</h2><button type="button" class="linkbtn" data-kritalle>In der Rangliste ansehen</button></div>
+      <div class="kritliste">${maerkte.map(([m,l]) => `<div><span class="mk">${esc(MARKT[m])} (${l.length})</span>${l.map(r => `<button type="button" data-id="${esc(id(r))}" ${krit(r).hin.length?`title="${esc(krit(r).hin.map(y => `${y.n}: ${y.t}`).join(" · "))}"`:""}>${esc(r.n)}${krit(r).hin.length?` <span aria-label="mit Hinweis">⚠</span>`:""}</button>`).join("") || `<span class="note">keine</span>`}</div>`).join("")}</div>
+      <p class="note">${ohne<treffer.length?`${ohne} davon ganz ohne Hinweis. ⚠ heißt: Pflicht erfüllt, aber mindestens ein Hinweis-Kriterium verfehlt oder nicht prüfbar (antippen zeigt, welches). `:""}Alphabetisch, nicht nach Güte. Von den fünf an der Spitze unten (${esc(MARKT[startM()])}, ${esc(P().label)}) ${topOk===0?"erfüllt keine":topOk===1?"erfüllt eine":`erfüllen ${topOk}`} alle deine Kriterien. Der Rang prüft sie nicht.</p>`;
   }
 
   function rows(){
     const q = st.q.trim().toLowerCase();
     let out = D.filter(r => inMarket(r) &&
-      (!st.gaps || r.l < MAX_GAPS || (KRIT && st.krit==="alle")) &&  // alle Kriterien erfüllt: nötige Zahlen sind da
+      (!st.gaps || r.l < MAX_GAPS || (KRIT && ["alle","ohne"].includes(st.krit))) &&  // alle Kriterien erfüllt: nötige Zahlen sind da
       (!st.sector || r.s===st.sector) &&
       (!st.chartf || chartOk(r, st.chartf)) &&
       (!LANG[st.lang] || LANG[st.lang](r)) &&
@@ -888,7 +893,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   function renderRank(){
     const all = rows(); shown = all;
     const list = st.all ? all : all.slice(0, PAGE);
-    const hidden = st.gaps && !(KRIT && st.krit==="alle") ? D.filter(r => inMarket(r) && r.l >= MAX_GAPS).length : 0;
+    const hidden = st.gaps && !(KRIT && ["alle","ohne"].includes(st.krit)) ? D.filter(r => inMarket(r) && r.l >= MAX_GAPS).length : 0;
     $("count").textContent = `${all.length} Aktien` + (hidden ? ` · ${hidden} mit Datenlücken ausgeblendet` : "");
     $("showall").hidden = all.length <= PAGE;
     $("showall").textContent = st.all ? `Nur die ersten ${PAGE} zeigen` : `Alle ${all.length} Aktien zeigen`;

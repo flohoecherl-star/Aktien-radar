@@ -59,6 +59,11 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False) -> dict:
     gemeinsam = umsatz.index.intersection(gewinn.index)  # Yahoo hat vom neuesten Jahr manchmal erst den Umsatz
     if len(gemeinsam) and umsatz[gemeinsam[-1]] > 0:
         out["mg"] = float(gewinn[gemeinsam[-1]] / umsatz[gemeinsam[-1]])
+    if not finanzfirma and fin is not None and {"net", "fcf"} <= set(fin):
+        k = fin[["net", "fcf"]].apply(pd.to_numeric, errors="coerce").dropna().iloc[-JAHRE:]
+        if len(k) == JAHRE:  # Gewinn UND freier Cashflow in jedem der letzten drei Jahre positiv?
+            schlecht = [str(i.year) for i, z in k.iterrows() if z["net"] <= 0 or z["fcf"] <= 0]
+            out["gp"], out["gpj"] = int(not schlecht), ", ".join(schlecht)
     if finanzfirma:
         out["fin"] = 1  # Schulden gehören bei Banken und Versicherern zum Geschäft: nicht prüfbar
         return out
@@ -96,6 +101,7 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, umsatz_quartal=None, kgv_neu=No
     a = aus_abschluss(fin, finanzfirma)
     out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg")},
            "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
+           "gp": a.get("gp"), "gpj": a.get("gpj"),
            "uq": _r(umsatz_quartal * 100, 1) if _ok(umsatz_quartal) else None,
            # negatives erwartetes KGV = erwarteter Verlust; bleibt stehen, damit die Seite es als verfehlt zeigt
            "kn": _r(kgv_neu, 1), "kl": _r(kgv_lfd, 1), "ka": _r(kgv_alt, 1),
