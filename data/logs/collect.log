@@ -4560,3 +4560,6 @@
 2026-12-22 17:30:45,290 INFO aktien_radar: Webdaten geschrieben: 1582 Aktien, 108 Charts
 2026-12-22 17:30:53,460 INFO aktien_radar: KI-Auftrag für die Wochenaufgabe: 10 Dossiers, 262 Meldungen, 40 Firmen (data/ki/AUFTRAG.md)
 2026-12-22 17:30:53,464 INFO aktien_radar: KI-Kosten dieses Laufs: ca. 0.00 € (Schätzung, Budget 1.00 €)
+2026-12-22 18:03:33,383 INFO aktien_radar: Webdaten geschrieben: 1582 Aktien, Charts unverändert
+2026-12-22 18:03:33,392 INFO aktien_radar: Die KI-Texte schreibt die Wochenaufgabe selbst. API-Kosten: 0 € (es zählt nur zum Claude-Abo).
+2026-12-22 18:03:33,393 INFO aktien_radar: Dieser Lauf: 10 von 10 fälligen Dossiers geschrieben, 262 Meldungen gesichtet (43 relevant), 40 von 40 neuen Firmen eingeordnet.
