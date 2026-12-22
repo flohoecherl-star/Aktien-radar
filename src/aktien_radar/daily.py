@@ -25,8 +25,8 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, db, depot, dossier, ki, kongress, messlabor, quartale, rank, sec8k, strategien_lauf,
-               themes, universe, web)
+from . import (briefing, collect, db, depot, dossier, ki, kongress, meine, messlabor, quartale, rank, sec8k,
+               strategien_lauf, themes, universe, web)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -102,6 +102,14 @@ def run() -> int:
         web.run()
     except Exception as e:
         log.error("Charttechnik/Webdaten fehlgeschlagen: %s", e)
+
+    try:  # Quartalsumsätze für „Meine Aktien“: zuletzt, damit eine Yahoo-Sperre nichts anderes trifft
+        start = time.time()
+        meine.run()
+        web.export(datum)  # ranking.json neu (charts.json bleibt)
+        log.info("Quartalsumsätze: %.0f s", time.time() - start)
+    except Exception as e:
+        log.error("Quartalsumsätze fehlgeschlagen: %s", e)
 
     try:  # KI-Texte sind eine Erklärung, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
         if settings.ki_modus == "api":

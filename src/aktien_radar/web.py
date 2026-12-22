@@ -10,7 +10,7 @@ import sys
 
 import pandas as pd
 
-from . import db, dossier, eignung, pruefungen, technik
+from . import db, dossier, eignung, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import PROFILES
@@ -133,12 +133,15 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         pz = {}
     sg = strategie_tags(conn, datum)
     abschluss = eignung.abschluesse(conn)
+    bekannt = meine.branchen(conn)
+    _, signale = meine.laden(conn, datum)
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)
         rows.append({
             "t": r.ticker, "n": names.get(k, r.ticker), "m": r.market, "i": indices.get(k, ""),
-            "s": r.sector or "Unbekannt", "sc": _num(r.score), "r": int(r.rang),
+            # Liefert Yahoo heute keinen Sektor, zählt der zuletzt bekannte (nur Anzeige, der Score bleibt)
+            "s": r.sector if _txt(r.sector) not in ("", "Unbekannt") else bekannt.get(k, (None, None))[0] or "Unbekannt", "sc": _num(r.score), "r": int(r.rang),
             "sa": _num(getattr(r, "score_ausgewogen", None)), "ra": _int(getattr(r, "rang_ausgewogen", None)),
             "so": _num(getattr(r, "score_offensiv", None)), "ro": _int(getattr(r, "rang_offensiv", None)),
             "wo": _num(getattr(r, "o_wachstum", None)),
@@ -163,10 +166,11 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         # Messwerte für den Kriterien-Check; die persönlichen Schwellen liegen im privaten Speicher der Seite
         fin, finanzfirma = abschluss.get(k, (pd.DataFrame(), False))
         rows[-1]["kz"] = eignung.web(
-            fin, finanzfirma, umsatz_quartal=getattr(r, "revenue_growth", None),
+            fin, finanzfirma, verwalter=bekannt.get(k, (None, None))[1] == "Asset Management", umsatz_quartal=getattr(r, "revenue_growth", None),
             kgv_neu=getattr(r, "kgv_erwartet", None), kgv_lfd=getattr(r, "kgv_laufend", None),
             kgv_alt=getattr(r, "kgv_letzte12", None), market_cap=getattr(r, "market_cap", None),
             kurs=getattr(r, "kurs", None), kurs_eur=getattr(r, "kurs_eur", None), waehrung=getattr(r, "waehrung", None))
+        rows[-1].update(signale.get(k, {}))  # Freitagswerte, Zahlentermin, Quartalsumsätze (meine.py)
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
         if k in pz:  # Zusatzprüfungen der Spitzenwerte (Quartals-Check, 8-K, Insider, Kongress)
@@ -174,6 +178,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         if k in dos:  # Pro und Contra nur für die Spitzenwerte
             rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
                              "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}
+    meine.doppelnotierungen(rows)
     return rows
 
 
@@ -185,9 +190,12 @@ def export(datum: str, chart_daten: dict[str, dict] | None = None) -> None:
     indices = {(u["ticker"], u["market"]): u.get("indices", "") for u in uni}
     with db.connect() as conn:
         rows = ranking_rows(conn, datum, names, indices)
+        freitage, _ = meine.laden(conn, datum)
+        regime = meine.marktlinie(conn, datum)
     WEB_DIR.mkdir(parents=True, exist_ok=True)
     (WEB_DIR / "ranking.json").write_text(
-        json.dumps({"datum": datum, "rows": rows}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        json.dumps({"datum": datum, "freitage": freitage, "regime": regime, "rows": rows}, ensure_ascii=False,
+                   separators=(",", ":")), encoding="utf-8")
     if chart_daten is not None:
         (WEB_DIR / "charts.json").write_text(
             json.dumps({"datum": datum, "charts": chart_daten}, ensure_ascii=False, separators=(",", ":")),
