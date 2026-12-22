@@ -42,6 +42,15 @@ def test_zwei_umsatz_definitionen_und_fehlender_neuester_gewinn():
     assert a["mg"] == pytest.approx(0.2)  # letztes Jahr, für das Umsatz UND Gewinn vorliegen
 
 
+def test_gewinn_und_cashflow_drei_jahre_positiv():
+    gut = _fin(revenue=[1.0] * 4, net=[-1.0, 2.0, 3.0, 4.0], fcf=[1.0, 1.0, 1.0, 1.0])
+    assert eignung.aus_abschluss(gut)["gp"] == 1  # der Verlust liegt vor den letzten drei Jahren
+    schlecht = eignung.aus_abschluss(_fin(revenue=[1.0] * 3, net=[1.0, 2.0, 3.0], fcf=[1.0, -4.0, 1.0]))
+    assert schlecht["gp"] == 0 and schlecht["gpj"] == "2024"
+    assert "gp" not in eignung.aus_abschluss(_fin(revenue=[1.0] * 2, net=[1.0, 2.0], fcf=[1.0, 1.0]))
+    assert "gp" not in eignung.aus_abschluss(gut, finanzfirma=True)
+
+
 def test_einmalgewinn():
     assert eignung.einmalgewinn(2.6, 38.6)      # letzter Gewinn 15-mal so hoch wie der erwartete
     assert not eignung.einmalgewinn(23.8, 18.1)  # erwarteter Gewinn liegt höher
