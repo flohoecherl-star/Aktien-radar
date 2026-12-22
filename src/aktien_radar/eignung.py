@@ -47,11 +47,18 @@ def wachstum_pro_jahr(s: pd.Series) -> float | None:
 
 def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False) -> dict:
     """fin: eine Zeile je Geschäftsjahr, älteste zuerst (strategien.tidy)."""
-    umsatz, gewinn, fcf = _reihe(fin, "revenue"), _reihe(fin, "net"), _reihe(fin, "fcf")
+    umsatz, gewinn, fcf = _reihe(fin, "umsatz_gesamt"), _reihe(fin, "net"), _reihe(fin, "fcf")
+    if not len(umsatz):  # älterer Zwischenspeicher oder Yahoo ohne „Total Revenue“
+        umsatz = _reihe(fin, "revenue")
     out: dict = {"ug": wachstum_pro_jahr(umsatz), "gg": wachstum_pro_jahr(gewinn), "fg": wachstum_pro_jahr(fcf),
                  "mg": None, "nd": None, "gj": str(umsatz.index[-1].date()) if len(umsatz) else ""}
-    if len(umsatz) and len(gewinn) and umsatz.index[-1] == gewinn.index[-1] and umsatz.iloc[-1] > 0:
-        out["mg"] = float(gewinn.iloc[-1] / umsatz.iloc[-1])
+    # zweite Umsatz-Definition: Weicht das Wachstum deutlich ab, zeigt die Seite beide Werte statt eines beliebigen
+    zweit = wachstum_pro_jahr(_reihe(fin, "umsatz_operativ"))
+    if out["ug"] is not None and zweit is not None and abs(zweit - out["ug"]) >= 0.01:
+        out["ug2"] = zweit
+    gemeinsam = umsatz.index.intersection(gewinn.index)  # Yahoo hat vom neuesten Jahr manchmal erst den Umsatz
+    if len(gemeinsam) and umsatz[gemeinsam[-1]] > 0:
+        out["mg"] = float(gewinn[gemeinsam[-1]] / umsatz[gemeinsam[-1]])
     if finanzfirma:
         out["fin"] = 1  # Schulden gehören bei Banken und Versicherern zum Geschäft: nicht prüfbar
         return out
@@ -87,7 +94,7 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, umsatz_quartal=None, kgv_neu=No
         market_cap=None, kurs=None, kurs_eur=None, waehrung=None) -> dict:
     """Kompakte Form für ranking.json; Anteile in Prozent. Leere Felder fehlen ganz, damit die Datei klein bleibt."""
     a = aus_abschluss(fin, finanzfirma)
-    out = {**{k: _r(a[k] * 100, 1) if _ok(a[k]) else None for k in ("ug", "gg", "fg", "mg")},
+    out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg")},
            "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
            "uq": _r(umsatz_quartal * 100, 1) if _ok(umsatz_quartal) else None,
            # negatives erwartetes KGV = erwarteter Verlust; bleibt stehen, damit die Seite es als verfehlt zeigt

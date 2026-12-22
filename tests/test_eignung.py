@@ -34,6 +34,14 @@ def test_sinnloses_bleibt_leer():
     assert leer == {}
 
 
+def test_zwei_umsatz_definitionen_und_fehlender_neuester_gewinn():
+    nan = float("nan")
+    a = eignung.aus_abschluss(_fin(revenue=[100.0, 110.0, 121.0], umsatz_gesamt=[100.0, 110.0, 121.0],
+                                   umsatz_operativ=[100.0, 90.0, 81.0], net=[10.0, 22.0, nan]))
+    assert a["ug"] == pytest.approx(0.10, abs=1e-3) and a["ug2"] == pytest.approx(-0.10, abs=1e-3)
+    assert a["mg"] == pytest.approx(0.2)  # letztes Jahr, für das Umsatz UND Gewinn vorliegen
+
+
 def test_einmalgewinn():
     assert eignung.einmalgewinn(2.6, 38.6)      # letzter Gewinn 15-mal so hoch wie der erwartete
     assert not eignung.einmalgewinn(23.8, 18.1)  # erwarteter Gewinn liegt höher

@@ -735,7 +735,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
   const LEER = {v:null, t:"keine Daten"};
   const wert = (v, f) => v==null ? LEER : {v, t:f(v)};
   const KDEF = [
-    {k:"ug", n:"Umsatzwachstum pro Jahr", e:"Wie viel mehr die Firma im Schnitt der letzten drei Geschäftsjahre verkauft hat", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.ug,pz)},
+    {k:"ug", n:"Umsatzwachstum pro Jahr", e:"Wie viel mehr die Firma im Schnitt der letzten drei Geschäftsjahre verkauft hat", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
+      get:(r,z,w)=> z.ug2!=null && (z.ug>=w)!==(z.ug2>=w) ? {v:null, t:`${pz(z.ug)} oder ${pz(z.ug2)}, je nachdem, was als Umsatz zählt`} : wert(z.ug,pz)},
     {k:"uq", n:"Umsatz im letzten Quartal", e:"Verkäufe gegenüber dem gleichen Quartal im Vorjahr: Wächst die Firma jetzt noch?", soll:w=>`mindestens +${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.uq,pz)},
     {k:"gw", n:"Gewinn oder Cashflow pro Jahr", e:"Ob vom Wachstum auch Geld übrig bleibt; der bessere der beiden Werte zählt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
       get:(r,z)=>{ const a = [[z.gg,"Gewinn"],[z.fg,"Cashflow"]].filter(x=>x[0]!=null).sort((x,y)=>y[0]-x[0])[0];
@@ -755,7 +756,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
     if (!KRIT || !r || !r.kz) return null;
     const key = id(r); if (kCache.has(key)) return kCache.get(key);
     const zeilen = KDEF.filter(c => KRIT[c.k]!=null).map(c => {
-      const w = KRIT[c.k], g = c.get(r, r.kz);
+      const w = KRIT[c.k], g = c.get(r, r.kz, w);
       return {k:c.k, n:c.n, e:c.e, t:g.t, soll:c.soll(w), ok:g.v==null ? null : !!c.ok(g.v, w), muss:!(KRIT.hinweis||[]).includes(c.k)};
     });
     const m = zeilen.filter(x => x.muss), fehlt = m.filter(x => x.ok===false), offen = m.filter(x => x.ok===null);
