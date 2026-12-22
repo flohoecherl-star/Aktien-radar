@@ -10,6 +10,7 @@
 5c. Zusatzprüfungen der Spitzenwerte (ohne KI, ändern keinen Rang): Quartals-Check, 8-K, Kongress-Trades
     (Insider-Kauf-Cluster laufen schon in Schritt 5 als Strategie-Screen und werden nur mit angezeigt)
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
+6b. Jahreswerte und Kursverläufe für alle Aktien (ohne KI, ändert keinen Rang; fundamente.py)
 7. KI-Texte: Standard ist ein Auftrag in data/ki/, den die Wochenaufgabe selbst bearbeitet (ki.py, keine
    API-Kosten). Nur bei KI_MODUS=api: Dossiers über die bezahlte Schnittstelle, danach Seiten-Daten
 8. Briefing-Datengrundlage schreiben
@@ -25,7 +26,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, db, depot, dossier, ki, kongress, meine, messlabor, quartale, rank, sec8k,
+from . import (briefing, collect, db, depot, dossier, fundamente, ki, kongress, meine, messlabor, quartale, rank, sec8k,
                strategien_lauf, themes, universe, web)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
@@ -110,6 +111,14 @@ def run() -> int:
         log.info("Quartalsumsätze: %.0f s", time.time() - start)
     except Exception as e:
         log.error("Quartalsumsätze fehlgeschlagen: %s", e)
+
+    try:  # Jahreswerte und Kursverläufe für die Seite; ebenfalls nach allem, was für Rang und Briefing zählt
+        start = time.time()
+        fundamente.run()
+        web.export(datum)
+        log.info("Jahreswerte und Kursverläufe: %.0f s", time.time() - start)
+    except Exception as e:
+        log.error("Jahreswerte/Kursverläufe fehlgeschlagen: %s", e)
 
     try:  # KI-Texte sind eine Erklärung, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
         if settings.ki_modus == "api":

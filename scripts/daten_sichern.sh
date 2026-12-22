@@ -25,6 +25,7 @@ for attempt in 1 2 3; do
             mkdir -p "$TMP/$(dirname "$f")"
             rm -rf "${TMP:?}/$f"
             cp -r "$REPO/$f" "$TMP/$f"
+            rm -rf "$TMP/data/web/kurse"  # Kursverläufe: groß, jede Woche neu, nur für die Seite
             git -C "$TMP" add -f "$f"
         fi
     done
