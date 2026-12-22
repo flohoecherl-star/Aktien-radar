@@ -672,7 +672,9 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       <p class="note">Ab wann die Seite „Prüfen“ meldet. Die Werte liegen nur im privaten Speicher dieser Seite. Ein leeres Feld heißt: nicht eingestellt, die Regel gilt dann als nicht prüfbar.</p>
       <form class="form" id="regelform" autocomplete="off">
         <label>Kurs unter der 200-Tage-Linie: an so vielen Freitagen in Folge<input type="number" data-r="freitage" min="1" max="26" step="1" inputmode="numeric"></label>
-        <label>Umsatz unter dem Vorjahresquartal: in so vielen Quartalen in Folge<input type="number" data-r="quartale" min="1" max="6" step="1" inputmode="numeric"></label>
+        <label>Umsatzwachstum zum Vorjahresquartal unter (%)<input type="number" data-r="wachstum" min="-100" max="1000" step="0.1" inputmode="decimal"></label>
+        <label>… und das in so vielen Quartalen in Folge<input type="number" data-r="quartale" min="1" max="6" step="1" inputmode="numeric"></label>
+        <label>Gewinnschätzungen in 90 Tagen gesunken um mehr als (%)<input type="number" data-r="schaetzung" min="0" max="49" step="0.1" inputmode="decimal"></label>
         <label>Kurs unter deinem Kaufkurs um mindestens (%)<input type="number" data-r="verlust" min="1" max="99" step="1" inputmode="numeric"></label>
         <label>Kurs seit Kauf gestiegen um mindestens (%)<input type="number" data-r="plus" min="1" step="1" inputmode="numeric"></label>
         <label>… dann prüfen, diesen Anteil zu verkaufen (%)<input type="number" data-r="anteil" min="1" max="100" step="1" inputmode="numeric"></label>
@@ -1638,14 +1640,19 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
       else add(n, "pruefen", `Schlusskurs an ${R.freitage} Freitagen in Folge unter der 200-Tage-Linie (zuletzt ${num(v[0],1)} %, ${datum(FREITAGE[0])}).`);
     }
 
-    n = "Umsatz je Quartal"; f = fehlt("quartale");
+    n = "Umsatz je Quartal"; f = fehlt("quartale") || fehlt("wachstum");
     if (f) add(n, "np", f);
     else {
-      const v = (r.uy||[]).slice(0, R.quartale);
-      if (v.some(q => q[1]>=0)) add(n, "ok", `nicht in ${R.quartale} Quartalen in Folge unter Vorjahr`);
+      const v = (r.uy||[]).slice(0, R.quartale), grenze = `${num(R.wachstum,1)} %`;
+      if (v.some(q => q[1]>=R.wachstum)) add(n, "ok", `Wachstum nicht in ${R.quartale} Quartalen in Folge unter ${grenze}`);
       else if (v.length < R.quartale) add(n, "np", v.length ? `erst ${v.length} von ${R.quartale} Quartalen vergleichbar (das Radar sammelt sie über die Wochen)` : "keine vergleichbaren Quartalszahlen (z. B. nur Halbjahresberichte)");
-      else add(n, "pruefen", `Umsatz in ${R.quartale} Quartalen in Folge unter dem Vorjahresquartal (${v.map(q => `bis ${datum(q[0])}: ${num(q[1],1)} %`).join(", ")}).`);
+      else add(n, "pruefen", `Umsatzwachstum in ${R.quartale} Quartalen in Folge unter ${grenze} zum Vorjahresquartal (${v.map(q => `bis ${datum(q[0])}: ${num(q[1],1)} %`).join(", ")}).`);
     }
+
+    n = "Gewinnschätzungen"; f = fehlt("schaetzung") || (r.rv==null ? "keine Schätzungsdaten" : "");
+    if (f) add(n, "np", f);
+    else if (r.rv < -R.schaetzung) add(n, "pruefen", `Gewinnschätzungen der Analysten in 90 Tagen um ${num(-r.rv,1)} % gesunken.`);
+    else add(n, "ok", `${r.rv>0?"+":""}${num(r.rv,1)} % in 90 Tagen`);
 
     const kx = r && krit(r), alt = r && altAbschluss(r.kz);
     for (const [k, name] of [["gw","Gewinn oder Cashflow"],["gp","Dauerhaft Gewinn"],["mg","Marge"],["nd","Verschuldung"]]) {
