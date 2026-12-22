@@ -384,6 +384,9 @@ def zahlen_pruefen(kandidat: dict, earnings: pd.DataFrame | None) -> dict | None
 
 ROWS = {
     "revenue": ["Total Revenue", "Operating Revenue"],
+    # Yahoo lässt „Total Revenue“ zeitweise weg; dann stünde oben still der operative Umsatz. Deshalb beide merken.
+    "umsatz_gesamt": ["Total Revenue"],
+    "umsatz_operativ": ["Operating Revenue"],
     "gross": ["Gross Profit"],
     "net": ["Net Income", "Net Income Common Stockholders", "Net Income From Continuing Operation Net Minority Interest"],
     "ebit": ["EBIT", "Operating Income"],

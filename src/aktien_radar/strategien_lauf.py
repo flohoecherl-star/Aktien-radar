@@ -37,6 +37,7 @@ LISTE_N = 10                 # je Markt und Strategie im Briefing
 NACH_ZAHLEN_MAX = 150        # höchstens so viele Kurslücken mit Quartalszahlen abgleichen
 BILANZ_NEU_JE_LAUF = int(os.getenv("STRATEGIE_BILANZEN_JE_LAUF") or 400)  # ca. 1,5 s je Wert
 BILANZ_ALTER_TAGE = 90
+BILANZ_FORMAT_AB = "2026-12-22"
 QUAL_MIN_ABDECKUNG = 0.7     # Qualitäts-Liste erst, wenn 70 % eines Marktes Abschlüsse haben
 INSIDER_MAX = 120
 INSIDER_YAHOO_MAX = 90
@@ -127,7 +128,8 @@ def reihum(todo: list[tuple[str, str]], cache: dict) -> list[tuple[str, str]]:
 
 def bilanzen(conn, universe: list[dict], max_neu: int = BILANZ_NEU_JE_LAUF, pause: float = 0.3) -> dict:
     """Jahresabschlüsse aus dem Zwischenspeicher; fehlende oder alte werden nachgeladen (je Lauf höchstens max_neu)."""
-    grenze = (datetime.now(timezone.utc) - timedelta(days=BILANZ_ALTER_TAGE)).isoformat()
+    # Abschlüsse von vor BILANZ_FORMAT_AB kennen die zwei Umsatz-Definitionen noch nicht und werden einmal erneuert
+    grenze = max((datetime.now(timezone.utc) - timedelta(days=BILANZ_ALTER_TAGE)).isoformat(), BILANZ_FORMAT_AB)
     cache = {(r["ticker"], r["market"]): dict(r) for r in conn.execute("SELECT * FROM bilanz_cache")}
     todo = [(u["ticker"], u["market"]) for u in universe
             if (u["ticker"], u["market"]) not in cache or cache[(u["ticker"], u["market"])]["updated"] < grenze]

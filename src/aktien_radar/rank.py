@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import sys
 import time
 from datetime import date, timedelta
@@ -32,7 +33,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],
             "sector": info.get("sector"), "industry": info.get("industry"),
             "currency": info.get("currency"), "market_cap": _market_cap(info),
-            **_fundamentals(info), **price_metrics(close), "kurs": _letzter_kurs(close),
+            **_fundamentals(info), **_kgv(info), **price_metrics(close), "kurs": _letzter_kurs(close),
         })
         if i % 100 == 0:
             log.info("Kennzahlen %d/%d", i, len(symbols))
@@ -87,6 +88,18 @@ def _market_cap(info: dict) -> float | None:
     return float(v) if isinstance(v, (int, float)) and v > 0 else None
 
 
+def _kgv(info: dict) -> dict:
+    """Kurs-Gewinn-Verhältnisse für den Kriterien-Check: auf das nächste, das laufende Geschäftsjahr und die
+    letzten zwölf Monate. Nur Anzeige und Prüfung, sie gehen nicht in den Score."""
+    def zahl(key):
+        v = info.get(key)
+        return float(v) if isinstance(v, (int, float)) and math.isfinite(v) else None
+    laufend = zahl("priceEpsCurrentYear")
+    if laufend is not None and info.get("currency") in MINOR_UNITS:
+        laufend /= 100  # hier teilt Yahoo den Kurs in Pence durch den Gewinn in Pfund (Rolls-Royce: 3.316 statt 33)
+    return {"kgv_erwartet": zahl("forwardPE"), "kgv_laufend": laufend, "kgv_letzte12": zahl("trailingPE")}
+
+
 def _fundamentals(info: dict) -> dict:
     """Kennzahlen mit Umrechnung der Abschlusswährung in die Handelswährung (z. B. Shell: Dollar in Pfund)."""
     fin, trade = currencies(info)
@@ -138,6 +151,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
                 r["currency"] = info.get("currency")
                 r["market_cap"] = _market_cap(info)
                 r.update(_fundamentals(info))
+                r.update(_kgv(info))
                 recovered += 1
             time.sleep(pause)
         log.info("%d. Versuch: %d von %d nachgeladen", runde, recovered, len(failed))
@@ -155,7 +169,8 @@ def run(today: date | None = None) -> int:
     metrics = datencheck.pruefen(metrics)  # unplausible Yahoo-Werte werden zu Lücken, bevor gerechnet wird
     log.info("Datenprüfung: %d Aktien mit gestrichenen Werten", int((metrics["datenfehler"] != "").sum()))
     ranked = score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
-    ranked = ranked.merge(metrics[["ticker", "market", "kurs", "currency", "market_cap"]].rename(
+    ranked = ranked.merge(metrics[["ticker", "market", "kurs", "currency", "market_cap",
+                                   "kgv_erwartet", "kgv_laufend", "kgv_letzte12"]].rename(
         columns={"currency": "waehrung"}), on=["ticker", "market"], how="left")
     ranked["score_version"] = SCORE_VERSION
     ranked["kurs_eur"] = kurse_in_euro(ranked, today)

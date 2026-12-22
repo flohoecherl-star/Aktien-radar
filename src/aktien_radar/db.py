@@ -62,6 +62,8 @@ CREATE TABLE IF NOT EXISTS rankings (
     gp_assets REAL, aktien_aenderung REAL, rev_90t REAL, rev_breite REAL, qualitaet_neu REAL, momentum_neu REAL,
     neu_score_defensiv REAL, neu_rang_defensiv INTEGER, neu_score_ausgewogen REAL, neu_rang_ausgewogen INTEGER,
     neu_score_offensiv REAL, neu_rang_offensiv INTEGER,
+    -- ab 22.12.2026: für den Kriterien-Check (eignung.py), ohne Einfluss auf den Rang
+    revenue_growth REAL, kgv_erwartet REAL, kgv_laufend REAL, kgv_letzte12 REAL,
     PRIMARY KEY (datum, ticker, market)
 );
 
@@ -158,7 +160,9 @@ NEUE_SPALTEN = (("kurs", "REAL"), ("waehrung", "TEXT"), ("kurs_eur", "REAL"), ("
                 ("datenfehler", "TEXT"), ("gp_assets", "REAL"), ("aktien_aenderung", "REAL"), ("rev_90t", "REAL"),
                 ("rev_breite", "REAL"), ("qualitaet_neu", "REAL"), ("momentum_neu", "REAL"),
                 ("neu_score_defensiv", "REAL"), ("neu_rang_defensiv", "INTEGER"), ("neu_score_ausgewogen", "REAL"),
-                ("neu_rang_ausgewogen", "INTEGER"), ("neu_score_offensiv", "REAL"), ("neu_rang_offensiv", "INTEGER"))
+                ("neu_rang_ausgewogen", "INTEGER"), ("neu_score_offensiv", "REAL"), ("neu_rang_offensiv", "INTEGER"),
+                # Kriterien-Check (eignung.py), ab 22.12.2026
+                ("revenue_growth", "REAL"), ("kgv_erwartet", "REAL"), ("kgv_laufend", "REAL"), ("kgv_letzte12", "REAL"))
 
 
 def _migrate(conn: sqlite3.Connection) -> None:

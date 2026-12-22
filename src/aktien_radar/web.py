@@ -10,7 +10,7 @@ import sys
 
 import pandas as pd
 
-from . import db, dossier, pruefungen, technik
+from . import db, dossier, eignung, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import PROFILES
@@ -132,6 +132,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         log.warning("Zusatzprüfungen nicht lesbar: %s", e)
         pz = {}
     sg = strategie_tags(conn, datum)
+    abschluss = eignung.abschluesse(conn)
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)
@@ -159,6 +160,13 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "gp": _pct(getattr(r, "gp_assets", None)), "ak": _num(_mal100(getattr(r, "aktien_aenderung", None))),
             "rv": _num(_mal100(getattr(r, "rev_90t", None))), "rb": _num(getattr(r, "rev_breite", None), 2),
             "k": _num(getattr(r, "kurs_eur", None), 4), "fe": _txt(getattr(r, "datenfehler", None))})
+        # Messwerte für den Kriterien-Check; die persönlichen Schwellen liegen im privaten Speicher der Seite
+        fin, finanzfirma = abschluss.get(k, (pd.DataFrame(), False))
+        rows[-1]["kz"] = eignung.web(
+            fin, finanzfirma, umsatz_quartal=getattr(r, "revenue_growth", None),
+            kgv_neu=getattr(r, "kgv_erwartet", None), kgv_lfd=getattr(r, "kgv_laufend", None),
+            kgv_alt=getattr(r, "kgv_letzte12", None), market_cap=getattr(r, "market_cap", None),
+            kurs=getattr(r, "kurs", None), kurs_eur=getattr(r, "kurs_eur", None), waehrung=getattr(r, "waehrung", None))
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
         if k in pz:  # Zusatzprüfungen der Spitzenwerte (Quartals-Check, 8-K, Insider, Kongress)
