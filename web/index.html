@@ -403,6 +403,8 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
 .r-btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .r-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .r-btn.p{background:#d10d55;border-color:transparent;color:#fff}
+.r-btn[data-vwap][aria-pressed]{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.r-btn[data-vwap][aria-pressed="false"]{background:none;color:var(--muted);text-decoration:line-through}
 .r-akt{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .r-list{list-style:none;margin:0;padding:0}
 .r-list>li{display:grid;grid-template-columns:28px minmax(0,1.1fr) 120px minmax(0,2.2fr) 56px 128px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -810,7 +812,7 @@ body.tray{padding-bottom:80px}
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", NEB:"Nebenwerte", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
-    view:"top", tm:"top", rng:"5", vgl:[], ak:"", von:"top", vony:0, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
+    view:"top", tm:"top", rng:"5", vwap:true, vgl:[], ak:"", von:"top", vony:0, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   if (!st.v4) { st.view = "top"; st.v4 = true; }  // einmalig auf die neue Startseite führen
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
@@ -2054,7 +2056,7 @@ body.tray{padding-bottom:80px}
   // [Tag, Kurs, 200-Tage-Linie] für die letzten j Jahre
   function reihe2(k, j){
     let p;
-    if (j===1 || !k.wc?.length) p = k.d.map((d,i) => [d, k.dc[i], k.ds[i]]);
+    if (j===1 || !k.wc?.length) p = k.d.map((d,i) => [d, k.dc[i], k.ds[i], j===1 ? k.dv?.[i] ?? null : null]);  // VWAP nur mit Tageswerten
     else {
       p = [];
       k.wc.forEach((c,i) => { if (c==null) return; let s = 0, n = 0; for (let x=i-39; x<=i; x++) if (k.wc[x]!=null) { s += k.wc[x]; n++; } p.push([k.w0+i*7, c, i>=39 && n>35 ? s/n : null]); });
@@ -2083,7 +2085,7 @@ body.tray{padding-bottom:80px}
       const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
       const all = ser.flatMap(s => s.p); if (all.length<2) return;
       const x0 = Math.min(...all.map(a=>a[0])), x1 = Math.max(...all.map(a=>a[0]));
-      const v = all.flatMap(a => a[2]!=null && o.linie ? [a[1],a[2]] : [a[1]]);
+      const v = all.flatMap(a => [a[1], o.linie ? a[2] : null, o.vwap ? a[3] : null].filter(x => x!=null));
       let lo = Math.min(...v), hi = Math.max(...v); const pad = (hi-lo)*.06 || 1; lo = Math.max(0, lo-pad); hi += pad;
       const roh = (hi-lo)/4, e = 10**Math.floor(Math.log10(roh)), schritt = [1,2,2.5,5,10].find(k => k*e>=roh)*e, nk = schritt<1 ? (schritt<.1?2:1) : schritt%1 ? 1 : 0;
       const L = 4, R = 58, X = d => L+(d-x0)/(x1-x0||1)*(W-L-R), Y = w => H-26-(w-lo)/(hi-lo)*(H-38);
@@ -2096,13 +2098,14 @@ body.tray{padding-bottom:80px}
       marken.filter((_,i) => i%jede===0).forEach(([d,t]) => { const x = X(d); if (x>16 && x<W-R-8) s += `<text x="${x}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--muted)">${t}</text>`; });
       const pfad = (p,i) => { let d = "", an = false; for (const q of p) { if (q[i]==null) { an = false; continue; } d += (an?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[i]).toFixed(1); an = true; } return d; };
       if (o.linie) s += `<path d="${pfad(ser[0].p,2)}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+      if (o.vwap) s += `<path class="vw" d="${pfad(ser[0].p,3)}" fill="none" stroke="var(--c2)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5"/>`;
       ser.forEach(q => { const z = q.p[q.p.length-1]; s += `<path d="${pfad(q.p,1)}" fill="none" stroke="${q.c}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(z[0])}" cy="${Y(z[1])}" r="4.5" fill="${q.c}" stroke="var(--bg)" stroke-width="2"/>`; });
       svg.innerHTML = s + `<line class="fk" y1="6" y2="${H-26}" stroke="var(--ink)" opacity=".5" style="display:none"/>`;
       const fk = svg.querySelector(".fk");
       svg.onpointermove = svg.onpointerdown = ev => {
         const rect = svg.getBoundingClientRect(), d = x0+(ev.clientX-rect.left-L)/(W-L-R)*(x1-x0), nah = p => p.reduce((m,q) => Math.abs(q[0]-d)<Math.abs(m[0]-d) ? q : m);
         const h = nah(ser[0].p); fk.setAttribute("x1", X(h[0])); fk.setAttribute("x2", X(h[0])); fk.style.display = "";
-        tip.innerHTML = `<b>${tagText(h[0])}</b><br>` + ser.map(q => `${esc(q.n)}: ${o.w(nah(q.p)[1])}`).join("<br>") + (o.linie && h[2]!=null ? `<br>200-Tage-Linie: ${o.w(h[2])}` : "");
+        tip.innerHTML = `<b>${tagText(h[0])}</b><br>` + ser.map(q => `${esc(q.n)}: ${o.w(nah(q.p)[1])}`).join("<br>") + (o.linie && h[2]!=null ? `<br>200-Tage-Linie: ${o.w(h[2])}` : "") + (o.vwap && h[3]!=null ? `<br>VWAP 1 Jahr: ${o.w(h[3])}` : "");
         tip.style.display = "block"; const tw = tip.offsetWidth, x = X(h[0]); tip.style.left = Math.max(0, x+14+tw>W ? x-tw-14 : x+14)+"px";
       };
       svg.onpointerleave = () => { tip.style.display = "none"; fk.style.display = "none"; };
@@ -2249,7 +2252,8 @@ body.tray{padding-bottom:80px}
           <button type="button" class="r-btn p" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div></div>
       <div class="det"><div>
         <div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div><div id="akchart">${cbox("Kursverlauf "+r.n)}</div>
-          <div class="leg"><span><i class="pkt" style="background:var(--c1);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span></div></div>
+          <div class="leg"><span><i class="pkt" style="background:var(--c1);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
+          <p class="note" id="vwtext" hidden></p></div>
         <div class="sp"><div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
           <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${fw.w.map(t=>fwLi("warn",t)).join("")}</ul></div></div>
         ${r.d?`<div><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}
@@ -2267,8 +2271,20 @@ body.tray{padding-bottom:80px}
       $("aksub").textContent = `${kurz?`seit ${tagText(p[0][0],{month:"long",year:"numeric"})}`:`in ${j} ${j===1?"Jahr":"Jahren"}`}, ohne Dividenden${cur?`, in ${cur}`:""}`;
       const zehn = reihe2(k, 10); let hoch = 0, fall = 0; zehn.forEach(y => { hoch = Math.max(hoch, y[1]); fall = Math.min(fall, y[1]/hoch-1); });
       $("akw").insertAdjacentHTML("beforeend", fwLi("warn", `Größter Absturz im gezeigten Zeitraum (bis 10 Jahre): ${num(fall*100,0)} %`));
-      chart2($("akchart").querySelector(".r-chart"), [{n:r.n, c:"var(--c1)", p}], {linie:true, w:geld});
+      chart2($("akchart").querySelector(".r-chart"), [{n:r.n, c:"var(--c1)", p}], {linie:true, vwap: st.vwap!==false && j===1, w:geld});
+      vwapText(r, k, j);
     });
+  }
+
+  // VWAP ist reine Information: kein Kriterium, keine Note, keine Farbe. Alte Kursdateien haben kein „dv“.
+  function vwapText(r, k, j){
+    const dv = k.dv?.[k.dv.length-1], kurs = k.dc[k.dc.length-1]; if (dv==null || kurs==null) return;
+    const an = st.vwap!==false, x = Math.round((kurs/dv-1)*100);
+    $("vwleg").hidden = false;
+    $("vwleg").innerHTML = j===1 ? `<button type="button" class="r-btn" data-vwap aria-pressed="${an}"><i style="width:18px;border-top:3px dotted var(--c2)"></i>VWAP 1 Jahr</button>` : "VWAP-Linie: nur in der Ansicht „1 Jahr“";
+    $("vwtext").hidden = false;
+    $("vwtext").textContent = `Kurs ${x ? `${num(Math.abs(x),0)} % ${x>0?"über":"unter"}` : "auf Höhe"}${x?" dem":" des"} VWAP (Durchschnittspreis aller Käufe der letzten 12 Monate).`
+      + (["DE","EU","NEB"].includes(r.m) ? " Bei europäischen Aktien zählt Yahoo meist nur den Handel an einer Börse." : "");
   }
 
   function renderMethode(){
@@ -2297,6 +2313,7 @@ body.tray{padding-bottom:80px}
       document.querySelectorAll("[data-cmp]").forEach(q => { const an = l.includes(q.dataset.cmp); q.setAttribute("aria-pressed", an); q.textContent = an ? "✓ Gewählt" : "Vergleichen"; }); return tray(); }
     if (d.tm) return set({tm:d.tm});
     if (d.rng) return set({rng:d.rng});
+    if ("vwap" in d) return set({vwap: st.vwap===false});
     if (d.satz) { setWahl(d.satz.split("|")); return render(); }
     if (d.details) return openDetail(d.details, [d.details]);
     if (d.zurueck!=null) { const y = st.vony||0; set({view:st.von||"top"}); return scrollTo(0,y); }
