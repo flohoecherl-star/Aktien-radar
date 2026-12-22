@@ -202,6 +202,40 @@ def _pct(v) -> str:
     return "–" if v is None or pd.isna(v) else f"{v:+.1f} %".replace(".", ",")
 
 
+def neu_section(reliable: pd.DataFrame, profil: str, names: dict) -> list[str]:
+    """Top 5 des Vergleichs-Scores je Markt: nur zum Mitlesen, die Listen oben und das Depot bleiben beim alten Score."""
+    rang, alt = f"neu_rang_{profil}", PROFILES[profil]["rang"]
+    if rang not in reliable or reliable[rang].isna().all():
+        return []
+    lines = ["## Vergleichs-Score „Neu“ (Test, entscheidet nichts)", "",
+             "Zusätzlich Bruttogewinn/Bilanzsumme, Aktienausgabe und Schätzungs-Revisionen. Ob er besser ist, zeigt erst "
+             "das Messlabor nach vielen Monaten. In Klammern der Rang im bisherigen Score.", ""]
+    for market, label in MARKETS.items():
+        m = reliable[reliable["market"] == market]
+        if m.empty:
+            continue
+        top = diversified_top(m, 5, PROFILES[profil]["je_sektor"], rang)
+        lines.append(f"- {label}: " + ", ".join(
+            f"{names.get((r.ticker, r.market), r.ticker)} ({int(getattr(r, alt))})" for r in top.itertuples()))
+    lines.append("")
+    return lines
+
+
+def datencheck_section(today: pd.DataFrame, top_keys: list, names: dict) -> list[str]:
+    if "datenfehler" not in today:
+        return []
+    mit = today[today["datenfehler"].fillna("") != ""]
+    if mit.empty:
+        return []
+    lines = ["## Datenprüfung", "", f"Bei {len(mit)} von {len(today)} Aktien wurden unplausible Yahoo-Werte gestrichen "
+             "(sie zählen als Lücke)."]
+    spitze = mit[[(t, m) in set(top_keys) for t, m in zip(mit["ticker"], mit["market"])]]
+    lines += [f"- Spitzenwert {names.get((r.ticker, r.market), r.ticker)} ({r.ticker}): {r.datenfehler}"
+              for r in spitze.head(8).itertuples()]
+    lines.append("")
+    return lines
+
+
 def sektor_section(sek: pd.DataFrame | None) -> list[str]:
     """Stärkste und schwächste Sektoren je Markt über 90 Tage (gleichgewichtet, in Euro). Nur Kontext:
     das Branchen-Momentum steckt über das marktweite Momentum schon im Score."""
@@ -289,6 +323,8 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
                          + ", ".join(better.sort_values(prof["rang"])["ticker"].head(8)) if not better.empty else "") + "."]
         lines.append("")
 
+    lines += neu_section(reliable, profil, names)
+    lines += datencheck_section(today, top_keys, names)
     lines += dossier_section(reliable, profil, names, dossiers)
     if pruef:
         from . import pruefungen, quartale
@@ -315,6 +351,7 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
         lines.append("")
     lines += _strategien(datum)
     lines += _depot(profil)
+    lines += _messlabor()
     # Ohne bezahlte Schnittstelle steht statt der Kosten, was die Wochenaufgabe geschrieben hat
     lines += usage_section(usage) if ki_zeilen is None else ki_zeilen
     return "\n".join(lines)
@@ -372,6 +409,11 @@ def _depot(profil: str) -> list[str]:
     """Abschnitt Top-5-Depot (depot.py), falls es schon eine Bewertung gibt."""
     from .depot import briefing_lines
     return briefing_lines(profil)
+
+
+def _messlabor() -> list[str]:
+    from .messlabor import briefing_lines
+    return briefing_lines()
 
 
 def _strategien(datum) -> list[str]:

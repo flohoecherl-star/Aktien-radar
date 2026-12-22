@@ -12,8 +12,9 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 # Märkte des Universums; Ranglisten werden nur innerhalb eines Marktes verglichen
-MARKETS = {"DE": "Deutschland", "EU": "Europa", "US": "USA", "INT": "Welt (Kanada, Australien, Hongkong)"}
-FULL_SYMBOL_MARKETS = {"EU", "INT"}  # Kürzel im Universum ist schon das Yahoo-Symbol
+MARKETS = {"DE": "Deutschland", "EU": "Europa", "US": "USA", "INT": "Welt (Kanada, Australien, Hongkong)",
+           "NEB": "Europa Nebenwerte"}
+FULL_SYMBOL_MARKETS = {"EU", "INT", "NEB"}  # Kürzel im Universum ist schon das Yahoo-Symbol
 DB_PATH = DATA_DIR / "aktien_radar.db"
 WATCHLIST_PATH = ROOT / "config" / "watchlist.csv"
 

@@ -64,6 +64,14 @@ TE_ANNAHME = 0.20              # sonst angenommen: 20 % pro Jahr (5-Aktien-Depot
 MIN_WOCHEN_T = 52              # t-Wert erst nach einem Jahr (gegen voreiliges Nachschauen)
 ZIEL_VORSPRUNG = 0.03          # „Jahre nötig“: 3 % Vorsprung pro Jahr bei t = 2
 N_DEPOTS = 12                  # für die Mehrfachtest-Hürde
+# Nur diese Märkte werden gehandelt (vorab festgelegt). Neue Radar-Märkte (z. B. Europa Nebenwerte) ändern das Depot nicht.
+DEPOT_MAERKTE = ("DE", "EU", "US", "INT")
+# Nebenlinien, festgelegt am 21.12.2026 (docs/depot_festlegung.md), ab der ersten Wochenliste danach:
+NEBEN_START = date(2026, 12, 22)
+BREMSE_RANG = 30               # Handelsbremse: Top 5 kaufen, halten bis Rang 30 der Rangliste
+BREIT_N = 25                   # Breit: 25 Werte kaufen ...
+BREIT_HALTE = 50               # ... halten bis Rang 50
+BREIT_JE_SEKTOR = 5
 MIN_ABDECKUNG = 0.3            # Markttag: mindestens so viele Aktien des Marktes haben einen Kurs
 
 INDEX: dict[str, dict] = {
@@ -90,6 +98,19 @@ def top_liste(today: pd.DataFrame, market: str, profil: str, n: int = HALTE_RANG
     if PROFILES[profil]["rang"] not in ok or ok[PROFILES[profil]["rang"]].isna().all():
         return []
     return list(profile_top(ok, profil, n)["ticker"])
+
+
+def neben_listen(today: pd.DataFrame, market: str, profil: str) -> tuple[list[str], list[str]]:
+    """(Handelsbremse: Rang 1 bis 30 der Rangliste, Breit: Liste bis Rang 50 mit höchstens 5 je Sektor)."""
+    from .briefing import MAX_LUECKEN, diversified_top
+
+    rang = PROFILES[profil]["rang"]
+    ok = today[(today["market"] == market) & (today["daten_luecken"] < MAX_LUECKEN)]
+    if rang not in ok or ok[rang].isna().all():
+        return [], []
+    bremse = list(ok.dropna(subset=[rang]).sort_values(rang).head(BREMSE_RANG)["ticker"])
+    breit = list(diversified_top(ok, BREIT_HALTE, BREIT_JE_SEKTOR, rang)["ticker"])
+    return bremse, breit
 
 
 def regime_vor(conn, market: str, datum: str) -> tuple[int | None, str | None, float | None]:
@@ -124,7 +145,7 @@ def signale_aktualisieren(conn, heute: date | None = None) -> int:
     neu = 0
     for d in wochen_erste(alle):
         df = None
-        for market in MARKETS:
+        for market in DEPOT_MAERKTE:
             for profil in PROFILES:
                 if (d, profil, market) in vorhanden and d != heute.isoformat():
                     continue
@@ -134,9 +155,12 @@ def signale_aktualisieren(conn, heute: date | None = None) -> int:
                 if not liste:
                     continue
                 reg, reg_stand, abstand = regime_vor(conn, market, d)
-                conn.execute("INSERT OR REPLACE INTO depot_signale(datum, profil, market, tickers, liste, regime, "
-                             "regime_stand, regime_abstand, erstellt) VALUES (?,?,?,?,?,?,?,?,?)",
-                             (d, profil, market, ",".join(liste[:TOP_N]), ",".join(liste), reg, reg_stand, abstand,
+                bremse, breit = (neben_listen(df, market, profil) if date.fromisoformat(d) >= NEBEN_START
+                                 else ([], []))
+                conn.execute("INSERT OR REPLACE INTO depot_signale(datum, profil, market, tickers, liste, liste_bremse, "
+                             "liste_breit, regime, regime_stand, regime_abstand, erstellt) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                             (d, profil, market, ",".join(liste[:TOP_N]), ",".join(liste), ",".join(bremse) or None,
+                              ",".join(breit) or None, reg, reg_stand, abstand,
                               datetime.now(timezone.utc).isoformat(timespec="seconds")))
                 neu += 1
     return neu
@@ -246,7 +270,7 @@ class Ergebnis:
 
 def simulieren(signale: list[dict], kurse: pd.DataFrame, puffer: int | None = HALTE_RANG, kasse_regel: bool = False,
                steuer: bool = False, spread_bps: float = 10.0, gebuehr: float = 1.0, startwert: float = STARTWERT,
-               kasse_kurs: pd.Series | None = None) -> Ergebnis:
+               kasse_kurs: pd.Series | None = None, n_werte: int = TOP_N) -> Ergebnis:
     """signale: [{"datum", "tickers" (Top 5), "liste" (bis Rang 15), "kasse" (bool, nur für kasse_regel)}] aufsteigend.
     kurse: Euro-Kurse (Handelstage x Ticker), nur abgeschlossene Tage. Ausführung zum Schlusskurs des ersten
     Handelstags ab dem Signaltag. puffer: Wert bleibt, solange er unter den ersten puffer der Liste steht (None =
@@ -287,7 +311,7 @@ def simulieren(signale: list[dict], kurse: pd.DataFrame, puffer: int | None = HA
             liste = s.get("liste") or s["tickers"]
             halten = set(liste[:puffer]) if puffer else set(s["tickers"])
             bleibt = [] if kasse else [x for x in bestand if x in halten and x in F and pd.notna(F.at[t, x])]
-            frei = 0 if kasse else max(0, TOP_N - len(bleibt))
+            frei = 0 if kasse else max(0, n_werte - len(bleibt))
             kauf = [] if kasse else [x for x in top if x not in bestand][:frei]
             ohne_kurs = [] if kasse else [x for x in s["tickers"] if x not in top]
             verkauf = [x for x in bestand if x not in bleibt]
@@ -466,7 +490,9 @@ def _liste(r) -> dict:
     liste = r.liste.split(",") if isinstance(getattr(r, "liste", None), str) and r.liste else tick
     reg = getattr(r, "regime", None)
     abst = getattr(r, "regime_abstand", None)
+    teile = lambda name: v.split(",") if isinstance(v := getattr(r, name, None), str) and v else []  # noqa: E731
     return {"datum": r.datum, "tickers": tick, "liste": liste,
+            "bremse": teile("liste_bremse"), "breit": teile("liste_breit"),
             "regime": None if reg is None or pd.isna(reg) else int(reg),
             "regime_abstand": None if abst is None or pd.isna(abst) else float(abst),
             "regime_stand": r.regime_stand if isinstance(getattr(r, "regime_stand", None), str) else None}
@@ -478,7 +504,7 @@ def berechnen(signale: pd.DataFrame, kurse_eur: pd.DataFrame, extra: dict, namen
     dasselbe Kürzel gibt es in zwei Märkten, z. B. MRK). extra: {"index": {Markt: DataFrame}, "welt": Series,
     "kasse": Series}. Ergebnis im Format von data/web/depot.json."""
     maerkte: dict[str, dict] = {}
-    for market in MARKETS:
+    for market in DEPOT_MAERKTE:
         sig_m = signale[signale["market"] == market]
         if sig_m.empty:
             continue
@@ -506,6 +532,12 @@ def berechnen(signale: pd.DataFrame, kurse_eur: pd.DataFrame, extra: dict, namen
                                     kasse_kurs=extra.get("kasse")),
                 "steuer": simulieren(liste, uni, HALTE_RANG, steuer=True, spread_bps=spread, gebuehr=gebuehr),
             }
+            bremse = [{**s, "liste": list(dict.fromkeys(s["tickers"] + s["bremse"]))} for s in liste if s["bremse"]]
+            if bremse:
+                teil["bremse"] = simulieren(bremse, uni, BREMSE_RANG + TOP_N, spread_bps=spread, gebuehr=gebuehr)
+            breit = [{**s, "tickers": s["breit"][:BREIT_N], "liste": s["breit"]} for s in liste if s["breit"]]
+            if breit:
+                teil["breit"] = simulieren(breit, uni, BREIT_HALTE, spread_bps=spread, gebuehr=gebuehr, n_werte=BREIT_N)
             for res in teil.values():
                 if not res.werte.empty:
                     erster = res.werte.index[0] if erster is None else min(erster, res.werte.index[0])
@@ -569,7 +601,8 @@ def berechnen(signale: pd.DataFrame, kurse_eur: pd.DataFrame, extra: dict, namen
             "annahmen": {"startwert": STARTWERT, "top_n": TOP_N, "halte_rang": HALTE_RANG, "gebuehr_eur": GEBUEHR_EUR,
                          "spread_bps": SPREAD_BPS, "gebuehr_test": GEBUEHR_TEST, "regime_band": REGIME_BAND,
                          "steuer": STEUER, "te_annahme": TE_ANNAHME, "min_wochen_t": MIN_WOCHEN_T,
-                         "ziel_vorsprung": ZIEL_VORSPRUNG, "n_depots": N_DEPOTS},
+                         "ziel_vorsprung": ZIEL_VORSPRUNG, "n_depots": N_DEPOTS, "bremse_rang": BREMSE_RANG,
+                         "breit_n": BREIT_N, "breit_halte": BREIT_HALTE, "neben_start": NEBEN_START.isoformat()},
             "maerkte": maerkte}
 
 
@@ -615,8 +648,10 @@ def kurse_laden(signale: pd.DataFrame, heute: date) -> tuple[pd.DataFrame, dict,
 
     ab = START - timedelta(days=10)
     paare = {(u["ticker"], u["market"]) for u in load_universe()}
-    listen = signale["liste"].where(signale["liste"].notna(), signale["tickers"])
-    paare |= {(t, m) for m, ts in zip(signale["market"], listen) for t in ts.split(",")}
+    for spalte in ("tickers", "liste", "liste_bremse", "liste_breit"):
+        if spalte in signale:
+            paare |= {(t, m) for m, ts in zip(signale["market"], signale[spalte]) if isinstance(ts, str)
+                      for t in ts.split(",") if t}
     sym = {symbol(t, m): (t, m) for t, m in sorted(paare)}
     isym = {s: (m, cur) for m, b in INDEX.items() for s, cur in b["symbole"].items()}
     roh = bereinigen(yahoo.fetch_prices(list(sym) + list(isym) + [WELT["symbol"], KASSE["symbol"]], start=ab), heute)
@@ -707,6 +742,14 @@ def briefing_lines(profil: str) -> list[str]:
                          f"{_pct(o.get('rendite'))} | {_pct(r.get('rendite'))}{' (Kasse)' if r.get('in_kasse') else ''} | "
                          f"{_pct(v.get('welt_rendite'))} | {v.get('orders', 0)} | {v.get('wochen', 0)} |")
     lines.append("")
+    neben = []
+    for key, label in (("bremse", "Handelsbremse (halten bis Rang 30)"), ("breit", "Breit (25 Werte)")):
+        werte = [x["varianten"][key]["vorsprung"] for m in d["maerkte"].values() for x in m["profile"].values()
+                 if x["varianten"].get(key, {}).get("vorsprung") is not None]
+        if werte:
+            neben.append(f"{label}: {_pct(float(np.mean(werte)))} gegen den Markt")
+    if neben:
+        lines += ["Nebenlinien im Schnitt (kürzere Laufzeit, nicht direkt vergleichbar): " + "; ".join(neben) + ".", ""]
     for market, m in d["maerkte"].items():
         x = m["profile"].get(profil)
         if not x:

@@ -49,6 +49,12 @@ GROWTH_METRICS = ["revenue_growth", "earnings_growth", "eps_forward_growth"]
 NOT_FOR_FIN = {"ebitda_ev", "fcf_yield", "gross_margin", "debt_to_equity"}
 FIN_ONLY = {"book_yield", "roe"}
 PILLARS = ["bewertung", "qualitaet", "momentum", "risiko"]
+# Vergleichs-Score „Neu“ (seit 21.12.2026, läuft parallel, der bisherige Score bleibt maßgeblich):
+# Qualität mit Bruttogewinn/Bilanzsumme statt Bruttomarge und mit der Aktienausgabe; Momentum zusätzlich mit
+# den Revisionen der Gewinnschätzungen. Bewertung, Risiko, Gewichte und Ausschlüsse sind gleich.
+NEU_QUALITAET = {"gp_assets": True, "roa": True, "debt_to_equity": False, "roe": True, "aktien_aenderung": False}
+NEU_EINGABEN = ["gp_assets", "aktien_aenderung", "rev_90t", "rev_breite"]
+SCORE_VERSION = "1.1"  # 1.1: Plausibilitätsprüfung der Eingaben (datencheck.py); Rechenregeln unverändert
 SECTOR_RELATIVE = {"bewertung", "qualitaet"}
 MIN_GROUP = 15  # kleinere Sektorgruppen werden marktweit verglichen
 NEG_EQUITY_DE = 1e6  # negatives Eigenkapital zählt als höchster Verschuldungsgrad
@@ -213,11 +219,27 @@ def _rank_with_exclusion(score: pd.Series, excluded: pd.Series, market: pd.Serie
     return key.groupby(market).rank(ascending=False, method="first").astype(int)
 
 
+def _neue_saeulen(out: pd.DataFrame, fin: pd.Series) -> None:
+    """Qualität und Momentum des Vergleichs-Scores (NEU_QUALITAET), in out ergänzt."""
+    nur_fin, nicht_fin = {"roe"}, {"gp_assets", "debt_to_equity"}
+    pcts, applicable = {}, {}
+    for metric, higher in NEU_QUALITAET.items():
+        gilt = fin if metric in nur_fin else ~fin if metric in nicht_fin else pd.Series(True, index=out.index)
+        pcts[metric] = out[metric].where(gilt).groupby([out["market"], out["vergleich"]]).rank(pct=True, ascending=higher) * 100
+        applicable[metric] = gilt
+    out["qualitaet_neu"] = _pillar(pd.DataFrame(pcts), pd.DataFrame(applicable), out["market"]).round(1)
+    revision = pd.DataFrame({m: out[m].groupby(out["market"]).rank(pct=True) * 100
+                             for m in ("rev_90t", "rev_breite")}).mean(axis=1)
+    mom = pd.DataFrame({"preis": out["p_mom_12_1"], "revision": revision})
+    out["momentum_neu"] = _pillar(mom, pd.DataFrame(True, index=out.index, columns=mom.columns),
+                                  out["market"]).round(1)
+
+
 def score(df: pd.DataFrame) -> pd.DataFrame:
     """Erwartet Spalten ticker, market, sector (optional industry) und die Kennzahlen aus METRICS.
     Gibt pro Aktie Säulenwerte und für jedes Profil Score (0-100) und Rang je Markt zurück."""
     out = df.copy()
-    for m in [*METRICS, *GROWTH_METRICS]:
+    for m in [*METRICS, *GROWTH_METRICS, *NEU_EINGABEN]:
         if m not in out:
             out[m] = np.nan
     out["sector"] = out["sector"].fillna("Unbekannt")
@@ -240,6 +262,7 @@ def score(df: pd.DataFrame) -> pd.DataFrame:
     g = pd.DataFrame({m: out[m].groupby(out["market"]).rank(pct=True) * 100 for m in GROWTH_METRICS})
     out["o_wachstum"] = _pillar(g, pd.DataFrame(True, index=out.index, columns=GROWTH_METRICS), out["market"]).round(1)
 
+    _neue_saeulen(out, fin)
     weak_trend = out["momentum"] < MIN_MOMENTUM
     for name, prof in PROFILES.items():
         raw = sum(out[p] * w for p, w in prof["gewichte"].items())
@@ -252,11 +275,17 @@ def score(df: pd.DataFrame) -> pd.DataFrame:
         excluded = reasons.any(axis=1)
         out[f"ax_{name}"] = [", ".join(c for c in reasons.columns if row[c]) for _, row in reasons.iterrows()]
         out[prof["rang"]] = _rank_with_exclusion(raw, excluded, out["market"])
+        neu = sum(out[{"qualitaet": "qualitaet_neu", "momentum": "momentum_neu"}.get(p, p)] * w
+                  for p, w in prof["gewichte"].items())
+        out[f"neu_score_{name}"] = neu.round(1)
+        out[f"neu_rang_{name}"] = _rank_with_exclusion(neu, excluded, out["market"])
 
     out["daten_luecken"] = (out[list(METRICS)].isna() & applicable).sum(axis=1)
     keep = ["ticker", "name", "market", "sector", *PILLARS, "o_wachstum",
             *[c for p in PROFILES.values() for c in (p["score"], p["rang"])], *[f"ax_{n}" for n in PROFILES],
-            "daten_luecken", "trend_200", *METRICS, "near_52w_high", *GROWTH_METRICS]
+            "daten_luecken", "trend_200", *METRICS, "near_52w_high", *GROWTH_METRICS,
+            *NEU_EINGABEN, "qualitaet_neu", "momentum_neu",
+            *[f"neu_{a}_{n}" for n in PROFILES for a in ("score", "rang")], "datenfehler"]
     return out[[c for c in keep if c in out]].sort_values(["market", "rang"]).reset_index(drop=True)
 
 
