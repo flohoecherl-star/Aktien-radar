@@ -151,6 +151,8 @@ Die Seite rechnet die Auswahl selbst, weil die Schwellen privat sind. **Note** (
 
 `fundamente.py` holt dafür je Aktie Jahresabschlüsse (alle 90 Tage) für Gewinn in jedem Jahr, freien Cashflow, Kapitalrendite (EBIT × 0,75 durch eingesetztes Kapital ohne Bargeld), Piotroski-F-Score und Gewinnspitze (operative Marge gegen die Vorjahre). Außerdem schreibt der Lauf 10 Jahre Wochenkurse und 1 Jahr Tageskurse nach `data/web/kurse/` (48 Dateien, für alle Aktien, nicht im Branch `daten`). Die Seite lädt eine Datei erst, wenn sie gebraucht wird.
 
+Die Kursdateien enthalten auch den gleitenden **VWAP** über 252 Handelstage (Summe aus typischem Tageskurs × Handelsmenge durch Summe der Menge). Er ist nur eine Info-Linie im 1-Jahres-Diagramm: kein Kriterium, keine Note. Fehlt an mehr als 10 % der Tage die Handelsmenge, gibt es keinen Wert. Bei europäischen Aktien zählt Yahoo meist nur eine Börse.
+
 Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?“ (erwartetes KGV mindestens doppelt so hoch wie das auf den letzten Gewinn) und der Abstand unter der 200-Tage-Linie.
 
 ## Meine Aktien: Prüfhinweise

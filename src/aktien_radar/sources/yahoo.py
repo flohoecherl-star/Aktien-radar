@@ -82,19 +82,28 @@ def fetch_prices(symbols: list[str], period: str = "14mo", start=None, interval:
                  bereinigt: bool = True) -> pd.DataFrame:
     """Schlusskurse (dividendenbereinigt), eine Spalte pro Symbol, standardmäßig täglich (interval "1mo" = monatlich).
     Mit start (Datum) ab diesem Tag statt period."""
+    out = fetch_felder(symbols, ("Close",), period, start, interval, bereinigt)
+    return out.get("Close", pd.DataFrame())
+
+
+def fetch_felder(symbols: list[str], felder: tuple[str, ...], period: str = "14mo", start=None, interval: str = "1d",
+                 bereinigt: bool = True) -> dict[str, pd.DataFrame]:
+    """Wie fetch_prices, aber mehrere Kursfelder (Close, High, Low, Volume) aus demselben Abruf."""
     import yfinance as yf
 
-    frames = []
+    frames: dict[str, list] = {f: [] for f in felder}
     for i in range(0, len(symbols), 100):  # in Blöcken, damit ein Fehler nicht alles stoppt
         chunk = symbols[i : i + 100]
         try:
             zeit = {"start": str(start)} if start is not None else {"period": period}
             data = yf.download(chunk, **zeit, interval=interval, auto_adjust=bereinigt, progress=False, threads=True)
-            close = data["Close"] if isinstance(data.columns, pd.MultiIndex) else data[["Close"]].rename(columns={"Close": chunk[0]})
-            frames.append(close)
+            teile = {f: data[f] if isinstance(data.columns, pd.MultiIndex) else data[[f]].rename(columns={f: chunk[0]})
+                     for f in felder}
+            for f in felder:
+                frames[f].append(teile[f])
         except Exception as e:
             log.error("Kursabruf Block %d fehlgeschlagen: %s", i // 100, e)
-    return pd.concat(frames, axis=1) if frames else pd.DataFrame()
+    return {f: pd.concat(x, axis=1) for f, x in frames.items() if x}
 
 
 def fetch_ohlc(symbols: list[str], period: str = "2y") -> dict[str, pd.DataFrame]:

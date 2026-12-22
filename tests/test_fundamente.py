@@ -4,6 +4,7 @@ import json
 from datetime import date
 
 import pandas as pd
+import pytest
 
 from aktien_radar import db, fundamente as f
 
@@ -82,10 +83,14 @@ def test_kursdateien_und_sperre(tmp_path):
     def holen(symbole, **kw):
         return pd.DataFrame({s: range(1, 61) for s in symbole}, index=tage, dtype=float)
 
-    assert f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=holen) == 2
+    def holen_tage(symbole):
+        return {feld: holen(symbole) for feld in ("Close", "High", "Low", "Volume")}
+
+    assert f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=holen, holen_tage=holen_tage) == 2
     datei = tmp_path / f"{f.teil('US:AAA'):02d}.json"
     assert "US:AAA" in json.loads(datei.read_text())
-    assert f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=lambda s, **kw: pd.DataFrame()) == 0
+    assert f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=lambda s, **kw: pd.DataFrame(),
+                             holen_tage=lambda s: {}) == 0
     assert "US:AAA" in json.loads(datei.read_text())  # alte Datei bleibt
 
 
@@ -99,3 +104,43 @@ def test_holen_cache(tmp_path, monkeypatch):
     assert f.holen(uni, date(2026, 1, 8), abruf=abruf) == 0 and len(rufe) == 1
     with db.connect() as conn:
         assert f.laden(conn)[("AAA", "US")] == drei()
+
+
+def reihen(n, schluss=10.0, menge=100.0):
+    tage = pd.bdate_range("2025-01-01", periods=n)
+    s = pd.Series(schluss, index=tage)
+    return s, s + 2, s - 2, pd.Series(menge, index=tage)
+
+
+def test_vwap_nachgerechnet():
+    s, h, t, m = reihen(f.VWAP_TAGE + 1)
+    # letzter Tag: typischer Kurs (30 + 18 + 24) / 3 = 24 bei dreifacher Menge
+    s.iloc[-1], h.iloc[-1], t.iloc[-1], m.iloc[-1] = 24.0, 30.0, 18.0, 300.0
+    v = f.vwap(s, h, t, m)
+    assert v.iloc[-2] == 10.0
+    assert v.iloc[-1] == pytest.approx((251 * 10 * 100 + 24 * 300) / (251 * 100 + 300))
+
+
+def test_vwap_tage_ohne_menge():
+    s, h, t, m = reihen(f.VWAP_TAGE)
+    s.iloc[:25], h.iloc[:25], t.iloc[:25], m.iloc[:25] = 99.0, 99.0, 99.0, 0.0
+    assert f.vwap(s, h, t, m).iloc[-1] == pytest.approx(10.0)  # 25 Lücken: erlaubt, zählen nicht mit
+    m.iloc[25] = float("nan")
+    assert pd.isna(f.vwap(s, h, t, m).iloc[-1])  # 26 Lücken: mehr als 10 %
+    m[:] = 0.0
+    assert pd.isna(f.vwap(s, h, t, m).iloc[-1])
+
+
+def test_vwap_zu_kurze_reihe():
+    s, h, t, m = reihen(f.VWAP_TAGE - 1)
+    assert f.vwap(s, h, t, m).isna().all()
+    r = f.reihe(pd.Series(dtype=float), s, date(2027, 1, 1), h, t, m)
+    assert r["dv"] == [None] * len(r["d"])
+
+
+def test_vwap_einheitensprung():
+    s, h, t, m = reihen(f.VWAP_TAGE + 5, schluss=1000.0)
+    for x in (s, h, t):
+        x.iloc[:100] /= 100  # erst Pfund, dann Pence
+    r = f.reihe(pd.Series(dtype=float), s, date(2027, 1, 1), h, t, m)
+    assert r["dv"][-1] == 1000.0

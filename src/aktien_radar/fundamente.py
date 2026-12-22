@@ -36,6 +36,8 @@ LEER_NACH_TAGEN = 6
 JE_LAUF = int(os.getenv("FUNDAMENTE_JE_LAUF") or 2000)
 ABRUF_THREADS = 4
 BLOCK = 50
+VWAP_TAGE = 252            # gleitender VWAP über ein Börsenjahr
+VWAP_LUECKE = 0.10         # fehlt an mehr Tagen die Handelsmenge, gibt es keinen Wert
 TEILE = 48                 # Kursdateien: je Gruppe eine, geladen erst beim Öffnen einer Aktie
 
 SCHEMA = """
@@ -211,14 +213,31 @@ def _tag(t) -> int:
     return (pd.Timestamp(t).date() - date(1970, 1, 1)).days
 
 
-def reihe(woche: pd.Series, tag: pd.Series, heute: date) -> dict | None:
-    """10 Jahre Freitagsschlüsse und 1 Jahr Tagesschlüsse mit 200-Tage-Linie, ohne Dividendenbereinigung."""
+def vwap(schluss: pd.Series, hoch: pd.Series, tief: pd.Series, menge: pd.Series) -> pd.Series:
+    """Gleitender VWAP: Summe(typischer Kurs × Menge) / Summe(Menge), typischer Kurs = (Hoch + Tief + Schluss) / 3.
+    Alle Reihen in derselben Einheit und mit demselben Index. Tage ohne Menge zählen nicht mit."""
+    gut = hoch.notna() & tief.notna() & (menge > 0)
+    # Hoch oder Tief in anderer Einheit als der Schluss (Pence statt Pfund): Tag nicht verwenden
+    gut &= (hoch / schluss < 30) & (schluss / tief < 30)
+    geld = ((hoch + tief + schluss) / 3 * menge).where(gut, 0.0).rolling(VWAP_TAGE).sum()
+    stueck = menge.where(gut, 0.0).rolling(VWAP_TAGE).sum()
+    luecken = (~gut).astype(int).rolling(VWAP_TAGE).sum()
+    return (geld / stueck).where((luecken <= VWAP_TAGE * VWAP_LUECKE) & (stueck > 0))
+
+
+def reihe(woche: pd.Series, tag: pd.Series, heute: date, hoch: pd.Series | None = None,
+          tief: pd.Series | None = None, menge: pd.Series | None = None) -> dict | None:
+    """10 Jahre Freitagsschlüsse und 1 Jahr Tagesschlüsse mit 200-Tage-Linie und VWAP, ohne Dividendenbereinigung."""
     from .factors import fix_unit_jumps
 
     d = tag.dropna()
     if len(d) < 20:
         return None
-    d = fix_unit_jumps(d)
+    roh, d = d, fix_unit_jumps(d)
+    dv = None
+    if hoch is not None and tief is not None and menge is not None:
+        faktor = d / roh  # dieselbe Umrechnung wie beim Schlusskurs
+        dv = vwap(d, hoch.reindex(d.index) * faktor, tief.reindex(d.index) * faktor, menge.reindex(d.index))
     linie = d.rolling(200).mean()
     ein_jahr = d[d.index >= d.index[-1] - timedelta(days=366)]
     w = woche.dropna()
@@ -227,13 +246,16 @@ def reihe(woche: pd.Series, tag: pd.Series, heute: date) -> dict | None:
     r = lambda v: None if pd.isna(v) else float(f"{v:.5g}")
     return {"w0": _tag(w.index[0]) if len(w) else None, "wc": [r(v) for v in w],
             "d": [_tag(t) for t in ein_jahr.index], "dc": [r(v) for v in ein_jahr],
-            "ds": [r(linie[t]) for t in ein_jahr.index]}
+            "ds": [r(linie[t]) for t in ein_jahr.index],
+            "dv": [None if dv is None else r(dv[t]) for t in ein_jahr.index]}
 
 
-def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None, holen=None) -> int:
+def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None, holen=None, holen_tage=None) -> int:
     """data/web/kurse/NN.json für alle Aktien (ohne Auswahl, damit sie keine Schwellen verrät)."""
     heute = heute or date.today()
     holen = holen or (lambda s, **kw: yahoo.fetch_prices(s, bereinigt=False, **kw))
+    holen_tage = holen_tage or (lambda s: yahoo.fetch_felder(s, ("Close", "High", "Low", "Volume"), period="2y",
+                                                             bereinigt=False))
     ziel.mkdir(parents=True, exist_ok=True)
     gruppen: list[list[dict]] = [[] for _ in range(TEILE)]
     for u in universe:
@@ -243,12 +265,15 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
     for nr, gruppe in enumerate(gruppen):
         symbole = [yahoo_symbol(u["ticker"], u["market"]) for u in gruppe]
         woche = holen(symbole, period="10y", interval="1wk") if symbole else pd.DataFrame()
-        tag = holen(symbole, period="2y") if symbole else pd.DataFrame()
+        tage = holen_tage(symbole) if symbole else {}
+        tag = tage.get("Close", pd.DataFrame())
+        spalte = lambda f, s: tage[f][s] if f in tage and s in tage[f] else None
         out = {}
         for u, s in zip(gruppe, symbole):
             if s not in tag:
                 continue
-            x = reihe(woche[s] if s in woche else pd.Series(dtype=float), tag[s], heute)
+            x = reihe(woche[s] if s in woche else pd.Series(dtype=float), tag[s], heute,
+                      spalte("High", s), spalte("Low", s), spalte("Volume", s))
             if x:
                 out[f"{u['market']}:{u['ticker']}"] = x
         if out or not symbole:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
