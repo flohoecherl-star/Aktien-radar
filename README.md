@@ -163,6 +163,8 @@ Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?
 
 Bei jeder Aktie merkt „♡ Merken“ sie vor; unter Top 10 gibt es dafür den Reiter „Favoriten“ mit Note, Warnungen und der Kursänderung seit dem Merken. Gespeichert im privaten Speicher der Seite (Dokument `_favoriten`), nicht im Repository.
 
+Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine tägliche Prüfaufgabe (`docs/kaufzonen.md`, `aktien_radar.kaufzonen`) schickt eine Push-Nachricht, wenn der Schlusskurs neu in der Zone liegt.
+
 ## Wenn Yahoo keine Kennzahlen liefert
 
 Liefert Yahoo für eine Aktie weder Sektor noch Bilanzquoten (auch bei halben Antworten), fragt der Lauf zweimal nach. Danach gelten die letzten echten Werte aus den Verlaufsdateien, höchstens 14 Tage alt; die Seite zeigt „Zahlen vom …“. Gibt es keine, kommt die Aktie nicht in die Top 10 oder „Beste je Sektor“. In der Verlaufsdatei bleiben übernommene Werte leer.
