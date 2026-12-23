@@ -86,6 +86,7 @@ def kursfaktor(kurs, von: str, bis: str) -> float | None:
 
 
 def beobachtungen(cik: int, daten: dict, jahre, ziel=None, kurs=None) -> list[dict]:
+    """ziel: Endjahr (2025) oder Haltedauer in Jahren (1); ohne Angabe 10 Jahre."""
     g, p, out = daten["g"], boersenwerte(daten["dei"]), []
     umsatz = sec.jahreswerte(g, sec.UMSATZ)
     for jahr in jahre:
@@ -97,7 +98,8 @@ def beobachtungen(cik: int, daten: dict, jahre, ziel=None, kurs=None) -> list[di
         m = sec.merkmale(g, tag)
         if m and (D(tag) - D(m["ende"])).days <= 460 and m["umsatz"] > 0 and m["gewinn"] is not None:
             z["m"] = m
-        ende = sec.nahe(p, date(ziel or jahr + 10, D(tag).month, min(D(tag).day, 28)), 100)
+        nach = jahr + 10 if ziel is None else ziel if ziel > 1000 else jahr + ziel
+        ende = sec.nahe(p, date(nach, D(tag).month, min(D(tag).day, 28)), 100)
         z["weg"] = ende is None
         if ende:
             n0 = [x for x in umsatz if 0 < (D(x) - D(tag)).days <= 370]
@@ -137,6 +139,22 @@ def quote(zeilen: list[dict], ab: float) -> dict:
             "halbiert": round(100 * sum(z.get("faktor", 9) <= 0.5 for z in zeilen) / len(zeilen))}
 
 
+def jahr_fuer_jahr(daten: dict[int, dict], reihe: dict, index: pd.Series) -> dict:
+    """Jedes Jahr Mitte des Jahres alle Regel-Firmen ab 2 Mrd. $ zu gleichen Teilen, nach einem Jahr neu gewählt, gegen
+    den S&P 500 (beide ohne Dividenden und Kosten). Meldet eine Firma keinen Wert mehr, zählt sie mit 0 % Änderung."""
+    je: dict[int, list[float]] = {}
+    for cik, d in daten.items():
+        for z in beobachtungen(cik, d, range(2011, 2025), 1, reihe.get(cik)):
+            if "m" in z and z["wert"] >= 2e9 and erfuellt(z["m"]):
+                je.setdefault(z["jahr"], []).append(1.0 if z["weg"] else z.get("faktor", 1.0))
+    out = []
+    for j, f in sorted(je.items()):
+        i = index[index.index == f"{j + 1}-06-01"].iloc[0] / index[index.index == f"{j}-06-01"].iloc[0]
+        out.append({"j": j, "n": len(f), "regel": round(100 * (statistics.mean(f) - 1), 1), "index": round(100 * (i - 1), 1)})
+    pa = lambda k: round(100 * (math.prod(1 + z[k] / 100 for z in out) ** (1 / len(out)) - 1), 1)
+    return {"jahre": out, "regel": pa("regel"), "index": pa("index")}
+
+
 def umsatzwachstum(daten: dict[int, dict]) -> list[dict]:
     """Wie viele Firmen haben ihren Umsatz 10 Jahre lang um mindestens 25,9 % (Verzehnfachung) und 15 % im Jahr gesteigert?"""
     klassen = [(50e6, 5e8), (5e8, 1e9), (1e9, 5e9), (5e9, 2e10), (2e10, math.inf)]
@@ -168,12 +186,13 @@ def main(ordner: str) -> int:
             (ordner / f"{c}.json").write_text(json.dumps(d), encoding="utf-8")
         print(f"{i + 200} von {len(offen)}", flush=True)
     daten = {c: json.loads((ordner / f"{c}.json").read_text()) for c in pop if (ordner / f"{c}.json").exists()}
+    index = "^GSPC"
     kuerzel = {**{u["cik"]: u["t"] for u in us_firmen()}, **NACHGEPRUEFT}
     datei = ordner / "kurse.pkl"
     if datei.exists():
         kurse = pd.read_pickle(datei)
     else:
-        kurse = yahoo.fetch_prices(sorted(set(kuerzel.values())), period="max", interval="1mo", bereinigt=False)
+        kurse = yahoo.fetch_prices([index, *sorted(set(kuerzel.values()))], period="max", interval="1mo", bereinigt=False)
         kurse.to_pickle(datei)
     reihe = {c: kurse[t].dropna() for c, t in kuerzel.items() if t in kurse and kurse[t].notna().any()}
     alle = [z for c, d in daten.items() for z in beobachtungen(c, d, START, kurs=reihe.get(c))]
@@ -211,7 +230,7 @@ def main(ordner: str) -> int:
             "kuv": teil(lambda z: z["wert"] / m(z, "umsatz") <= 2)},
         "startwert": {"median": round(statistics.median(z["wert"] for z in beste.values())),
                       "groesster": round(max(z["wert"] for z in beste.values()))},
-        "umsatz": umsatzwachstum(daten),
+        "umsatz": umsatzwachstum(daten), "jaehrlich": jahr_fuer_jahr(daten, reihe, kurse[index].dropna()),
         "beispiele": [{"n": pop[z["cik"]], "jahr": z["jahr"], "wert": round(z["wert"]), "faktor": round(z["faktor"], 1), "echt": bool(z.get("echt"))}
                       for z in beispiele]}
     ziel = Path(__file__).resolve().parents[1] / "src/aktien_radar/tenbagger_studie.json"

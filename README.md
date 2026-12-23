@@ -172,6 +172,14 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Aktienseite:** Kurs zuerst, Kaufzone als grünes Band (mit dem Finger ziehbar), Kaufkurs als Linie, beides zum heutigen Wechselkurs.
 - **Wie viel kaufen?** aus der privat gespeicherten Summe und den eigenen Regeln.
 
+## Tenbagger-Bereich
+
+- Zeigt Firmen, die heute drei Merkmale früherer Verzehnfacher haben: Gewinn, Forschung ab 8 % vom Umsatz, Bruttogewinn ab 30 % der Bilanzsumme (`tenbagger.py`, läuft im Wochenlauf, Ergebnis `data/web/tenbagger.json`). Ändert keinen Score und keinen Rang.
+- Geprüft werden der Radar und die Listen S&P 400 und S&P 600. US-Zahlen kommen aus den Jahresberichten bei der SEC (`secdaten.py`), alle anderen von Yahoo.
+- Die Regel stammt aus einer eigenen Rückschau über rund 5.000 US-Firmen einschließlich der verschwundenen: `PYTHONPATH=src python scripts/studie_tenbagger.py ARBEITSORDNER` (rund 20 Minuten) schreibt `tenbagger_studie.json` neu. Die Regel nicht ohne neue Rückschau ändern.
+- Erfolgskontrolle: Jede Firma bleibt ab ihrer ersten Aufnahme in der Messung, auch wenn sie später aus der Liste fällt.
+- Kurzbeschreibungen für Firmen außerhalb des Radars stehen mit Quelle in `tenbagger_texte.json`.
+
 ## Wenn Yahoo keine Kennzahlen liefert
 
 Liefert Yahoo für eine Aktie weder Sektor noch Bilanzquoten (auch bei halben Antworten), fragt der Lauf zweimal nach. Danach gelten die letzten echten Werte aus den Verlaufsdateien, höchstens 14 Tage alt; die Seite zeigt „Zahlen vom …“. Gibt es keine, kommt die Aktie nicht in die Top 10 oder „Beste je Sektor“. In der Verlaufsdatei bleiben übernommene Werte leer.
