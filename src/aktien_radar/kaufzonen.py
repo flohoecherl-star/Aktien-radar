@@ -1,4 +1,4 @@
-"""Prüft, ob gemerkte Aktien in ihrer Kaufzone liegen. Für die tägliche Prüfaufgabe (docs/kaufzonen.md).
+"""Prüft, ob gemerkte Aktien in ihrer Kaufzone liegen. Für die tägliche Prüfaufgabe (docs/tagespruefung.md).
 
 Die Zonen stehen nur im privaten Speicher der Seite. Die Aufgabe legt sie in eine Datei außerhalb des Repos und
 ruft auf: python -m aktien_radar.kaufzonen /tmp/privat/favoriten.json  (Ausgabe nur auf dem Bildschirm).
