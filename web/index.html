@@ -518,6 +518,8 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .ze b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ze small{display:block;color:var(--muted);font-size:13px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ze small.h{color:var(--warn);white-space:normal}
+.ze small.seit{white-space:normal}.hz,.herz[aria-pressed="true"]{color:var(--bad)}
+.zl li.weg{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}.zl li.weg small{display:block;color:var(--muted)}
 .held .hw{color:var(--warn);font-size:13px;line-height:1.35}
 .ze .nt{font:600 22px/1 var(--f-display);letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
 .ze .spk{height:34px}
@@ -1883,11 +1885,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   let REGELN = null, FREITAGE = [], MREG = {};
   const rOffen = new Set();
   const terminText = r => r && r.et && r.et >= heute() ? `${datum(r.et)}${r.ee?" (geschätzt)":""}` : "noch nicht bekannt";
+  // Favoriten: ein Dokument {f: {Aktie: {d: Tag des Merkens, k: Kurs in Euro damals, n: Name}}} im selben Speicher
+  const FDOC = "_favoriten", FKEY = "ar-favoriten";
+  let FAV = {};
   const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
   function lokal(){
     hlokal = true; HOLDS = lokalLesen();
     try { REGELN = JSON.parse(localStorage.getItem(RKEY)||"null"); } catch(e) { REGELN = null; }
     try { KRIT = JSON.parse(localStorage.getItem(KKEY)||"null"); } catch(e) { KRIT = null; }
+    try { FAV = JSON.parse(localStorage.getItem(FKEY)||"null")?.f || {}; } catch(e) { FAV = {}; }
     regelFuellen(); kritFuellen(); neuRechnen();
   }
   async function holdInit(){
@@ -1899,7 +1905,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       hcol = db.collection("data/users/"+uid);
       hcol.onSnapshot(snap => {
           const alle = snap.docs.map(d => ({...d.data(), id:d.id}));
-          HOLDS = alle.filter(d => d.id!==KDOC && d.id!==RDOC);
+          HOLDS = alle.filter(d => d.id!==KDOC && d.id!==RDOC && d.id!==FDOC);
+          FAV = alle.find(d => d.id===FDOC)?.f || {};
           const neuR = alle.find(d => d.id===RDOC) || null;
           if (JSON.stringify(neuR)!==JSON.stringify(REGELN)) { REGELN = neuR; regelFuellen(); }
           const neuK = alle.find(d => d.id===KDOC) || null;
@@ -1914,6 +1921,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const l = lokalLesen(), hid = doc.id || "k"+Date.now().toString(36);
     const i = l.findIndex(x => x.id===hid); if (i<0) l.push({...doc, id:hid}); else l[i] = {...doc, id:hid};
     localStorage.setItem(LKEY, JSON.stringify(l)); HOLDS = l;
+  }
+  async function favToggle(k){
+    if (HOLDS===null) return;  // erst wenn der Speicher gelesen ist, sonst gingen ältere Favoriten verloren
+    const r = byId(k), alt = FAV, neu = {...FAV};
+    if (neu[k]) delete neu[k]; else neu[k] = {d:heute(), k:r?.k ?? null, n:r?.n ?? k};
+    FAV = neu; render();
+    try { if (hcol) await hcol.doc(FDOC).set({f:neu}); else localStorage.setItem(FKEY, JSON.stringify({f:neu})); }
+    catch(e) { FAV = alt; render(); alert("Der Favorit konnte nicht gespeichert werden. Bitte später noch einmal."); }
   }
   async function holdDelete(hid){
     if (hcol) return hcol.doc(hid).delete();
@@ -2352,7 +2367,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li>${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
   // Eine Aktie als Zeile: Platz, Name, Kurslinie, Note. o: ohne Platz
-  const zeile = (r, o={}) => `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}</b><small>${esc(o.sub ?? sname(r.s))}</small>${o.hin?`<small class="h">${esc(o.hin)}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button></li>`;
+  const zeile = (r, o={}) => `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small>${o.seit?`<small class="seit">${o.seit}</small>`:""}${o.hin?`<small class="h">${esc(o.hin)}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button></li>`;
   const zkopf = `<div class="zk" aria-hidden="true"><span></span><span>5 Jahre</span><span>Note</span></div>`;
   const wertungHtml = r => `<div class="wertung"><b>${round(note(r))}</b><span>Note</span></div>`;
   const vglBtn = r => `<button type="button" class="r-btn" data-cmp="${esc(id(r))}" aria-pressed="${vwahl.includes(id(r))}">${vwahl.includes(id(r))?"✓ Gewählt":"Vergleichen"}</button>`;
@@ -2370,10 +2385,22 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const warnText = r => { const x = krit(r); return [kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
   const kzHerkunft = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
+  const herz = (k, kurz) => `<button type="button" class="r-btn herz" data-fav="${esc(k)}" aria-pressed="${!!FAV[k]}"${HOLDS===null?" disabled":""}>${FAV[k]?"♥":"♡"}${kurz?"":FAV[k]?" Favorit":" Merken"}</button>`;
+  function favListe(){
+    const keys = Object.keys(FAV).sort((x,y) => (note(byId(y)||{})??-1) - (note(byId(x)||{})??-1));
+    if (HOLDS===null) return `<p class="hin">Dein privater Speicher wird geladen.</p>`;
+    if (!keys.length) return `<p class="hin">Noch keine Favoriten. Tippe bei einer Aktie auf „♡ Merken“.</p>`;
+    return `<ul class="zl o">${keys.map(k => { const f = FAV[k], r = byId(k);
+      if (!r) return `<li class="weg"><span><b>${esc(f.n||k)}</b><small>Nicht mehr im Radar</small></span>${herz(k, true)}</li>`;
+      const seit = f.k && r.k ? ` · damals ${num(f.k,2)} €, seitdem ${pctS(r.k/f.k-1, 1)}` : "", w = warnText(r);
+      return zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`, hin:w, seit:`Gemerkt am ${datum(f.d)}${seit}`}); }).join("")}</ul>
+      <p class="note">„Seitdem“ ist die Kursänderung in Euro ohne Dividenden. Ein Favorit ist nur gemerkt, kein Kauf und keine Empfehlung.</p>`;
+  }
   function renderTop(){
-    const a = auswahl(), sek = st.tm==="sek", cap = REGELN?.sektor;
+    const a = auswahl(), sek = st.tm==="sek", fav = st.tm==="fav", cap = REGELN?.sektor;
     let k;
-    if (!a.an) k = ohneKriterien();
+    if (fav) k = favListe();
+    else if (!a.an) k = ohneKriterien();
     else if (!sek) k = a.top.length ? `<div class="uh">${held(a.top[0])}<div>${zkopf}<ul class="zl">${a.top.slice(1).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:warnText(r)})).join("")}</ul></div></div>` : `<p class="hin">Keine Aktie erfüllt gerade alle Pflicht-Kriterien ohne Warnung. Mit dem Schalter oben siehst du auch die mit Warnung.</p>`;
     else {
       const g = {}; nachNote(a.pool).forEach(r => (g[r.s] ??= []).push(r));
@@ -2381,11 +2408,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       k = Object.entries(g).sort((x,y) => note(y[1][0])-note(x[1][0])).map(([s,l]) => `<div class="grp"><h2>${esc(sname(s))}<span>${l.length} ${l.length===1?"Aktie":"Aktien"}</span></h2><ul class="zl o">${l.slice(0,4).map(r => zeile(r, {sub:MARKT[r.m], hin:warnText(r)})).join("")}</ul></div>`).join("")
         + (leer.length?`<p class="note"><b>Ohne passende Aktie:</b> ${esc(leer.map(sname).join(", "))}.</p>`:"");
     }
-    $("v-top").innerHTML = `<div class="kopf"><h1 class="gt">${sek ? "Beste je Sektor" : "Top 10"}</h1>${a.an?`<p>${a.treffer.length} von ${num(D.length,0)} erfüllen deine Pflicht, ${a.rein.length} ohne Warnung.</p>`:""}</div>
-      <div class="seg voll" role="group" aria-label="Ansicht"><button type="button" data-tm="top" aria-pressed="${!sek}">Top 10</button><button type="button" data-tm="sek" aria-pressed="${sek}">Beste je Sektor</button></div>
-      ${a.an?`<label class="ch"><input type="checkbox" id="twarn"${st.warn?" checked":""}>Auch Aktien mit Warnung zeigen</label>`:""}
+    $("v-top").innerHTML = `<div class="kopf"><h1 class="gt">${fav ? "Favoriten" : sek ? "Beste je Sektor" : "Top 10"}</h1>${a.an && !fav?`<p>${a.treffer.length} von ${num(D.length,0)} erfüllen deine Pflicht, ${a.rein.length} ohne Warnung.</p>`:""}</div>
+      <div class="seg voll" role="group" aria-label="Ansicht"><button type="button" data-tm="top" aria-pressed="${!sek && !fav}">Top 10</button><button type="button" data-tm="sek" aria-pressed="${sek}">Beste je Sektor</button><button type="button" data-tm="fav" aria-pressed="${fav}">♥ Favoriten${Object.keys(FAV).length?` (${Object.keys(FAV).length})`:""}</button></div>
+      ${a.an && !fav?`<label class="ch"><input type="checkbox" id="twarn"${st.warn?" checked":""}>Auch Aktien mit Warnung zeigen</label>`:""}
       ${k}
-      ${a.an?`<p class="note">Note 0 bis 100: Qualität, Kurstrend und Preis zählen gleich viel.${!sek&&cap!=null?` Höchstens ${cap} Aktien je Sektor.`:""} Die Reihenfolge zeigt, was deine Kriterien am besten erfüllt. Sie sagt keinen Gewinn voraus.</p>`:""}`;
+      ${a.an && !fav?`<p class="note">Note 0 bis 100: Qualität, Kurstrend und Preis zählen gleich viel.${!sek&&cap!=null?` Höchstens ${cap} Aktien je Sektor.`:""} Die Reihenfolge zeigt, was deine Kriterien am besten erfüllt. Sie sagt keinen Gewinn voraus.</p>`:""}`;
     $("twarn")?.addEventListener("change", e => set({warn:e.target.checked}));
     sparks($("v-top"));
   }
@@ -2473,7 +2500,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="akk"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
         <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs in Euro, Stand ${datum(kzStand)}</span></div>${platz?`<div><b>${platz}</b><span>Platz in den Top 10</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>nächste Zahlen${r.ee?" (geschätzt)":""}</span></div></div>
-        <div class="akt2">${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div></div>${x&&x.alle&&note(r)!=null?`<div>${notenRing(round(note(r)))}${drei(r)}</div>`:""}</div>
+        <div class="akt2">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div></div>${x&&x.alle&&note(r)!=null?`<div>${notenRing(round(note(r)))}${drei(r)}</div>`:""}</div>
       <div class="det"><div>
         <div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div>
           <div class="cht"><div class="seg" role="group" aria-label="Darstellung">${[["linie","Linie"],["kerzen","Kerzen"]].map(([k,n]) => `<button type="button" data-cht="${k}" aria-pressed="${(st.cht==="kerzen")===(k==="kerzen")}">${n}</button>`).join("")}</div><span class="note" id="kinfo"></span></div>
@@ -2546,6 +2573,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
     if (d.kopie) return kopiere(b);
     if (d.aktie) return zurAktie(d.aktie);
+    if (d.fav) return favToggle(d.fav);
     if (d.cmp) { const i = vwahl.indexOf(d.cmp), l = [...vwahl]; if (i>=0) l.splice(i,1); else { if (l.length>2) l.shift(); l.push(d.cmp); } setWahl(l);
       if (st.view==="vgl") return render();
       document.querySelectorAll("[data-cmp]").forEach(q => { const an = l.includes(q.dataset.cmp); q.setAttribute("aria-pressed", an); q.textContent = an ? "✓ Gewählt" : "Vergleichen"; }); return tray(); }
