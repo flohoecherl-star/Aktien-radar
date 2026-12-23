@@ -68,6 +68,20 @@ def test_juengerer_eintrag_gewinnt(tmp_path):
     assert {k[0]: z["isin"] for k, z in isin.lade(basis, stand).items()} == {"A": "neu", "B": "neu"}
 
 
+def test_erfolglose_suche_verdeckt_keine_sichere_isin(tmp_path):
+    basis, stand = tmp_path / "isin.csv", tmp_path / "stand.csv"
+    isin.speichern({("A", "US"): zeile("A", "US0090661010", "2026-01-01"),
+                    ("B", "US"): zeile("B", "US2521311074", "2026-01-01")}, basis)
+    isin.speichern({("A", "US"): zeile("A", "", "2026-02-01", "unsicher"),
+                    ("B", "US"): zeile("B", "US2521311074", "2026-02-01", "unsicher")}, stand)
+    z = isin.lade(basis, stand)
+    assert z[("A", "US")]["status"] == "sicher"
+    assert z[("B", "US")]["status"] == "unsicher"  # ausgelistet: Rücknahme gilt
+    isin.speichern({("A", "US"): zeile("A", "", "2026-03-01", "unsicher")}, stand)
+    isin.speichern({("A", "US"): zeile("A", "US0090661010", "2026-02-01")}, basis)
+    assert isin.lade(basis, stand)[("A", "US")]["status"] == "sicher"
+
+
 def test_ausfall_behaelt_alte_liste(tmp_path, monkeypatch):
     monkeypatch.setattr(isin, "BASIS", tmp_path / "isin.csv")
     monkeypatch.setattr(isin, "STAND", tmp_path / "stand.csv")

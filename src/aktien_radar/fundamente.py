@@ -225,8 +225,45 @@ def vwap(schluss: pd.Series, hoch: pd.Series, tief: pd.Series, menge: pd.Series)
     return (geld / stueck).where((luecken <= VWAP_TAGE * VWAP_LUECKE) & (stueck > 0))
 
 
+def _buendeln(df: pd.DataFrame, anfang) -> list[list]:
+    """[[Tag, Start, Hoch, Tief, Ende]] je Gruppe; anfang macht aus jedem Datum den Gruppenbeginn."""
+    out: list[list] = []
+    for t, (o, h, l, c) in zip(df.index, df[["Open", "High", "Low", "Close"]].itertuples(index=False)):
+        if pd.isna(c):
+            continue
+        o = c if pd.isna(o) else o
+        # Fehlende oder unmögliche Werte (andere Einheit, Datenfehler): nur Start und Ende zählen
+        h = max(o, c) if pd.isna(h) or h < max(o, c) or h > 30 * c else h
+        l = min(o, c) if pd.isna(l) or l > min(o, c) or l <= c / 30 else l
+        tag = _tag(anfang(t))
+        if out and out[-1][0] == tag:
+            z = out[-1]
+            z[2], z[3], z[4] = max(z[2], h), min(z[3], l), c
+        else:
+            out.append([tag, o, h, l, c])
+    return out
+
+
+def kerzen(tage: pd.DataFrame, wochen: pd.DataFrame) -> tuple[list, list]:
+    """(Wochenkerzen für 1 Jahr, Monatskerzen für 10 Jahre). tage und wochen: Spalten Open, High, Low, Close,
+    bereits in derselben Einheit wie die Linie. Monate kommen aus Tageskursen, ältere aus Wochenkursen
+    (eine Woche zählt dort ganz zu dem Monat, in dem ihr Freitag liegt)."""
+    montag = lambda t: t - timedelta(days=t.weekday())
+    erster = lambda t: t.replace(day=1)
+    jahr = tage[tage.index >= tage.index[-1] - timedelta(days=366)]
+    woche = _buendeln(jahr, montag)
+    ab = erster(tage.index[0] + pd.offsets.MonthBegin(1))  # erster voller Monat mit Tageskursen
+    monat = _buendeln(tage[tage.index >= ab], erster)
+    if len(wochen):
+        frueher = wochen.set_axis(wochen.index + pd.Timedelta(days=4))  # Montag der Woche -> Freitag
+        monat = _buendeln(frueher[frueher.index < ab], erster) + monat
+    r = lambda z: [z[0]] + [float(f"{v:.5g}") for v in z[1:]]
+    return [r(z) for z in woche], [r(z) for z in monat]
+
+
 def reihe(woche: pd.Series, tag: pd.Series, heute: date, hoch: pd.Series | None = None,
-          tief: pd.Series | None = None, menge: pd.Series | None = None) -> dict | None:
+          tief: pd.Series | None = None, menge: pd.Series | None = None, start: pd.Series | None = None,
+          wochen: pd.DataFrame | None = None) -> dict | None:
     """10 Jahre Freitagsschlüsse und 1 Jahr Tagesschlüsse mit 200-Tage-Linie und VWAP, ohne Dividendenbereinigung."""
     from .factors import fix_unit_jumps
 
@@ -244,7 +281,18 @@ def reihe(woche: pd.Series, tag: pd.Series, heute: date, hoch: pd.Series | None 
     w = fix_unit_jumps(w).resample("W-FRI").last() if len(w) else w
     w = w[[t.date() < heute for t in w.index]]
     r = lambda v: None if pd.isna(v) else float(f"{v:.5g}")
-    return {"w0": _tag(w.index[0]) if len(w) else None, "wc": [r(v) for v in w],
+    extra = {}
+    if start is not None and hoch is not None and tief is not None:
+        f = d / roh
+        tage_df = pd.DataFrame({"Open": start.reindex(d.index) * f, "High": hoch.reindex(d.index) * f,
+                                "Low": tief.reindex(d.index) * f, "Close": d})
+        wo = pd.DataFrame()
+        if wochen is not None and len(wochen):
+            roh_w = wochen.dropna(subset=["Close"])
+            if len(roh_w):
+                wo = roh_w.mul(fix_unit_jumps(roh_w["Close"]) / roh_w["Close"], axis=0)
+        extra["kw"], extra["km"] = kerzen(tage_df, wo)
+    return {**extra, "w0": _tag(w.index[0]) if len(w) else None, "wc": [r(v) for v in w],
             "d": [_tag(t) for t in ein_jahr.index], "dc": [r(v) for v in ein_jahr],
             "ds": [r(linie[t]) for t in ein_jahr.index],
             "dv": [None if dv is None else r(dv[t]) for t in ein_jahr.index]}
@@ -253,8 +301,9 @@ def reihe(woche: pd.Series, tag: pd.Series, heute: date, hoch: pd.Series | None 
 def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None, holen=None, holen_tage=None) -> int:
     """data/web/kurse/NN.json für alle Aktien (ohne Auswahl, damit sie keine Schwellen verrät)."""
     heute = heute or date.today()
-    holen = holen or (lambda s, **kw: yahoo.fetch_prices(s, bereinigt=False, **kw))
-    holen_tage = holen_tage or (lambda s: yahoo.fetch_felder(s, ("Close", "High", "Low", "Volume"), period="2y",
+    holen = holen or (lambda s, **kw: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close"), bereinigt=False, **kw))
+    holen_tage = holen_tage or (lambda s: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close", "Volume"),
+                                                             period="2y",
                                                              bereinigt=False))
     ziel.mkdir(parents=True, exist_ok=True)
     gruppen: list[list[dict]] = [[] for _ in range(TEILE)]
@@ -265,6 +314,9 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
     for nr, gruppe in enumerate(gruppen):
         symbole = [yahoo_symbol(u["ticker"], u["market"]) for u in gruppe]
         woche = holen(symbole, period="10y", interval="1wk") if symbole else pd.DataFrame()
+        if isinstance(woche, pd.DataFrame):  # nur Schlusskurse
+            woche = {"Close": woche}
+        schluss = woche.get("Close", pd.DataFrame())
         tage = holen_tage(symbole) if symbole else {}
         tag = tage.get("Close", pd.DataFrame())
         spalte = lambda f, s: tage[f][s] if f in tage and s in tage[f] else None
@@ -272,8 +324,12 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
         for u, s in zip(gruppe, symbole):
             if s not in tag:
                 continue
-            x = reihe(woche[s] if s in woche else pd.Series(dtype=float), tag[s], heute,
-                      spalte("High", s), spalte("Low", s), spalte("Volume", s))
+            wochen = (pd.DataFrame({f: df[s] for f, df in woche.items() if s in df}) if s in schluss else None)
+            if wochen is not None:
+                wochen = wochen[[t.date() < heute for t in wochen.index]] if len(wochen) else wochen
+                wochen = wochen if {"Open", "High", "Low", "Close"} <= set(wochen.columns) else None
+            x = reihe(schluss[s] if s in schluss else pd.Series(dtype=float), tag[s], heute,
+                      spalte("High", s), spalte("Low", s), spalte("Volume", s), spalte("Open", s), wochen)
             if x:
                 out[f"{u['market']}:{u['ticker']}"] = x
         if out or not symbole:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen

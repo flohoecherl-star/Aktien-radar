@@ -1,7 +1,7 @@
 """Zusatz-Kennzahlen und Kursdateien. Alle Zahlen sind erfunden."""
 
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pandas as pd
 import pytest
@@ -144,3 +144,39 @@ def test_vwap_einheitensprung():
         x.iloc[:100] /= 100  # erst Pfund, dann Pence
     r = f.reihe(pd.Series(dtype=float), s, date(2027, 1, 1), h, t, m)
     assert r["dv"][-1] == 1000.0
+
+
+def _ohlc(index, basis=100.0):
+    c = pd.Series([basis + (i % 7) for i in range(len(index))], index=index)
+    return pd.DataFrame({"Open": c - 1, "High": c + 2, "Low": c - 3, "Close": c})
+
+
+def test_kerzen_wochen_und_monate():
+    idx = pd.bdate_range("2024-01-02", "2026-12-23")  # über Sommer- und Winterzeit
+    tage = _ohlc(idx)
+    woche, monat = f.kerzen(tage, _ohlc(pd.date_range("2017-01-02", "2026-12-21", freq="W-MON")))
+    tag = lambda n: date(1970, 1, 1) + timedelta(days=n)
+    assert all(tag(z[0]).weekday() == 0 for z in woche)
+    assert all(tag(z[0]).day == 1 for z in monat)
+    assert [z[0] for z in monat] == sorted({z[0] for z in monat})  # kein Monat doppelt
+    for z in woche + monat:
+        assert z[2] >= max(z[1], z[4]) >= min(z[1], z[4]) >= z[3]
+    assert woche[-1][4] == monat[-1][4] == tage.Close.iloc[-1]  # wie die Linie; angebrochen zählt
+    assert len(woche) <= 54 and tag(monat[0][0]).year == 2017
+
+
+def test_kerzen_unmoegliche_werte():
+    idx = pd.bdate_range("2026-01-05", periods=5)
+    t = _ohlc(idx)
+    t.loc[idx[2], "High"] = t.Close.iloc[2] * 100  # Pence zwischen Pfund
+    t.loc[idx[3], "Low"] = float("nan")
+    woche, _ = f.kerzen(t, pd.DataFrame())
+    assert woche[0][2] < 200 and woche[0][3] > 50
+
+
+def test_reihe_kerzen_in_der_einheit_der_linie():
+    idx = pd.bdate_range("2025-01-02", "2026-12-23")
+    t = _ohlc(idx, 10000.0)  # Pence
+    x = f.reihe(pd.Series(dtype=float), t.Close, date(2026, 12, 24), t.High, t.Low, None, t.Open)
+    assert x["kw"][-1][4] == x["dc"][-1] and x["km"][-1][4] == x["dc"][-1]
+    assert "kw" not in f.reihe(pd.Series(dtype=float), t.Close, date(2026, 12, 24))
