@@ -10,7 +10,7 @@ import sys
 
 import pandas as pd
 
-from . import db, dossier, eignung, fundamente, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, isin, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import PROFILES
@@ -136,6 +136,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     bekannt = meine.branchen(conn)
     _, signale = meine.laden(conn, datum)
     jahreswerte = fundamente.laden(conn)
+    isins = isin.sichere()
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)
@@ -155,6 +156,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "l1": _pct(getattr(r, "rendite_1j", None)), "ah": _pct(getattr(r, "abstand_ath", None)),
             "ahj": _int(getattr(r, "ath_jahr", None)),
             "th": th.get(k, []), "w": w.get(k, []), "d": desc.get(k, ""),
+            "isin": isins.get(k),  # nur sichere ISINs (isin.py), sonst null
         })
         # Vergleichs-Score, Datenprüfung und Kurs (ab 21.12.2026; ältere Läufe haben die Spalten leer)
         rows[-1].update({
