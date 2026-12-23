@@ -95,7 +95,9 @@ def name_passt(firma: str, register: str) -> bool:
 
 
 def lade(basis: Path | None = None, stand: Path | None = None) -> dict[tuple[str, str], dict]:
-    """(ticker, market) -> Zeile; bei beiden Dateien gewinnt das jüngere Prüfdatum."""
+    """(ticker, market) -> Zeile; bei beiden Dateien gewinnt das jüngere Prüfdatum. Ausnahme: Eine
+    erfolglose Suche (unsicher, ohne ISIN) verdeckt keine sichere ISIN. Wird eine sichere ISIN
+    zurückgezogen, steht sie noch in der Zeile und gilt."""
     aus: dict[tuple[str, str], dict] = {}
     for pfad in (basis or BASIS, stand or STAND):
         if not pfad.exists():
@@ -103,7 +105,10 @@ def lade(basis: Path | None = None, stand: Path | None = None) -> dict[tuple[str
         with pfad.open(newline="", encoding="utf-8") as f:
             for z in csv.DictReader(f):
                 k = (z["ticker"], z["market"])
-                if k not in aus or z["geprueft_am"] >= aus[k]["geprueft_am"]:
+                alt = aus.get(k)
+                if alt and not z["isin"] and alt["status"] == "sicher":
+                    continue
+                if not alt or z["geprueft_am"] >= alt["geprueft_am"] or (z["status"] == "sicher" and not alt["isin"]):
                     aus[k] = z
     return aus
 
