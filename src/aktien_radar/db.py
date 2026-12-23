@@ -162,7 +162,9 @@ NEUE_SPALTEN = (("kurs", "REAL"), ("waehrung", "TEXT"), ("kurs_eur", "REAL"), ("
                 ("neu_score_defensiv", "REAL"), ("neu_rang_defensiv", "INTEGER"), ("neu_score_ausgewogen", "REAL"),
                 ("neu_rang_ausgewogen", "INTEGER"), ("neu_score_offensiv", "REAL"), ("neu_rang_offensiv", "INTEGER"),
                 # Kriterien-Check (eignung.py), ab 22.12.2026
-                ("revenue_growth", "REAL"), ("kgv_erwartet", "REAL"), ("kgv_laufend", "REAL"), ("kgv_letzte12", "REAL"))
+                ("revenue_growth", "REAL"), ("kgv_erwartet", "REAL"), ("kgv_laufend", "REAL"), ("kgv_letzte12", "REAL"),
+                # Herkunft der Kennzahlen (rank.py): leer = vom Lauftag, Datum = übernommen, „fehlt“
+                ("kennzahlen_vom", "TEXT"))
 
 
 def _migrate(conn: sqlite3.Connection) -> None:
