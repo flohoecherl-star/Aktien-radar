@@ -4991,3 +4991,683 @@
 2026-12-23 08:40:02,003 INFO aktien_radar: Webdaten geschrieben: 1582 Aktien, Charts unverändert
 2026-12-23 08:40:02,010 INFO aktien_radar: Die KI-Texte schreibt die Wochenaufgabe selbst. API-Kosten: 0 € (es zählt nur zum Claude-Abo).
 2026-12-23 08:40:02,010 INFO aktien_radar: Dieser Lauf: 4 von 4 fälligen Dossiers geschrieben, 212 Meldungen gesichtet (27 relevant), 40 von 40 neuen Firmen eingeordnet.
+2026-12-23 08:58:03,197 INFO aktien_radar: KI-Modus Wochenaufgabe: keine kostenpflichtigen API-Aufrufe
+2026-12-23 08:58:11,114 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-23 08:58:15,858 ERROR yfinance: 
+2 Failed downloads:
+2026-12-23 08:58:15,858 ERROR yfinance: ['BOSS.DE']: OperationalError('database is locked')
+2026-12-23 08:58:15,858 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-23 08:59:31,137 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 08:59:31,628 ERROR yfinance: $BOKA.AS: No data found, symbol may be delisted
+2026-12-23 08:59:36,408 ERROR yfinance: $AF.AS: possibly delisted; no price data found  (period=3y)
+2026-12-23 08:59:39,537 ERROR yfinance: 
+2 Failed downloads:
+2026-12-23 08:59:39,537 ERROR yfinance: ['BOKA.AS']: No data found, symbol may be delisted
+2026-12-23 08:59:39,537 ERROR yfinance: ['AF.AS']: possibly delisted; no price data found  (period=3y)
+2026-12-23 08:59:41,567 ERROR yfinance: $GVNV.AS: No data found, symbol may be delisted
+2026-12-23 08:59:44,097 ERROR yfinance: $GLPG.AS: No data found, symbol may be delisted
+2026-12-23 08:59:45,189 ERROR yfinance: $JDEP.AS: No data found, symbol may be delisted
+2026-12-23 08:59:48,662 ERROR yfinance: $INTER.AS: No data found, symbol may be delisted
+2026-12-23 08:59:50,036 ERROR yfinance: 
+4 Failed downloads:
+2026-12-23 08:59:50,036 ERROR yfinance: ['GVNV.AS', 'GLPG.AS', 'JDEP.AS', 'INTER.AS']: No data found, symbol may be delisted
+2026-12-23 08:59:54,998 ERROR yfinance: $WDP.AS: No data found, symbol may be delisted
+2026-12-23 08:59:59,606 ERROR yfinance: 
+1 Failed download:
+2026-12-23 08:59:59,606 ERROR yfinance: ['WDP.AS']: No data found, symbol may be delisted
+2026-12-23 09:00:47,820 INFO aktien_radar: Kurse für 1582 von 1582 Aktien
+2026-12-23 09:00:48,242 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:02:09,907 INFO aktien_radar: Kennzahlen 100/1582
+2026-12-23 09:02:12,427 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:02:12,842 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:02:51,273 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:02:56,348 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:03:11,550 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:03:24,153 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:03:51,679 INFO aktien_radar: Kennzahlen 200/1582
+2026-12-23 09:04:22,608 ERROR yfinance: $GELGBP=X: No data found, symbol may be delisted
+2026-12-23 09:04:22,610 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:04:22,610 ERROR yfinance: ['GELGBP=X']: No data found, symbol may be delisted
+2026-12-23 09:04:24,597 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:29,068 INFO aktien_radar: Kennzahlen 300/1582
+2026-12-23 09:05:38,291 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:38,700 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:05:41,265 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:41,766 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:05:46,208 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:46,631 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:05:46,632 WARNING aktien_radar.sources.yahoo: Kennzahlen ERF.PA nicht verfügbar: fast leere Antwort
+2026-12-23 09:05:47,352 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:47,834 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:05:50,387 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:50,770 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:05:55,246 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:55,626 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:05:55,627 WARNING aktien_radar.sources.yahoo: Kennzahlen ERIC-B.ST nicht verfügbar: fast leere Antwort
+2026-12-23 09:05:56,329 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:56,709 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:05:59,275 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:05:59,653 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:04,082 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:04,464 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:04,464 WARNING aktien_radar.sources.yahoo: Kennzahlen ESSITY-B.ST nicht verfügbar: fast leere Antwort
+2026-12-23 09:06:05,166 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:05,564 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:08,137 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:08,568 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:13,006 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:13,398 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:13,399 WARNING aktien_radar.sources.yahoo: Kennzahlen ETE.AT nicht verfügbar: fast leere Antwort
+2026-12-23 09:06:14,093 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:14,467 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:17,107 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:17,499 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:21,956 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:22,336 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:22,337 WARNING aktien_radar.sources.yahoo: Kennzahlen EUROB.AT nicht verfügbar: fast leere Antwort
+2026-12-23 09:06:23,051 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:23,438 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:26,146 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:26,550 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:31,071 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:31,449 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:31,449 WARNING aktien_radar.sources.yahoo: Kennzahlen EVO.ST nicht verfügbar: fast leere Antwort
+2026-12-23 09:06:32,139 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:32,515 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:35,102 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:35,472 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:39,908 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:40,299 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:40,300 WARNING aktien_radar.sources.yahoo: Kennzahlen EXO.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:06:41,014 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:41,392 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:43,924 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:44,305 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:48,735 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:49,114 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:49,115 WARNING aktien_radar.sources.yahoo: Kennzahlen EXPN.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:06:49,800 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:50,188 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:52,736 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:53,120 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:57,557 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:57,949 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:06:57,950 WARNING aktien_radar.sources.yahoo: Kennzahlen EZJ.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:06:58,631 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:06:59,011 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:01,574 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:01,965 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:06,361 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:06,852 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:06,853 WARNING aktien_radar.sources.yahoo: Kennzahlen FBK.MI nicht verfügbar: fast leere Antwort
+2026-12-23 09:07:07,550 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:07,970 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:10,576 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:10,948 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:15,393 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:15,790 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:15,791 WARNING aktien_radar.sources.yahoo: Kennzahlen FDJU.PA nicht verfügbar: fast leere Antwort
+2026-12-23 09:07:16,533 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:16,911 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:19,459 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:19,864 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:24,340 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:24,754 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:24,755 WARNING aktien_radar.sources.yahoo: Kennzahlen FER.MC nicht verfügbar: fast leere Antwort
+2026-12-23 09:07:25,574 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:26,003 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:28,548 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:28,942 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:33,391 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:33,823 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:33,824 WARNING aktien_radar.sources.yahoo: Kennzahlen FGR.PA nicht verfügbar: fast leere Antwort
+2026-12-23 09:07:34,565 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:34,949 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:37,499 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:07:37,993 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:07:42,436 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:08:54,322 INFO aktien_radar: Kennzahlen 400/1582
+2026-12-23 09:09:35,798 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:36,222 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:09:38,765 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:39,138 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:09:43,506 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:43,906 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:09:43,907 WARNING aktien_radar.sources.yahoo: Kennzahlen MRL.MC nicht verfügbar: fast leere Antwort
+2026-12-23 09:09:44,592 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:44,973 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:09:47,483 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:47,884 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:09:52,263 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:52,688 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:09:52,688 WARNING aktien_radar.sources.yahoo: Kennzahlen MRO.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:09:53,391 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:53,767 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:09:56,357 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:09:56,755 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:01,173 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:01,574 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:01,575 WARNING aktien_radar.sources.yahoo: Kennzahlen MT.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:10:02,254 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:02,664 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:05,233 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:05,602 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:09,984 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:10,353 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:10,354 WARNING aktien_radar.sources.yahoo: Kennzahlen MTLN.AT nicht verfügbar: fast leere Antwort
+2026-12-23 09:10:11,062 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:11,500 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:14,023 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:14,439 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:18,912 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:19,389 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:19,390 WARNING aktien_radar.sources.yahoo: Kennzahlen MTO.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:10:20,075 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:20,461 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:22,994 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:23,426 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:28,112 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:35,963 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:44,227 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:44,619 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:47,141 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:47,543 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:51,919 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:52,344 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:52,345 WARNING aktien_radar.sources.yahoo: Kennzahlen OMV.VI nicht verfügbar: fast leere Antwort
+2026-12-23 09:10:53,088 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:53,452 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:10:55,952 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:10:56,322 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:00,777 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:01,192 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:01,193 WARNING aktien_radar.sources.yahoo: Kennzahlen OR.PA nicht verfügbar: fast leere Antwort
+2026-12-23 09:11:01,882 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:02,279 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:04,879 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:05,345 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:09,726 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:10,100 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:10,101 WARNING aktien_radar.sources.yahoo: Kennzahlen ORA.PA nicht verfügbar: fast leere Antwort
+2026-12-23 09:11:10,798 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:11,212 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:13,737 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:14,100 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:18,532 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:18,923 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:18,924 WARNING aktien_radar.sources.yahoo: Kennzahlen ORK.OL nicht verfügbar: fast leere Antwort
+2026-12-23 09:11:19,659 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:20,018 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:22,515 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:22,898 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:27,270 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:27,700 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:27,701 WARNING aktien_radar.sources.yahoo: Kennzahlen ORNBV.HE nicht verfügbar: fast leere Antwort
+2026-12-23 09:11:28,378 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:28,755 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:31,285 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:31,652 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:36,045 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:36,410 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:36,411 WARNING aktien_radar.sources.yahoo: Kennzahlen ORSTED.CO nicht verfügbar: fast leere Antwort
+2026-12-23 09:11:37,076 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:37,479 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:40,059 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:40,435 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:44,852 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:45,257 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:45,258 WARNING aktien_radar.sources.yahoo: Kennzahlen PAF.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:11:45,928 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:46,289 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:48,887 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:49,263 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:53,623 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:54,141 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:54,142 WARNING aktien_radar.sources.yahoo: Kennzahlen PEO.WA nicht verfügbar: fast leere Antwort
+2026-12-23 09:11:54,824 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:55,197 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:11:57,753 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:11:58,123 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:02,517 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:02,912 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:02,913 WARNING aktien_radar.sources.yahoo: Kennzahlen PGHN.SW nicht verfügbar: fast leere Antwort
+2026-12-23 09:12:03,598 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:03,968 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:06,465 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:06,833 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:11,212 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:11,595 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:11,596 WARNING aktien_radar.sources.yahoo: Kennzahlen PHIA.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:12:12,748 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:13,349 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:15,884 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:16,277 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:20,686 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:21,098 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:21,098 WARNING aktien_radar.sources.yahoo: Kennzahlen PHP.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:12:21,773 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:22,140 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:24,724 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:25,103 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:29,499 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:29,878 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:29,879 WARNING aktien_radar.sources.yahoo: Kennzahlen PIRC.MI nicht verfügbar: fast leere Antwort
+2026-12-23 09:12:30,550 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:30,947 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:33,489 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:33,859 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:38,247 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:38,619 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:38,620 WARNING aktien_radar.sources.yahoo: Kennzahlen PKN.WA nicht verfügbar: fast leere Antwort
+2026-12-23 09:12:39,293 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:39,674 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:42,287 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:42,667 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:47,037 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:47,404 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:47,405 WARNING aktien_radar.sources.yahoo: Kennzahlen PKO.WA nicht verfügbar: fast leere Antwort
+2026-12-23 09:12:48,093 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:48,497 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:51,039 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:51,417 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:55,789 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:56,160 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:56,161 WARNING aktien_radar.sources.yahoo: Kennzahlen PLUS.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:12:56,834 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:12:57,201 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:12:59,721 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:00,181 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:04,611 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:04,984 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:04,984 WARNING aktien_radar.sources.yahoo: Kennzahlen PNDORA.CO nicht verfügbar: fast leere Antwort
+2026-12-23 09:13:05,672 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:06,074 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:08,566 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:08,953 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:13,325 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:13,700 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:13,701 WARNING aktien_radar.sources.yahoo: Kennzahlen PNN.L nicht verfügbar: fast leere Antwort
+2026-12-23 09:13:14,441 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:14,832 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:17,338 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:17,702 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:22,122 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:22,505 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:13:22,506 WARNING aktien_radar.sources.yahoo: Kennzahlen PPC.AT nicht verfügbar: fast leere Antwort
+2026-12-23 09:13:23,187 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:13:26,952 INFO aktien_radar: Kennzahlen 500/1582
+2026-12-23 09:14:39,308 INFO aktien_radar: Kennzahlen 600/1582
+2026-12-23 09:15:32,526 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:15:38,272 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:15:53,329 INFO aktien_radar: Kennzahlen 700/1582
+2026-12-23 09:16:36,771 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:08,981 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:09,389 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:12,003 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:12,400 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:16,880 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:17,299 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:17,300 WARNING aktien_radar.sources.yahoo: Kennzahlen FSV.TO nicht verfügbar: fast leere Antwort
+2026-12-23 09:17:17,984 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:18,428 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:21,031 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:21,416 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:25,902 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:26,290 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:26,291 WARNING aktien_radar.sources.yahoo: Kennzahlen FTS.TO nicht verfügbar: fast leere Antwort
+2026-12-23 09:17:27,077 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:27,460 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:30,020 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:30,427 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:34,876 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:35,274 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:35,275 WARNING aktien_radar.sources.yahoo: Kennzahlen GIB-A.TO nicht verfügbar: fast leere Antwort
+2026-12-23 09:17:35,954 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:36,346 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:38,958 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:39,356 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:43,775 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:44,217 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"User is unable to access this feature - https://bit.ly/yahoo-finance-api-feedback"}}}
+2026-12-23 09:17:44,218 WARNING aktien_radar.sources.yahoo: Kennzahlen GIL.TO nicht verfügbar: fast leere Antwort
+2026-12-23 09:17:44,915 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:17:47,137 INFO aktien_radar: Kennzahlen 800/1582
+2026-12-23 09:18:39,721 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:19:02,635 INFO aktien_radar: Kennzahlen 900/1582
+2026-12-23 09:19:38,516 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:19:41,423 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:19:46,186 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:19:46,353 WARNING aktien_radar.sources.yahoo: Kennzahlen GLPG.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:20:09,133 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:20:11,803 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:20:16,589 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:20:17,019 WARNING aktien_radar.sources.yahoo: Kennzahlen JDEP.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:20:45,287 INFO aktien_radar: Kennzahlen 1000/1582
+2026-12-23 09:22:27,914 INFO aktien_radar: Kennzahlen 1100/1582
+2026-12-23 09:22:38,777 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:23:54,588 INFO aktien_radar: Kennzahlen 1200/1582
+2026-12-23 09:25:13,884 INFO aktien_radar: Kennzahlen 1300/1582
+2026-12-23 09:26:34,432 INFO aktien_radar: Kennzahlen 1400/1582
+2026-12-23 09:26:58,891 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:27:48,361 INFO aktien_radar: Kennzahlen 1500/1582
+2026-12-23 09:28:51,555 INFO aktien_radar: 50 Aktien ohne Kennzahlen, 2. Versuch in 30 s
+2026-12-23 09:29:55,748 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:29:58,466 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:30:03,072 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:30:03,210 WARNING aktien_radar.sources.yahoo: Kennzahlen GLPG.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:30:05,386 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:30:08,085 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:30:12,676 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:30:12,815 WARNING aktien_radar.sources.yahoo: Kennzahlen JDEP.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:30:13,881 INFO aktien_radar: 2. Versuch: 48 von 50 nachgeladen
+2026-12-23 09:30:13,882 INFO aktien_radar: 10 Aktien ohne Kennzahlen, 3. Versuch in 180 s
+2026-12-23 09:33:18,912 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:33:21,705 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:33:26,634 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: GLPG.AS"}}}
+2026-12-23 09:33:26,927 WARNING aktien_radar.sources.yahoo: Kennzahlen GLPG.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:33:29,199 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:33:32,113 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:33:36,812 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:33:37,106 WARNING aktien_radar.sources.yahoo: Kennzahlen JDEP.AS nicht verfügbar: fast leere Antwort
+2026-12-23 09:33:38,145 INFO aktien_radar: 3. Versuch: 8 von 10 nachgeladen
+2026-12-23 09:33:38,192 INFO aktien_radar: F&E-Quote für 26 Aktien nachladen
+2026-12-23 09:34:04,387 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"No fundamentals data found for symbol: ECV.DE"}}}
+2026-12-23 09:34:06,880 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"No fundamentals data found for symbol: ECV.DE"}}}
+2026-12-23 09:34:42,444 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:42,698 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:42,712 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:42,774 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:45,072 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:45,979 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:46,221 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:46,227 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:46,254 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:48,588 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"No fundamentals data found for symbol: AF.AS"}}}
+2026-12-23 09:34:49,731 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: BOKA.AS"}}}
+2026-12-23 09:34:52,168 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: BOKA.AS"}}}
+2026-12-23 09:34:53,115 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"No fundamentals data found for symbol: FAGR.AS"}}}
+2026-12-23 09:34:54,059 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:54,404 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:55,714 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:55,972 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:56,313 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:56,349 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:56,563 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:56,937 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:56,956 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:57,508 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:58,830 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:58,843 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:59,212 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:59,223 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:59,259 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:34:59,630 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:00,037 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:00,567 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:01,707 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:01,784 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:02,113 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:02,132 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:02,160 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:02,486 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:02,949 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:03,311 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:04,634 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:04,642 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:04,855 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:05,116 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:05,145 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:05,176 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:05,822 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:06,333 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:07,611 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:07,615 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:07,685 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:07,995 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:08,000 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:08,060 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:08,854 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:09,377 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:10,408 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:10,424 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:10,451 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:10,811 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:10,813 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:10,874 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:11,906 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:12,682 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:13,444 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:13,447 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:13,515 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:13,891 ERROR yfinance: HTTP Error 404: Not Found{"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: JDEP.AS"}}}
+2026-12-23 09:35:16,311 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:16,553 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:16,568 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:16,612 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:16,808 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:18,961 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:18,999 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:19,012 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:19,244 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:19,253 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:22,847 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:25,379 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:25,610 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:25,615 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:25,657 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:25,868 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:35,406 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:37,822 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:35:49,953 INFO aktien_radar: Schätzungs-Revisionen: 1524 von 1582 Aktien, 109 s
+2026-12-23 09:35:49,976 INFO aktien_radar: Datenprüfung: 188 Aktien mit gestrichenen Werten
+2026-12-23 09:35:53,865 ERROR yfinance: $ECV.DE: possibly delisted; no timezone found
+2026-12-23 09:35:57,002 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:35:57,003 ERROR yfinance: ['ECV.DE']: possibly delisted; no timezone found
+2026-12-23 09:36:43,774 ERROR yfinance: $BOKA.AS: possibly delisted; no timezone found
+2026-12-23 09:36:49,139 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:36:49,139 ERROR yfinance: ['BOKA.AS']: possibly delisted; no timezone found
+2026-12-23 09:36:50,352 ERROR yfinance: $GVNV.AS: possibly delisted; no timezone found
+2026-12-23 09:36:51,970 ERROR yfinance: $GLPG.AS: possibly delisted; no timezone found
+2026-12-23 09:36:52,478 ERROR yfinance: $JDEP.AS: possibly delisted; no timezone found
+2026-12-23 09:36:54,560 ERROR yfinance: $INTER.AS: possibly delisted; no timezone found
+2026-12-23 09:36:55,531 ERROR yfinance: 
+4 Failed downloads:
+2026-12-23 09:36:55,531 ERROR yfinance: ['GVNV.AS', 'GLPG.AS', 'JDEP.AS', 'INTER.AS']: possibly delisted; no timezone found
+2026-12-23 09:36:58,827 ERROR yfinance: $WDP.AS: possibly delisted; no timezone found
+2026-12-23 09:37:01,846 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:37:01,846 ERROR yfinance: ['WDP.AS']: possibly delisted; no timezone found
+2026-12-23 09:37:38,065 INFO aktien_radar.langfrist: Langfrist-Kurse für 1582 von 1582 Aktien
+2026-12-23 09:37:39,179 INFO aktien_radar.langfrist: Langfrist: 10-Jahres-Rendite für 1384, Allzeithoch für 1575 Aktien
+2026-12-23 09:37:39,186 INFO aktien_radar: 1582 Aktien bewertet, 37 mit großen Datenlücken
+2026-12-23 09:37:51,910 INFO aktien_radar: Sektor-Performance: DE 8 Sektoren, EU 11 Sektoren, US 11 Sektoren, INT 11 Sektoren, NEB 11 Sektoren, ALL 11 Sektoren
+2026-12-23 09:37:52,498 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:53,387 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:54,308 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:55,233 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:56,117 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:57,019 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:57,928 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:58,818 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:37:59,726 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:00,602 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:01,523 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:02,403 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:03,283 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:04,181 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:05,105 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:05,994 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:06,849 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:07,746 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:08,687 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:09,578 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:10,478 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:11,411 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:12,307 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:13,177 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:14,070 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:15,200 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:38:57,942 INFO aktien_radar: Insider-Tabellen vorab geholt: 41
+2026-12-23 09:39:58,972 WARNING aktien_radar.sources.googlenews: Google News: zu viele Abfragen bei CVE.TO, später erneut
+2026-12-23 09:40:02,264 WARNING aktien_radar.sources.googlenews: Google News: zu viele Abfragen bei 0941.HK, später erneut
+2026-12-23 09:40:33,096 INFO aktien_radar: 379 Meldungen geholt, davon 71 neu
+2026-12-23 09:40:33,096 INFO aktien_radar: Bewertung der Meldungen übernimmt die Wochenaufgabe (ki.py)
+2026-12-23 09:40:35,887 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-23 09:40:36,917 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:40:36,918 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-23 09:41:35,558 ERROR yfinance: $BOKA.AS: No data found, symbol may be delisted
+2026-12-23 09:41:36,307 ERROR yfinance: $AF.AS: possibly delisted; no price data found  (period=5y)
+2026-12-23 09:41:37,939 ERROR yfinance: 
+2 Failed downloads:
+2026-12-23 09:41:37,939 ERROR yfinance: ['BOKA.AS']: No data found, symbol may be delisted
+2026-12-23 09:41:37,939 ERROR yfinance: ['AF.AS']: possibly delisted; no price data found  (period=5y)
+2026-12-23 09:41:39,671 ERROR yfinance: $GLPG.AS: No data found, symbol may be delisted
+2026-12-23 09:41:40,818 ERROR yfinance: $GVNV.AS: No data found, symbol may be delisted
+2026-12-23 09:41:41,575 ERROR yfinance: 
+2 Failed downloads:
+2026-12-23 09:41:41,575 ERROR yfinance: ['GLPG.AS', 'GVNV.AS']: No data found, symbol may be delisted
+2026-12-23 09:41:42,737 ERROR yfinance: $INTER.AS: No data found, symbol may be delisted
+2026-12-23 09:41:45,058 ERROR yfinance: $JDEP.AS: No data found, symbol may be delisted
+2026-12-23 09:41:45,065 ERROR yfinance: 
+2 Failed downloads:
+2026-12-23 09:41:45,065 ERROR yfinance: ['INTER.AS', 'JDEP.AS']: No data found, symbol may be delisted
+2026-12-23 09:41:51,032 ERROR yfinance: $WDP.AS: No data found, symbol may be delisted
+2026-12-23 09:41:51,571 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:41:51,571 ERROR yfinance: ['WDP.AS']: No data found, symbol may be delisted
+2026-12-23 09:42:23,883 INFO aktien_radar: Strategien: Kerzen für 1574 von 1582 Aktien
+2026-12-23 09:42:25,719 INFO aktien_radar: Marktregime: 300 Tage gespeichert
+2026-12-23 09:42:43,146 INFO aktien_radar: Nach Zahlen: 199 Kurslücken, prüfe 150 auf Quartalszahlen
+2026-12-23 09:42:43,522 INFO aktien_radar.sources.earnings: Finnhub-Zahlenkalender: 421 US-Firmen mit Meldung seit 2026-12-02
+2026-12-23 09:42:44,706 ERROR yfinance: HTTP Error 401: Unauthorized{"finance":{"result":null,"error":{"code":"Unauthorized","description":"Invalid Crumb"}}}
+2026-12-23 09:42:45,583 INFO aktien_radar.sources.earnings: finance.yahoo.com gesperrt, Webseite wird in diesem Lauf nicht mehr gefragt
+2026-12-23 09:44:37,654 INFO aktien_radar: Nach Zahlen: Quartalszahlen gefunden für 7 (Finnhub 7, Yahoo 0, Yahoo-Webseite 0), ohne 143; 1 Treffer
+2026-12-23 09:47:55,077 INFO aktien_radar: Insider: 4 Cluster bei 120 geprüften US-Werten
+2026-12-23 09:48:28,185 INFO aktien_radar: Insider außerhalb USA: 6 Cluster, 89 geprüft, 45 mit Daten
+2026-12-23 09:48:32,168 INFO aktien_radar: Strategien: 862 Treffer (momentum 71, dauerlaeufer 292, darvas 264, nach_zahlen 1, qualitaet_hh 224, insider 10)
+2026-12-23 09:48:32,211 INFO aktien_radar: Depot: 0 Listen neu, 3 Wochen seit 2026-12-08
+2026-12-23 09:48:41,706 ERROR yfinance: $AF.AS: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:48:43,401 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:48:43,401 ERROR yfinance: ['AF.AS']: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:48:49,497 ERROR yfinance: $BOKA.AS: possibly delisted; no timezone found
+2026-12-23 09:48:54,230 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:48:54,230 ERROR yfinance: ['BOKA.AS']: possibly delisted; no timezone found
+2026-12-23 09:49:01,608 ERROR yfinance: $ECV.DE: possibly delisted; no timezone found
+2026-12-23 09:49:04,805 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:49:04,805 ERROR yfinance: ['ECV.DE']: possibly delisted; no timezone found
+2026-12-23 09:49:07,171 ERROR yfinance: $GLPG.AS: possibly delisted; no timezone found
+2026-12-23 09:49:10,415 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:49:10,415 ERROR yfinance: ['GLPG.AS']: possibly delisted; no timezone found
+2026-12-23 09:49:11,833 ERROR yfinance: $GVNV.AS: possibly delisted; no timezone found
+2026-12-23 09:49:15,905 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:49:15,905 ERROR yfinance: ['GVNV.AS']: possibly delisted; no timezone found
+2026-12-23 09:49:18,744 ERROR yfinance: $JDEP.AS: possibly delisted; no timezone found
+2026-12-23 09:49:19,727 ERROR yfinance: $INPST.AS: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:49:20,807 ERROR yfinance: $INTER.AS: possibly delisted; no timezone found
+2026-12-23 09:49:21,320 ERROR yfinance: 
+3 Failed downloads:
+2026-12-23 09:49:21,320 ERROR yfinance: ['JDEP.AS', 'INTER.AS']: possibly delisted; no timezone found
+2026-12-23 09:49:21,320 ERROR yfinance: ['INPST.AS']: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:49:28,243 ERROR yfinance: $OCI.AS: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:49:32,102 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:49:32,102 ERROR yfinance: ['OCI.AS']: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:49:32,537 ERROR yfinance: $REC.MI: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:49:37,477 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:49:37,477 ERROR yfinance: ['REC.MI']: possibly delisted; no price data found  (1d 2026-11-28 -> 2026-12-23)
+2026-12-23 09:49:56,036 ERROR yfinance: $WDP.AS: possibly delisted; no timezone found
+2026-12-23 09:49:58,918 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:49:58,918 ERROR yfinance: ['WDP.AS']: possibly delisted; no timezone found
+2026-12-23 09:50:01,619 INFO aktien_radar: Depot: Kurse für 1571 von 1582 Aktien
+2026-12-23 09:50:02,202 INFO aktien_radar: Depot: Kurse bis 2026-12-22, Vorsprung zum gleichgewichteten Markt: DE defensiv -2,9 %, DE ausgewogen -0,3 %, DE offensiv +4,9 %, EU defensiv -0,8 %, EU ausgewogen +1,5 %, EU offensiv -0,5 %, US defensiv -3,7 %, US ausgewogen -4,9 %, US offensiv -1,2 %, INT defensiv -1,6 %, INT ausgewogen -3,4 %, INT offensiv -2,3 %
+2026-12-23 09:50:02,417 INFO aktien_radar: Messlabor: 4 Wochen gespeichert, ausgewertet: 1 Monate 0 Läufe, 3 Monate 0 Läufe, 6 Monate 0 Läufe, 12 Monate 0 Läufe
+2026-12-23 09:50:06,626 INFO aktien_radar: Quartals-Check: 76 Spitzenwerte, 5 neu geprüft (2 mit Hinweis), 71 aus dem Speicher, 0 Abrufe gescheitert
+2026-12-23 09:50:06,627 INFO aktien_radar: Quartals-Check: 4 s
+2026-12-23 09:50:06,790 INFO aktien_radar: 8-K: alle 15 US-Spitzenwerte aktuell
+2026-12-23 09:50:06,791 INFO aktien_radar: 8-K-Meldungen: 0 s
+2026-12-23 09:50:07,170 INFO aktien_radar: Kongress-Trades: 0 Meldungen gelesen (0 Zeilen), 0 eingescannt ohne Text, 0 gescheitert, 0 auf nächste Woche
+2026-12-23 09:50:07,170 INFO aktien_radar: Kongress-Trades: 0 s
+2026-12-23 09:50:16,513 INFO aktien_radar: Charttechnik: 106 von 106 Werten
+2026-12-23 09:50:31,231 INFO aktien_radar: Webdaten geschrieben: 1582 Aktien, 106 Charts
+2026-12-23 09:50:31,487 INFO aktien_radar: Quartalsumsätze: 0 fällig, 0 mit Zahlen
+2026-12-23 09:50:46,041 INFO aktien_radar: Webdaten geschrieben: 1582 Aktien, Charts unverändert
+2026-12-23 09:50:46,049 INFO aktien_radar: Quartalsumsätze: 15 s
+2026-12-23 09:50:46,059 INFO aktien_radar: Jahreswerte: 0 fällig, 0 mit Zahlen
+2026-12-23 09:51:29,811 ERROR yfinance: $GLPG.AS: No data found, symbol may be delisted
+2026-12-23 09:51:31,207 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:51:31,207 ERROR yfinance: ['GLPG.AS']: No data found, symbol may be delisted
+2026-12-23 09:51:32,486 ERROR yfinance: $GLPG.AS: No data found, symbol may be delisted
+2026-12-23 09:51:33,742 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:51:33,742 ERROR yfinance: ['GLPG.AS']: No data found, symbol may be delisted
+2026-12-23 09:51:49,807 ERROR yfinance: $INTER.AS: No data found, symbol may be delisted
+2026-12-23 09:51:50,809 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:51:50,809 ERROR yfinance: ['INTER.AS']: No data found, symbol may be delisted
+2026-12-23 09:51:51,712 ERROR yfinance: $INTER.AS: No data found, symbol may be delisted
+2026-12-23 09:51:52,560 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:51:52,560 ERROR yfinance: ['INTER.AS']: No data found, symbol may be delisted
+2026-12-23 09:52:17,920 ERROR yfinance: $WDP.AS: No data found, symbol may be delisted
+2026-12-23 09:52:18,276 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:18,276 ERROR yfinance: ['WDP.AS']: No data found, symbol may be delisted
+2026-12-23 09:52:19,834 ERROR yfinance: $WDP.AS: No data found, symbol may be delisted
+2026-12-23 09:52:20,132 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:20,132 ERROR yfinance: ['WDP.AS']: No data found, symbol may be delisted
+2026-12-23 09:52:32,858 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-23 09:52:33,557 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:33,557 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-23 09:52:34,990 ERROR yfinance: $ECV.DE: No data found, symbol may be delisted
+2026-12-23 09:52:35,649 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:35,649 ERROR yfinance: ['ECV.DE']: No data found, symbol may be delisted
+2026-12-23 09:52:45,563 ERROR yfinance: $BOKA.AS: No data found, symbol may be delisted
+2026-12-23 09:52:46,894 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:46,894 ERROR yfinance: ['BOKA.AS']: No data found, symbol may be delisted
+2026-12-23 09:52:47,783 ERROR yfinance: $BOKA.AS: No data found, symbol may be delisted
+2026-12-23 09:52:48,954 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:48,954 ERROR yfinance: ['BOKA.AS']: No data found, symbol may be delisted
+2026-12-23 09:52:54,864 ERROR yfinance: $GVNV.AS: No data found, symbol may be delisted
+2026-12-23 09:52:54,867 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:54,867 ERROR yfinance: ['GVNV.AS']: No data found, symbol may be delisted
+2026-12-23 09:52:56,902 ERROR yfinance: $GVNV.AS: No data found, symbol may be delisted
+2026-12-23 09:52:56,906 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:52:56,906 ERROR yfinance: ['GVNV.AS']: No data found, symbol may be delisted
+2026-12-23 09:53:07,623 ERROR yfinance: $AF.AS: possibly delisted; no price data found  (period=2y)
+2026-12-23 09:53:08,052 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:53:08,052 ERROR yfinance: ['AF.AS']: possibly delisted; no price data found  (period=2y)
+2026-12-23 09:53:15,405 ERROR yfinance: $JDEP.AS: No data found, symbol may be delisted
+2026-12-23 09:53:15,534 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:53:15,534 ERROR yfinance: ['JDEP.AS']: No data found, symbol may be delisted
+2026-12-23 09:53:17,861 ERROR yfinance: $JDEP.AS: No data found, symbol may be delisted
+2026-12-23 09:53:17,864 ERROR yfinance: 
+1 Failed download:
+2026-12-23 09:53:17,864 ERROR yfinance: ['JDEP.AS']: No data found, symbol may be delisted
+2026-12-23 09:54:09,274 INFO aktien_radar: Kursverläufe: 1573 von 1582 Aktien, 203 s
+2026-12-23 09:54:22,558 INFO aktien_radar: Webdaten geschrieben: 1582 Aktien, Charts unverändert
+2026-12-23 09:54:22,567 INFO aktien_radar: Jahreswerte und Kursverläufe: 217 s
+2026-12-23 09:54:23,380 INFO aktien_radar: KI-Auftrag für die Wochenaufgabe: 1 Dossiers, 138 Meldungen, 40 Firmen (data/ki/AUFTRAG.md)
+2026-12-23 09:54:23,385 INFO aktien_radar: KI-Kosten dieses Laufs: ca. 0.00 € (Schätzung, Budget 1.00 €)
+2026-12-23 09:56:00,421 INFO aktien_radar: Webdaten geschrieben: 1582 Aktien, Charts unverändert
+2026-12-23 09:56:00,431 INFO aktien_radar: Die KI-Texte schreibt die Wochenaufgabe selbst. API-Kosten: 0 € (es zählt nur zum Claude-Abo).
+2026-12-23 09:56:00,431 INFO aktien_radar: Dieser Lauf: 1 von 1 fälligen Dossiers geschrieben, 138 Meldungen gesichtet (17 relevant), 40 von 40 neuen Firmen eingeordnet.
