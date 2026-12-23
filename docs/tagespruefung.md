@@ -6,7 +6,7 @@ Fehlen Pakete: `pip install -r requirements.txt`. Eine Sperre (429) nicht umgehe
 1. `git fetch --depth=1 origin daten && git checkout FETCH_HEAD -- data/web/ranking.json`
 2. Aus dem privaten Speicher der Seite lesen und nach `/tmp/privat/` schreiben:
    - `favoriten.json`: die Daten des Dokuments `_favoriten` (fehlt es: `{"f": {}}`).
-   - `kaeufe.json`: `{"kaeufe": [...]}` mit den Daten aller Dokumente außer `_kriterien`, `_regeln`, `_favoriten`.
+   - `kaeufe.json`: `{"kaeufe": [...]}` mit den Daten aller Dokumente, deren Name **nicht** mit `_` beginnt.
 3. `PYTHONPATH=src python -m aktien_radar.kaufzonen /tmp/privat/favoriten.json`
 4. `PYTHONPATH=src python -m aktien_radar.nachrichten /tmp/privat/favoriten.json /tmp/privat/kaeufe.json`
 
@@ -23,5 +23,7 @@ Höchstens **eine** je Lauf und nur, wenn es etwas gibt:
 - unter `neu` (Schritt 3): „<Name> in deiner Kaufzone: Schlusskurs <Kurs> €“
 - wichtige Meldungen: je Aktie ein Halbsatz, was passiert ist; Depot vor Favoriten, höchstens drei.
 Scheitert Schritt 3 oder 4 ganz, eine kurze Nachricht „Tagesprüfung unvollständig“.
+
+Zum Schluss `git rm -fq --cached data/web/ranking.json; rm -f data/web/ranking.json`: Die Datei gehört nur zum Zweig `daten`.
 
 Als letzte Nachricht kurz auf Deutsch: was gemeldet wurde, mit Quelle und Link, und was nicht geprüft werden konnte.

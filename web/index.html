@@ -366,7 +366,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
 .top .in{max-width:1200px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;min-height:62px}
 .top header{display:contents}
 .top .headr{margin-left:auto;order:3}
-.bn{display:flex;gap:4px;order:2}
+.bn{display:flex;gap:4px;order:2}@media (max-width:420px){.bn button{padding-inline:2px!important;font-size:11px!important;min-width:0}}
 .bn button{font:inherit;font-weight:500;background:none;border:0;color:#d5ddf3;padding:10px 13px;border-radius:9px;min-height:44px;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
 .bn button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:none}
 .bn button[aria-current="page"]{background:#fff;color:#0b1f4b;font-weight:600}
@@ -518,6 +518,13 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .ze b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ze small{display:block;color:var(--muted);font-size:13px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ze small.h{color:var(--warn);white-space:normal}
+.ze small.ku{font-variant-numeric:tabular-nums;white-space:normal}
+.mess .nums,.menge .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}.mess .nums>div>span,.menge .nums>div>span{display:block;font-size:13px;color:var(--muted)}.mess .nums b,.menge .nums b{display:block;font-size:20px}
+.zl li{position:relative}.wchip{font:600 13px/1 var(--f-body,inherit);color:var(--warn);background:var(--soft);border:0;border-radius:99px;padding:7px 11px;min-height:32px;margin:-4px 0 10px var(--ein,34px);cursor:pointer}.wtext{margin:0 0 12px var(--ein,34px);font-size:13px;color:var(--warn)}
+.heu{list-style:none;margin:0;padding:0}.heu li+li{border-top:1px solid var(--line)}.hz-z{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:11px 0;min-height:56px;cursor:pointer}.hz-z b{display:block}.hz-z small{display:block;font-size:14px;color:var(--muted)}.hz-z small.h{color:var(--warn)}.hz-z small.drin{color:var(--good)}
+.ruhe h3{color:var(--good)}.mess svg{width:100%;height:90px;display:block}
+.menge{margin-top:20px}.menge:not([open]){padding-block:14px}.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+.akk.oben{align-items:start}.zz{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ziehen svg{touch-action:none;cursor:crosshair}.akt2.band{margin-bottom:4px}
 .ze small.seit{white-space:normal}.drin,.zone p.drin{color:var(--good);font-weight:600}
 .zone{margin-top:20px;display:grid;gap:10px;text-align:left}.zone h3,.zone p{margin:0}.zone div{display:flex;flex-wrap:wrap;gap:10px}
 .zone label{flex:1 1 120px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.zone input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;width:100%}.hz,.herz[aria-pressed="true"]{color:var(--bad)}
@@ -595,7 +602,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131416;--panel:#1c1d20;--soft:#292a2e;--knopf:#4a4b50;--ink:#f2efe8;--muted:#a8a59e;--line:#2d2e32;--on-accent:#17181a;--accent:#d9c08a;--btn:#d9c08a;--btn-ink:#17181a;--accent-soft:#332d20;--glas:rgba(19,20,22,.84);--strich:#3d3e43;--grid:#2a2b2f;--good:#4cc38a;--warn:#ff8f4a;--bad:#ff6961;--s50:#d9c08a;--top:#131416;--top-ink:#f2efe8;--top-muted:#a8a59e;--top-line:#2d2e32;--radar:#d9c08a;--pink:#d9c08a;--bar-b:#d9c08a;--bar-q:#d9c08a;--bar-m:#d9c08a;--bar-r:#d9c08a;--bar-w:#d9c08a;}}
 :root[data-theme="dark"]{--bg:#131416;--panel:#1c1d20;--soft:#292a2e;--knopf:#4a4b50;--ink:#f2efe8;--muted:#a8a59e;--line:#2d2e32;--on-accent:#17181a;--accent:#d9c08a;--btn:#d9c08a;--btn-ink:#17181a;--accent-soft:#332d20;--glas:rgba(19,20,22,.84);--strich:#3d3e43;--grid:#2a2b2f;--good:#4cc38a;--warn:#ff8f4a;--bad:#ff6961;--s50:#d9c08a;--top:#131416;--top-ink:#f2efe8;--top-muted:#a8a59e;--top-line:#2d2e32;--radar:#d9c08a;--pink:#d9c08a;--bar-b:#d9c08a;--bar-q:#d9c08a;--bar-m:#d9c08a;--bar-r:#d9c08a;--bar-w:#d9c08a;}
 
-/* ---------- Uhrwerk: Graphit oder Silber, ein Goldton, feine Schrift, Notenring ---------- */
+/* ---------- Uhrwerk: Graphit oder Silber, ein Goldton, feine Schrift ---------- */
 body{font-weight:400;letter-spacing:0}
 h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 .sec h2,.card h2,.h2,.det h2,.band h2,.hold h3,.dhead h2,.grp h2{font-weight:400;letter-spacing:0}
@@ -608,14 +615,18 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 .seg,.btn,.r-btn,.linkbtn,.morebtn{font-weight:400}
 .ze:active{opacity:.7}
 
-.uring{display:block;width:100%;max-width:300px;margin:auto}
-.uring .an{stroke:var(--accent)}.uring .aus{stroke:var(--strich)}
-.uring text{fill:var(--ink);font-family:var(--f-display);text-anchor:middle;font-variant-numeric:tabular-nums}.uring .rl{fill:var(--muted)}
-.tri3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;max-width:340px;width:100%;margin:auto}
-.tri3 b{display:block;font:400 22px/1.2 var(--f-display);font-variant-numeric:tabular-nums}.tri3 span{color:var(--muted);font-size:13px}
+
+
+
+
+
 .held{font:inherit;color:inherit;background:var(--panel);border:0;border-radius:26px;padding:20px;width:100%;cursor:pointer;display:grid;gap:4px;text-align:center}
-.held .hn{font:300 34px/1.15 var(--f-display)}.held .hp{color:var(--muted);font-size:15px}
-.held .tri3{margin-top:2px}
+.held .hn{font:400 26px/1.2 var(--f-display);display:block;margin:2px 0;overflow-wrap:anywhere}
+.held{text-align:left;gap:16px}.hk{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.hk>span:first-child{min-width:0}.held .ngr{text-align:right;flex:none}
+.ngr b{display:block;font:300 56px/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ngr>span{font-size:13px;color:var(--muted)}
+.hc{display:block}.hc .spk{height:88px}.hc small{color:var(--muted);font-size:13px}
+.nbal{display:grid;gap:10px}.nbal>span{display:grid;grid-template-columns:84px minmax(0,1fr) 32px;gap:12px;align-items:center;font-size:14px}.nbal>span>span{color:var(--muted)}.nbal b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.nbal i{display:block;height:6px;border-radius:9px;background:var(--soft)}.nbal i i{background:var(--accent)}
+.nbox{display:grid;gap:18px}.held .hp{color:var(--muted);font-size:15px}
 .uh{display:grid;gap:22px}
 .akk{display:grid;gap:22px;align-items:center}
 .cht{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center}
@@ -628,7 +639,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   .akk{grid-template-columns:minmax(0,1fr) 340px;gap:48px}
 }
 @media(max-width:700px){
-  .uring{max-width:250px}
+
   .cht .seg{width:100%;display:flex}.cht .seg button{flex:1}
 }
 </style>
@@ -646,13 +657,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     </span>
     <span class="headr"><span class="stand" id="stand">Daten werden geladen …</span></span>
   </header>
-  <nav class="bn" id="views" aria-label="Bereiche"><button type="button" data-v="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-7M12 20V4M18 20v-10"/></svg>Top 10</button><button type="button" data-v="vgl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M5 8l-3 6h6zM19 8l-3 6h6z"/></svg>Vergleich</button><button type="button" data-v="treffer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Treffer</button><button type="button" data-v="mein"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3"/></svg>Depot</button><button type="button" data-v="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>Mehr</button></nav>
+  <nav class="bn" id="views" aria-label="Bereiche"><button type="button" data-v="heute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>Heute</button><button type="button" data-v="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-7M12 20V4M18 20v-10"/></svg>Top 10</button><button type="button" data-v="treffer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Suche</button><button type="button" data-v="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10.5C4 6.5 6 5 8 5c1.8 0 3.2 1 4 2.4C12.8 6 14.2 5 16 5c2 0 4 1.500 4 4.500C20 15.200 12 20 12 20z"/></svg>Favoriten</button><button type="button" data-v="mein"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3"/></svg>Depot</button><button type="button" data-v="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>Mehr</button></nav>
 </div></div>
 
 <div class="wrap">
   <p class="stale" id="stale" hidden></p>
   <h1 class="gt" id="mehrt" hidden>Mehr</h1>
-  <div class="mehrnav" id="mehrnav" role="tablist" aria-label="Mehr" hidden><button type="button" role="tab" data-v="info">Methode</button><button type="button" role="tab" data-v="start">Marktüberblick</button><button type="button" role="tab" data-v="rang">Rangliste</button><button type="button" role="tab" data-v="strat">Strategien</button><button type="button" role="tab" data-v="sek">Sektoren</button><button type="button" role="tab" data-v="dep">Test-Depot</button><button type="button" role="tab" data-v="lab">Messlabor</button></div>
+  <div class="mehrnav" id="mehrnav" role="tablist" aria-label="Mehr" hidden><button type="button" role="tab" data-v="vgl">Vergleich</button><button type="button" role="tab" data-v="info">Methode</button><button type="button" role="tab" data-v="start">Marktüberblick</button><button type="button" role="tab" data-v="rang">Rangliste</button><button type="button" role="tab" data-v="strat">Strategien</button><button type="button" role="tab" data-v="sek">Sektoren</button><button type="button" role="tab" data-v="dep">Test-Depot</button><button type="button" role="tab" data-v="lab">Messlabor</button></div>
+  <section class="stack" id="v-heute" hidden aria-label="Heute"></section>
+  <section class="stack" id="v-fav" hidden aria-label="Favoriten"></section>
   <section class="stack" id="v-top" aria-label="Top 10"><p class="note">Daten werden geladen …</p></section>
   <section class="stack" id="v-vgl" hidden aria-label="Vergleich"></section>
   <section class="stack" id="v-treffer" hidden aria-label="Treffer"></section>
@@ -995,7 +1008,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
     view:"top", tm:"top", warn:false, rng:"5", vwap:true, cht:"linie", vgl:[], ak:"", von:"top", vony:0, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
-  if (!st.v4) { st.view = "top"; st.v4 = true; }  // einmalig auf die neue Startseite führen
+  st.view = "heute"; if (st.tm==="fav") st.tm = "top";  // beim Öffnen immer „Heute“
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
   let D = [], C = {}, S = null, T = null, L = null, shown = [], stratNav = [], nav = [];
   const $ = id => document.getElementById(id);
@@ -1889,13 +1902,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const terminText = r => r && r.et && r.et >= heute() ? `${datum(r.et)}${r.ee?" (geschätzt)":""}` : "noch nicht bekannt";
   // Favoriten: ein Dokument {f: {Aktie: {d: Tag des Merkens, k: Kurs in Euro damals, n: Name}}} im selben Speicher
   const FDOC = "_favoriten", FKEY = "ar-favoriten";
-  let FAV = {};
+  let FAV = {}, VERL = {}, PLAN = {};
   const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
   function lokal(){
     hlokal = true; HOLDS = lokalLesen();
     try { REGELN = JSON.parse(localStorage.getItem(RKEY)||"null"); } catch(e) { REGELN = null; }
     try { KRIT = JSON.parse(localStorage.getItem(KKEY)||"null"); } catch(e) { KRIT = null; }
     try { FAV = JSON.parse(localStorage.getItem(FKEY)||"null")?.f || {}; } catch(e) { FAV = {}; }
+    try { VERL = JSON.parse(localStorage.getItem("ar-verlauf")||"{}"); PLAN = JSON.parse(localStorage.getItem("ar-plan")||"{}"); } catch(e) { VERL = {}; PLAN = {}; }
     regelFuellen(); kritFuellen(); neuRechnen();
   }
   async function holdInit(){
@@ -1907,7 +1921,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       hcol = db.collection("data/users/"+uid);
       hcol.onSnapshot(snap => {
           const alle = snap.docs.map(d => ({...d.data(), id:d.id}));
-          HOLDS = alle.filter(d => d.id!==KDOC && d.id!==RDOC && d.id!==FDOC);
+          HOLDS = alle.filter(d => !d.id.startsWith("_"));
+          VERL = Object.fromEntries(alle.filter(d => d.id.startsWith("_verlauf-")).map(d => [d.id.slice(9), d]));
+          PLAN = alle.find(d => d.id==="_plan") || {};
           FAV = alle.find(d => d.id===FDOC)?.f || {};
           const neuR = alle.find(d => d.id===RDOC) || null;
           if (JSON.stringify(neuR)!==JSON.stringify(REGELN)) { REGELN = neuR; regelFuellen(); }
@@ -1943,7 +1959,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${z?`<p${inZone(z, r?.k)?' class="drin"':""}>${zoneText(z)} · ${zoneLage(z, r?.k)} (Stand ${datum(kzStand)})</p>`:""}
       <div><label>ab (freiwillig)<input name="u" inputmode="decimal" autocomplete="off" value="${w(z?.u)}"></label><label>bis<input name="o" inputmode="decimal" autocomplete="off" value="${w(z?.o)}"></label></div>
       <div><button type="submit" class="r-btn p">Zone speichern</button>${z?`<button type="button" class="r-btn" data-zweg="${esc(k)}">Zone löschen</button>`:""}</div>
-      <p class="note" role="status"></p><p class="note">Eine Nachricht kommt nur, wenn die tägliche Prüfaufgabe eingerichtet ist. Geprüft wird der Schlusskurs, nicht der Kurs während des Tages. „Favorit“ abwählen löscht auch die Zone.</p></form>`;
+      <p class="note" role="status"></p><p class="note">Geprüft wird einmal täglich der Schlusskurs, nicht der Kurs während des Tages. „Favorit“ abwählen löscht auch die Zone.</p></form>`;
   }
   async function zoneSave(k, z){
     if (HOLDS===null || !FAV[k]) return true;
@@ -2314,6 +2330,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     box.querySelectorAll("[data-spk]").forEach(async el => {
       const r = byId(el.dataset.spk), k = r && await kursVon(r); if (!k || !el.isConnected) return;
       const p = reihe2(k, +el.dataset.j); el.innerHTML = sparkSvg(p, !!el.closest(".ze"));
+      const chg = el.parentElement.querySelector("[data-chg]"); if (chg && k.dc?.length>21) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":" · "}${pctS(k.dc[k.dc.length-1]/k.dc[k.dc.length-22]-1, 1)} in 4 Wochen`;
       const info = el.nextElementSibling; if (info?.dataset.spkinfo!=null && p.length>1) info.innerHTML = `<span>${el.dataset.j} Jahre</span><span>${pctS(p[p.length-1][1]/p[0][1]-1, 0)}</span>`;
     });
   }
@@ -2333,12 +2350,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
       const all = ser.flatMap(s => s.p); if (all.length<2) return;
       const K = o.kerzen, x0 = K ? K[0][0] : Math.min(...all.map(a=>a[0])), x1 = K ? K[K.length-1][0]+o.kt : Math.max(...all.map(a=>a[0]));
-      const v = all.flatMap(a => [a[1], o.linie ? a[2] : null, o.vwap ? a[3] : null].filter(x => x!=null)).concat(K ? K.flatMap(a => [a[2],a[3]]) : []);
+      const v = all.flatMap(a => [a[1], o.linie ? a[2] : null, o.vwap ? a[3] : null].filter(x => x!=null)).concat(K ? K.flatMap(a => [a[2],a[3]]) : [], o.band ? [o.band.o, o.band.u ?? o.band.o] : [], o.kauf ? [o.kauf] : []);
       let lo = Math.min(...v), hi = Math.max(...v); const pad = (hi-lo)*.06 || 1; lo = Math.max(0, lo-pad); hi += pad;
       const roh = (hi-lo)/4, e = 10**Math.floor(Math.log10(roh)), schritt = [1,2,2.5,5,10].find(k => k*e>=roh)*e, nk = schritt<1 ? (schritt<.1?2:1) : schritt%1 ? 1 : 0;
       const L = 4, R = 58, X = d => L+(d-x0)/(x1-x0||1)*(W-L-R), Y = w => H-26-(w-lo)/(hi-lo)*(H-38);
       let s = "";
       for (let t=Math.ceil(lo/schritt)*schritt; t<=hi; t+=schritt) s += `<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${W-R+6}" y="${Y(t)+4}" font-size="12" fill="var(--muted)">${num(t,nk)}</text>`;
+      if (o.band) { const oben = Y(o.band.o), unten = o.band.u==null ? H-26 : Y(o.band.u);
+        s += `<rect class="kband" x="${L}" y="${oben.toFixed(1)}" width="${(W-L-R).toFixed(1)}" height="${Math.max(2, unten-oben).toFixed(1)}" fill="var(--good)" opacity=".16"/>`; }
+      if (o.kauf) s += `<line x1="${L}" x2="${W-R}" y1="${Y(o.kauf)}" y2="${Y(o.kauf)}" stroke="var(--accent)" stroke-width="1.6"/><text x="${L+4}" y="${Y(o.kauf)-5}" font-size="12" fill="var(--accent)">Kauf</text>`;
       const lang = (x1-x0)/365 > 1.5, marken = [], a = tagD(x0);
       if (lang) for (let y=a.getUTCFullYear()+1; y<=tagD(x1).getUTCFullYear(); y++) marken.push([Date.UTC(y,0,1)/864e5, ""+y]);
       else for (let m=1; m<13; m++) { const d = Date.UTC(a.getUTCFullYear(), a.getUTCMonth()+m, 1)/864e5; if (d<x1) marken.push([d, tagText(d, {month:"short",year:"2-digit"})]); }
@@ -2365,6 +2385,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         tip.style.display = "block"; const tw = tip.offsetWidth, x = X(h[0]); tip.style.left = Math.max(0, x+14+tw>W ? x-tw-14 : x+14)+"px";
       };
       svg.onpointerleave = () => { tip.style.display = "none"; fk.style.display = "none"; };
+      const zeigen = svg.onpointermove; let y0 = null, zr = null;
+      const yVon = ev => Math.min(H-26, Math.max(12, ev.clientY-svg.getBoundingClientRect().top)), wert = y => lo+(H-26-y)/(H-38)*(hi-lo);
+      const zieht = () => box.closest(".ziehen") && o.ziehen;
+      svg.onpointerdown = ev => { if (!zieht()) return zeigen(ev); ev.preventDefault(); svg.setPointerCapture(ev.pointerId); y0 = yVon(ev); tip.style.display = "none";
+        zr = document.createElementNS("http://www.w3.org/2000/svg","rect"); Object.entries({x:L, width:W-L-R, y:y0, height:1, fill:"var(--good)", opacity:".3"}).forEach(([k,v]) => zr.setAttribute(k,v)); svg.appendChild(zr); };
+      svg.onpointermove = ev => { if (y0==null) return zieht() ? null : zeigen(ev); const y = yVon(ev); zr.setAttribute("y", Math.min(y,y0)); zr.setAttribute("height", Math.abs(y-y0)); };
+      svg.onpointerup = ev => { if (y0==null) return; const y = yVon(ev), a0 = y0; y0 = null; zr.remove(); if (Math.abs(y-a0)<8) return; box.closest(".ziehen").classList.remove("ziehen"); o.ziehen(Math.max(0, wert(Math.max(y,a0))), wert(Math.min(y,a0))); };
+      svg.onpointercancel = () => { y0 = null; zr?.remove(); };
     };
     new ResizeObserver(draw).observe(svg);
   }
@@ -2389,7 +2417,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li>${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
   // Eine Aktie als Zeile: Platz, Name, Kurslinie, Note. o: ohne Platz
-  const zeile = (r, o={}) => `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small>${o.seit?`<small class="seit">${o.seit}</small>`:""}${o.hin?`<small class="h">${esc(o.hin)}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button></li>`;
+  const warnListe = r => { const x = krit(r); return [kzHerkunft(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
+  const zeile = (r, o={}) => { const w = o.hin ? warnListe(r) : [];
+    return `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small><small class="ku">${r.k!=null?`${num(r.k,2)} €`:""}<span data-chg="${esc(id(r))}"></span></small>${o.seit?`<small class="seit">${o.seit}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Warnungen zeigen">⚠ ${w.length}</button><p class="wtext" hidden>${esc(w.join(" · "))}</p>`:""}</li>`; };
   const zkopf = `<div class="zk" aria-hidden="true"><span></span><span>5 Jahre</span><span>Note</span></div>`;
   const wertungHtml = r => `<div class="wertung"><b>${round(note(r))}</b><span>Note</span></div>`;
   const vglBtn = r => `<button type="button" class="r-btn" data-cmp="${esc(id(r))}" aria-pressed="${vwahl.includes(id(r))}">${vwahl.includes(id(r))?"✓ Gewählt":"Vergleichen"}</button>`;
@@ -2397,13 +2427,10 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const unter = r => `<div class="note">${esc(sname(r.s))} · ${esc(r.t)} · ${esc(MARKT[r.m])}</div>`;
   const ohneKriterien = () => `<p class="hin"><b>Noch keine Auswahl.</b> ${!D.some(r => r.kz) ? "Die Messwerte kommen mit dem nächsten Wochenlauf." : HOLDS===null ? "Dein privater Speicher wird geladen." : "Trage unter „Depot“ deine Kriterien ein. Ohne Pflicht-Kriterien zeigt die Seite keine Top 10."}</p>`;
 
-  function notenRing(v){
-    let an = "", aus = "";
-    for (let i=0; i<=100; i++) { const w = (135+i*2.7)*Math.PI/180, r = i%10 ? 71 : 66, c = Math.cos(w), s = Math.sin(w), l = `M${(90+r*c).toFixed(1)} ${(82+r*s).toFixed(1)}L${(90+78*c).toFixed(1)} ${(82+78*s).toFixed(1)}`; if (i<=v) an += l; else aus += l; }
-    return `<svg class="uring" viewBox="0 0 180 146" role="img" aria-label="Note ${v} von 100"><path class="aus" d="${aus}" fill="none" stroke-width="1.3"/><path class="an" d="${an}" fill="none" stroke-width="1.5"/><text x="90" y="98" font-size="56" font-weight="300">${v}</text><text class="rl" x="90" y="119" font-size="11">Note von 100</text></svg>`;
-  }
-  const drei = r => `<div class="tri3">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<div><b>${round(r[k])}</b><span>${n}</span></div>`).join("")}</div>`;
-  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hp">Platz 1</span><span class="hn">${esc(r.n)}</span>${notenRing(round(note(r)))}${drei(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
+  // Note als Zahl, darunter woraus sie besteht: drei gleich gewichtete Balken
+  const balken = r => `<span class="nbal">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<span><span>${n}</span><i><i style="width:${Math.max(0, Math.min(100, r[k]??0))}%"></i></i><b>${round(r[k])}</b></span>`).join("")}</span>`;
+  const noteBox = r => `<div class="r-card nbox"><div class="ngr"><b>${round(note(r))}</b><span>Note von 100</span></div>${balken(r)}</div>`;
+  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
   const warnText = r => { const x = krit(r); return [kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
   const kzHerkunft = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
@@ -2419,11 +2446,98 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       return zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`, hin:w, seit:`Gemerkt am ${datum(f.d)}${seit}${zone}`}); }).join("")}</ul>
       <p class="note">„Seitdem“ ist die Kursänderung in Euro ohne Dividenden. Ein Favorit ist nur gemerkt, kein Kauf und keine Empfehlung.</p>`;
   }
+  // Messung: je Datenstand einmal die eigene Top 10 mit Kursen festhalten (privat, ein Dokument je Woche)
+  function merke(){
+    if (HOLDS===null || !kzStand || VERL[kzStand]) return;
+    const a = auswahl(); if (!a.an) return;
+    const cap = REGELN?.sektor, je = {}, t = [];
+    for (const r of nachNote(a.rein.filter(r => r.kzv!=="fehlt"))) { if (cap!=null && (je[r.s]||0) >= cap) continue; je[r.s] = (je[r.s]||0)+1; if (r.k!=null) t.push({k:id(r), p:r.k}); if (t.length===10) break; }
+    const vor = Object.keys(VERL).filter(d => d<kzStand).sort().pop(), v = {}, h = {};
+    (VERL[vor]?.t||[]).forEach(x => { const r = byId(x.k); if (r?.k!=null) v[x.k] = r.k; });
+    eigene().forEach(r => h[id(r)] = (krit(r)?.hin||[]).map(y => y.k));
+    const doc = {t, v, h}; VERL = {...VERL, [kzStand]:doc};
+    if (hcol) hcol.doc("_verlauf-"+kzStand).set(doc).catch(() => {});  // klappt es nicht, beim nächsten Öffnen noch einmal
+    else localStorage.setItem("ar-verlauf", JSON.stringify(VERL));
+  }
+  const eigene = () => [...new Set([...(HOLDS||[]).map(h => h.k), ...Object.keys(FAV)])].map(byId).filter(Boolean);
+  const weltBei = tag => { if (!welt) return null; let w = null; for (let i=0; i<welt.d.length && welt.d[i]<=tag; i++) w = welt.k[i]; return w; };
+  // Kette: jede Woche die damalige Top 10 zu gleichen Teilen halten, bis zum nächsten festgehaltenen Stand
+  function messReihe(){
+    const tage = Object.keys(VERL).sort(), out = [{d:tage[0], a:1, w:1}]; let a = 1, w = 1, fehlt = 0;
+    for (let i=1; i<tage.length; i++) {
+      const alt = VERL[tage[i-1]].t||[], v = VERL[tage[i]].v||{};
+      const r = alt.map(x => v[x.k]/x.p).filter(q => q>1/3 && q<3); fehlt += alt.length - r.length;  // Sprünge sind Splits oder Fehler
+      const e0 = weltBei(tage[i-1]), e1 = weltBei(tage[i]);
+      if (!r.length || !e0 || !e1) continue;
+      a *= r.reduce((x,y) => x+y, 0)/r.length; w *= e1/e0; out.push({d:tage[i], a, w});
+    }
+    return {out, fehlt};
+  }
+  function messBox(){
+    const tage = Object.keys(VERL).sort(); if (!tage.length) return "";
+    const {out, fehlt} = messReihe();
+    const kopf = `<div class="r-card mess"><h3>Taugt deine Top 10?</h3>`;
+    if (out.length<2) return kopf+`<p>Die Messung läuft seit ${datum(tage[0])}. Die erste Zahl gibt es, sobald du die Seite mit neuen Wochendaten öffnest.</p></div>`;
+    const z = out[out.length-1], alle = out.flatMap(p => [p.a, p.w]), lo = Math.min(...alle), hi = Math.max(...alle);
+    const pfad = k => out.map((p,i) => `${(i/(out.length-1)*300).toFixed(1)},${(76-(p[k]-lo)/(hi-lo||1)*72).toFixed(1)}`).join(" ");
+    return kopf+`<div class="nums"><div><span>Deine Top 10</span><b>${pctS(z.a-1,1)}</b></div><div><span>Welt-ETF</span><b>${pctS(z.w-1,1)}</b></div><div><span>Stände</span><b>${out.length}</b></div></div>
+      <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pfad("w")}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><polyline points="${pfad("a")}" fill="none" stroke="var(--accent)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+      <p class="note">Seit ${datum(out[0].d)}. Ohne Kosten, Steuern und Dividenden bei den Aktien; der ETF enthält Dividenden.${out.length<27?" Unter einem halben Jahr ist das Zufall, kein Ergebnis.":""}${fehlt?` ${fehlt}-mal fehlte ein Kurs; diese Aktie zählt dann nicht mit, das kann das Bild schönen.`:""}</p></div>`;
+  }
+
+  function renderHeute(){
+    const a = auswahl(), li = (r, t, cls="") => `<li><button type="button" class="hz-z" data-aktie="${esc(id(r))}"><b>${esc(r.n)}</b><small class="${cls}">${esc(t)}</small></button></li>`;
+    const karte = (titel, l) => l.length ? `<div class="r-card"><h3>${titel}</h3><ul class="heu">${l.join("")}</ul></div>` : "";
+    const zonen = Object.entries(FAV).map(([k,f]) => ({r:byId(k), z:f.z})).filter(x => x.r && inZone(x.z, x.r.k)).map(x => li(x.r, `${num(x.r.k,2)} € liegt in deiner Zone (${zoneText(x.z)})`, "drin"));
+    const depot = (HOLDS||[]).map(h => ({h, x:holdRechnen(h)})).filter(y => y.x.flags.length)
+      .map(({h,x}) => `<li><button type="button" class="hz-z" data-gehe="mein"><b>${esc(x.r ? x.r.n : h.name)}</b><small class="h">${esc(x.flags[0])}${x.flags.length>1?` (+${x.flags.length-1})`:""}</small></button></li>`);
+    const vor = Object.keys(VERL).filter(d => d<kzStand).sort().pop();
+    const neuW = eigene().flatMap(r => { const alt = VERL[vor]?.h?.[id(r)]; if (!alt) return []; const n = (krit(r)?.hin||[]).filter(y => !alt.includes(y.k)); return n.length ? [li(r, "Neu: "+n.map(y => y.n).join(", "), "h")] : []; });
+    const bis = new Date(Date.now()+14*864e5).toLocaleDateString("sv-SE");
+    const zahlen = eigene().filter(r => r.et && r.et>=heute() && r.et<=bis).sort((x,y) => x.et.localeCompare(y.et)).map(r => li(r, `Zahlen am ${datum(r.et)}${r.ee?" (geschätzt)":""}`));
+    const tun = zonen.length + depot.length + neuW.length;
+    $("v-heute").innerHTML = `<div class="kopf"><h1 class="gt">Heute</h1><p>Kurse vom ${datum(kzStand)}</p></div>
+      ${HOLDS===null ? `<p class="note">Deine Daten werden geladen …</p>` : tun ? "" : `<div class="r-card ruhe"><h3>Nichts zu tun</h3><p>Keine Kaufzone erreicht, keine Verkaufsregel ausgelöst, keine neue Warnung.</p></div>`}
+      ${karte("Kaufzone erreicht", zonen)}${karte("Im Depot prüfen", depot)}${karte("Neue Warnungen", neuW)}${karte("Zahlen in den nächsten 14 Tagen", zahlen)}
+      ${a.an && a.top.length ? `<div class="r-card"><h3>Deine ersten drei</h3><ul class="zl">${a.top.slice(0,3).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:true})).join("")}</ul><button type="button" class="r-btn" data-gehe="top">Ganze Top 10</button></div>` : ""}
+      ${messBox()}
+      ${Object.keys(FAV).length ? "" : `<p class="note">Tippe bei einer Aktie auf „♡ Merken“, dann erscheinen hier ihre Kaufzone, Warnungen und Termine.</p>`}`;
+    sparks($("v-heute"));
+    // Höchstkurs-Regel braucht die Kursverläufe
+    const fehlen = (HOLDS||[]).map(h => byId(h.k)).filter(r => r && r.kf!=null && !kurseDa.has(r.kf));
+    if (fehlen.length) Promise.all(fehlen.map(kursTeil)).then(() => { if (st.view==="heute") renderHeute(); });
+  }
+  function renderFavoriten(){
+    $("v-fav").innerHTML = `<div class="kopf"><h1 class="gt">Favoriten</h1></div>${favListe()}`;
+    sparks($("v-fav"));
+  }
+
+  // Wie viel kaufen? Nur aus den eigenen Angaben: Summe, Zielzahl, Höchstanteil, Verlustgrenze
+  function mengeBox(r){
+    if (r.k==null || HOLDS===null) return "";
+    const R = REGELN||{}, S = PLAN.summe;
+    let h = `<details class="r-card menge"${S?" open":""}><summary>Wie viel kaufen?</summary><form class="plan"><label>Geld für Einzelaktien insgesamt (€)<input name="summe" inputmode="decimal" autocomplete="off" value="${S??""}"></label><button type="submit" class="r-btn">Speichern</button></form><p class="note" role="status"></p>`;
+    if (!S) return h+`<p class="note">Trag die Summe ein, die du insgesamt in einzelne Aktien stecken willst. Sie bleibt privat.</p></details>`;
+    const n = R.ziel_von ?? R.ziel_bis ?? R.aktien ?? 10, {firmen, je} = depotRegeln(HOLDS), s = sektorVon(r);
+    const schon = HOLDS.reduce((a,x) => { const y = byId(x.k); return y && y.k!=null && firma(y)===firma(r) ? a+y.k*x.stk : a; }, 0);
+    let ziel = S/n; if (R.kauf_max!=null) ziel = Math.min(ziel, S*R.kauf_max/100);
+    const stk = Math.max(0, Math.floor((ziel-schon)/r.k)), betrag = stk*r.k;
+    const grenze = R.schwankung!=null && R.verlust_hoch!=null && r.v*100>R.schwankung ? R.verlust_hoch : R.verlust;
+    const warn = [];
+    if (!firmen.has(firma(r))) {
+      if (R.aktien!=null && firmen.size+1>R.aktien) warn.push(`Damit wären es ${firmen.size+1} verschiedene Aktien, deine Obergrenze ist ${R.aktien}.`);
+      if (R.sektor!=null && s && (je[s]||0)+1>R.sektor) warn.push(`Damit wären es ${(je[s]||0)+1} Aktien aus dem Sektor ${sname(s)}, deine Obergrenze ist ${R.sektor}.`);
+    }
+    h += stk ? `<div class="nums"><div><span>Stück</span><b>${num(stk,0)}</b></div><div><span>Betrag</span><b>${eur(betrag)}</b></div><div><span>Anteil</span><b>${num((betrag+schon)/S*100,1)} %</b></div></div>
+        ${grenze!=null?`<p>Greift deine Verlustgrenze von ${grenze} %, fehlen dir rund <b>${eur(betrag*grenze/100)}</b>. Es kann mehr sein: Geprüft wird nur wöchentlich, und Kurse springen.</p>`:""}`
+      : `<p>${schon>0 && schon>=ziel-r.k ? `Du hast schon ${eur(schon)} in dieser Aktie, mehr sieht deine Aufteilung nicht vor.` : `Eine Aktie kostet ${num(r.k,2)} €, dein Anteil je Aktie ist ${eur(ziel)}. Damit ist sie für diese Summe zu teuer.`}</p>`;
+    return h+warn.map(t => `<div class="flag beob">${esc(t)}</div>`).join("")+`<p class="note">Rechnung: ${eur(S)} geteilt durch ${n} Aktien${R.kauf_max!=null?`, höchstens ${R.kauf_max} % je Aktie`:""}${schon>0?`, abzüglich ${eur(schon)}, die du schon hast`:""}. Keine Anlageberatung.</p></details>`;
+  }
+
   function renderTop(){
-    const a = auswahl(), sek = st.tm==="sek", fav = st.tm==="fav", cap = REGELN?.sektor;
+    const a = auswahl(), sek = st.tm==="sek", cap = REGELN?.sektor;
     let k;
-    if (fav) k = favListe();
-    else if (!a.an) k = ohneKriterien();
+    if (!a.an) k = ohneKriterien();
     else if (!sek) k = a.top.length ? `<div class="uh">${held(a.top[0])}<div>${zkopf}<ul class="zl">${a.top.slice(1).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:warnText(r)})).join("")}</ul></div></div>` : `<p class="hin">Keine Aktie erfüllt gerade alle Pflicht-Kriterien ohne Warnung. Mit dem Schalter oben siehst du auch die mit Warnung.</p>`;
     else {
       const g = {}; nachNote(a.pool).forEach(r => (g[r.s] ??= []).push(r));
@@ -2431,11 +2545,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       k = Object.entries(g).sort((x,y) => note(y[1][0])-note(x[1][0])).map(([s,l]) => `<div class="grp"><h2>${esc(sname(s))}<span>${l.length} ${l.length===1?"Aktie":"Aktien"}</span></h2><ul class="zl o">${l.slice(0,4).map(r => zeile(r, {sub:MARKT[r.m], hin:warnText(r)})).join("")}</ul></div>`).join("")
         + (leer.length?`<p class="note"><b>Ohne passende Aktie:</b> ${esc(leer.map(sname).join(", "))}.</p>`:"");
     }
-    $("v-top").innerHTML = `<div class="kopf"><h1 class="gt">${fav ? "Favoriten" : sek ? "Beste je Sektor" : "Top 10"}</h1>${a.an && !fav?`<p>${a.treffer.length} von ${num(D.length,0)} erfüllen deine Pflicht, ${a.rein.length} ohne Warnung.</p>`:""}</div>
-      <div class="seg voll" role="group" aria-label="Ansicht"><button type="button" data-tm="top" aria-pressed="${!sek && !fav}">Top 10</button><button type="button" data-tm="sek" aria-pressed="${sek}">Beste je Sektor</button><button type="button" data-tm="fav" aria-pressed="${fav}">♥ Favoriten${Object.keys(FAV).length?` (${Object.keys(FAV).length})`:""}</button></div>
-      ${a.an && !fav?`<label class="ch"><input type="checkbox" id="twarn"${st.warn?" checked":""}>Auch Aktien mit Warnung zeigen</label>`:""}
+    $("v-top").innerHTML = `<div class="kopf"><h1 class="gt">${sek ? "Beste je Sektor" : "Top 10"}</h1>${a.an?`<p>${a.treffer.length} von ${num(D.length,0)} erfüllen deine Pflicht, ${a.rein.length} ohne Warnung.</p>`:""}</div>
+      <div class="seg voll" role="group" aria-label="Ansicht"><button type="button" data-tm="top" aria-pressed="${!sek}">Top 10</button><button type="button" data-tm="sek" aria-pressed="${sek}">Beste je Sektor</button></div>
+      ${a.an?`<label class="ch"><input type="checkbox" id="twarn"${st.warn?" checked":""}>Auch Aktien mit Warnung zeigen</label>`:""}
       ${k}
-      ${a.an && !fav?`<p class="note">Note 0 bis 100: Qualität, Kurstrend und Preis zählen gleich viel.${!sek&&cap!=null?` Höchstens ${cap} Aktien je Sektor.`:""} Die Reihenfolge zeigt, was deine Kriterien am besten erfüllt. Sie sagt keinen Gewinn voraus.</p>`:""}`;
+      ${a.an?`<p class="note">Note 0 bis 100: Qualität, Kurstrend und Preis zählen gleich viel.${!sek&&cap!=null?` Höchstens ${cap} Aktien je Sektor.`:""} Die Reihenfolge zeigt, was deine Kriterien am besten erfüllt. Sie sagt keinen Gewinn voraus.</p>`:""}${a.an?messBox():""}`;
     $("twarn")?.addEventListener("change", e => set({warn:e.target.checked}));
     sparks($("v-top"));
   }
@@ -2520,16 +2634,18 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const a = auswahl(), x = krit(r), fw = fuerWider(r), platz = a.platz.get(id(r));
     const zeilen = muss => x ? x.zeilen.filter(y => y.muss===muss).map(y => `<li>${ic(y.ok===null?"na":y.ok?"ok":muss?"bad":"warn")}<span>${esc(y.n)}<small>${esc(y.soll)}</small></span><b>${y.ok===null?"nicht prüfbar":esc(y.t)}</b></li>`).join("") : "";
     box.innerHTML = `<button type="button" class="linkbtn" data-zurueck style="justify-self:start">← Zurück</button>
-      <div class="akk"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
+      <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
         <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs in Euro, Stand ${datum(kzStand)}</span></div>${platz?`<div><b>${platz}</b><span>Platz in den Top 10</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>nächste Zahlen${r.ee?" (geschätzt)":""}</span></div></div>
-        <div class="akt2">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>${zoneBox(id(r))}</div>${x&&x.alle&&note(r)!=null?`<div>${notenRing(round(note(r)))}${drei(r)}</div>`:""}</div>
-      <div class="det"><div>
+        </div></div>
         <div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div>
           <div class="cht"><div class="seg" role="group" aria-label="Darstellung">${[["linie","Linie"],["kerzen","Kerzen"]].map(([k,n]) => `<button type="button" data-cht="${k}" aria-pressed="${(st.cht==="kerzen")===(k==="kerzen")}">${n}</button>`).join("")}</div><span class="note" id="kinfo"></span></div>
           <div id="akchart">${cbox("Kursverlauf "+r.n)}</div>
+          <div class="zz"><button type="button" class="r-btn" data-ziehen aria-pressed="false">Kaufzone ziehen</button><span class="note" id="zhin" hidden>Mit dem Finger im Diagramm von oben nach unten ziehen.</span></div>
           <div class="leg"><span id="kleg"><i class="pkt" style="background:var(--ink);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
           <p class="note" id="vwtext" hidden></p></div>
+      <div class="akk"><div><div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>${zoneBox(id(r))}${mengeBox(r)}</div>${x&&x.alle&&note(r)!=null?`<div>${noteBox(r)}</div>`:""}</div>
+      <div class="det"><div>
         ${broker(r)}
         <div class="sp"><div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
           <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
@@ -2549,7 +2665,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       $("aksub").textContent = `${kurz?`seit ${tagText(p[0][0],{month:"long",year:"numeric"})}`:`in ${j} ${j===1?"Jahr":"Jahren"}`}, ohne Dividenden${cur?`, in ${cur}`:""}`;
       const zehn = reihe2(k, 10); let hoch = 0, fall = 0; zehn.forEach(y => { hoch = Math.max(hoch, y[1]); fall = Math.min(fall, y[1]/hoch-1); });
       $("akw").insertAdjacentHTML("beforeend", fwLi("warn", `Größter Absturz im gezeigten Zeitraum (bis 10 Jahre): ${num(fall*100,0)} %`));
-      const opt = {linie:true, vwap: st.vwap!==false && j===1, w:geld}, ziel = $("akchart").querySelector(".r-chart"), ser = [{n:r.n, c:"var(--ink)", p}];
+      // Zone und Kaufkurs stehen in Euro, das Diagramm in Heimatwährung: heutiger Wechselkurs
+      const fx = r.k>0 ? k.dc[k.dc.length-1]/teiler/r.k : null, z = FAV[id(r)]?.z, kauf = (HOLDS||[]).find(h => h.k===id(r));
+      const opt = {linie:true, vwap: st.vwap!==false && j===1, w:geld,
+        band: fx && z ? {u: z.u==null ? null : z.u*fx, o: z.o*fx} : null, kauf: fx && kauf?.kurs>0 ? kauf.kurs*fx : null,
+        ziehen: fx ? async (lo, hi) => { const eu = v => Math.round(v/fx*100)/100; if (!FAV[id(r)]) await favToggle(id(r)); await zoneSave(id(r), {u:eu(lo), o:eu(hi), d:heute()}); } : null}, ziel = $("akchart").querySelector(".r-chart"), ser = [{n:r.n, c:"var(--ink)", p}];
       if (st.cht==="kerzen") Promise.resolve(k.kw ? {w:k.kw, m:k.km} : null).then(c => {
         if (!ziel.isConnected) return;
         const l = c && kerzenReihe(c, j, k.d[k.d.length-1]).map(a => [a[0], ...a.slice(1).map(teile)]);
@@ -2559,6 +2679,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         else $("kinfo").textContent = "Kerzen kommen mit dem nächsten Wochenlauf. Hier siehst du die Linie.";
         chart2(ziel, ser, opt);
       }); else chart2(ziel, ser, opt);
+      if (fx && (z || kauf)) $("aksub").textContent += `. ${[z?"Grün: deine Kaufzone":"", kauf?"Linie „Kauf“: dein Kaufkurs":""].filter(Boolean).join(", ")}${cur!=="EUR"?" (zum heutigen Wechselkurs)":""}`;
       vwapText(r, k, j);
     });
   }
@@ -2593,6 +2714,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   function setWahl(l){ vwahl = l; st.vgl = l; save(); }
   function zurAktie(k){ const von = st.view==="aktie" ? st.von : st.view; set({view:"aktie", ak:k, von, vony: st.view==="aktie" ? st.vony : scrollY}); scrollTo(0,0); }
   document.addEventListener("submit", async e => {
+    const plan = e.target.closest("form.plan"); if (!plan) return; e.preventDefault();
+    const t = plan.elements.summe.value.trim(), n = Number(t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g,"").replace(",", ".") : t);
+    const meld = plan.nextElementSibling;
+    if (!(n>0)) { meld.textContent = "Bitte eine Zahl über 0 eintragen."; return; }
+    const alt = PLAN; PLAN = {summe:n}; render();
+    try { if (hcol) await hcol.doc("_plan").set(PLAN); else localStorage.setItem("ar-plan", JSON.stringify(PLAN)); }
+    catch(x) { PLAN = alt; render(); }
+  });
+  document.addEventListener("submit", async e => {
     const form = e.target.closest("form.zone"); if (!form) return; e.preventDefault();
     const lies = n => { const t = form.elements[n].value.trim(); if (t==="") return null; // deutsch: „1.200“ ist eintausendzweihundert, „90,5“ neunzig Komma fünf
       return Number(t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g,"").replace(",", ".") : t); };
@@ -2606,6 +2736,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (d.kopie) return kopiere(b);
     if (d.aktie) return zurAktie(d.aktie);
     if (d.fav) return favToggle(d.fav);
+    if (d.wchip!=null) { const t = b.nextElementSibling; t.hidden = !t.hidden; return b.setAttribute("aria-expanded", !t.hidden); }
+    if (d.ziehen!=null) { const c = $("akchart"), an = !c.classList.contains("ziehen"); c.classList.toggle("ziehen", an); b.setAttribute("aria-pressed", an); $("zhin").hidden = !an; return; }
+    if (d.gehe) return set({view:d.gehe});
     if (d.zweg) return zoneSave(d.zweg, null);
     if (d.cmp) { const i = vwahl.indexOf(d.cmp), l = [...vwahl]; if (i>=0) l.splice(i,1); else { if (l.length>2) l.shift(); l.push(d.cmp); } setWahl(l);
       if (st.view==="vgl") return render();
@@ -2842,9 +2975,12 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     tiles(); kritCard(); leaders(); map(); heat(); share(); miniDep();
   }
 
-  const MEHR = ["info","start","rang","strat","sek","dep","lab"];
+  const MEHR = ["vgl","info","start","rang","strat","sek","dep","lab"];
   function render(){
     tray();
+    merke();
+    if (st.view==="heute") { renderHeute(); return; }
+    if (st.view==="fav") { renderFavoriten(); return; }
     if (st.view==="top") { renderTop(); return; }
     if (st.view==="vgl") { renderVgl(); return; }
     if (st.view==="treffer") { renderTreffer(); return; }
@@ -2878,7 +3014,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     document.querySelectorAll("#views button").forEach(b => b.dataset.v===gruppe ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
     $("mehrnav").hidden = $("mehrt").hidden = !MEHR.includes(st.view);
     document.querySelectorAll("#mehrnav button").forEach(b => b.setAttribute("aria-selected", b.dataset.v===st.view));
-    ["top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
+    ["heute","fav","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));

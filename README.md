@@ -165,6 +165,13 @@ Bei jeder Aktie merkt „♡ Merken“ sie vor; unter Top 10 gibt es dafür den 
 
 Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine tägliche Prüfaufgabe (`docs/tagespruefung.md`, `aktien_radar.kaufzonen`) schickt eine Push-Nachricht, wenn der Schlusskurs neu in der Zone liegt. Dieselbe Aufgabe meldet wichtige Neuigkeiten zu Favoriten und Depot (`aktien_radar.nachrichten`).
 
+## Heute, Messung, Kaufmenge
+
+- **Heute** (Startseite): erreichte Kaufzonen, ausgelöste Regeln im Depot, neue Warnungen und Quartalszahlen der nächsten 14 Tage.
+- **Taugt deine Top 10?** Beim Öffnen hält die Seite je Datenstand die eigene Top 10 mit Kursen privat fest (`_verlauf-<Datum>`) und vergleicht die Kette mit dem Welt-ETF. Wochen, in denen die Seite nicht geöffnet wird, fehlen als eigener Stand. Aktien, die aus dem Radar fallen, zählen nicht mit.
+- **Aktienseite:** Kurs zuerst, Kaufzone als grünes Band (mit dem Finger ziehbar), Kaufkurs als Linie, beides zum heutigen Wechselkurs.
+- **Wie viel kaufen?** aus der privat gespeicherten Summe und den eigenen Regeln.
+
 ## Wenn Yahoo keine Kennzahlen liefert
 
 Liefert Yahoo für eine Aktie weder Sektor noch Bilanzquoten (auch bei halben Antworten), fragt der Lauf zweimal nach. Danach gelten die letzten echten Werte aus den Verlaufsdateien, höchstens 14 Tage alt; die Seite zeigt „Zahlen vom …“. Gibt es keine, kommt die Aktie nicht in die Top 10 oder „Beste je Sektor“. In der Verlaufsdatei bleiben übernommene Werte leer.
