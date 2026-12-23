@@ -24,4 +24,6 @@ Höchstens **eine** je Lauf und nur, wenn es etwas gibt:
 - wichtige Meldungen: je Aktie ein Halbsatz, was passiert ist; Depot vor Favoriten, höchstens drei.
 Scheitert Schritt 3 oder 4 ganz, eine kurze Nachricht „Tagesprüfung unvollständig“.
 
+Zum Schluss `git rm -fq --cached data/web/ranking.json; rm -f data/web/ranking.json`: Die Datei gehört nur zum Zweig `daten`.
+
 Als letzte Nachricht kurz auf Deutsch: was gemeldet wurde, mit Quelle und Link, und was nicht geprüft werden konnte.

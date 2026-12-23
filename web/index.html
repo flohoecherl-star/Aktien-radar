@@ -523,7 +523,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .zl li{position:relative}.wchip{font:600 13px/1 var(--f-body,inherit);color:var(--warn);background:var(--soft);border:0;border-radius:99px;padding:7px 11px;min-height:32px;margin:-4px 0 10px var(--ein,34px);cursor:pointer}.wtext{margin:0 0 12px var(--ein,34px);font-size:13px;color:var(--warn)}
 .heu{list-style:none;margin:0;padding:0}.heu li+li{border-top:1px solid var(--line)}.hz-z{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:11px 0;min-height:56px;cursor:pointer}.hz-z b{display:block}.hz-z small{display:block;font-size:14px;color:var(--muted)}.hz-z small.h{color:var(--warn)}.hz-z small.drin{color:var(--good)}
 .ruhe h3{color:var(--good)}.mess svg{width:100%;height:90px;display:block}
-.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+.menge{margin-top:20px}.menge:not([open]){padding-block:14px}.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
 .akk.oben{align-items:start}.zz{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ziehen svg{touch-action:none;cursor:crosshair}.akt2.band{margin-bottom:4px}
 .ze small.seit{white-space:normal}.drin,.zone p.drin{color:var(--good);font-weight:600}
 .zone{margin-top:20px;display:grid;gap:10px;text-align:left}.zone h3,.zone p{margin:0}.zone div{display:flex;flex-wrap:wrap;gap:10px}
@@ -602,7 +602,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131416;--panel:#1c1d20;--soft:#292a2e;--knopf:#4a4b50;--ink:#f2efe8;--muted:#a8a59e;--line:#2d2e32;--on-accent:#17181a;--accent:#d9c08a;--btn:#d9c08a;--btn-ink:#17181a;--accent-soft:#332d20;--glas:rgba(19,20,22,.84);--strich:#3d3e43;--grid:#2a2b2f;--good:#4cc38a;--warn:#ff8f4a;--bad:#ff6961;--s50:#d9c08a;--top:#131416;--top-ink:#f2efe8;--top-muted:#a8a59e;--top-line:#2d2e32;--radar:#d9c08a;--pink:#d9c08a;--bar-b:#d9c08a;--bar-q:#d9c08a;--bar-m:#d9c08a;--bar-r:#d9c08a;--bar-w:#d9c08a;}}
 :root[data-theme="dark"]{--bg:#131416;--panel:#1c1d20;--soft:#292a2e;--knopf:#4a4b50;--ink:#f2efe8;--muted:#a8a59e;--line:#2d2e32;--on-accent:#17181a;--accent:#d9c08a;--btn:#d9c08a;--btn-ink:#17181a;--accent-soft:#332d20;--glas:rgba(19,20,22,.84);--strich:#3d3e43;--grid:#2a2b2f;--good:#4cc38a;--warn:#ff8f4a;--bad:#ff6961;--s50:#d9c08a;--top:#131416;--top-ink:#f2efe8;--top-muted:#a8a59e;--top-line:#2d2e32;--radar:#d9c08a;--pink:#d9c08a;--bar-b:#d9c08a;--bar-q:#d9c08a;--bar-m:#d9c08a;--bar-r:#d9c08a;--bar-w:#d9c08a;}
 
-/* ---------- Uhrwerk: Graphit oder Silber, ein Goldton, feine Schrift, Notenring ---------- */
+/* ---------- Uhrwerk: Graphit oder Silber, ein Goldton, feine Schrift ---------- */
 body{font-weight:400;letter-spacing:0}
 h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 .sec h2,.card h2,.h2,.det h2,.band h2,.hold h3,.dhead h2,.grp h2{font-weight:400;letter-spacing:0}
@@ -615,14 +615,18 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 .seg,.btn,.r-btn,.linkbtn,.morebtn{font-weight:400}
 .ze:active{opacity:.7}
 
-.uring{display:block;width:100%;max-width:300px;margin:auto}
-.uring .an{stroke:var(--accent)}.uring .aus{stroke:var(--strich)}
-.uring text{fill:var(--ink);font-family:var(--f-display);text-anchor:middle;font-variant-numeric:tabular-nums}.uring .rl{fill:var(--muted)}
-.tri3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;max-width:340px;width:100%;margin:auto}
-.tri3 b{display:block;font:400 22px/1.2 var(--f-display);font-variant-numeric:tabular-nums}.tri3 span{color:var(--muted);font-size:13px}
+
+
+
+
+
 .held{font:inherit;color:inherit;background:var(--panel);border:0;border-radius:26px;padding:20px;width:100%;cursor:pointer;display:grid;gap:4px;text-align:center}
-.held .hn{font:300 34px/1.15 var(--f-display)}.held .hp{color:var(--muted);font-size:15px}
-.held .tri3{margin-top:2px}
+.held .hn{font:400 26px/1.2 var(--f-display);display:block;margin:2px 0;overflow-wrap:anywhere}
+.held{text-align:left;gap:16px}.hk{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.hk>span:first-child{min-width:0}.held .ngr{text-align:right;flex:none}
+.ngr b{display:block;font:300 56px/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.ngr>span{font-size:13px;color:var(--muted)}
+.hc{display:block}.hc .spk{height:88px}.hc small{color:var(--muted);font-size:13px}
+.nbal{display:grid;gap:10px}.nbal>span{display:grid;grid-template-columns:84px minmax(0,1fr) 32px;gap:12px;align-items:center;font-size:14px}.nbal>span>span{color:var(--muted)}.nbal b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.nbal i{display:block;height:6px;border-radius:9px;background:var(--soft)}.nbal i i{background:var(--accent)}
+.nbox{display:grid;gap:18px}.held .hp{color:var(--muted);font-size:15px}
 .uh{display:grid;gap:22px}
 .akk{display:grid;gap:22px;align-items:center}
 .cht{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center}
@@ -635,7 +639,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   .akk{grid-template-columns:minmax(0,1fr) 340px;gap:48px}
 }
 @media(max-width:700px){
-  .uring{max-width:250px}
+
   .cht .seg{width:100%;display:flex}.cht .seg button{flex:1}
 }
 </style>
@@ -1955,7 +1959,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${z?`<p${inZone(z, r?.k)?' class="drin"':""}>${zoneText(z)} · ${zoneLage(z, r?.k)} (Stand ${datum(kzStand)})</p>`:""}
       <div><label>ab (freiwillig)<input name="u" inputmode="decimal" autocomplete="off" value="${w(z?.u)}"></label><label>bis<input name="o" inputmode="decimal" autocomplete="off" value="${w(z?.o)}"></label></div>
       <div><button type="submit" class="r-btn p">Zone speichern</button>${z?`<button type="button" class="r-btn" data-zweg="${esc(k)}">Zone löschen</button>`:""}</div>
-      <p class="note" role="status"></p><p class="note">Eine Nachricht kommt nur, wenn die tägliche Prüfaufgabe eingerichtet ist. Geprüft wird der Schlusskurs, nicht der Kurs während des Tages. „Favorit“ abwählen löscht auch die Zone.</p></form>`;
+      <p class="note" role="status"></p><p class="note">Geprüft wird einmal täglich der Schlusskurs, nicht der Kurs während des Tages. „Favorit“ abwählen löscht auch die Zone.</p></form>`;
   }
   async function zoneSave(k, z){
     if (HOLDS===null || !FAV[k]) return true;
@@ -2326,7 +2330,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     box.querySelectorAll("[data-spk]").forEach(async el => {
       const r = byId(el.dataset.spk), k = r && await kursVon(r); if (!k || !el.isConnected) return;
       const p = reihe2(k, +el.dataset.j); el.innerHTML = sparkSvg(p, !!el.closest(".ze"));
-      const chg = el.parentElement.querySelector("[data-chg]"); if (chg && k.dc?.length>21) chg.innerHTML = ` · ${pctS(k.dc[k.dc.length-1]/k.dc[k.dc.length-22]-1, 1)} in 4 Wochen`;
+      const chg = el.parentElement.querySelector("[data-chg]"); if (chg && k.dc?.length>21) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":" · "}${pctS(k.dc[k.dc.length-1]/k.dc[k.dc.length-22]-1, 1)} in 4 Wochen`;
       const info = el.nextElementSibling; if (info?.dataset.spkinfo!=null && p.length>1) info.innerHTML = `<span>${el.dataset.j} Jahre</span><span>${pctS(p[p.length-1][1]/p[0][1]-1, 0)}</span>`;
     });
   }
@@ -2423,13 +2427,10 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const unter = r => `<div class="note">${esc(sname(r.s))} · ${esc(r.t)} · ${esc(MARKT[r.m])}</div>`;
   const ohneKriterien = () => `<p class="hin"><b>Noch keine Auswahl.</b> ${!D.some(r => r.kz) ? "Die Messwerte kommen mit dem nächsten Wochenlauf." : HOLDS===null ? "Dein privater Speicher wird geladen." : "Trage unter „Depot“ deine Kriterien ein. Ohne Pflicht-Kriterien zeigt die Seite keine Top 10."}</p>`;
 
-  function notenRing(v){
-    let an = "", aus = "";
-    for (let i=0; i<=100; i++) { const w = (135+i*2.7)*Math.PI/180, r = i%10 ? 71 : 66, c = Math.cos(w), s = Math.sin(w), l = `M${(90+r*c).toFixed(1)} ${(82+r*s).toFixed(1)}L${(90+78*c).toFixed(1)} ${(82+78*s).toFixed(1)}`; if (i<=v) an += l; else aus += l; }
-    return `<svg class="uring" viewBox="0 0 180 146" role="img" aria-label="Note ${v} von 100"><path class="aus" d="${aus}" fill="none" stroke-width="1.3"/><path class="an" d="${an}" fill="none" stroke-width="1.5"/><text x="90" y="98" font-size="56" font-weight="300">${v}</text><text class="rl" x="90" y="119" font-size="11">Note von 100</text></svg>`;
-  }
-  const drei = r => `<div class="tri3">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<div><b>${round(r[k])}</b><span>${n}</span></div>`).join("")}</div>`;
-  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hp">Platz 1</span><span class="hn">${esc(r.n)}</span>${notenRing(round(note(r)))}${drei(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
+  // Note als Zahl, darunter woraus sie besteht: drei gleich gewichtete Balken
+  const balken = r => `<span class="nbal">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<span><span>${n}</span><i><i style="width:${Math.max(0, Math.min(100, r[k]??0))}%"></i></i><b>${round(r[k])}</b></span>`).join("")}</span>`;
+  const noteBox = r => `<div class="r-card nbox"><div class="ngr"><b>${round(note(r))}</b><span>Note von 100</span></div>${balken(r)}</div>`;
+  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
   const warnText = r => { const x = krit(r); return [kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
   const kzHerkunft = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
@@ -2643,7 +2644,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
           <div class="zz"><button type="button" class="r-btn" data-ziehen aria-pressed="false">Kaufzone ziehen</button><span class="note" id="zhin" hidden>Mit dem Finger im Diagramm von oben nach unten ziehen.</span></div>
           <div class="leg"><span id="kleg"><i class="pkt" style="background:var(--ink);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
           <p class="note" id="vwtext" hidden></p></div>
-      <div class="akk"><div><div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>${zoneBox(id(r))}${mengeBox(r)}</div>${x&&x.alle&&note(r)!=null?`<div>${notenRing(round(note(r)))}${drei(r)}</div>`:""}</div>
+      <div class="akk"><div><div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>${zoneBox(id(r))}${mengeBox(r)}</div>${x&&x.alle&&note(r)!=null?`<div>${noteBox(r)}</div>`:""}</div>
       <div class="det"><div>
         ${broker(r)}
         <div class="sp"><div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
