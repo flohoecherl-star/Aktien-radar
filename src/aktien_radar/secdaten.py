@@ -50,7 +50,11 @@ def kuerzen(roh: dict) -> dict:
                     if not nur_jahr or x["form"].startswith(FORMULARE)] for w, liste in einheiten.items()}
     f = roh.get("facts", {})
     gaap, dei = f.get("us-gaap", {}), f.get("dei", {})
-    return {"g": {k: zeilen(gaap[k]["units"], True) for k in FELDER if k in gaap},
+    # Quartalsumsätze der letzten Berichte (10-Q), getrennt von den Jahreswerten: [Beginn, Ende, Wert, eingereicht]
+    quartal = {k: [[x["start"], x["end"], x["val"], x["filed"]] for x in gaap[k]["units"].get("USD", [])
+                   if x["form"].startswith("10-Q") and x.get("start") and 80 <= (_tag(x["end"]) - _tag(x["start"])).days <= 100][-40:]
+               for k in UMSATZ if k in gaap}
+    return {"g": {k: zeilen(gaap[k]["units"], True) for k in FELDER if k in gaap}, "q": quartal,
             "dei": {k: zeilen(dei[k]["units"], False) for k in ("EntityPublicFloat", "EntityCommonStockSharesOutstanding")
                     if k in dei}}
 
@@ -140,6 +144,34 @@ def merkmale(g: dict, bis: str | None = None) -> dict | None:
         k = nahe(um, jahre_vor(ende, n), 20)
         if k and um[k][0] > 0 and u > 0:
             out[f"wachstum{n}"] = (u / um[k][0]) ** (1 / n) - 1
+    return out
+
+
+def quartalswachstum(q: dict) -> tuple[str, float] | None:
+    """(Quartalsende, Umsatzwachstum zum gleichen Quartal des Vorjahres) aus dem neuesten Quartalsbericht."""
+    beste = None
+    for liste in q.values():
+        werte: dict[str, float] = {}
+        for _beginn, ende, wert, _f in sorted(liste, key=lambda z: z[3]):  # die neueste Einreichung zählt
+            werte[ende] = wert
+        if not werte:
+            continue
+        ende = max(werte)
+        k = nahe([e for e in werte if e != ende], jahre_vor(ende, 1), 14)
+        if k and werte[k] > 0 and (beste is None or ende > beste[0]):
+            beste = (ende, werte[ende] / werte[k] - 1)
+    return beste
+
+
+def verlauf(g: dict, jahre: int = 11) -> list[list]:
+    """[[Jahresende, Umsatz, Gewinn]] der letzten Geschäftsjahre in Mio. $."""
+    um, ge = jahreswerte(g, UMSATZ), jahreswerte(g, GEWINN)
+    out = []
+    enden = sorted(um)  # Manche Firmen nennen dasselbe Jahr mit zwei Stichtagen (31.10. und 3.11.): Der spätere zählt
+    enden = [e for e, n in zip(enden, enden[1:] + ["9999-12-31"]) if (_tag(n) - _tag(e)).days > 60]
+    for e in enden[-jahre:]:
+        k = nahe(ge, _tag(e), 10)
+        out.append([e, round(um[e][0] / 1e6, 1), None if k is None else round(ge[k][0] / 1e6, 1)])
     return out
 
 

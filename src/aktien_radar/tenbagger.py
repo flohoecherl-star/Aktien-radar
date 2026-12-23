@@ -100,6 +100,7 @@ def aus_yahoo(jahre: dict[str, dict], forschung: float | None) -> dict | None:
         k = sec.nahe([e for e in enden if um[e]], sec.jahre_vor(ende, n), 20)
         if k and um[k] > 0:
             out[f"wachstum{n}"] = (um[ende] / um[k]) ** (1 / n) - 1
+    out["verlauf"] = [[e, round(um[e] / 1e6, 1), round(jahre[e]["NetIncome"] / 1e6, 1)] for e in enden if um[e]]
     k = sec.nahe([e for e in enden if jahre[e].get("OrdinarySharesNumber")], sec.jahre_vor(ende, 3), 20)
     if k and j.get("OrdinarySharesNumber"):
         out["aktien3"] = j["OrdinarySharesNumber"] / jahre[k]["OrdinarySharesNumber"] - 1
@@ -112,6 +113,10 @@ def aus_sec(daten: dict) -> dict | None:
         return None
     if m["cashflow"] is not None:
         m["fcf"] = m["cashflow"] - (m["invest"] or 0)
+    m["verlauf"] = sec.verlauf(daten["g"])
+    qw = sec.quartalswachstum(daten.get("q", {}))
+    if qw and qw[0] > m["ende"]:
+        m["quartal"] = qw
     f = sec.aktienfaktor(daten["g"], sec.jahre_vor(m["ende"], 3).isoformat(), m["ende"])
     if f:
         m["aktien3"] = f - 1
@@ -145,6 +150,11 @@ def zeile(k: str, u: dict, m: dict, mc_eur: float | None, in_eur, in_usd) -> dic
            "w1": p(m.get("wachstum1")),
            "w3": p(m.get("wachstum3")), "ak3": p(m.get("aktien3")), "mc": mc_eur and round(mc_eur / 1e9, 2),
            "umu": in_usd and round(um * in_usd / 1e6)}
+    if m.get("quartal"):
+        out["qe"], out["wq"] = m["quartal"][0], p(m["quartal"][1])
+    if len(m.get("verlauf", [])) >= 3:
+        out["v"] = m["verlauf"]
+        out["vw"] = u.get("w") or "USD"
     if mc_eur and in_eur:
         out["ps"] = round(mc_eur / (um * in_eur), 1)
         if m.get("fcf") is not None:
@@ -211,7 +221,10 @@ def run(heute: date | None = None) -> int:
             continue
         geprueft += 1
         if erfuellt(m):
-            treffer[k] = ({"n": r["n"], "s": r["s"], "i": r["i"]}, m, waehrung.get((r["t"], r["m"])) or r.get("cur"))
+            w = waehrung.get((r["t"], r["m"])) or r.get("cur")
+            treffer[k] = ({"n": r["n"], "s": r["s"], "i": r["i"], "w": w}, m, w)
+            if r["kz"].get("uq") is not None:
+                m["quartal"] = ("", r["kz"]["uq"] / 100)
     if geprueft < MIN_GEPRUEFT:
         log.error("Tenbagger: nur %d Firmen geprüft, alte Liste bleibt", geprueft)
         return 1

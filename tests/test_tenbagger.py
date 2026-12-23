@@ -80,3 +80,16 @@ def test_rueckschau_hat_alle_spalten_und_jahre():
     assert jahre == {int(j) for j in r["index"]} and all(len(z) == 12 for z in r["zeilen"])
     assert all(z[1] >= 1 and z[11] >= -100 for z in r["zeilen"])
     assert abs(sum(r["zahl"][k] for k in ("echt", "berechnet", "weg")) - len(r["zeilen"])) == 0
+
+
+def test_quartal_und_verlauf():
+    q = {"Revenues": [["2025-01-01", "2025-03-31", 50.0, "2025-05-01"], ["2026-01-01", "2026-03-31", 60.0, "2026-05-01"],
+                      ["2025-10-01", "2025-12-31", 55.0, "2026-02-01"]]}
+    ende, w = sec.quartalswachstum(q)
+    assert ende == "2026-03-31" and round(w, 2) == 0.2
+    assert sec.quartalswachstum({"Revenues": q["Revenues"][:1]}) is None
+    v = sec.verlauf(_firma())
+    assert len(v) == 4 and v[-1][0] == "2025-12-31" and v[0][2] is None
+    doppelt = _firma()
+    doppelt["Revenues"]["USD"].append(_z("2025-01-04", "2026-01-03", 200.0, "2026-02-01"))
+    assert [z[0] for z in sec.verlauf(doppelt)][-2:] == ["2024-12-31", "2026-01-03"]
