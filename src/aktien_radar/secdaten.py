@@ -34,7 +34,11 @@ CASHFLOW = ("NetCashProvidedByUsedInOperatingActivities",
             "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations")
 INVEST = ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets")
 AKTIEN = ("WeightedAverageNumberOfDilutedSharesOutstanding",)
-FELDER = (*UMSATZ, *GEWINN, *BRUTTO, *KOSTEN, *OPERATIV, *FORSCHUNG, *VERMOEGEN, *CASHFLOW, *INVEST, *AKTIEN)
+EIGENKAPITAL = ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")
+BARGELD = ("CashAndCashEquivalentsAtCarryingValue",)
+SCHULDEN = ("LongTermDebt", "LongTermDebtNoncurrent")
+ABSCHREIBUNG = ("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization")
+FELDER = (*EIGENKAPITAL, *BARGELD, *SCHULDEN, *ABSCHREIBUNG, *UMSATZ, *GEWINN, *BRUTTO, *KOSTEN, *OPERATIV, *FORSCHUNG, *VERMOEGEN, *CASHFLOW, *INVEST, *AKTIEN)
 
 _tag = date.fromisoformat
 

@@ -1,7 +1,7 @@
 """Rückschau: Welche US-Firmen haben ihren Kurs in rund 10 Jahren verzehnfacht, und woran war es vorher erkennbar?
 
 Quelle ist nur die SEC, damit auch Firmen zählen, die es heute nicht mehr gibt (kein „Survivorship Bias“):
-- Grundgesamtheit: alle Firmen, die 2010 bis 2015 einen Streubesitz ab 50 Mio. $ gemeldet haben (EntityPublicFloat).
+- Grundgesamtheit: alle Firmen, die 2010 bis 2015 (Gegenprobe: 2016 bis 2018) einen Streubesitz ab 50 Mio. $ gemeldet haben (EntityPublicFloat).
 - Kursentwicklung: echte Kurse von Yahoo (splitbereinigt, ohne Dividenden), wo es die Aktie noch gibt. Sonst Wachstum
   des Streubesitzwerts geteilt durch das Wachstum der Aktienzahl. Diese Rechnung allein überschätzt junge
   Börsengänge, weil dort der Streubesitz wächst; deshalb wurde jeder berechnete Treffer mit Kursen nachgeprüft (NACHGEPRUEFT).
@@ -49,7 +49,7 @@ D = date.fromisoformat
 
 def grundgesamtheit() -> dict[int, str]:
     out: dict[int, str] = {}
-    for jahr in START:
+    for jahr in (*START, *PROBE):
         for q in range(1, 5):
             r = requests.get(FRAMES.format(jahr, q), headers=sec.KOPF, timeout=60)
             time.sleep(0.3)

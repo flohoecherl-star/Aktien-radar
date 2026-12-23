@@ -34,7 +34,7 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
 3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
    Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
-   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json", "messlabor.json": "data/web/messlabor.json", "welt.json": "data/web/welt.json", "tenbagger.json": "data/web/tenbagger.json"}`
+   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json", "messlabor.json": "data/web/messlabor.json", "welt.json": "data/web/welt.json", "tenbagger.json": "data/web/tenbagger.json", "rueckschau.json": "src/aktien_radar/rueckschau.json"}`
    Dazu die Kursverläufe: `"kurse/00.json": "data/web/kurse/00.json"` und so weiter bis `kurse/47.json` (alle vorhandenen
    Dateien aus `data/web/kurse/`; fehlt eine, ohne sie veröffentlichen und im Briefing erwähnen).
    (mit publish_files: dieselben Dateien unter diesen Namen).

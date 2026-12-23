@@ -180,6 +180,10 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Erfolgskontrolle: Jede Firma bleibt ab ihrer ersten Aufnahme in der Messung, auch wenn sie später aus der Liste fällt.
 - Kurzbeschreibungen für Firmen außerhalb des Radars stehen mit Quelle in `tenbagger_texte.json`.
 
+## Regel-Check
+
+Unter „Mehr“ rechnet die Seite aus, was die eigenen Pflicht-Kriterien an US-Firmen seit 2011 gebracht hätten, im Vergleich zum S&P 500. Gerechnet wird nur im Browser; die Schwellen verlassen den privaten Speicher nicht. Die Daten (`src/aktien_radar/rueckschau.json`, nur neutrale Messwerte) baut `scripts/rueckschau_regeln.py` aus dem Arbeitsordner von `studie_tenbagger.py`. Einmal im Jahr erneuern reicht.
+
 ## Wenn Yahoo keine Kennzahlen liefert
 
 Liefert Yahoo für eine Aktie weder Sektor noch Bilanzquoten (auch bei halben Antworten), fragt der Lauf zweimal nach. Danach gelten die letzten echten Werte aus den Verlaufsdateien, höchstens 14 Tage alt; die Seite zeigt „Zahlen vom …“. Gibt es keine, kommt die Aktie nicht in die Top 10 oder „Beste je Sektor“. In der Verlaufsdatei bleiben übernommene Werte leer.

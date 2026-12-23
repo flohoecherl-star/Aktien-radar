@@ -71,3 +71,12 @@ def test_studie_und_texte_passen_zur_seite():
     assert {"gewinn", "forschung", "brutto", "klein", "wachstum", "kuv"} <= set(s["merkmale"]) and s["beispiele"]
     for k, x in json.loads(t.TEXTE.read_text(encoding="utf-8")).items():
         assert ":" in k and x["d"] and x["q"].startswith("https://")
+
+
+def test_rueckschau_hat_alle_spalten_und_jahre():
+    r = json.loads((t.STUDIE.parent / "rueckschau.json").read_text(encoding="utf-8"))
+    assert r["spalten"] == ["j", "w", "ug", "mg", "ro", "nd", "kg", "ak", "g3", "fc", "tb", "f"]
+    jahre = {z[0] for z in r["zeilen"]}
+    assert jahre == {int(j) for j in r["index"]} and all(len(z) == 12 for z in r["zeilen"])
+    assert all(z[1] >= 1 and z[11] >= -100 for z in r["zeilen"])
+    assert abs(sum(r["zahl"][k] for k in ("echt", "berechnet", "weg")) - len(r["zeilen"])) == 0

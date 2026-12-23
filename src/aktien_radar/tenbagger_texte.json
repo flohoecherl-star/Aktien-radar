@@ -7,9 +7,17 @@
   "d": "Software für Hotels und Gastronomie: Kassen, Zimmerverwaltung, Einkauf und Personalplanung.",
   "q": "https://en.wikipedia.org/wiki/Agilysys"
  },
+ "US:ALKS": {
+  "d": "Medikamente gegen Schizophrenie, bipolare Störung und Abhängigkeit von Alkohol und Opioiden.",
+  "q": "https://investor.alkermes.com/news-releases/news-release-details/alkermes-plc-reports-third-quarter-2025-financial-results"
+ },
  "US:ALRM": {
   "d": "Cloud-Dienste für Alarmanlagen und die Fernsteuerung von Haustechnik.",
   "q": "https://en.wikipedia.org/wiki/Alarm.com"
+ },
+ "US:ARLO": {
+  "d": "Kabellose Überwachungskameras und Video-Türklingeln, dazu Abos für Aufzeichnung und Auswertung.",
+  "q": "https://en.wikipedia.org/wiki/Arlo_Technologies"
  },
  "US:ATEN": {
   "d": "Geräte, die Datenverkehr in Rechenzentren verteilen.",
@@ -95,9 +103,17 @@
   "d": "Entwickelt Krebsmedikamente, darunter Cometriq gegen eine seltene Form von Schilddrüsenkrebs.",
   "q": "https://en.wikipedia.org/wiki/Exelixis"
  },
+ "US:EXTR": {
+  "d": "Netzwerktechnik für Firmen, mit Kabel und per Funk, dazu die Software zur Verwaltung.",
+  "q": "https://en.wikipedia.org/wiki/Extreme_Networks"
+ },
  "US:FIVN": {
   "d": "Cloud-Software für Callcenter: Telefon, E-Mail und Chat mit Kunden an einer Stelle.",
   "q": "https://investors.five9.com"
+ },
+ "US:FRSH": {
+  "d": "Cloud-Software für Kundendienst, Vertrieb und die IT-Abteilung von Firmen.",
+  "q": "https://en.wikipedia.org/wiki/Freshworks"
  },
  "US:GWRE": {
   "d": "Branchensoftware für Schaden- und Unfallversicherer.",
@@ -163,6 +179,14 @@
   "d": "Soziales Netzwerk, auf dem Nutzer Bilder und Ideen sammeln.",
   "q": "https://en.wikipedia.org/wiki/Pinterest"
  },
+ "US:POWI": {
+  "d": "Chips für Hochspannung, die Strom in Geräten umwandeln, zum Beispiel in Netzteilen.",
+  "q": "https://en.wikipedia.org/wiki/Power_Integrations,_Inc."
+ },
+ "US:PRLB": {
+  "d": "Fertigt schnell Einzelteile und kleine Serien nach Kundenvorlage: 3D-Druck, Fräsen, Blech und Spritzguss.",
+  "q": "https://en.wikipedia.org/wiki/Protolabs"
+ },
  "US:PTON": {
   "d": "Fitnessgeräte wie Standräder und Laufbänder mit Bildschirm, dazu Trainingskurse im Abo.",
   "q": "https://en.wikipedia.org/wiki/Peloton_Interactive"
@@ -187,6 +211,14 @@
   "d": "Hersteller von Lautsprechern und Audiogeräten.",
   "q": "https://en.wikipedia.org/wiki/Sonos"
  },
+ "US:SPSC": {
+  "d": "Cloud-Software, über die Händler und Lieferanten Bestellungen und Lieferdaten austauschen.",
+  "q": "https://en.wikipedia.org/wiki/SPS_Commerce"
+ },
+ "US:TDC": {
+  "d": "Software, mit der große Firmen ihre Daten sammeln und auswerten.",
+  "q": "https://en.wikipedia.org/wiki/Teradata"
+ },
  "US:TGTX": {
   "d": "Biotechnologie-Firma. Umsatz macht vor allem Briumvi, ein Mittel gegen schubförmige Multiple Sklerose.",
   "q": "https://finviz.com/news/323019/tg-therapeutics-reports-fourth-quarter-and-full-year-2025-financial-results-and-raises-briumvi-revenue-guidance"
@@ -194,6 +226,14 @@
  "US:TMDX": {
   "d": "Tragbares Gerät, das Spenderorgane (Lunge, Herz, Leber) außerhalb des Körpers am Leben hält, dazu Transport und Betreuung der Organe.",
   "q": "https://www.sec.gov/Archives/edgar/data/1756262/000156459021012527/tmdx-10k_20201231.htm"
+ },
+ "US:UPWK": {
+  "d": "Online-Marktplatz, auf dem Firmen freie Mitarbeiter finden.",
+  "q": "https://en.wikipedia.org/wiki/Upwork"
+ },
+ "US:UTHR": {
+  "d": "Medikamente gegen Lungenhochdruck, vor allem Tyvaso. Arbeitet außerdem an Spenderorganen.",
+  "q": "https://ir.unither.com/~/media/Files/U/United-Therapeutics-IR/documents/press-releases/2026/uthr-10-k-2025.pdf"
  },
  "US:VCEL": {
   "d": "Biopharma-Firma aus den USA, bis 2014 unter dem Namen Aastrom bekannt.",

@@ -1,17 +1,17 @@
 {
  "stand": "2026-12-23",
- "grundgesamtheit": 5003,
+ "grundgesamtheit": 5010,
  "geprueft": {
-  "treffer": 137,
-  "echt": 125
+  "treffer": 139,
+  "echt": 126
  },
  "alle": {
-  "n": 18871,
-  "firmen": 5003,
-  "treffer": 137,
+  "n": 18879,
+  "firmen": 5010,
+  "treffer": 139,
   "quote": 1.5,
   "von": 1.3,
-  "bis": 1.7,
+  "bis": 1.8,
   "weg": 47,
   "halbiert": 5
  },
@@ -26,8 +26,8 @@
   "halbiert": 3
  },
  "rest": {
-  "n": 10753,
-  "firmen": 3289,
+  "n": 10754,
+  "firmen": 3290,
   "treffer": 87,
   "quote": 1.5,
   "von": 1.2,
@@ -36,22 +36,22 @@
   "halbiert": 6
  },
  "probe_regel": {
-  "n": 346,
-  "firmen": 184,
-  "treffer": 22,
-  "quote": 11.8,
+  "n": 362,
+  "firmen": 194,
+  "treffer": 23,
+  "quote": 11.6,
   "von": 7.8,
-  "bis": 15.9,
+  "bis": 16.1,
   "weg": 41,
   "halbiert": 5
  },
  "probe_rest": {
-  "n": 6626,
-  "firmen": 2585,
-  "treffer": 178,
-  "quote": 4.7,
-  "von": 4.1,
-  "bis": 5.3,
+  "n": 7119,
+  "firmen": 2920,
+  "treffer": 191,
+  "quote": 4.6,
+  "von": 4.0,
+  "bis": 5.2,
   "weg": 37,
   "halbiert": 8
  },
@@ -68,12 +68,12 @@
     "halbiert": 6
    },
    "ohne": {
-    "n": 2720,
-    "firmen": 1481,
+    "n": 2721,
+    "firmen": 1482,
     "treffer": 29,
     "quote": 1.7,
     "von": 1.2,
-    "bis": 2.3,
+    "bis": 2.4,
     "weg": 60,
     "halbiert": 6
    }
@@ -90,12 +90,12 @@
     "halbiert": 4
    },
    "ohne": {
-    "n": 9401,
-    "firmen": 2755,
+    "n": 9402,
+    "firmen": 2756,
     "treffer": 67,
     "quote": 1.3,
     "von": 1.0,
-    "bis": 1.5,
+    "bis": 1.6,
     "weg": 41,
     "halbiert": 7
    }
@@ -112,11 +112,11 @@
     "halbiert": 6
    },
    "ohne": {
-    "n": 7362,
-    "firmen": 2434,
+    "n": 7363,
+    "firmen": 2435,
     "treffer": 46,
     "quote": 1.0,
-    "von": 0.7,
+    "von": 0.8,
     "bis": 1.3,
     "weg": 44,
     "halbiert": 6
@@ -124,8 +124,8 @@
   },
   "klein": {
    "mit": {
-    "n": 6747,
-    "firmen": 2512,
+    "n": 6748,
+    "firmen": 2513,
     "treffer": 63,
     "quote": 1.6,
     "von": 1.3,
@@ -156,8 +156,8 @@
     "halbiert": 7
    },
    "ohne": {
-    "n": 9965,
-    "firmen": 3361,
+    "n": 9966,
+    "firmen": 3362,
     "treffer": 96,
     "quote": 1.7,
     "von": 1.4,
@@ -178,11 +178,11 @@
     "halbiert": 6
    },
    "ohne": {
-    "n": 4289,
-    "firmen": 1685,
+    "n": 4290,
+    "firmen": 1686,
     "treffer": 49,
     "quote": 2.2,
-    "von": 1.7,
+    "von": 1.6,
     "bis": 2.9,
     "weg": 46,
     "halbiert": 6
@@ -197,37 +197,37 @@
   {
    "von": 50000000.0,
    "bis": 500000000.0,
-   "n": 5370,
-   "zehnfach": 3.2,
-   "ab15": 9.6
+   "n": 5573,
+   "zehnfach": 3.4,
+   "ab15": 9.9
   },
   {
    "von": 500000000.0,
    "bis": 1000000000.0,
-   "n": 2266,
+   "n": 2299,
    "zehnfach": 0.7,
    "ab15": 5.3
   },
   {
    "von": 1000000000.0,
    "bis": 5000000000.0,
-   "n": 4163,
+   "n": 4246,
    "zehnfach": 0.4,
    "ab15": 3.5
   },
   {
    "von": 5000000000.0,
    "bis": 20000000000.0,
-   "n": 1748,
+   "n": 1784,
    "zehnfach": 0.4,
    "ab15": 2.9
   },
   {
    "von": 20000000000.0,
    "bis": null,
-   "n": 682,
+   "n": 695,
    "zehnfach": 0.0,
-   "ab15": 1.0
+   "ab15": 1.4
   }
  ],
  "jaehrlich": {
@@ -264,56 +264,56 @@
    },
    {
     "j": 2016,
-    "n": 49,
+    "n": 50,
     "regel": 27.1,
     "index": 15.5
    },
    {
     "j": 2017,
-    "n": 60,
-    "regel": 21.7,
+    "n": 62,
+    "regel": 22.3,
     "index": 12.2
    },
    {
     "j": 2018,
-    "n": 69,
-    "regel": 17.4,
+    "n": 71,
+    "regel": 17.1,
     "index": 8.2
    },
    {
     "j": 2019,
-    "n": 69,
-    "regel": 22.9,
+    "n": 74,
+    "regel": 23.4,
     "index": 5.4
    },
    {
     "j": 2020,
-    "n": 62,
-    "regel": 43.2,
+    "n": 67,
+    "regel": 43.4,
     "index": 38.6
    },
    {
     "j": 2021,
-    "n": 64,
-    "regel": -10.7,
+    "n": 67,
+    "regel": -11.7,
     "index": -11.9
    },
    {
     "j": 2022,
-    "n": 66,
-    "regel": 15.0,
+    "n": 71,
+    "regel": 13.9,
     "index": 17.6
    },
    {
     "j": 2023,
-    "n": 59,
-    "regel": 16.4,
+    "n": 65,
+    "regel": 17.1,
     "index": 22.7
    },
    {
     "j": 2024,
-    "n": 62,
-    "regel": 14.3,
+    "n": 69,
+    "regel": 14.2,
     "index": 13.6
    }
   ],

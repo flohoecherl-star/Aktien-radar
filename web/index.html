@@ -524,6 +524,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .heu{list-style:none;margin:0;padding:0}.heu li+li{border-top:1px solid var(--line)}.hz-z{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:11px 0;min-height:56px;cursor:pointer}a.hz-z{display:block;text-decoration:none;box-sizing:border-box}.hz-z b{display:block}.hz-z small{display:block;font-size:14px;color:var(--muted)}.hz-z small.h{color:var(--warn)}.hz-z small.drin{color:var(--good)}
 .zz2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.zz2 b{display:block;font:300 30px/1.1 var(--f-display);letter-spacing:-.02em}.zz2 div:first-child b{color:var(--accent)}.zz2 span{font-size:13px;color:var(--muted)}
 .ze.zw{grid-template-columns:minmax(0,1fr) 56px 78px}@media (min-width:380px){#v-zehn .r-tab th,#v-zehn .r-tab td+td{white-space:nowrap}#v-zehn .r-tab td+td small{white-space:normal}}#v-zehn .r-tab{table-layout:auto}#v-zehn .note a,#v-zehn p a{color:var(--accent)}.ze .nt.zmc{font-size:14px;line-height:1.25;white-space:normal}.wtext p{margin:0 0 6px}.spk.gross{height:120px}.zd summary{cursor:pointer;font-weight:600;min-height:32px}.zg{padding-left:18px;margin:0;display:grid;gap:8px}.r-tab small{color:var(--muted)}.v-zehn .filt select{min-width:0}
+.drei3{grid-template-columns:repeat(3,minmax(0,1fr))}.drei3 b{font-size:clamp(20px,6.4vw,30px)}#rkform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#rkform .akt2{grid-column:1/-1;margin-top:4px}#rkform label{display:grid;gap:4px;font-size:13px;color:var(--muted);align-content:end}#rkform input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;box-sizing:border-box}
 .ruhe h3{color:var(--good)}.mess svg{width:100%;height:90px;display:block}
 .menge{margin-top:20px}.menge:not([open]){padding-block:14px}.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
 .akk.oben{align-items:start}.zz{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ziehen svg{touch-action:none;cursor:crosshair}.akt2.band{margin-bottom:4px}
@@ -665,8 +666,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 <div class="wrap">
   <p class="stale" id="stale" hidden></p>
   <h1 class="gt" id="mehrt" hidden>Mehr</h1>
-  <div class="mehrnav" id="mehrnav" role="tablist" aria-label="Mehr" hidden><button type="button" role="tab" data-v="vgl">Vergleich</button><button type="button" role="tab" data-v="info">Methode</button><button type="button" role="tab" data-v="start">Marktüberblick</button><button type="button" role="tab" data-v="rang">Rangliste</button><button type="button" role="tab" data-v="strat">Strategien</button><button type="button" role="tab" data-v="sek">Sektoren</button><button type="button" role="tab" data-v="dep">Test-Depot</button><button type="button" role="tab" data-v="lab">Messlabor</button></div>
+  <div class="mehrnav" id="mehrnav" role="tablist" aria-label="Mehr" hidden><button type="button" role="tab" data-v="vgl">Vergleich</button><button type="button" role="tab" data-v="check">Regel-Check</button><button type="button" role="tab" data-v="info">Methode</button><button type="button" role="tab" data-v="start">Marktüberblick</button><button type="button" role="tab" data-v="rang">Rangliste</button><button type="button" role="tab" data-v="strat">Strategien</button><button type="button" role="tab" data-v="sek">Sektoren</button><button type="button" role="tab" data-v="dep">Test-Depot</button><button type="button" role="tab" data-v="lab">Messlabor</button></div>
   <section class="stack" id="v-heute" hidden aria-label="Heute"></section>
+  <section class="stack" id="v-check" hidden aria-label="Regel-Check"></section>
   <section class="stack" id="v-zehn" hidden aria-label="Tenbagger"></section>
   <section class="stack" id="v-fav" hidden aria-label="Favoriten"></section>
   <section class="stack" id="v-top" aria-label="Top 10"><p class="note">Daten werden geladen …</p></section>
@@ -2522,6 +2524,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${karte("Kaufzone erreicht", zonen)}${karte("Wichtige Meldungen", mel)}${karte("Im Depot prüfen", depot)}${karte("Neue Warnungen", neuW)}${karte("Zahlen in den nächsten 14 Tagen", zahlen)}
       ${a.an && a.top.length ? `<div class="r-card"><h3>Deine ersten drei</h3><ul class="zl">${a.top.slice(0,3).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:true})).join("")}</ul><button type="button" class="r-btn" data-gehe="top">Ganze Top 10</button></div>` : ""}
       ${ZEHN?.rows?.length ? `<div class="r-card"><h3>Tenbagger-Bereich</h3><p>${ZEHN.rows.length} Firmen zeigen heute die Merkmale früherer Verzehnfacher.</p><button type="button" class="r-btn" data-gehe="zehn">Ansehen</button></div>` : ""}
+      ${hatPflicht() ? `<div class="r-card"><h3>Regel-Check</h3><p>Was hätten deine Pflicht-Kriterien seit 2011 gebracht?</p><button type="button" class="r-btn" data-gehe="check">Nachrechnen</button></div>` : ""}
       ${messBox()}
       ${Object.keys(FAV).length ? "" : `<p class="note">Tippe bei einer Aktie auf „♡ Merken“, dann erscheinen hier ihre Kaufzone, Warnungen und Termine.</p>`}`;
     sparks($("v-heute"));
@@ -2554,6 +2557,57 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         ${grenze!=null?`<p>Greift deine Verlustgrenze von ${grenze} %, fehlen dir rund <b>${eur(betrag*grenze/100)}</b>. Es kann mehr sein: Geprüft wird nur wöchentlich, und Kurse springen.</p>`:""}`
       : `<p>${schon>0 && schon>=ziel-r.k ? `Du hast schon ${eur(schon)} in dieser Aktie, mehr sieht deine Aufteilung nicht vor.` : `Eine Aktie kostet ${num(r.k,2)} €, dein Anteil je Aktie ist ${eur(ziel)}. Damit ist sie für diese Summe zu teuer.`}</p>`;
     return h+warn.map(t => `<div class="flag beob">${esc(t)}</div>`).join("")+`<p class="note">Rechnung: ${eur(S)} geteilt durch ${n} Aktien${R.kauf_max!=null?`, höchstens ${R.kauf_max} % je Aktie`:""}${schon>0?`, abzüglich ${eur(schon)}, die du schon hast`:""}. Keine Anlageberatung.</p></details>`;
+  }
+
+  // ---------- Regel-Check: die eigenen Pflicht-Kriterien an früheren Jahren, gerechnet nur hier im Browser ----------
+  let RUECK = null, RKEIN = null;
+  const RKDEF = [  // k: Kriterium, s: Spalte in rueckschau.json, n: Name, e: ab oder höchstens, u: Einheit, ok: erfüllt?
+    {k:"mc", s:"w", n:"Größe der Firma", e:"ab", u:" Mrd. $", ok:(v,w) => v>=w}, {k:"ug", s:"ug", n:"Umsatzwachstum pro Jahr", e:"ab", u:" %", ok:(v,w) => v!=null && v>=w},
+    {k:"ni3", s:"g3", n:"Drei Jahre Gewinn", ok:v => v===1}, {k:"fcfsumme", s:"fc", n:"Freies Geld", ok:v => v===1},
+    {k:"roic", s:"ro", n:"Kapitalrendite", e:"ab", u:" %", ok:(v,w) => v>=w}, {k:"mg", s:"mg", n:"Marge", e:"ab", u:" %", ok:(v,w) => v>=w},
+    {k:"nd", s:"nd", n:"Verschuldung", e:"höchstens", u:"", ok:(v,w) => v<=w}, {k:"kgv", s:"kg", n:"KGV (letzter Jahresgewinn)", e:"höchstens", u:"", ok:(v,w) => v>0 && v<=w},
+    {k:"akmax", s:"ak", n:"Kein Verwässern", e:"höchstens", u:" %", ok:(v,w) => v==null || v<=w}];
+  const rkMeine = () => Object.fromEntries(RKDEF.filter(c => { const d = KDEF.find(x => x.k===c.k); return KRIT && d && kriteriumAn(d) && kriteriumMuss(d); }).map(c => [c.k, KRIT[c.k]]));
+  // Jedes Jahr zur Jahresmitte alle passenden Firmen zu gleichen Teilen, nach einem Jahr neu gewählt
+  function rkLauf(K){
+    const sp = Object.fromEntries(RUECK.spalten.map((x,i) => [x,i])), c = RKDEF.filter(x => K[x.k]!=null).map(x => [sp[x.s], x.ok, K[x.k]]), je = {};
+    for (const z of RUECK.zeilen) if (c.every(([i,ok,w]) => ok(z[i], w))) (je[z[sp.j]] ??= []).push(z[sp.f]);
+    return Object.keys(RUECK.index).map(j => ({j:+j, n:je[j]?.length||0, r:je[j] ? je[j].reduce((a,b) => a+b, 0)/je[j].length : null, x:RUECK.index[j]}));
+  }
+  const rkPa = (l, f) => { const a = l.filter(y => y.r!=null); return a.length ? (a.reduce((p,y) => p*(1+y[f]/100), 1)**(1/a.length)-1)*100 : null; };
+  const pj = v => v==null ? "–" : `${num(v,1)} %`;
+  function renderCheck(){
+    const box = $("v-check"), kopf = `<div class="kopf"><h2 class="gt">Regel-Check</h2><p>Was deine Pflicht-Kriterien früher gebracht hätten</p></div>`;
+    if (!RUECK) { box.innerHTML = kopf+`<p class="note">Daten werden geladen …</p>`;
+      fetch("rueckschau.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (j) { RUECK = j; if (st.view==="check") renderCheck(); } else box.innerHTML = kopf+`<p class="hin">Die Daten für den Regel-Check fehlen noch.</p>`; }); return; }
+    const meine = rkMeine();
+    if (!Object.keys(meine).length) { box.innerHTML = kopf+ohneKriterien(); return; }
+    const K = RKEIN || meine, l = rkLauf(K), voll = l.filter(y => y.n), mitte = 2018, a = l.filter(y => y.j<mitte), b = l.filter(y => y.j>=mitte), alle = rkLauf({mc:K.mc});
+    const pa = rkPa(l,"r"), ix = rkPa(l,"x"), al = rkPa(alle.filter(y => l.find(z => z.j===y.j)?.n),"r"), vor = pa==null ? null : pa-ix, schnitt = voll.reduce((x,y) => x+y.n,0)/(voll.length||1);
+    const nichtDrin = KDEF.filter(c => kriteriumAn(c) && kriteriumMuss(c) && !RKDEF.some(x => x.k===c.k) && c.k!=="mk").map(c => c.n), hin = KDEF.filter(c => kriteriumAn(c) && !kriteriumMuss(c)).length;
+    // Zufallsspanne: 90-%-Bereich des mittleren Jahresunterschieds zum Index
+    const df = voll.map(y => y.r-y.x), dm = df.reduce((x,y) => x+y,0)/(df.length||1), sp = df.length>2 ? 1.77*Math.sqrt(df.reduce((x,y) => x+(y-dm)**2,0)/(df.length-1)/df.length) : null;
+    const satz = pa==null ? "Keine Firma hätte alle Kriterien erfüllt." : sp==null || Math.abs(vor)<sp ? `Kein belegbarer Unterschied zum S&P 500 (${vor>0?"+":""}${num(vor,1)} Punkte im Jahr).` : `${num(Math.abs(vor),1)} Prozentpunkte im Jahr ${vor>0?"besser":"schlechter"} als der S&P 500.`;
+    box.innerHTML = kopf+`<div class="r-card"><div class="zz2 drei3"><div><b>${pj(pa)}</b><span>${RKEIN?"mit deinen Testwerten":"deine Kriterien"}, im Jahr</span></div><div><b>${pj(ix)}</b><span>S&amp;P 500</span></div><div><b>${pj(al)}</b><span>alle Firmen dieser Größe</span></div></div>
+        <p><b>${esc(satz)}</b>${sp!=null?` Der Zufall allein kann rund ${num(sp,1)} Punkte ausmachen.`:""} Im Schnitt ${num(schnitt,0)} Firmen, jedes Jahr zur Jahresmitte neu gewählt, ${l[0].j} bis ${l[l.length-1].j+1}.${schnitt<15?" Bei so wenigen Firmen entscheidet oft der Zufall.":""}</p></div>
+      <div class="r-card"><h3>Hat es in beiden Hälften geklappt?</h3><table class="r-tab"><thead><tr><th>Zeitraum</th><th>${RKEIN?"Test":"Deine"}</th><th>S&amp;P 500</th></tr></thead><tbody>${[[a,`${a[0].j}–${mitte}`],[b,`${mitte}–${b[b.length-1].j+1}`]].map(([q,n]) => `<tr><td>${n}</td><td><b>${pj(rkPa(q,"r"))}</b></td><td>${pj(rkPa(q,"x"))}</td></tr>`).join("")}</tbody></table>
+        <p class="note">Nur was in beiden Hälften hält, ist mehr als Glück.</p></div>
+      <div class="r-card"><h3>Was bringt welches Kriterium?</h3><table class="r-tab"><thead><tr><th>Kriterium</th><th>nur dieses</th><th>alle außer diesem</th></tr></thead><tbody>${RKDEF.filter(c => K[c.k]!=null && c.k!=="mc").map(c => { const ohne = {...K}; delete ohne[c.k]; return `<tr><td>${esc(c.n)}${c.e?`<br><small>${c.e} ${num(K[c.k], K[c.k]%1?1:0)}${c.u}</small>`:""}</td><td>${pj(rkPa(rkLauf({mc:K.mc, [c.k]:K[c.k]}),"r"))}</td><td>${pj(rkPa(rkLauf(ohne),"r"))}</td></tr>`; }).join("")}<tr><td><b>Alle zusammen</b></td><td></td><td><b>${pj(pa)}</b></td></tr></tbody></table>
+        <p class="note">Steht rechts mehr als bei „Alle zusammen“, hätte das Kriterium in dieser Zeit eher geschadet. Kleine Unterschiede sagen nichts: Der Zufall allein kann ${sp!=null?`rund ${num(sp,1)} Punkte`:"viel"} ausmachen.</p></div>
+      <div class="r-card"><h3>Ausprobieren</h3><p class="note">Ändert nur diese Rechnung, nicht deine gespeicherten Kriterien.</p><form id="rkform">${RKDEF.filter(c => c.e && meine[c.k]!=null).map(c => `<label>${esc(c.n)} <small>${c.e}${c.u?" …"+c.u:""}</small><input name="${c.k}" inputmode="decimal" autocomplete="off" value="${String(K[c.k] ?? "").replace(".",",")}"></label>`).join("")}<div class="akt2"><button type="submit" class="r-btn p">Rechnen</button>${RKEIN?`<button type="button" class="r-btn" data-rkneu>Zurück zu meinen</button>`:""}</div></form>
+        <p class="note"><b>Vorsicht:</b> Wer so lange probiert, bis die Vergangenheit gut aussieht, findet Zufall und keine bessere Regel. Leeres Feld heißt: Kriterium aus.</p></div>
+      <details class="r-card zd"><summary>Jahr für Jahr</summary><table class="r-tab"><thead><tr><th>Ab Mitte</th><th>Firmen</th><th>${RKEIN?"Test":"Deine"}</th><th>S&amp;P 500</th></tr></thead><tbody>${l.map(y => `<tr><td>${y.j}</td><td>${y.n}</td><td><b>${y.r==null?"–":jp(y.r)}</b></td><td>${jp(y.x)}</td></tr>`).join("")}</tbody></table></details>
+      <details class="r-card zd"><summary>Woher die Zahlen kommen und was sie nicht zeigen</summary><ul class="zg"><li>${num(RUECK.zeilen.length,0)} Jahreswerte von US-Firmen ab 1 Mrd. $ Börsenwert aus den Berichten an die Börsenaufsicht SEC. Es zählt nur, was am jeweiligen Tag schon veröffentlicht war.</li>
+        <li>Firmen, die später verschwunden sind, zählen mit: im Jahr des Verschwindens mit 0 % Änderung, weil die Daten Übernahme und Pleite nicht trennen.</li>
+        <li>Ohne Dividenden, Steuern und Kosten, auch beim S&amp;P 500. Dividenden hätten beiden Seiten geholfen.</li>
+        <li>Nur US-Firmen. Banken und Versicherer fehlen. Beträge in Dollar statt Euro.</li>
+        <li>Beim KGV zählt der letzte Jahresgewinn, weil es alte Analysten-Schätzungen nicht frei gibt.</li>
+        ${nichtDrin.length?`<li>Nicht prüfbar und deshalb weggelassen: ${esc(nichtDrin.join(", "))}.</li>`:""}
+        <li>${hin?`Deine ${hin} Hinweis-Kriterien und die`:"Die"} Note aus Qualität, Kurstrend und Preis sind nicht dabei. Deine Top 10 ist also strenger als diese Gruppe.</li>
+        <li>Kurse: ${num(RUECK.zahl.echt/(RUECK.zeilen.length)*100,0)} % echte Kurse, sonst aus Börsenwert und Aktienzahl berechnet.</li></ul></details>`;
+    $("rkform").onsubmit = e => { e.preventDefault(); const N = {...meine}; let gut = true;
+      for (const i of e.target.querySelectorAll("input")) { const t = i.value.trim().replace(",","."); if (t==="") delete N[i.name]; else if (Number.isFinite(+t)) N[i.name] = +t; else gut = false; }
+      if (gut) { RKEIN = N; const y = scrollY; renderCheck(); scrollTo(0, 0*y); } };
   }
 
   // ---------- Tenbagger: Regel und Zahlen kommen fertig aus tenbagger.json (tenbagger.py, Rückschau mit SEC-Daten) ----------
@@ -2863,6 +2917,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (d.gehe) { set({view:d.gehe, zk:""}); return scrollTo(0,0); }
     if (d.zehn!=null) { const zu = !d.zehn; if (!zu) st.zy = scrollY; set({view:"zehn", zk:d.zehn}); return scrollTo(0, zu ? st.zy||0 : 0); }
     if (d.zj) return set({zj:+d.zj});
+    if (d.rkneu!=null) { RKEIN = null; return renderCheck(); }
     if (d.zweg) return zoneSave(d.zweg, null);
     if (d.cmp) { const i = vwahl.indexOf(d.cmp), l = [...vwahl]; if (i>=0) l.splice(i,1); else { if (l.length>2) l.shift(); l.push(d.cmp); } setWahl(l);
       if (st.view==="vgl") return render();
@@ -3099,13 +3154,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     tiles(); kritCard(); leaders(); map(); heat(); share(); miniDep();
   }
 
-  const MEHR = ["vgl","info","start","rang","strat","sek","dep","lab"];
+  const MEHR = ["vgl","check","info","start","rang","strat","sek","dep","lab"];
   function render(){
     tray();
     tagLegen(); merke();
     if (st.view==="heute") { renderHeute(); return; }
     if (st.view==="fav") { renderFavoriten(); return; }
     if (st.view==="zehn") { renderZehn(); return; }
+    if (st.view==="check") { renderCheck(); return; }
     if (st.view==="top") { renderTop(); return; }
     if (st.view==="vgl") { renderVgl(); return; }
     if (st.view==="treffer") { renderTreffer(); return; }
@@ -3139,7 +3195,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     document.querySelectorAll("#views button").forEach(b => b.dataset.v===gruppe ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
     $("mehrnav").hidden = $("mehrt").hidden = !MEHR.includes(st.view);
     document.querySelectorAll("#mehrnav button").forEach(b => b.setAttribute("aria-selected", b.dataset.v===st.view));
-    ["heute","fav","zehn","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
+    ["heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));
