@@ -178,6 +178,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Geprüft werden der Radar und die Listen S&P 400 und S&P 600. US-Zahlen kommen aus den Jahresberichten bei der SEC (`secdaten.py`), alle anderen von Yahoo.
 - Die Regel stammt aus einer eigenen Rückschau über rund 5.000 US-Firmen einschließlich der verschwundenen: `PYTHONPATH=src python scripts/studie_tenbagger.py ARBEITSORDNER` (rund 20 Minuten) schreibt `tenbagger_studie.json` neu. Die Regel nicht ohne neue Rückschau ändern.
 - Erfolgskontrolle: Jede Firma bleibt ab ihrer ersten Aufnahme in der Messung, auch wenn sie später aus der Liste fällt.
+- Recherchierte Fakten zu einzelnen Firmen stehen in `tenbagger_dossiers.json`: jeder Satz mit Quelle und Datum, `ok: 1` nur nach einer zweiten Prüfung am Originaldokument. Die Seite warnt, wenn eine Recherche älter als vier Monate ist.
 - Kurzbeschreibungen für Firmen außerhalb des Radars stehen mit Quelle in `tenbagger_texte.json`.
 
 ## Regel-Check

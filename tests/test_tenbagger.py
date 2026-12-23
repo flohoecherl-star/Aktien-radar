@@ -93,3 +93,23 @@ def test_quartal_und_verlauf():
     doppelt = _firma()
     doppelt["Revenues"]["USD"].append(_z("2025-01-04", "2026-01-03", 200.0, "2026-02-01"))
     assert [z[0] for z in sec.verlauf(doppelt)][-2:] == ["2024-12-31", "2026-01-03"]
+
+
+def test_dossiers_haben_quelle_und_datum():
+    for k, d in json.loads(t.DOSSIERS.read_text(encoding="utf-8")).items():
+        assert ":" in k and date.fromisoformat(d["stand"])
+        for art in ("wachstum", "ausblick", "abhaengigkeit", "konkurrenz", "risiken"):
+            for f in d.get(art, []):
+                assert f["t"].endswith(".") and len(f["t"]) <= 260 and f["q"] and f["url"].startswith("https://")
+                assert "2015" <= f["d"][:4] <= d["stand"][:4] and f["d"] <= d["stand"]
+
+
+def test_steuergutschrift_wird_ausgewiesen():
+    g = _firma(IncomeTaxExpenseBenefit={"USD": [_z("2025-01-01", "2025-12-31", -8_000_000.0, "2026-02-01")]},
+               NetIncomeLoss={"USD": [_z("2025-01-01", "2025-12-31", 20_000_000.0, "2026-02-01")]},
+               Revenues={"USD": [_z("2025-01-01", "2025-12-31", 200_000_000.0, "2026-02-01")]})
+    m = {**sec.merkmale(g), "forschung": 30e6, "brutto": 120e6, "vermoegen": 300e6}
+    z = t.zeile("US:X", {"n": "X", "s": "Y"}, m, 1e9, 1.0, 1.0)
+    assert z["st"] == 8.0 and z["gw"] == 20.0
+    m["steuer"] = 5e6  # normale Steuerzahlung
+    assert "st" not in t.zeile("US:X", {"n": "X", "s": "Y"}, m, 1e9, 1.0, 1.0)

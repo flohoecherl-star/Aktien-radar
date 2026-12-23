@@ -34,6 +34,7 @@ LISTEN = {"S&P 500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
           "S&P 600": "https://en.wikipedia.org/wiki/List_of_S%26P_600_companies"}
 STUDIE = Path(__file__).with_name("tenbagger_studie.json")
 TEXTE = Path(__file__).with_name("tenbagger_texte.json")  # {Aktie: {d: Beschreibung, q: Quelle}} für Firmen außerhalb des Radars
+DOSSIERS = Path(__file__).with_name("tenbagger_dossiers.json")  # recherchierte Fakten je Firma, jeder Satz mit Quelle und Datum
 ZIEL = DATA_DIR / "web" / "tenbagger.json"
 ALT_TAGE = 550  # ältere Jahresabschlüsse zählen nicht
 MIN_GEPRUEFT = 1000  # weniger geprüfte Firmen: Quelle ausgefallen, alte Liste bleibt stehen
@@ -150,6 +151,9 @@ def zeile(k: str, u: dict, m: dict, mc_eur: float | None, in_eur, in_usd) -> dic
            "w1": p(m.get("wachstum1")),
            "w3": p(m.get("wachstum3")), "ak3": p(m.get("aktien3")), "mc": mc_eur and round(mc_eur / 1e9, 2),
            "umu": in_usd and round(um * in_usd / 1e6)}
+    if m.get("steuer") is not None and m["steuer"] < 0:  # Steuergutschrift statt Steuerzahlung
+        out["st"] = round(-m["steuer"] / 1e6, 1)
+        out["gw"] = round(m["gewinn"] / 1e6, 1)
     if m.get("quartal"):
         out["qe"], out["wq"] = m["quartal"][0], p(m["quartal"][1])
     if len(m.get("verlauf", [])) >= 3:
@@ -236,7 +240,7 @@ def run(heute: date | None = None) -> int:
                                bereinigt=False)
     eur = {w: yahoo.fx_rate(w, "EUR") for w in {t[2] for t in treffer.values()} | {"USD"} if w}
     groesster = json.loads(STUDIE.read_text(encoding="utf-8"))["startwert"]["groesster"]
-    texte = json.loads(TEXTE.read_text(encoding="utf-8"))
+    texte, dossiers = (json.loads(p.read_text(encoding="utf-8")) for p in (TEXTE, DOSSIERS))
     liste, zu_gross, doppelt = [], 0, set()
     for k, (u, m, w) in treffer.items():
         r, sym = radar.get(k), _symbol(k)
@@ -255,6 +259,8 @@ def run(heute: date | None = None) -> int:
         in_eur = eur.get(w)
         liste.append({**zeile(k, u, m, mc, in_eur, in_eur / eur["USD"] if in_eur and eur["USD"] else None), **verlauf(s)})
         kurs = (r or {}).get("k") or (float(s.dropna().iloc[-1]) * eur["USD"] if not r and len(s.dropna()) and eur["USD"] else None)
+        if k in dossiers:
+            liste[-1]["dos"] = dossiers[k]
         if not r and k in texte:
             liste[-1].update(d=texte[k]["d"], dq=texte[k]["q"])
         if kurs:

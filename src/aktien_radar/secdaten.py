@@ -28,6 +28,7 @@ GEWINN = ("NetIncomeLoss", "ProfitLoss")
 BRUTTO = ("GrossProfit",)
 KOSTEN = ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold")
 OPERATIV = ("OperatingIncomeLoss",)
+STEUER = ("IncomeTaxExpenseBenefit",)
 FORSCHUNG = ("ResearchAndDevelopmentExpense",)
 VERMOEGEN = ("Assets",)
 CASHFLOW = ("NetCashProvidedByUsedInOperatingActivities",
@@ -38,7 +39,7 @@ EIGENKAPITAL = ("StockholdersEquity", "StockholdersEquityIncludingPortionAttribu
 BARGELD = ("CashAndCashEquivalentsAtCarryingValue",)
 SCHULDEN = ("LongTermDebt", "LongTermDebtNoncurrent")
 ABSCHREIBUNG = ("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization")
-FELDER = (*EIGENKAPITAL, *BARGELD, *SCHULDEN, *ABSCHREIBUNG, *UMSATZ, *GEWINN, *BRUTTO, *KOSTEN, *OPERATIV, *FORSCHUNG, *VERMOEGEN, *CASHFLOW, *INVEST, *AKTIEN)
+FELDER = (*EIGENKAPITAL, *BARGELD, *SCHULDEN, *ABSCHREIBUNG, *UMSATZ, *GEWINN, *BRUTTO, *KOSTEN, *OPERATIV, *STEUER, *FORSCHUNG, *VERMOEGEN, *CASHFLOW, *INVEST, *AKTIEN)
 
 _tag = date.fromisoformat
 
@@ -135,7 +136,7 @@ def merkmale(g: dict, bis: str | None = None) -> dict | None:
     u = um[ende][0]
     out = {"ende": ende, "umsatz": u, "akte": um[ende][3], "eingereicht": um[ende][1], "gewinn": wert(GEWINN),
            "brutto": wert(BRUTTO), "forschung": wert(FORSCHUNG), "vermoegen": wert(VERMOEGEN),
-           "cashflow": wert(CASHFLOW), "invest": wert(INVEST), "operativ": wert(OPERATIV)}
+           "cashflow": wert(CASHFLOW), "invest": wert(INVEST), "operativ": wert(OPERATIV), "steuer": wert(STEUER)}
     if out["brutto"] is None:
         k = wert(KOSTEN)
         if k is not None and 0 < k < u:
