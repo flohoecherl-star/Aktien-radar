@@ -1,7 +1,12 @@
 """Halbe oder leere Yahoo-Antworten: letzte echte Kennzahlen übernehmen (rank.py). Alle Werte erfunden."""
+import re
+import shutil
+import subprocess
 from datetime import date, timedelta
+from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from aktien_radar import rank
 
@@ -53,3 +58,16 @@ def test_halbe_antwort_wird_nachgefragt(monkeypatch):
     monkeypatch.setattr(rank.yahoo, "fetch_info", lambda s: calls.append(s) or {"marketCap": 2e9, "trailingPE": 10})
     rank.retry_missing_info(rows, {"A": {"ticker": "A", "market": "US"}})
     assert len(calls) == 2 and rows[0]["market_cap"] == 1e9  # zweimal halb: nichts ersetzt
+
+
+def test_seitenskript_hat_keine_syntaxfehler(tmp_path):
+    """Ein doppelter Name (const) legt die ganze Seite lahm; Node findet das ohne Browser."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node ist nicht installiert")
+    seite = (Path(__file__).parents[1] / "web" / "index.html").read_text(encoding="utf-8")
+    for i, skript in enumerate(re.findall(r"<script>(.*?)</script>", seite, re.S)):
+        datei = tmp_path / f"{i}.js"
+        datei.write_text(skript, encoding="utf-8")
+        lauf = subprocess.run([node, "--check", str(datei)], capture_output=True, text=True)
+        assert lauf.returncode == 0, lauf.stderr

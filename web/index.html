@@ -2367,9 +2367,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const drei = r => `<div class="tri3">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<div><b>${round(r[k])}</b><span>${n}</span></div>`).join("")}</div>`;
   const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hp">Platz 1</span><span class="hn">${esc(r.n)}</span>${notenRing(round(note(r)))}${drei(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
-  const warnText = r => { const x = krit(r); return [kzStand(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
+  const warnText = r => { const x = krit(r); return [kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
-  const kzStand = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
+  const kzHerkunft = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
   function renderTop(){
     const a = auswahl(), sek = st.tm==="sek", cap = REGELN?.sektor;
     let k;
@@ -2470,7 +2470,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const a = auswahl(), x = krit(r), fw = fuerWider(r), platz = a.platz.get(id(r));
     const zeilen = muss => x ? x.zeilen.filter(y => y.muss===muss).map(y => `<li>${ic(y.ok===null?"na":y.ok?"ok":muss?"bad":"warn")}<span>${esc(y.n)}<small>${esc(y.soll)}</small></span><b>${y.ok===null?"nicht prüfbar":esc(y.t)}</b></li>`).join("") : "";
     box.innerHTML = `<button type="button" class="linkbtn" data-zurueck style="justify-self:start">← Zurück</button>
-      <div class="akk"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.kzv?`<p class="hin">${esc(kzStand(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
+      <div class="akk"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
         <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs in Euro, Stand ${datum(kzStand)}</span></div>${platz?`<div><b>${platz}</b><span>Platz in den Top 10</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>nächste Zahlen${r.ee?" (geschätzt)":""}</span></div></div>
         <div class="akt2">${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div></div>${x&&x.alle&&note(r)!=null?`<div>${notenRing(round(note(r)))}${drei(r)}</div>`:""}</div>
