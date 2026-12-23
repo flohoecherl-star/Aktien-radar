@@ -2379,7 +2379,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       k = Object.entries(g).sort((x,y) => note(y[1][0])-note(x[1][0])).map(([s,l]) => `<div class="grp"><h2>${esc(sname(s))}<span>${l.length} ${l.length===1?"Aktie":"Aktien"}</span></h2><ul class="zl o">${l.slice(0,4).map(r => zeile(r, {sub:MARKT[r.m], hin:warnText(r)})).join("")}</ul></div>`).join("")
         + (leer.length?`<p class="note"><b>Ohne passende Aktie:</b> ${esc(leer.map(sname).join(", "))}.</p>`:"");
     }
-    $("v-top").innerHTML = `<div class="kopf"><h1 class="gt">${sek ? "Beste je Sektor" : "Top 10"}</h1>${a.an?`<p>${a.treffer.length} von ${num(D.length,0)} erfüllen deine Pflicht, ${a.rein.length} ohne Hinweis.</p>`:""}</div>
+    $("v-top").innerHTML = `<div class="kopf"><h1 class="gt">${sek ? "Beste je Sektor" : "Top 10"}</h1>${a.an?`<p>${a.treffer.length} von ${num(D.length,0)} erfüllen deine Pflicht, ${a.rein.length} ohne Warnung.</p>`:""}</div>
       <div class="seg voll" role="group" aria-label="Ansicht"><button type="button" data-tm="top" aria-pressed="${!sek}">Top 10</button><button type="button" data-tm="sek" aria-pressed="${sek}">Beste je Sektor</button></div>
       ${a.an?`<label class="ch"><input type="checkbox" id="twarn"${st.warn?" checked":""}>Auch Aktien mit Warnung zeigen</label>`:""}
       ${k}
