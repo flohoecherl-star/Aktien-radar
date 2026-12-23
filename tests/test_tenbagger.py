@@ -1,0 +1,73 @@
+"""Tenbagger-Bereich und SEC-Zahlen (tenbagger.py, secdaten.py). Alle Werte erfunden."""
+import json
+from datetime import date
+
+import pandas as pd
+
+from aktien_radar import secdaten as sec
+from aktien_radar import tenbagger as t
+
+
+def _z(beginn, ende, wert, eingereicht, form="10-K"):
+    return [beginn, ende, wert, eingereicht, form, "0000000001-25-000001"]
+
+
+def _firma(**extra):
+    jahr = lambda n, w, f: _z(f"{n}-01-01", f"{n}-12-31", w, f)
+    g = {"Revenues": {"USD": [jahr(2022, 100.0, "2023-02-01"), jahr(2023, 120.0, "2024-02-01"), jahr(2024, 150.0, "2025-02-01"),
+                              jahr(2025, 200.0, "2026-02-01"), _z("2025-10-01", "2025-12-31", 60.0, "2026-02-01")]},
+         "NetIncomeLoss": {"USD": [jahr(2025, 20.0, "2026-02-01")]},
+         "CostOfRevenue": {"USD": [jahr(2025, 80.0, "2026-02-01")]},
+         "ResearchAndDevelopmentExpense": {"USD": [jahr(2025, 30.0, "2026-02-01")]},
+         "Assets": {"USD": [_z(None, "2025-12-31", 300.0, "2026-02-01")]}}
+    return {**g, **extra}
+
+
+def test_merkmale_nur_volle_jahre_und_nur_was_schon_bekannt_war():
+    m = sec.merkmale(_firma())
+    assert m["umsatz"] == 200.0 and m["brutto"] == 120.0  # Quartal zählt nicht; Bruttogewinn aus Umsatz minus Kosten
+    assert round(m["wachstum3"], 3) == 0.26
+    assert t.erfuellt(m)
+    assert sec.merkmale(_firma(), bis="2025-06-30")["umsatz"] == 150.0
+
+
+def test_regel_grenzen():
+    gut = {"umsatz": 100.0, "gewinn": 1.0, "forschung": 8.0, "brutto": 30.0, "vermoegen": 100.0}
+    assert t.erfuellt(gut)
+    for schlecht in ({"gewinn": 0.0}, {"forschung": 7.9}, {"brutto": 29.9}, {"forschung": None}, {"vermoegen": 0}):
+        assert not t.erfuellt({**gut, **schlecht})
+
+
+def test_aktienfaktor_ist_unabhaengig_von_splits():
+    # 2024 ein Split 1:2: Der Bericht für 2024 nennt auch 2023 schon verdoppelt
+    w = {"shares": [_z("2022-01-01", "2022-12-31", 100.0, "2024-02-01"), _z("2023-01-01", "2023-12-31", 110.0, "2024-02-01"),
+                    _z("2023-01-01", "2023-12-31", 220.0, "2025-02-01"), _z("2024-01-01", "2024-12-31", 242.0, "2025-02-01")]}
+    f = sec.aktienfaktor({"WeightedAverageNumberOfDilutedSharesOutstanding": w}, "2022-12-31", "2024-12-31")
+    assert round(f, 3) == 1.21
+
+
+def test_yahoo_werte():
+    j = {"2022-12-31": {"NetIncome": 1.0, "TotalRevenue": 100.0, "OrdinarySharesNumber": 10.0},
+         "2025-12-31": {"NetIncome": 5.0, "TotalRevenue": 133.1, "GrossProfit": 60.0, "TotalAssets": 150.0,
+                        "OrdinarySharesNumber": 11.0}}
+    m = t.aus_yahoo(j, 0.1)
+    assert round(m["wachstum3"], 3) == 0.1 and round(m["aktien3"], 3) == 0.1 and t.erfuellt(m)
+    assert t.aus_yahoo(j, None) is None  # ohne F&E-Angabe nicht prüfbar
+
+
+def test_buch_behaelt_herausgefallene_firmen():
+    idx = pd.to_datetime(["2026-01-01", "2026-02-01", "2026-03-01"])
+    kurse = pd.DataFrame({"AAA": [10.0, 12.0, 15.0], "BBB": [10.0, 9.0, 5.0]}, index=idx)
+    alt = {"US:AAA": {"n": "A", "d": "2026-02-10"}, "US:BBB": {"n": "B", "d": "2026-01-10"}, "US:WEG": {"n": "W", "d": "2026-01-10", "f": 0.2}}
+    b = t.buch_fuehren(alt, [{"k": "US:AAA", "n": "A"}, {"k": "US:NEU", "n": "N"}], kurse, date(2026, 3, 5))
+    assert b["US:AAA"]["f"] == 1.25 and "raus" not in b["US:AAA"]
+    assert b["US:BBB"]["f"] == 0.5 and b["US:BBB"]["raus"] == "2026-03-05"
+    assert b["US:WEG"]["f"] == 0.2 and b["US:NEU"]["d"] == "2026-03-05"
+
+
+def test_studie_und_texte_passen_zur_seite():
+    s = json.loads(t.STUDIE.read_text(encoding="utf-8"))
+    assert s["regel"]["quote"] > s["rest"]["quote"] and s["probe_regel"]["quote"] > s["probe_rest"]["quote"]
+    assert {"gewinn", "forschung", "brutto", "klein", "wachstum", "kuv"} <= set(s["merkmale"]) and s["beispiele"]
+    for k, x in json.loads(t.TEXTE.read_text(encoding="utf-8")).items():
+        assert ":" in k and x["d"] and x["q"].startswith("https://")

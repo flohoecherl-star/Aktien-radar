@@ -1,0 +1,417 @@
+{
+ "stand": "2026-12-23",
+ "grundgesamtheit": 5003,
+ "geprueft": {
+  "treffer": 137,
+  "echt": 125
+ },
+ "alle": {
+  "n": 18871,
+  "firmen": 5003,
+  "treffer": 137,
+  "quote": 1.5,
+  "von": 1.3,
+  "bis": 1.7,
+  "weg": 47,
+  "halbiert": 5
+ },
+ "regel": {
+  "n": 709,
+  "firmen": 297,
+  "treffer": 26,
+  "quote": 6.2,
+  "von": 4.0,
+  "bis": 8.7,
+  "weg": 54,
+  "halbiert": 3
+ },
+ "rest": {
+  "n": 10753,
+  "firmen": 3289,
+  "treffer": 87,
+  "quote": 1.5,
+  "von": 1.2,
+  "bis": 1.8,
+  "weg": 43,
+  "halbiert": 6
+ },
+ "probe_regel": {
+  "n": 346,
+  "firmen": 184,
+  "treffer": 22,
+  "quote": 11.8,
+  "von": 7.8,
+  "bis": 15.9,
+  "weg": 41,
+  "halbiert": 5
+ },
+ "probe_rest": {
+  "n": 6626,
+  "firmen": 2585,
+  "treffer": 178,
+  "quote": 4.7,
+  "von": 4.1,
+  "bis": 5.3,
+  "weg": 37,
+  "halbiert": 8
+ },
+ "merkmale": {
+  "gewinn": {
+   "mit": {
+    "n": 8742,
+    "firmen": 2687,
+    "treffer": 81,
+    "quote": 1.8,
+    "von": 1.4,
+    "bis": 2.2,
+    "weg": 38,
+    "halbiert": 6
+   },
+   "ohne": {
+    "n": 2720,
+    "firmen": 1481,
+    "treffer": 29,
+    "quote": 1.7,
+    "von": 1.2,
+    "bis": 2.3,
+    "weg": 60,
+    "halbiert": 6
+   }
+  },
+  "forschung": {
+   "mit": {
+    "n": 2061,
+    "firmen": 772,
+    "treffer": 40,
+    "quote": 4.1,
+    "von": 3.1,
+    "bis": 5.3,
+    "weg": 55,
+    "halbiert": 4
+   },
+   "ohne": {
+    "n": 9401,
+    "firmen": 2755,
+    "treffer": 67,
+    "quote": 1.3,
+    "von": 1.0,
+    "bis": 1.5,
+    "weg": 41,
+    "halbiert": 7
+   }
+  },
+  "brutto": {
+   "mit": {
+    "n": 4100,
+    "firmen": 1403,
+    "treffer": 67,
+    "quote": 3.1,
+    "von": 2.4,
+    "bis": 3.8,
+    "weg": 44,
+    "halbiert": 6
+   },
+   "ohne": {
+    "n": 7362,
+    "firmen": 2434,
+    "treffer": 46,
+    "quote": 1.0,
+    "von": 0.7,
+    "bis": 1.3,
+    "weg": 44,
+    "halbiert": 6
+   }
+  },
+  "klein": {
+   "mit": {
+    "n": 6747,
+    "firmen": 2512,
+    "treffer": 63,
+    "quote": 1.6,
+    "von": 1.3,
+    "bis": 2.0,
+    "weg": 52,
+    "halbiert": 6
+   },
+   "ohne": {
+    "n": 4715,
+    "firmen": 1277,
+    "treffer": 45,
+    "quote": 2.0,
+    "von": 1.5,
+    "bis": 2.7,
+    "weg": 32,
+    "halbiert": 6
+   }
+  },
+  "wachstum": {
+   "mit": {
+    "n": 1497,
+    "firmen": 911,
+    "treffer": 24,
+    "quote": 2.5,
+    "von": 1.5,
+    "bis": 3.3,
+    "weg": 49,
+    "halbiert": 7
+   },
+   "ohne": {
+    "n": 9965,
+    "firmen": 3361,
+    "treffer": 96,
+    "quote": 1.7,
+    "von": 1.4,
+    "bis": 2.0,
+    "weg": 43,
+    "halbiert": 6
+   }
+  },
+  "kuv": {
+   "mit": {
+    "n": 7173,
+    "firmen": 2310,
+    "treffer": 62,
+    "quote": 1.5,
+    "von": 1.2,
+    "bis": 1.9,
+    "weg": 42,
+    "halbiert": 6
+   },
+   "ohne": {
+    "n": 4289,
+    "firmen": 1685,
+    "treffer": 49,
+    "quote": 2.2,
+    "von": 1.7,
+    "bis": 2.9,
+    "weg": 46,
+    "halbiert": 6
+   }
+  }
+ },
+ "startwert": {
+  "median": 726915678,
+  "groesster": 416005000000
+ },
+ "umsatz": [
+  {
+   "von": 50000000.0,
+   "bis": 500000000.0,
+   "n": 5370,
+   "zehnfach": 3.2,
+   "ab15": 9.6
+  },
+  {
+   "von": 500000000.0,
+   "bis": 1000000000.0,
+   "n": 2266,
+   "zehnfach": 0.7,
+   "ab15": 5.3
+  },
+  {
+   "von": 1000000000.0,
+   "bis": 5000000000.0,
+   "n": 4163,
+   "zehnfach": 0.4,
+   "ab15": 3.5
+  },
+  {
+   "von": 5000000000.0,
+   "bis": 20000000000.0,
+   "n": 1748,
+   "zehnfach": 0.4,
+   "ab15": 2.9
+  },
+  {
+   "von": 20000000000.0,
+   "bis": null,
+   "n": 682,
+   "zehnfach": 0.0,
+   "ab15": 1.0
+  }
+ ],
+ "beispiele": [
+  {
+   "n": "NVIDIA CORP",
+   "jahr": 2015,
+   "wert": 9918351568,
+   "faktor": 356.6,
+   "echt": true
+  },
+  {
+   "n": "Axon Enterprise, Inc.",
+   "jahr": 2015,
+   "wert": 1763000000,
+   "faktor": 24.9,
+   "echt": true
+  },
+  {
+   "n": "MICROSTRATEGY Inc",
+   "jahr": 2015,
+   "wert": 1590100000,
+   "faktor": 23.8,
+   "echt": true
+  },
+  {
+   "n": "NOVANTA INC.",
+   "jahr": 2013,
+   "wert": 216692467,
+   "faktor": 22.9,
+   "echt": true
+  },
+  {
+   "n": "FAIR ISAAC CORP",
+   "jahr": 2014,
+   "wert": 1170197256,
+   "faktor": 22.6,
+   "echt": true
+  },
+  {
+   "n": "FORTINET, INC.",
+   "jahr": 2013,
+   "wert": 2122539878,
+   "faktor": 21.6,
+   "echt": true
+  },
+  {
+   "n": "ARISTA NETWORKS, INC.",
+   "jahr": 2015,
+   "wert": 2981581590,
+   "faktor": 20.0,
+   "echt": true
+  },
+  {
+   "n": "LAM RESEARCH CORPORATION",
+   "jahr": 2011,
+   "wert": 3659876227,
+   "faktor": 19.4,
+   "echt": true
+  },
+  {
+   "n": "MONOLITHIC POWER SYSTEMS, INC.",
+   "jahr": 2012,
+   "wert": 383762611,
+   "faktor": 19.3,
+   "echt": true
+  },
+  {
+   "n": "Netflix, Inc.",
+   "jahr": 2012,
+   "wert": 3278134336,
+   "faktor": 17.9,
+   "echt": true
+  },
+  {
+   "n": "KLA CORPORATION",
+   "jahr": 2015,
+   "wert": 10780000000,
+   "faktor": 17.5,
+   "echt": true
+  },
+  {
+   "n": "UBIQUITI INC.",
+   "jahr": 2015,
+   "wert": 865142102,
+   "faktor": 17.5,
+   "echt": true
+  },
+  {
+   "n": "REPLIGEN CORP",
+   "jahr": 2013,
+   "wert": 262149000,
+   "faktor": 17.2,
+   "echt": true
+  },
+  {
+   "n": "Lattice Semiconductor Corporation",
+   "jahr": 2012,
+   "wert": 289406565,
+   "faktor": 16.4,
+   "echt": true
+  },
+  {
+   "n": "ELI LILLY & Co",
+   "jahr": 2014,
+   "wert": 60777000000,
+   "faktor": 14.6,
+   "echt": true
+  },
+  {
+   "n": "SYNOPSYS INC",
+   "jahr": 2014,
+   "wert": 3800000000,
+   "faktor": 14.1,
+   "echt": true
+  },
+  {
+   "n": "ZEBRA TECHNOLOGIES CORPORATION",
+   "jahr": 2011,
+   "wert": 2322274000,
+   "faktor": 13.8,
+   "echt": true
+  },
+  {
+   "n": "ADVANCED MICRO DEVICES, INC",
+   "jahr": 2012,
+   "wert": 3400000000,
+   "faktor": 13.3,
+   "echt": true
+  },
+  {
+   "n": "Microsoft Corporation",
+   "jahr": 2011,
+   "wert": 195333665376,
+   "faktor": 13.0,
+   "echt": true
+  },
+  {
+   "n": "Cognex Corporation",
+   "jahr": 2011,
+   "wert": 1399855127,
+   "faktor": 10.7,
+   "echt": true
+  },
+  {
+   "n": "Veeva Systems Inc.",
+   "jahr": 2015,
+   "wert": 2400000000,
+   "faktor": 10.6,
+   "echt": true
+  },
+  {
+   "n": "STAAR Surgical Co",
+   "jahr": 2012,
+   "wert": 229315000,
+   "faktor": 10.4,
+   "echt": true
+  },
+  {
+   "n": "MANHATTAN ASSOCIATES, INC.",
+   "jahr": 2013,
+   "wert": 1489871715,
+   "faktor": 10.4,
+   "echt": true
+  },
+  {
+   "n": "LeMaitre Vascular, Inc.",
+   "jahr": 2013,
+   "wert": 55483470,
+   "faktor": 10.3,
+   "echt": true
+  },
+  {
+   "n": "Intuitive Surgical, Inc.",
+   "jahr": 2015,
+   "wert": 17737874460,
+   "faktor": 10.1,
+   "echt": true
+  },
+  {
+   "n": "APPLIED MATERIALS INC /DE",
+   "jahr": 2011,
+   "wert": 20652343218,
+   "faktor": 10.0,
+   "echt": true
+  }
+ ]
+}
