@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, db, depot, dossier, fundamente, ki, kongress, meine, messlabor, quartale, rank, sec8k,
+from . import (briefing, collect, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k,
                strategien_lauf, themes, universe, web)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
@@ -119,6 +119,14 @@ def run() -> int:
         log.info("Jahreswerte und Kursverläufe: %.0f s", time.time() - start)
     except Exception as e:
         log.error("Jahreswerte/Kursverläufe fehlgeschlagen: %s", e)
+
+    try:  # ISINs nur für Neues, Unsicheres und Altes; nach allen Kursabrufen, damit eine Yahoo-Sperre nichts trifft
+        from .universe import load_universe
+
+        if isin.auffrischen([(u["ticker"], u["market"], u["name"]) for u in load_universe()]):
+            web.export(datum)
+    except Exception as e:
+        log.error("ISIN fehlgeschlagen: %s", e)
 
     try:  # KI-Texte sind eine Erklärung, kein Teil des Rankings: ein Fehler stoppt den Lauf nicht
         if settings.ki_modus == "api":

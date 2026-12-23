@@ -405,6 +405,7 @@ table.heat button:hover{color:var(--accent);text-decoration:underline}
 .r-btn.p{background:#d10d55;border-color:transparent;color:#fff}
 .r-btn[data-vwap][aria-pressed]{background:var(--soft);color:var(--ink);border-color:var(--line)}
 .r-btn[data-vwap][aria-pressed="false"]{background:none;color:var(--muted);text-decoration:line-through}
+.broker{display:grid;gap:6px;min-width:0;margin:6px 0}.broker>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.broker b{font-variant-numeric:tabular-nums;user-select:all;overflow-wrap:anywhere}.broker p{margin:0}
 .r-akt{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .r-list{list-style:none;margin:0;padding:0}
 .r-list>li{display:grid;grid-template-columns:28px minmax(0,1.1fr) 120px minmax(0,2.2fr) 56px 128px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
@@ -1186,7 +1187,7 @@ body.tray{padding-bottom:80px}
     $("dmeta").textContent = [r.t, r.i, sname(r.s), `Nächste Zahlen: ${terminText(r)}`].filter(Boolean).join(" · ");
     $("dkey").innerHTML = `<span><span class="score">${round(pr.score(r))}</span> ${pr.label}</span>${rk?`<span>Rang ${rk} von ${n} in ${esc(MARKT[r.m])}</span>`:""}${C[id(r)]?chartChip(r):""}`;
     const kx = krit(r);
-    $("dwarn").innerHTML = (kx ? `<div class="kritbar ${kx.alle?"ok":""}">${kritSatz(kx)}</div>` : "") + warnings(r).map(w => `<div><span class="hint ${w.bad?"bad":""}">${esc(w.t)}</span></div>`).join("");
+    $("dwarn").innerHTML = (kx ? `<div class="kritbar ${kx.alle?"ok":""}">${kritSatz(kx)}</div>` : "") + warnings(r).map(w => `<div><span class="hint ${w.bad?"bad":""}">${esc(w.t)}</span></div>`).join("") + broker(r);
     $("dprev").disabled = i<=0; $("dnext").disabled = i<0 || i>=nav.length-1;
     const tab = st.tab==="ki" && !r.p ? "ueber" : (TABS[st.tab] ? st.tab : "ueber");
     $("dtabs").innerHTML = Object.entries(TABS).filter(([k]) => k!=="ki" || r.p).map(([k,[l]]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("");
@@ -1340,6 +1341,27 @@ body.tray{padding-bottom:80px}
     return `<p class="links">Extern: <a href="https://finance.yahoo.com/chart/${y}" target="_blank" rel="noopener">Yahoo Finance</a>`
       + (tv ? ` · <a href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}" target="_blank" rel="noopener">TradingView</a>` : "")
       + ` · <a href="https://finance.yahoo.com/quote/${y}/" target="_blank" rel="noopener">Kennzahlen</a></p>`;
+  }
+
+  // ---------- Im Broker finden ----------
+  // ISIN kommt nur, wenn sie sicher ist (isin.py). ING_APP=false blendet den Link in die ING-App aus.
+  const ING_APP = true;
+  function broker(r){
+    const i = r?.isin;
+    if (!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(i||"")) return `<div class="broker"><p class="note">ISIN nicht sicher</p></div>`;
+    return `<div class="broker"><div><span>ISIN <b>${i}</b></span><button type="button" class="r-btn" data-kopie="${i}">Kopieren</button><span class="note" role="status"></span></div>
+      <p class="links">${ING_APP ? `<a href="https://banking.ing.de/app/da_kauf?isin=${i}" target="_blank" rel="noopener">In ING öffnen</a> · ` : ""}<a href="https://wertpapiere.ing.de/investieren/aktienportrait/${i}" target="_blank" rel="noopener">ING-Infoseite</a></p>
+      ${ING_APP ? `<p class="note">„In ING öffnen“ öffnet die Kaufmaske, kauft nichts von allein.</p>` : ""}</div>`;
+  }
+  async function kopiere(b){
+    const box = b.closest(".broker"), s = box.querySelector("[role=status]");
+    try { await navigator.clipboard.writeText(b.dataset.kopie); s.textContent = "kopiert"; }
+    catch(e) {  // Zwischenablage gesperrt: ISIN markieren, dann reicht „Kopieren“ aus dem Handymenü
+      const bereich = document.createRange(); bereich.selectNodeContents(box.querySelector("b"));
+      getSelection().removeAllRanges(); getSelection().addRange(bereich);
+      let ging = false; try { ging = document.execCommand("copy"); } catch(f) {}
+      s.textContent = ging ? "kopiert" : "markiert, bitte selbst kopieren";
+    }
   }
 
   // Kurse stehen in der Handelswährung der Heimatbörse; London notiert in Pence
@@ -1925,6 +1947,7 @@ body.tray{padding-bottom:80px}
       ${x.r ? spk(x.r, 1) : ""}
       ${x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}${x.beob.map(t => `<div class="flag beob">Beobachten: ${esc(t)}</div>`).join("")}${regelBlock(h, x)}
       ${neinText(x)}
+      ${x.r ? broker(x.r) : ""}
       <p class="note">Nächste Quartalszahlen: ${esc(terminText(x.r))}.</p>
       ${x.r && krit(x.r) ? `<div>${kritChip(x.r)} <span class="note">deiner Kriterien heute${h.krit?`, beim Kauf ${h.krit.gut} von ${h.krit.n}`:""}</span></div>` : ""}
       <p>${esc(h.these)}</p>
@@ -2143,7 +2166,7 @@ body.tray{padding-bottom:80px}
     if (!a.an) k = ohneKriterien();
     else if (!sek) {
       const pod = r => { const fw = fuerWider(r); return `<li class="r-card"><div class="r-zeile"><span class="platz">${a.platz.get(id(r))}</span><div style="flex:1">${link(r)}${unter(r)}</div>${wertungHtml(r)}</div>
-        <div>${spk(r)}<div class="r-zeile note" data-spkinfo></div></div><ul class="fw">${fw.f.slice(0,2).map(t=>fwLi("ok",t)).join("")}${fwLi("warn",fw.w[0])}</ul>
+        <div>${spk(r)}<div class="r-zeile note" data-spkinfo></div></div><ul class="fw">${fw.f.slice(0,2).map(t=>fwLi("ok",t)).join("")}${fwLi("warn",fw.w[0])}</ul>${broker(r)}
         <div class="r-akt"><button type="button" class="r-btn" data-aktie="${esc(id(r))}">Ansehen</button>${vglBtn(r)}</div></li>`; };
       const zeile = r => { const fw = fuerWider(r); return `<li><span class="platz">${a.platz.get(id(r))}</span><div>${link(r)}${unter(r)}</div>${spk(r)}<ul class="fw">${fw.f[0]?fwLi("ok",fw.f[0]):""}${fwLi("warn",fw.w[0])}</ul>${wertungHtml(r)}${vglBtn(r)}</li>`; };
       k = a.top.length ? `<ul class="r-pod">${a.top.slice(0,3).map(pod).join("")}</ul>${a.top.length>3?`<h2>Platz 4 bis ${a.top.length}</h2><ul class="r-list">${a.top.slice(3).map(zeile).join("")}</ul>`:""}`
@@ -2155,7 +2178,7 @@ body.tray{padding-bottom:80px}
       k = `<div class="r-sek">${Object.entries(g).sort((x,y) => note(y[1][0])-note(x[1][0])).map(([s,l]) => { const r = l[0], fw = fuerWider(r); return `<div class="r-card">
         <div class="r-zeile"><h3>${esc(sname(s))}</h3><span class="chip">${l.length} ${l.length===1?"Aktie":"Aktien"}</span></div>
         <div class="r-zeile"><div>${link(r)}<div class="note">Beste im Sektor · ${esc(MARKT[r.m])}</div></div>${wertungHtml(r)}</div>
-        <ul class="fw">${fw.f[0]?fwLi("ok",fw.f[0]):""}${fwLi("warn",fw.w[0])}</ul>${vglBtn(r)}
+        <ul class="fw">${fw.f[0]?fwLi("ok",fw.f[0]):""}${fwLi("warn",fw.w[0])}</ul>${broker(r)}${vglBtn(r)}
         ${l.length>1 ? `<div>${l.slice(1,4).map(y => `<button type="button" class="bz" data-aktie="${esc(id(y))}"><span>${esc(y.n)}</span><span class="balk"><i style="width:${note(y)}%"></i></span><b>${round(note(y))}</b></button>`).join("")}</div>` : `<p class="note">Nur eine Aktie erfüllt hier alles.</p>`}</div>`; }).join("")}</div>
         ${leer.length?`<p class="hin"><b>Ohne passende Aktie:</b> ${esc(leer.map(sname).join(", "))}. Lieber keine Aktie als eine, die deine Kriterien nicht erfüllt.</p>`:""}`;
     }
@@ -2197,7 +2220,7 @@ body.tray{padding-bottom:80px}
       ["Gewinnschätzung in 90 Tagen", r=>r.rv, proz, 1],["Abstand zur 200-Tage-Linie", r=>r.tr, proz, 0],["Schwankung im Jahr", r=>r.v, v=>`${num(v*100,0)} %`, -1],
       ["Kurs in einem Jahr", r=>r.l1, proz, 0],["Börsenwert", r=>r.kz?.mc, v=>`${num(v,v<10?1:0)} Mrd. €`, 0]];
     box.innerHTML = h + `<div class="band"><h2>${esc(titel)}</h2>${tx.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      <div class="sp" style="--n:${X.length}">${X.map(r => { const fw = fuerWider(r); return `<div class="r-card"><div class="r-zeile"><div class="leg"><i class="pkt" style="background:${FARBEN[vwahl.indexOf(id(r))]}"></i><div>${link(r)}${unter(r)}</div></div>${note(r)!=null?wertungHtml(r):""}</div>
+      <div class="sp" style="--n:${X.length}">${X.map(r => { const fw = fuerWider(r); return `<div class="r-card"><div class="r-zeile"><div class="leg"><i class="pkt" style="background:${FARBEN[vwahl.indexOf(id(r))]}"></i><div>${link(r)}${unter(r)}</div></div>${note(r)!=null?wertungHtml(r):""}</div>${broker(r)}
         <h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul><h3>Spricht dagegen</h3><ul class="fw">${fw.w.map(t=>fwLi("warn",t)).join("")}</ul></div>`; }).join("")}</div>
       <div class="sec"><div class="r-kopf"><div><h2>Aus 100 wurden</h2><span class="note" id="vglsub">Alle starten bei 100, jede in ihrer Währung, ohne Dividenden.</span></div>${rngs()}</div><div class="leg" id="vglleg"></div><div id="vglchart">${cbox("Kursvergleich")}</div></div>
       <div class="sec"><h2>Wer ist wo stärker?</h2><ul class="ber">${ber.map(({b,w}) => `<li><div><h3>${b[1]}</h3><span class="note">${b[2]}</span></div><div class="bs">${X.map(r => `<div><span>${esc(r.n)}</span><span class="balk"><i style="width:${r[b[0]]??0}%;background:${FARBEN[vwahl.indexOf(id(r))]}"></i></span><b>${round(r[b[0]])}${w===r?" stärker":""}</b></div>`).join("")}</div></li>`).join("")}</ul></div>
@@ -2251,6 +2274,7 @@ body.tray{padding-bottom:80px}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>nächste Zahlen${r.ee?" (geschätzt)":""}</span></div>${vglBtn(r)}
           <button type="button" class="r-btn p" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div></div>
       <div class="det"><div>
+        <div class="r-card"><h3>Im Broker finden</h3>${broker(r)}</div>
         <div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div><div id="akchart">${cbox("Kursverlauf "+r.n)}</div>
           <div class="leg"><span><i class="pkt" style="background:var(--c1);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
           <p class="note" id="vwtext" hidden></p></div>
@@ -2307,6 +2331,7 @@ body.tray{padding-bottom:80px}
   function zurAktie(k){ const von = st.view==="aktie" ? st.von : st.view; set({view:"aktie", ak:k, von, vony: st.view==="aktie" ? st.vony : scrollY}); scrollTo(0,0); }
   document.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.kopie) return kopiere(b);
     if (d.aktie) return zurAktie(d.aktie);
     if (d.cmp) { const i = vwahl.indexOf(d.cmp), l = [...vwahl]; if (i>=0) l.splice(i,1); else { if (l.length>2) l.shift(); l.push(d.cmp); } setWahl(l);
       if (st.view==="vgl") return render();

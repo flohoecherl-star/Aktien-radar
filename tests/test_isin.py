@@ -1,0 +1,105 @@
+import pytest
+
+from aktien_radar import isin
+
+# Gültige ISINs, auf der ING-Seite geprüft (Yahoo-Symbol, Firma, ISIN)
+REFERENZ = [
+    ("AENA.MC", "Aena", "ES0105046017"), ("GRMN", "Garmin", "CH0114405324"),
+    ("MYCR.ST", "Mycronic", "SE0025158629"), ("LPP.WA", "LPP", "PLLPP0000011"),
+    ("DXCM", "Dexcom", "US2521311074"), ("RMD", "ResMed", "US7611521078"),
+    ("ABNB", "Airbnb", "US0090661010"), ("VEEV", "Veeva Systems", "US9224751084"),
+    ("NXT.L", "Next plc", "GB0032089863"), ("V", "Visa Inc.", "US92826C8394"),
+]
+
+
+def test_referenzwerte_in_der_grundliste():
+    zeilen = isin.lade(isin.BASIS, isin.BASIS)
+    je_symbol = {isin.yahoo_symbol(t, m): z for (t, m), z in zeilen.items()}
+    for symbol, _, erwartet in REFERENZ:
+        assert (je_symbol[symbol]["isin"], je_symbol[symbol]["status"]) == (erwartet, "sicher"), symbol
+
+
+def test_grundliste_nur_gueltige():
+    for z in isin.lade(isin.BASIS, isin.BASIS).values():
+        if z["status"] == "sicher":
+            assert isin.luhn_ok(z["isin"]), z
+
+
+@pytest.mark.parametrize("wert", [r[2] for r in REFERENZ])
+def test_pruefziffer(wert):
+    assert isin.luhn_ok(wert)
+    assert not isin.luhn_ok(wert[:-1] + str((int(wert[-1]) + 1) % 10))
+
+
+def test_veraltete_isin_nicht_im_register_und_yahoo_allein_reicht_nicht():
+    yahoo = lambda i: {"AENA.MC"}  # Yahoo löst alt und neu gleich auf
+    # Das Register liefert nur aktuell gelistete: die alte ES0105046009 fehlt darin
+    assert isin.pruefe("AENA.MC", "Aena", {"ES0105046017": {"Aena SME S.A. Acciones Port. EO 1"}}, yahoo) == "ES0105046017"
+    assert isin.pruefe("AENA.MC", "Aena", {}, yahoo) is None
+
+
+def test_gleiches_kuerzel_andere_firma():
+    kand = {"AU000000NXT8": {"NextDC Ltd."}, "GB0032089863": {"NEXT PLC Registered Shares LS 0,10"}}
+    yahoo = {"AU000000NXT8": {"NXT.AX"}, "GB0032089863": {"NXT.L"}}.get
+    assert isin.pruefe("NXT.L", "Next plc", kand, yahoo) == "GB0032089863"
+
+
+def test_zwei_gattungen_nur_die_zum_kuerzel():
+    kand = {"US02079K3059": {"Alphabet Inc. Cl. A"}, "US02079K1079": {"Alphabet Inc. Cl. C"}}
+    je = {"US02079K3059": {"GOOGL"}, "US02079K1079": {"GOOG"}}
+    assert isin.pruefe("GOOG", "Alphabet (Class C)", kand, je.get) == "US02079K1079"
+    assert isin.pruefe("GOOG", "Alphabet", kand, lambda i: {"GOOG"}) is None  # nicht eindeutig: nie raten
+
+
+def test_yahoo_symbol():
+    assert isin.yahoo_symbol("SAP", "DE") == "SAP.DE"
+    assert isin.yahoo_symbol("BRK.B", "US") == "BRK-B"
+    assert isin.yahoo_symbol("NXT.L", "EU") == "NXT.L"
+
+
+def zeile(t, i, datum, status="sicher"):
+    return {"ticker": t, "market": "US", "isin": i, "quelle": "x", "geprueft_am": datum, "status": status}
+
+
+def test_juengerer_eintrag_gewinnt(tmp_path):
+    basis, stand = tmp_path / "isin.csv", tmp_path / "stand.csv"
+    isin.speichern({("A", "US"): zeile("A", "alt", "2026-01-01"), ("B", "US"): zeile("B", "neu", "2026-03-01")}, basis)
+    isin.speichern({("A", "US"): zeile("A", "neu", "2026-02-01"), ("B", "US"): zeile("B", "alt", "2026-02-01")}, stand)
+    assert {k[0]: z["isin"] for k, z in isin.lade(basis, stand).items()} == {"A": "neu", "B": "neu"}
+
+
+def test_ausfall_behaelt_alte_liste(tmp_path, monkeypatch):
+    monkeypatch.setattr(isin, "BASIS", tmp_path / "isin.csv")
+    monkeypatch.setattr(isin, "STAND", tmp_path / "stand.csv")
+    isin.speichern({("A", "US"): zeile("A", "US0090661010", "2020-01-01")}, isin.BASIS)
+
+    def kaputt(*a, **k):
+        raise RuntimeError("Dienst aus")
+    monkeypatch.setattr(isin, "register_nach_isin", kaputt)
+    assert isin.auffrischen([("A", "US", "A")]) == 0
+    assert isin.sichere() == {("A", "US"): "US0090661010"}
+
+
+def test_nicht_mehr_gelistet_wird_unsicher(tmp_path, monkeypatch):
+    monkeypatch.setattr(isin, "BASIS", tmp_path / "isin.csv")
+    monkeypatch.setattr(isin, "STAND", tmp_path / "stand.csv")
+    isin.speichern({("A", "US"): zeile("A", "US0090661010", "2020-01-01")}, isin.BASIS)
+    monkeypatch.setattr(isin, "register_nach_isin", lambda l: {})
+    assert isin.auffrischen([("A", "US", "A")]) == 1
+    assert isin.sichere() == {}
+
+
+@pytest.mark.parametrize("firma,register,passt", [
+    ("Next plc", "NextDC Ltd.", False), ("Deutsche Bank", "Deutsche Telekom AG", False),
+    ("Aena", "Aena SME S.A.", True), ("Veeva Systems", "Veeva System Inc.", True),
+    ("Visa Inc.", "VISA INC. Reg. Shares Class A", True)])
+def test_name_passt(firma, register, passt):
+    assert isin.name_passt(firma, register) is passt
+
+
+def test_wikidata_und_register_reichen_ohne_yahoo(monkeypatch):
+    monkeypatch.setattr(isin, "register_nach_isin", lambda l: {"US0090661010": {"Airbnb Inc."}})
+    monkeypatch.setattr(isin, "yahoo_kuerzel", lambda i: pytest.fail("Yahoo nicht nötig"))
+    # die zweite, veraltete ISIN ist nicht mehr gelistet
+    got = isin.suche("ABNB", "Airbnb", ["US0090661010", "ES0105046009"], lambda f: {})
+    assert got == ("US0090661010", "wikidata+firds")
