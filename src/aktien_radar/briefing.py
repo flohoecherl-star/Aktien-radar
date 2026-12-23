@@ -277,6 +277,11 @@ def build_markdown(datum, today: pd.DataFrame, prev: pd.DataFrame | None, themes
              f"Persönliches Analysewerkzeug, keine Anlageberatung. Profil **{prof['label']}**: {prof['text']} "
              "Bewertung und Qualität im Vergleich zum Sektor, Momentum, Wachstum und Risiko zum ganzen Markt. "
              "Alle Säulen 0–100, hoch = gut.", ""]
+    if "kennzahlen_vom" in today and today["kennzahlen_vom"].notna().any():
+        fehlt = int((today["kennzahlen_vom"] == "fehlt").sum())
+        alt = int(today["kennzahlen_vom"].notna().sum()) - fehlt
+        lines += [f"Kennzahlen: Yahoo hat nicht alle geliefert. {alt} Aktien mit Zahlen aus einem früheren Lauf, "
+                  f"{fehlt} ohne Kennzahlen.", ""]
     theme_map = (themes.sort_values("staerke", ascending=False).groupby(["ticker", "market"])["thema"]
                  .apply(lambda s: ", ".join(s.head(2))).to_dict()) if not themes.empty else {}
     warn_set = (set(zip(warnings["ticker"], warnings["market"])) if warnings is not None and not warnings.empty

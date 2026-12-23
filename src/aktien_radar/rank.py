@@ -13,7 +13,7 @@ import pandas as pd
 from . import datencheck, db, langfrist, meine, sektoren, zusatzkennzahlen
 from .collect import setup_logging
 from .config import DATA_DIR
-from .factors import MINOR_UNITS, SCORE_VERSION, chance_score, currencies, fundamental_metrics, price_metrics, score
+from .factors import GROWTH_METRICS, METRICS, MINOR_UNITS, SCORE_VERSION, chance_score, currencies, fundamental_metrics, price_metrics, score
 from .sources import yahoo
 from .universe import load_universe
 
@@ -42,6 +42,64 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
         time.sleep(pause)
     retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
+
+
+# Stammen nur aus Yahoos Kennzahlen-Antwort. Fehlen sie alle samt Sektor, kam die Antwort leer oder nur halb
+# (Fehler 401 „Invalid Crumb“: Börsenwert und KGV sind da, der Rest fehlt).
+KERN = ("gross_margin", "roa", "roe", "debt_to_equity", "revenue_growth")
+UEBERNAHME = [*(m for m, (saeule, _) in METRICS.items() if saeule in ("bewertung", "qualitaet")), *GROWTH_METRICS]
+ALT_TAGE = 14  # so alt dürfen Kennzahlen höchstens sein (ab dem Tag ihres Abrufs)
+
+
+def unvollstaendig(r) -> bool:
+    sektor = r.get("sector")
+    ohne_sektor = sektor is None or pd.isna(sektor) or sektor in ("", "Unbekannt")
+    return ohne_sektor and all(pd.isna(r.get(k)) for k in KERN)
+
+
+def fruehere_kennzahlen(heute: date, ordner=None) -> dict[tuple[str, str], tuple[str, dict]]:
+    """{(Kürzel, Markt): (Abrufdatum, Werte)} aus den Verlaufsdateien der letzten ALT_TAGE Tage, neueste zuerst.
+    Übernommene Werte stehen dort leer (siehe run), deshalb zählt immer das echte Abrufdatum."""
+    out: dict = {}
+    for datei in sorted((ordner or HISTORY_DIR).glob("ranking_*.csv"), reverse=True):
+        try:
+            tag = date.fromisoformat(datei.stem.removeprefix("ranking_"))
+        except ValueError:
+            continue
+        if not 0 <= (heute - tag).days <= ALT_TAGE:
+            continue
+        for r in pd.read_csv(datei, dtype={"ticker": str, "market": str}, keep_default_na=True).to_dict("records"):
+            k = (r["ticker"], r["market"])
+            selbst_uebernommen = pd.notna(r.get("kennzahlen_vom"))  # verlängert die Frist nicht
+            if k not in out and not selbst_uebernommen and not unvollstaendig(r):
+                out[k] = (tag.isoformat(), {f: r.get(f) for f in ("sector", *UEBERNAHME)})
+    return out
+
+
+def kennzahlen_ergaenzen(metrics: pd.DataFrame, heute: date, ordner=None,
+                         branchen: dict | None = None) -> pd.DataFrame:
+    """Spalte kennzahlen_vom: leer = von heute, Datum = übernommen, „fehlt“ = auch nichts Älteres vorhanden.
+    Übernommen wird immer der ganze Satz eines Tages, damit nichts Neues und Altes vermischt wird."""
+    out = metrics.copy()
+    out["kennzahlen_vom"] = None
+    alt = None
+    for i, r in zip(out.index, out.to_dict("records")):
+        if not unvollstaendig(r):
+            continue
+        if alt is None:
+            alt = fruehere_kennzahlen(heute, ordner)
+        k = (r["ticker"], r["market"])
+        if k not in alt:
+            out.at[i, "kennzahlen_vom"] = "fehlt"
+            continue
+        out.at[i, "kennzahlen_vom"], werte = alt[k]
+        for f, v in werte.items():
+            out.at[i, f] = v
+        if branchen and k in branchen:  # Banken und Versicherer werden anders verglichen
+            out.at[i, "industry"] = branchen[k][1]
+    alte = out["kennzahlen_vom"].notna() & (out["kennzahlen_vom"] != "fehlt")
+    log.info("Kennzahlen: %d Aktien mit älteren Werten, %d ohne", alte.sum(), (out["kennzahlen_vom"] == "fehlt").sum())
+    return out
 
 
 def _letzter_kurs(close: pd.Series) -> float | None:
@@ -142,8 +200,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
     und ohne Kennzahlen werden nach einer Pause erneut abgefragt, bei Bedarf noch einmal nach einer längeren."""
     by_ticker = {(u["ticker"], u["market"]): sym for sym, u in symbols.items()}
     for runde, warten in enumerate((wait, 6 * wait), 2):
-        failed = [i for i, r in enumerate(rows) if not r.get("sector") and all(
-            pd.isna(r.get(k)) for k in fundamental_metrics({}))]
+        failed = [i for i, r in enumerate(rows) if unvollstaendig(r)]
         if not failed:
             return
         log.info("%d Aktien ohne Kennzahlen, %d. Versuch in %.0f s", len(failed), runde, warten)
@@ -152,12 +209,14 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
         for i in failed:
             r = rows[i]
             info = yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])])
-            if info:
+            neu = _fundamentals(info) if info else {}
+            # eine wieder nur halbe Antwort ersetzt nichts, außer es gab noch gar nichts
+            if info and (not unvollstaendig({"sector": info.get("sector"), **neu}) or not r.get("market_cap")):
                 r["sector"] = info.get("sector")
                 r["industry"] = info.get("industry")
                 r["currency"] = info.get("currency")
                 r["market_cap"] = _market_cap(info)
-                r.update(_fundamentals(info))
+                r.update(neu)
                 r.update(_kgv(info))
                 r.update(_termin(info, date.today()))
                 recovered += 1
@@ -174,12 +233,16 @@ def run(today: date | None = None) -> int:
     prices = fetch_all_prices(universe)
     metrics = attach_rd(build_metrics(universe, prices=prices))
     metrics = attach_zusatz(metrics, universe)
+    with db.connect() as conn:
+        branchen = meine.branchen(conn)
+    metrics = kennzahlen_ergaenzen(metrics, today, branchen=branchen)
     metrics = datencheck.pruefen(metrics)  # unplausible Yahoo-Werte werden zu Lücken, bevor gerechnet wird
     log.info("Datenprüfung: %d Aktien mit gestrichenen Werten", int((metrics["datenfehler"] != "").sum()))
     ranked = score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
     ranked = ranked.merge(metrics[["ticker", "market", "kurs", "currency", "market_cap",
                                    "kgv_erwartet", "kgv_laufend", "kgv_letzte12"]].rename(
         columns={"currency": "waehrung"}), on=["ticker", "market"], how="left")
+    ranked = ranked.merge(metrics[["ticker", "market", "kennzahlen_vom"]], on=["ticker", "market"], how="left")
     ranked["score_version"] = SCORE_VERSION
     ranked["kurs_eur"] = kurse_in_euro(ranked, today)
     # Langfrist-Kennzahlen erst NACH dem Score anhängen: reine Anzeige, kein Einfluss auf den Rang
@@ -190,7 +253,9 @@ def run(today: date | None = None) -> int:
     missing = (ranked["daten_luecken"] >= 5).sum()
     log.info("%d Aktien bewertet, %d mit großen Datenlücken", len(ranked), missing)
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
-    ranked.to_csv(HISTORY_DIR / f"ranking_{today.isoformat()}.csv", index=False)
+    verlauf = ranked.copy()  # übernommene Werte nicht als heutige ablegen
+    verlauf.loc[verlauf["kennzahlen_vom"].notna(), [c for c in UEBERNAHME if c in verlauf]] = float("nan")
+    verlauf.to_csv(HISTORY_DIR / f"ranking_{today.isoformat()}.csv", index=False)
     with db.connect() as conn:
         db.save_ranking(conn, today.isoformat(), ranked)
     try:  # Freitagswerte und Zahlentermine für „Meine Aktien“; kein Teil des Rankings

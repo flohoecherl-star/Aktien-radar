@@ -159,6 +159,10 @@ Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?
 
 `config/isin.csv` hält je Aktie die ISIN. Die Seite zeigt sie nur, wenn sie sicher ist: Prüfziffer stimmt, das amtliche EU-Register (ESMA FIRDS) führt sie aktuell an einer deutschen Börse unter passendem Firmennamen, und Wikidata (mit passender Börse) oder die Yahoo-Suche ordnet sie demselben Kürzel zu. Führt das Register unter dem Namen mehrere Aktien (andere Firma, Vorzugsaktie, Gattung), muss Yahoo bestätigen; dieselbe ISIN bei zwei Aktien wird gesperrt. Veraltete ISINs (z. B. nach einem Split) stehen nicht mehr im Register. Der Wochenlauf prüft sichere Einträge alle 4 Wochen nach und sucht höchstens 40 neue oder unsichere je Lauf; Änderungen stehen in `data/isin_stand.csv` (Branch `daten`). Netzwerk-Freigaben: `registers.esma.europa.eu`, `query.wikidata.org`.
 
+## Wenn Yahoo keine Kennzahlen liefert
+
+Liefert Yahoo für eine Aktie weder Sektor noch Bilanzquoten (auch bei halben Antworten), fragt der Lauf zweimal nach. Danach gelten die letzten echten Werte aus den Verlaufsdateien, höchstens 14 Tage alt; die Seite zeigt „Zahlen vom …“. Gibt es keine, kommt die Aktie nicht in die Top 10 oder „Beste je Sektor“. In der Verlaufsdatei bleiben übernommene Werte leer.
+
 ## Aussehen, Kerzen und Schalter „Warnung“
 
 In der Einzelansicht gibt es „Linie | Kerzen“ (1 Jahr: Wochen, 3 und 5 Jahre: Monate, 10 Jahre: Quartale). Die Werte stehen in den Kursdateien (`kw`, `km`) und kommen aus demselben Kursabruf; Monate älter als zwei Jahre werden aus Wochenkursen gebildet. In den Top 10 zeigt „Auch Aktien mit Warnung zeigen“ zusätzlich Aktien, bei denen ein Hinweis-Kriterium auslöst; die Pflicht-Kriterien gelten immer.

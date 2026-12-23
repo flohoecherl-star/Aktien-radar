@@ -175,6 +175,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             kurs=getattr(r, "kurs", None), kurs_eur=getattr(r, "kurs_eur", None), waehrung=getattr(r, "waehrung", None))
         kz = rows[-1]["kz"]  # Kennzahlen aus mehreren Jahresabschlüssen (fundamente.py)
         kz.update(fundamente.kennzahlen(jahreswerte.get(k, {}), kz.get("mg"), bool(kz.get("fin"))))
+        if _txt(getattr(r, "kennzahlen_vom", None)):
+            rows[-1]["kzv"] = r.kennzahlen_vom  # Datum der übernommenen Kennzahlen oder „fehlt“
         rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
         rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
         rows[-1].update(signale.get(k, {}))  # Freitagswerte, Zahlentermin, Quartalsumsätze (meine.py)
