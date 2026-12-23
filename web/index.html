@@ -523,7 +523,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .zl li{position:relative}.wchip{font:600 13px/1 var(--f-body,inherit);color:var(--warn);background:var(--soft);border:0;border-radius:99px;padding:7px 11px;min-height:32px;margin:-4px 0 10px var(--ein,34px);cursor:pointer}.wtext{margin:0 0 12px var(--ein,34px);font-size:13px;color:var(--warn)}
 .heu{list-style:none;margin:0;padding:0}.heu li+li{border-top:1px solid var(--line)}.hz-z{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:11px 0;min-height:56px;cursor:pointer}a.hz-z{display:block;text-decoration:none;box-sizing:border-box}.hz-z b{display:block}.hz-z small{display:block;font-size:14px;color:var(--muted)}.hz-z small.h{color:var(--warn)}.hz-z small.drin{color:var(--good)}
 .zz2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.zz2 b{display:block;font:300 30px/1.1 var(--f-display);letter-spacing:-.02em}.zz2 div:first-child b{color:var(--accent)}.zz2 span{font-size:13px;color:var(--muted)}
-.ze.zw{grid-template-columns:minmax(0,1fr) 56px 78px}@media (min-width:380px){#v-zehn .r-tab th,#v-zehn .r-tab td+td{white-space:nowrap}#v-zehn .r-tab td+td small{white-space:normal}}#v-zehn .r-tab{table-layout:auto}#v-zehn .note a,#v-zehn p a,#v-zehn li a{color:var(--accent)}.ze .nt.zmc{font-size:14px;line-height:1.25;white-space:normal}.wtext p{margin:0 0 6px}.spk.gross{height:120px}.zd summary{cursor:pointer;font-weight:600;min-height:32px}.zg{padding-left:18px;margin:0;display:grid;gap:8px}.r-tab small{color:var(--muted)}.v-zehn .filt select{min-width:0}
+.ze.zw{grid-template-columns:minmax(0,1fr) 56px 78px}@media (min-width:380px){#v-zehn .r-tab th,#v-zehn .r-tab td+td{white-space:nowrap}#v-zehn .r-tab td+td small{white-space:normal}}#v-zehn .r-tab{table-layout:auto}#v-zehn .note a,#v-zehn p a,.dos li a{color:var(--accent)}.ze .nt.zmc{font-size:14px;line-height:1.25;white-space:normal}.wtext p{margin:0 0 6px}.spk.gross{height:120px}.zd summary{cursor:pointer;font-weight:600;min-height:32px}.zg{padding-left:18px;margin:0;display:grid;gap:8px}.r-tab small{color:var(--muted)}.v-zehn .filt select{min-width:0}
 .dos h4{margin:14px 0 6px;font-size:15px}.dos li a{font-size:13px;white-space:normal}.uv td,.uv th{padding-right:8px}.uv td{vertical-align:middle}.uv .bk{width:40%;min-width:24px}@media (max-width:360px){.uv{font-size:13px}.uv td,.uv th{padding-right:5px}}.uv .bk i{display:block;height:10px;border-radius:3px;background:var(--accent)}.uv td:nth-child(3),.uv td:nth-child(4),.uv th:nth-child(4){text-align:right;white-space:nowrap}.drei3{grid-template-columns:repeat(3,minmax(0,1fr))}.drei3 b{font-size:clamp(20px,6.4vw,30px)}#rkform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#rkform .akt2{grid-column:1/-1;margin-top:4px}#rkform label{display:grid;gap:4px;font-size:13px;color:var(--muted);align-content:end}#rkform input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;box-sizing:border-box}
 .ruhe h3{color:var(--good)}.mess svg{width:100%;height:90px;display:block}
 .menge{margin-top:20px}.menge:not([open]){padding-block:14px}.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
@@ -1907,7 +1907,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const terminText = r => r && r.et && r.et >= heute() ? `${datum(r.et)}${r.ee?" (geschätzt)":""}` : "noch nicht bekannt";
   // Favoriten: ein Dokument {f: {Aktie: {d: Tag des Merkens, k: Kurs in Euro damals, n: Name}}} im selben Speicher
   const FDOC = "_favoriten", FKEY = "ar-favoriten";
-  let FAV = {}, VERL = {}, PLAN = {}, TAG = null;
+  let FAV = {}, VERL = {}, PLAN = {}, TAG = null, DOS = {};
   // Tagesstand (Dokument „_tag“) über die Wochenkurse legen: r.k = neuester Kurs, r.kw = Kurs des Wochenlaufs
   function tagLegen(){
     D.forEach(r => { if (r.kw===undefined) r.kw = r.k; r.k = r.kw; r.kt = null; });
@@ -1936,6 +1936,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
           VERL = Object.fromEntries(alle.filter(d => d.id.startsWith("_verlauf-")).map(d => [d.id.slice(9), d]));
           PLAN = alle.find(d => d.id==="_plan") || {};
           TAG = alle.find(d => d.id==="_tag") || null;
+          DOS = alle.find(d => d.id==="_dossiers")?.f || {};
           FAV = alle.find(d => d.id===FDOC)?.f || {};
           const neuR = alle.find(d => d.id===RDOC) || null;
           if (JSON.stringify(neuR)!==JSON.stringify(REGELN)) { REGELN = neuR; regelFuellen(); }
@@ -2656,7 +2657,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const zPasst = z => { const x = byId(z.k) && krit(byId(z.k)); return !!(x && x.alle && hatPflicht()); };
   const ZSORT = {mc:["Kleinste zuerst", (a,b) => (a.mc??1e9)-(b.mc??1e9)], w3:["Stärkstes Umsatzwachstum", (a,b) => (b.w3??-1e9)-(a.w3??-1e9)], ps:["Niedrigster Preis je Umsatz", (a,b) => (a.ps??1e9)-(b.ps??1e9)], fe:["Meiste Forschung", (a,b) => b.fe-a.fe], n:["Name", (a,b) => a.n.localeCompare(b.n,"de")]};
-  const ZFILT = {alle:["Alle", () => true], sauber:["Ohne Auffälligkeiten", z => !zehnHinweise(z).length], mein:["Erfüllt auch meine Pflicht-Kriterien", zPasst], dos:["Mit Recherche zur Firma", z => !!z.dos], klein:["Börsenwert unter 5 Mrd. €", z => z.mc<5], eu:["Nicht aus den USA", z => !z.k.startsWith("US:")]};
+  const ZFILT = {alle:["Alle", () => true], sauber:["Ohne Auffälligkeiten", z => !zehnHinweise(z).length], mein:["Erfüllt auch meine Pflicht-Kriterien", zPasst], dos:["Mit Recherche zur Firma", z => !!dosVon(z.k)], klein:["Börsenwert unter 5 Mrd. €", z => z.mc<5], eu:["Nicht aus den USA", z => !z.k.startsWith("US:")]};
   function renderZehn(){
     const box = $("v-zehn");
     if (!ZEHN?.rows?.length) { box.innerHTML = `<div class="kopf"><h1 class="gt">Tenbagger</h1></div>${topSeg("zehn")}<p class="hin">Die Liste kommt mit dem nächsten Wochenlauf.</p>`; return; }
@@ -2697,6 +2698,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const seit = b.map(x => x.d).sort()[0], neu = b.filter(x => x.d===ZEHN.datum && x.d>seit), weg = b.filter(x => x.raus===ZEHN.datum), reif = (Date.now()-new Date(seit+"T12:00:00"))/864e5>45, w = weltSeit(seit.slice(0,8)+"28");
     return `<div class="r-card"><h3>Erfolgskontrolle</h3>${reif ? `<p>Im Schnitt ${pctS(b.reduce((a,x) => a+x.f,0)/b.length-1,1)} seit Aufnahme, Welt-ETF ${pctS(w,1)}. ${b.filter(x => x.raus).length} von ${b.length} Firmen sind nicht mehr in der Liste, zählen hier aber weiter mit.</p>` : `<p>Seit ${datum(seit)} wird festgehalten, was aus allen ${b.length} Firmen wird, auch wenn sie später aus der Liste fallen. Erste Zahlen gibt es nach gut sechs Wochen.</p>`}${neu.length?`<p><b>Neu seit dem letzten Lauf:</b> ${neu.map(x => esc(x.n)).join(", ")}</p>`:""}${weg.length?`<p><b>Herausgefallen:</b> ${weg.map(x => esc(x.n)).join(", ")}</p>`:""}</div>`;
   }
+  // Recherchierte Fakten: eigene aus dem privaten Speicher (Dokument „_dossiers“) vor denen aus dem Tenbagger-Bereich
+  const dosVon = k => DOS[k] || zehnVon(k)?.dos;
+  function dosBox(dos){
+    if (!dos) return "";
+    const T = [["wachstum","Was den Umsatz treibt"],["ausblick","Was die Firma selbst erwartet"],["abhaengigkeit","Wovon sie abhängt"],["konkurrenz","Wer dagegenhält"],["risiken","Was schiefgehen kann"]], tage = Math.floor((Date.now()-new Date(dos.stand+"T12:00:00"))/864e5), dt = d => d.length===10 ? datum(d) : d.split("-").reverse().join("/");
+        return `<div class="r-card dos"><h3>Fakten zur Firma</h3><p class="note">Recherche vom ${datum(dos.stand)}${tage>120?`. <b>Das ist ${num(tage/30,0)} Monate her, vieles kann überholt sein.</b>`:""}. Jeder Satz mit Quelle, keine Bewertung. ✓ heißt: ein zweites Mal am Originaldokument geprüft. Ohne ✓: aus dem Suchauszug der Quelle.</p>${T.filter(([k]) => dos[k]?.length).map(([k,n]) => `<h4>${n}</h4><ul class="zg">${dos[k].filter(f => /^https:\/\//.test(f.url)).map(f => `<li>${esc(f.t)} ${f.ok?`<span class="drin" title="am Original geprüft">✓</span> `:""}<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.q)}, ${dt(f.d)}</a></li>`).join("")}</ul>`).join("")}</div>`;
+  }
   function zehnDetail(box, z){
     const r = byId(z.k), a = aktie(z.k), S = ZEHN.studie, j = st.zj===15 ? 15 : 10, w = zehnHinweise(z), us = z.k.startsWith("US:");
     const g = S.umsatz.find(u => z.umu*1e6>=u.von && (u.bis==null || z.umu*1e6<u.bis)), n = f => ((10/f)**(1/j)-1)*100, ziel = z.mc!=null ? z.mc*10 : null;
@@ -2713,8 +2721,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${z.v ? (() => { const mx = Math.max(...z.v.map(y => y[1])), ku = v => v==null ? "–" : Math.abs(v)>=1000 ? `${num(v/1000,1)} Mrd.` : `${num(v,0)} Mio.`;
         return `<div class="r-card"><h3>Umsatz und Gewinn</h3><table class="r-tab uv"><thead><tr><th>Jahr bis</th><th>Umsatz</th><th></th><th>Gewinn</th></tr></thead><tbody>${z.v.map(y => `<tr><td>${esc(y[0].slice(5,7)+"/"+y[0].slice(0,4))}</td><td class="bk"><i style="width:${Math.max(1,y[1]/mx*100).toFixed(0)}%"></i></td><td>${ku(y[1])}</td><td class="${y[2]<0?"neg":""}">${ku(y[2])}</td></tr>`).join("")}</tbody></table>
         <p class="note">In ${esc(z.vw)}.${z.wq!=null?` <b>Neuestes Quartal${z.qe?` (bis ${datum(z.qe)})`:""}: Umsatz ${jp(z.wq)}</b> zum Vorjahr.`:""} ${z.q?"Quelle: Berichte an die SEC.":"Quelle: Yahoo Finance."}</p></div>`; })() : ""}
-      ${z.dos ? (() => { const T = [["wachstum","Was den Umsatz treibt"],["ausblick","Was die Firma selbst erwartet"],["abhaengigkeit","Wovon sie abhängt"],["konkurrenz","Wer dagegenhält"],["risiken","Was schiefgehen kann"]], tage = Math.floor((Date.now()-new Date(z.dos.stand+"T12:00:00"))/864e5), dt = d => d.length===10 ? datum(d) : d.split("-").reverse().join("/");
-        return `<div class="r-card dos"><h3>Fakten zur Firma</h3><p class="note">Recherche vom ${datum(z.dos.stand)}${tage>120?`. <b>Das ist ${num(tage/30,0)} Monate her, vieles kann überholt sein.</b>`:""}. Jeder Satz mit Quelle, keine Bewertung. ✓ heißt: ein zweites Mal am Originaldokument geprüft. Ohne ✓: aus dem Suchauszug der Quelle.</p>${T.filter(([k]) => z.dos[k]?.length).map(([k,n]) => `<h4>${n}</h4><ul class="zg">${z.dos[k].filter(f => /^https:\/\//.test(f.url)).map(f => `<li>${esc(f.t)} ${f.ok?`<span class="drin" title="am Original geprüft">✓</span> `:""}<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.q)}, ${dt(f.d)}</a></li>`).join("")}</ul>`).join("")}</div>`; })() : ""}
+      ${dosBox(dosVon(z.k))}
       <div class="r-card"><h3>${w.length?"Auffällig in den Zahlen":"Keine Auffälligkeiten in den Zahlen"}</h3>${w.length?`<ul class="fw">${w.map(t => `<li>${ic("warn","Hinweis")}<span>${esc(t)}</span></li>`).join("")}</ul>`:`<p class="note">Geprüft: laufendes Geschäft, Umsatz, Geldfluss, neue Aktien, Firmengröße. Das heißt nicht, dass es kein Risiko gibt.</p>`}</div>
       <div class="r-card"><div class="r-kopf"><h3>Was für das Zehnfache passieren müsste</h3><div class="seg" role="group" aria-label="Zeitraum">${[10,15].map(x => `<button type="button" data-zj="${x}" aria-pressed="${x===j}">${x} Jahre</button>`).join("")}</div></div>
         <table class="r-tab"><tbody><tr><td>Börsenwert dann</td><td><b>${mrd(ziel)}</b>${groesser!=null?`<br><small>heute sind ${groesser} von ${num(D.length,0)} größer</small>`:""}</td></tr>
@@ -2842,6 +2849,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
           <p class="note" id="vwtext" hidden></p></div>
       <div class="akk"><div><div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>${zoneBox(id(r))}${mengeBox(r)}</div>${x&&x.alle&&note(r)!=null?`<div>${noteBox(r)}</div>`:""}</div>
       <div class="det"><div>
+        ${dosBox(dosVon(id(r)))}
         ${broker(r)}
         <div class="sp"><div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
           <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>

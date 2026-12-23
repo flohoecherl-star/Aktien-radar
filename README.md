@@ -181,6 +181,10 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Recherchierte Fakten zu einzelnen Firmen stehen in `tenbagger_dossiers.json`: jeder Satz mit Quelle und Datum, `ok: 1` nur nach einer zweiten Prüfung am Originaldokument. Die Seite warnt, wenn eine Recherche älter als vier Monate ist.
 - Kurzbeschreibungen für Firmen außerhalb des Radars stehen mit Quelle in `tenbagger_texte.json`.
 
+## Recherchierte Fakten zu eigenen Aktien
+
+Die Aktienseite zeigt recherchierte Fakten auch aus dem privaten Dokument `_dossiers` (`{f: {"US:XYZ": {k, stand, wachstum, ausblick, abhaengigkeit, konkurrenz, risiken}}}`, gleiches Format wie `tenbagger_dossiers.json`). Fakten zu gehaltenen oder ausgewählten Aktien gehören nur dorthin, nie ins Repository.
+
 ## Regel-Check
 
 Unter „Mehr“ rechnet die Seite aus, was die eigenen Pflicht-Kriterien an US-Firmen seit 2011 gebracht hätten, im Vergleich zum S&P 500. Gerechnet wird nur im Browser; die Schwellen verlassen den privaten Speicher nicht. Die Daten (`src/aktien_radar/rueckschau.json`, nur neutrale Messwerte) baut `scripts/rueckschau_regeln.py` aus dem Arbeitsordner von `studie_tenbagger.py`. Einmal im Jahr erneuern reicht.
