@@ -157,7 +157,7 @@ Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?
 
 ## ISIN und Links zum Broker
 
-`config/isin.csv` hält je Aktie die ISIN. Die Seite zeigt sie nur, wenn sie sicher ist: Prüfziffer stimmt, das amtliche EU-Register (ESMA FIRDS) führt sie aktuell an einer deutschen Börse unter passendem Firmennamen, und Wikidata oder die Yahoo-Suche ordnet sie demselben Kürzel zu. Veraltete ISINs (z. B. nach einem Split) stehen nicht mehr im Register. Der Wochenlauf prüft sichere Einträge alle 4 Wochen nach und sucht höchstens 40 neue oder unsichere je Lauf; Änderungen stehen in `data/isin_stand.csv` (Branch `daten`). Netzwerk-Freigaben: `registers.esma.europa.eu`, `query.wikidata.org`.
+`config/isin.csv` hält je Aktie die ISIN. Die Seite zeigt sie nur, wenn sie sicher ist: Prüfziffer stimmt, das amtliche EU-Register (ESMA FIRDS) führt sie aktuell an einer deutschen Börse unter passendem Firmennamen, und Wikidata (mit passender Börse) oder die Yahoo-Suche ordnet sie demselben Kürzel zu. Führt das Register unter dem Namen mehrere Aktien (andere Firma, Vorzugsaktie, Gattung), muss Yahoo bestätigen; dieselbe ISIN bei zwei Aktien wird gesperrt. Veraltete ISINs (z. B. nach einem Split) stehen nicht mehr im Register. Der Wochenlauf prüft sichere Einträge alle 4 Wochen nach und sucht höchstens 40 neue oder unsichere je Lauf; Änderungen stehen in `data/isin_stand.csv` (Branch `daten`). Netzwerk-Freigaben: `registers.esma.europa.eu`, `query.wikidata.org`.
 
 ## Meine Aktien: Prüfhinweise
 

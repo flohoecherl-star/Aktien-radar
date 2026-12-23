@@ -97,9 +97,45 @@ def test_name_passt(firma, register, passt):
     assert isin.name_passt(firma, register) is passt
 
 
-def test_wikidata_und_register_reichen_ohne_yahoo(monkeypatch):
-    monkeypatch.setattr(isin, "register_nach_isin", lambda l: {"US0090661010": {"Airbnb Inc."}})
-    monkeypatch.setattr(isin, "yahoo_kuerzel", lambda i: pytest.fail("Yahoo nicht nötig"))
-    # die zweite, veraltete ISIN ist nicht mehr gelistet
-    got = isin.suche("ABNB", "Airbnb", ["US0090661010", "ES0105046009"], lambda f: {})
+def ohne_yahoo(monkeypatch, gelistet):
+    monkeypatch.setattr(isin, "register_nach_isin", lambda l: {i: gelistet[i] for i in l if i in gelistet})
+    monkeypatch.setattr(isin, "yahoo_kuerzel", lambda i: set())
+
+
+def test_wikidata_mit_passender_boerse_reicht(monkeypatch):
+    liste = {"US0090661010": {"Airbnb Inc."}, "CA0090661011": {"Airbnb Inc. (Canad.Depos.Receipts)"}}
+    ohne_yahoo(monkeypatch, liste)
+    # die zweite, veraltete ISIN ist nicht mehr gelistet; der Hinterlegungsschein zählt nicht
+    got = isin.suche("ABNB", "Airbnb", ["US0090661010", "ES0105046009"], {"US0090661010"}, lambda f: liste)
     assert got == ("US0090661010", "wikidata+firds")
+    assert isin.suche("ABNB", "Airbnb", ["US0090661010"], set(), lambda f: liste)[0] is None
+
+
+def test_stamm_und_vorzugsaktie_brauchen_yahoo(monkeypatch):
+    liste = {"DE0007664005": {"Volkswagen AG Inhaber-Stammaktien"}, "DE0007664039": {"Volkswagen AG Vorzugsaktien"}}
+    ohne_yahoo(monkeypatch, liste)
+    # Wikidata kennt nur die Stammaktie: ohne Yahoo darf VOW3 sie nicht bekommen
+    assert isin.suche("VOW3.DE", "Volkswagen", ["DE0007664005"], {"DE0007664005"}, lambda f: liste)[0] is None
+
+
+def test_boerse_passt():
+    assert isin.boerse_passt("EQT", "US", "New York Stock Exchange")
+    assert not isin.boerse_passt("EQT.ST", "EU", "New York Stock Exchange")
+    assert isin.boerse_passt("EQT.ST", "EU", "Nasdaq Stockholm")
+    assert not isin.boerse_passt("EQT", "US", "Nasdaq Stockholm")
+    assert not isin.boerse_passt("RIO.AX", "INT", "London Stock Exchange")
+
+
+@pytest.mark.parametrize("wert,reihen,bleibt", [
+    ("DE0006599905", [("MRK", "US"), ("MRK", "DE")], {("MRK", "DE")}),
+    ("US26884L1098", [("EQT.ST", "EU"), ("EQT", "US")], {("EQT", "US")}),
+    ("GB0007188757", [("RIO.AX", "INT"), ("RIO.L", "EU")], {("RIO.L", "EU")}),
+    ("NL0000235190", [("AIR", "DE"), ("AIR.PA", "EU")], {("AIR", "DE"), ("AIR.PA", "EU")}),
+])
+def test_doppelte_isin(wert, reihen, bleibt):
+    zeilen = {k: {"isin": wert, "status": "sicher"} for k in reihen}
+    assert set(zeilen) - isin.doppelte(zeilen) == bleibt
+
+
+def test_grundliste_ohne_unerlaubte_doppelte():
+    assert isin.doppelte(isin.lade(isin.BASIS, isin.BASIS)) == set()

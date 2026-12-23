@@ -42,6 +42,22 @@ ALTER_UNSICHER = 28   # Tage, bis eine unsichere Aktie neu gesucht wird
 MAX_SUCHEN = 40       # neue Suchen je Lauf
 ZEIT_MAX = 120        # Sekunden je Lauf
 
+# Börsenzusatz -> Teil des englischen Börsennamens bei Wikidata; US muss genau passen
+BOERSEN = {"DE": ("frankfurt", "xetra"), "L": ("london stock",), "PA": ("paris",), "AS": ("amsterdam",),
+           "BR": ("brussels",), "LS": ("lisbon",), "IR": ("dublin", "irish"), "SW": ("six swiss", "swiss exchange"),
+           "ST": ("stockholm",), "CO": ("copenhagen",), "HE": ("helsinki",), "OL": ("oslo",),
+           "MI": ("italiana", "milan"), "MC": ("madrid",), "WA": ("warsaw",), "AT": ("athens",),
+           "VI": ("vienna", "wiener"), "TO": ("toronto stock",), "AX": ("australian",), "HK": ("hong kong",)}
+US_BOERSEN = {"new york stock exchange", "nasdaq"}
+# Heimatland je Börsenzusatz (Anfang der ISIN)
+LAND = {"US": "US", "DE": "DE", "L": "GB", "PA": "FR", "AS": "NL", "BR": "BE", "LS": "PT", "IR": "IE",
+        "SW": "CH", "ST": "SE", "CO": "DK", "HE": "FI", "OL": "NO", "MI": "IT", "MC": "ES", "WA": "PL",
+        "AT": "GR", "VI": "AT", "TO": "CA", "AX": "AU", "HK": "HK"}
+# Nachweislich dieselbe Aktie an zwei Börsen: Airbus, HSBC (London/Hongkong), Shopify (New York/Toronto)
+GLEICHE_AKTIE = {"NL0000235190", "GB0005405286", "CA82509L1076"}
+# Hinterlegungsscheine zählen beim Gattungsvergleich nicht mit
+_SCHEIN = re.compile(r"\b(ADRs?|ADS|GDRs?|CDRs?|BDRs?)\b|Dep(os)?\.|Deposit|Receipt|Rcpt", re.I)
+
 _RECHTSFORM = set("""ag se sa s a nv n v plc inc corp corporation co company ltd limited ab asa oyj
 spa s p holding holdings group groupe the class cl namens aktien inhaber vorzugsaktien registered
 reg shares share shs ord act actions acciones port akt aktier namn anteile o n vz st adr ads
@@ -101,8 +117,37 @@ def speichern(zeilen: dict, pfad: Path) -> None:
             w.writerow(zeilen[k])
 
 
+def boersenzusatz(ticker: str, markt: str) -> str:
+    s = yahoo_symbol(ticker, markt)
+    return "US" if markt == "US" else s.rsplit(".", 1)[-1] if "." in s else ""
+
+
+def boerse_passt(ticker: str, markt: str, boerse: str) -> bool:
+    z, b = boersenzusatz(ticker, markt), (boerse or "").lower().strip()
+    return b in US_BOERSEN if z == "US" else any(t in b for t in BOERSEN.get(z, ()))
+
+
+def doppelte(zeilen: dict) -> set[tuple[str, str]]:
+    """Bremse: Steht dieselbe ISIN bei mehreren Aktien und ist es nicht nachweislich dieselbe,
+    bleibt höchstens die eine Zeile, deren Börse im Heimatland der ISIN liegt."""
+    je: dict[str, list] = {}
+    for k, z in zeilen.items():
+        if z["status"] == "sicher":
+            je.setdefault(z["isin"], []).append(k)
+    weg: set = set()
+    for i, ks in je.items():
+        if len(ks) < 2 or i in GLEICHE_AKTIE:
+            continue
+        heimat = [k for k in ks if LAND.get(boersenzusatz(*k)) == i[:2]]
+        weg.update(k for k in ks if len(heimat) != 1 or k != heimat[0])
+    return weg
+
+
 def sichere() -> dict[tuple[str, str], str]:
-    return {k: z["isin"] for k, z in lade().items() if z["status"] == "sicher" and luhn_ok(z["isin"])}
+    alle = lade()
+    weg = doppelte(alle)
+    return {k: z["isin"] for k, z in alle.items()
+            if z["status"] == "sicher" and k not in weg and luhn_ok(z["isin"])}
 
 
 # --- Abfragen -------------------------------------------------------------
@@ -188,13 +233,26 @@ def yahoo_kuerzel(isin: str) -> set[str]:
     return {q.get("symbol", "") for q in _get(YAHOO, {"q": isin}).json().get("quotes", [])}
 
 
-def wikidata() -> list[tuple[str, str, str]]:
-    """(Börsenkürzel, ISIN, Firmenname) aller Einträge mit beidem; dient nur als Vorschlag."""
-    q = ('SELECT ?t ?isin ?cLabel WHERE { ?c wdt:P946 ?isin ; p:P414 ?s . ?s pq:P249 ?t . '
-         'SERVICE wikibase:label { bd:serviceParam wikibase:language "de,en". } }')
-    r = _get(WIKIDATA, {"query": q, "format": "json"})
-    return [(b["t"]["value"], b["isin"]["value"], b["cLabel"]["value"])
+def wikidata() -> list[tuple[str, str, str, str]]:
+    """(Börsenkürzel, ISIN, Firmenname, Börse) aller Einträge mit beidem; dient nur als Vorschlag."""
+    q = ('SELECT ?t ?isin ?cLabel ?exLabel WHERE { ?c wdt:P946 ?isin ; p:P414 ?s . ?s ps:P414 ?ex ; pq:P249 ?t . '
+         'SERVICE wikibase:label { bd:serviceParam wikibase:language "en,de". } }')
+    r = _get(WIKIDATA, {"query": q, "format": "json"}, timeout=120)
+    return [(b["t"]["value"], b["isin"]["value"], b["cLabel"]["value"], b["exLabel"]["value"])
             for b in r.json()["results"]["bindings"]]
+
+
+def vorschlaege_je_kuerzel(eintraege) -> dict[str, list[tuple[str, str, str]]]:
+    aus: dict[str, list] = {}
+    for t, isin, name, boerse in eintraege:
+        aus.setdefault(re.sub(r"[^A-Z0-9]", "", t.upper()), []).append((isin, name, boerse))
+    return aus
+
+
+def vorschlaege(ticker: str, markt: str, firma: str, je: dict) -> tuple[list[str], set[str]]:
+    """(alle ISINs zu Kürzel und Firma, davon die mit passender Börse)."""
+    treffer = [(i, b) for i, n, b in je.get(kuerzel_kern(ticker), []) if name_passt(firma, n)]
+    return [i for i, _ in treffer], {i for i, b in treffer if boerse_passt(ticker, markt, b)}
 
 
 # --- Prüfen ---------------------------------------------------------------
@@ -221,20 +279,22 @@ def pruefe(symbol: str, firma: str, kandidaten: dict[str, set[str]], yahoo) -> s
     return treffer[0] if len(treffer) == 1 else None
 
 
-def suche(symbol: str, firma: str, vorschlaege: list[str], finde) -> tuple[str | None, str]:
-    """vorschlaege: ISINs, die Wikidata unter diesem Kürzel und Firmennamen führt.
-    Ist genau eine davon laut Register aktuell, bestätigen sich zwei Quellen (ohne Yahoo).
-    Sonst entscheidet Yahoo, erst unter den Vorschlägen, dann unter den Namenstreffern.
-    finde: Namenssuche in der Registerliste (nach_name). -> (isin, quelle)"""
-    vor = [i for i in dict.fromkeys(vorschlaege) if luhn_ok(i)]
+def suche(symbol: str, firma: str, vor: list[str], boerse: set[str], finde) -> tuple[str | None, str]:
+    """vor: ISINs, die Wikidata unter diesem Kürzel und Firmennamen führt; boerse: davon die mit
+    passender Börse. Ohne Yahoo gilt eine ISIN nur, wenn Börse passt UND das Register unter dem
+    Firmennamen keine zweite Aktie führt (andere Firma gleichen Namens, Vorzug, Gattung A/B).
+    Sonst muss Yahoo bestätigen. finde: Namenssuche in der Registerliste. -> (isin, quelle)"""
+    vor = [i for i in dict.fromkeys(vor) if luhn_ok(i)]
+    namensvettern = finde(firma)
     if vor:
         gelistet = register_nach_isin(vor[:50])
         passend = [i for i, namen in gelistet.items() if any(name_passt(firma, n) for n in namen)]
-        if len(passend) == 1:
+        aktien = {i for i, namen in namensvettern.items() if not any(_SCHEIN.search(n) for n in namen)}
+        if len(passend) == 1 and passend[0] in boerse and aktien <= {passend[0]}:
             return passend[0], "wikidata+firds"
-        if passend and (isin := pruefe(symbol, firma, gelistet, yahoo_kuerzel)):
+        if passend and (isin := pruefe(symbol, firma, {**namensvettern, **gelistet}, yahoo_kuerzel)):
             return isin, "wikidata+firds+yahoo"
-    isin = pruefe(symbol, firma, finde(firma), yahoo_kuerzel)
+    isin = pruefe(symbol, firma, namensvettern, yahoo_kuerzel)
     return isin, "firds+yahoo" if isin else ""
 
 
@@ -262,11 +322,10 @@ def auffrischen(aktien: list[tuple[str, str, str]], zeit_max: float = ZEIT_MAX,
         offen = [a for a in aktien if (a[0], a[1]) not in alle
                  or (alle[(a[0], a[1])]["status"] != "sicher" and alt(alle[(a[0], a[1])], ALTER_UNSICHER))]
         offen = offen[:max_suchen]
-        vorschlag: dict[str, list[tuple[str, str]]] = {}
+        je: dict = {}
         if offen:
             try:
-                for t, isin, name in wikidata():
-                    vorschlag.setdefault(re.sub(r"[^A-Z0-9]", "", t.upper()), []).append((isin, name))
+                je = vorschlaege_je_kuerzel(wikidata())
             except (RuntimeError, ValueError, KeyError) as e:
                 log.warning("ISIN: Wikidata nicht erreichbar (%s)", e)
         finde = nach_name(register_liste()) if offen else None
@@ -274,8 +333,8 @@ def auffrischen(aktien: list[tuple[str, str, str]], zeit_max: float = ZEIT_MAX,
         for ticker, markt, firma in offen:
             if time.time() - start_suche > zeit_max:
                 break
-            vor = [i for i, n in vorschlag.get(kuerzel_kern(ticker), []) if name_passt(firma, n)]
-            isin, quelle = suche(yahoo_symbol(ticker, markt), firma, vor, finde)
+            vor, boerse = vorschlaege(ticker, markt, firma, je)
+            isin, quelle = suche(yahoo_symbol(ticker, markt), firma, vor, boerse, finde)
             alte = alle.get((ticker, markt), {})
             neu[(ticker, markt)] = {
                 "ticker": ticker, "market": markt, "isin": isin or alte.get("isin", ""),
@@ -294,16 +353,14 @@ def auffrischen(aktien: list[tuple[str, str, str]], zeit_max: float = ZEIT_MAX,
 def aufbauen(aktien: list[tuple[str, str, str]], faeden: int = 4) -> None:
     """Einmalig: Grundliste config/isin.csv für alle Aktien neu erstellen."""
     finde = nach_name(register_liste())
-    vorschlag: dict[str, list[tuple[str, str]]] = {}
-    for t, isin, name in wikidata():
-        vorschlag.setdefault(re.sub(r"[^A-Z0-9]", "", t.upper()), []).append((isin, name))
+    je = vorschlaege_je_kuerzel(wikidata())
     heute = date.today().isoformat()
 
     def eine(a):
         ticker, markt, firma = a
-        vor = [i for i, n in vorschlag.get(kuerzel_kern(ticker), []) if name_passt(firma, n)]
+        vor, boerse = vorschlaege(ticker, markt, firma, je)
         try:
-            isin, quelle = suche(yahoo_symbol(ticker, markt), firma, vor, finde)
+            isin, quelle = suche(yahoo_symbol(ticker, markt), firma, vor, boerse, finde)
         except (RuntimeError, ValueError, KeyError) as e:
             log.warning("ISIN %s: %s", ticker, e)
             return None
@@ -312,7 +369,10 @@ def aufbauen(aktien: list[tuple[str, str, str]], faeden: int = 4) -> None:
 
     with ThreadPoolExecutor(faeden) as pool:
         zeilen = [z for z in pool.map(eine, aktien) if z]
-    speichern({(z["ticker"], z["market"]): z for z in zeilen}, BASIS)
+    je_zeile = {(z["ticker"], z["market"]): z for z in zeilen}
+    for k in doppelte(je_zeile):
+        je_zeile[k]["status"] = "unsicher"
+    speichern(je_zeile, BASIS)
 
 
 if __name__ == "__main__":
