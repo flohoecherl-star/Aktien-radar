@@ -177,6 +177,8 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Zeigt Firmen, die heute drei Merkmale früherer Verzehnfacher haben: Gewinn, Forschung ab 8 % vom Umsatz, Bruttogewinn ab 30 % der Bilanzsumme (`tenbagger.py`, läuft im Wochenlauf, Ergebnis `data/web/tenbagger.json`). Ändert keinen Score und keinen Rang.
 - Geprüft werden der Radar und die Listen S&P 400 und S&P 600. US-Zahlen kommen aus den Jahresberichten bei der SEC (`secdaten.py`), alle anderen von Yahoo.
 - Die Regel stammt aus einer eigenen Rückschau über rund 5.000 US-Firmen einschließlich der verschwundenen: `PYTHONPATH=src python scripts/studie_tenbagger.py ARBEITSORDNER` (rund 20 Minuten) schreibt `tenbagger_studie.json` neu. Die Regel nicht ohne neue Rückschau ändern.
+- Dieselbe Rückschau misst, wie tief Verzehnfacher unterwegs gefallen sind und was aus halbierten Aktien wurde. Die Seite zeigt das im Abschnitt „So holprig war der Weg“ und in der Einzelansicht jeder Aktie, die mindestens 50 % unter ihrem 3-Jahres-Hoch steht.
+- Aktien ohne Kurs seit über 10 Tagen (übernommen oder von der Börse genommen) kommen weder in die Tenbagger-Liste noch in Top 10 oder „Beste je Sektor“ (`lk` in `ranking.json`). Fehlen sehr viele Kurse auf einmal, gilt das als Ausfall der Quelle und nichts wird aussortiert.
 - Erfolgskontrolle: Jede Firma bleibt ab ihrer ersten Aufnahme in der Messung, auch wenn sie später aus der Liste fällt.
 - Recherchierte Fakten zu einzelnen Firmen stehen in `tenbagger_dossiers.json`: jeder Satz mit Quelle und Datum, `ok: 1` nur nach einer zweiten Prüfung am Originaldokument. Die Seite warnt, wenn eine Recherche älter als vier Monate ist.
 - Kurzbeschreibungen für Firmen außerhalb des Radars stehen mit Quelle in `tenbagger_texte.json`.

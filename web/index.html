@@ -523,7 +523,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .zl li{position:relative}.wchip{font:600 13px/1 var(--f-body,inherit);color:var(--warn);background:var(--soft);border:0;border-radius:99px;padding:7px 11px;min-height:32px;margin:-4px 0 10px var(--ein,34px);cursor:pointer}.wtext{margin:0 0 12px var(--ein,34px);font-size:13px;color:var(--warn)}
 .heu{list-style:none;margin:0;padding:0}.heu li+li{border-top:1px solid var(--line)}.hz-z{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:11px 0;min-height:56px;cursor:pointer}a.hz-z{display:block;text-decoration:none;box-sizing:border-box}.hz-z b{display:block}.hz-z small{display:block;font-size:14px;color:var(--muted)}.hz-z small.h{color:var(--warn)}.hz-z small.drin{color:var(--good)}
 .zz2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.zz2 b{display:block;font:300 30px/1.1 var(--f-display);letter-spacing:-.02em}.zz2 div:first-child b{color:var(--accent)}.zz2 span{font-size:13px;color:var(--muted)}
-.ze.zw{grid-template-columns:minmax(0,1fr) 56px 78px}@media (min-width:380px){#v-zehn .r-tab th,#v-zehn .r-tab td+td{white-space:nowrap}#v-zehn .r-tab td+td small{white-space:normal}}#v-zehn .r-tab{table-layout:auto}#v-zehn .note a,#v-zehn p a,.dos li a{color:var(--accent)}.ze .nt.zmc{font-size:14px;line-height:1.25;white-space:normal}.wtext p{margin:0 0 6px}.spk.gross{height:120px}.zd summary{cursor:pointer;font-weight:600;min-height:32px}.zg{padding-left:18px;margin:0;display:grid;gap:8px}.r-tab small{color:var(--muted)}.v-zehn .filt select{min-width:0}
+.wb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:12px 0;font-size:15px}.wb i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--w),var(--line) var(--w))}.wb small{grid-column:1/-1;color:var(--muted)}.ze.zw{grid-template-columns:minmax(0,1fr) 56px 78px}@media (min-width:380px){#v-zehn .r-tab th,#v-zehn .r-tab td+td{white-space:nowrap}#v-zehn .r-tab td+td small{white-space:normal}}#v-zehn .r-tab{table-layout:auto}#v-zehn .note a,#v-zehn p a,.dos li a{color:var(--accent)}.ze .nt.zmc{font-size:14px;line-height:1.25;white-space:normal}.wtext p{margin:0 0 6px}.spk.gross{height:120px}.zd summary{cursor:pointer;font-weight:600;min-height:32px}.zg{padding-left:18px;margin:0;display:grid;gap:8px}.r-tab small{color:var(--muted)}.v-zehn .filt select{min-width:0}
 .dos h4{margin:14px 0 6px;font-size:15px}.dos li a{font-size:13px;white-space:normal}.linkbtn.inl{padding:0;min-height:0;display:inline;font:inherit;text-decoration:underline}.uv td,.uv th{padding-right:8px}.uv td{vertical-align:middle}.uv .bk{width:40%;min-width:24px}@media (max-width:360px){.uv{font-size:13px}.uv td,.uv th{padding-right:5px}}.uv .bk i{display:block;height:10px;border-radius:3px;background:var(--accent)}.uv td:nth-child(3),.uv td:nth-child(4),.uv th:nth-child(4){text-align:right;white-space:nowrap}.drei3{grid-template-columns:repeat(3,minmax(0,1fr))}.drei3 b{font-size:clamp(20px,6.4vw,30px)}#rkform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#rkform .akt2{grid-column:1/-1;margin-top:4px}#rkform label{display:grid;gap:4px;font-size:13px;color:var(--muted);align-content:end}#rkform input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;box-sizing:border-box}
 .ruhe h3{color:var(--good)}.mess svg{width:100%;height:90px;display:block}
 .menge{margin-top:20px}.menge:not([open]){padding-block:14px}.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
@@ -2684,10 +2684,27 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="filt"><select id="zf" aria-label="Auswahl">${Object.entries(ZFILT).map(([k,v]) => `<option value="${k}"${k===fi?" selected":""}>${v[0]} (${ZEHN.rows.filter(v[1]).length})</option>`).join("")}</select><select id="zs" aria-label="Sortieren">${Object.entries(ZSORT).map(([k,v]) => `<option value="${k}"${k===so?" selected":""}>${v[0]}</option>`).join("")}</select></div>
       <p class="note">${num(ZEHN.geprueft,0)} Firmen geprüft am ${datum(ZEHN.datum)}: alle Aktien des Radars, dazu die US-Listen S&amp;P 400 und S&amp;P 600.${ZEHN.weg?` ${ZEHN.weg} passende Firmen fehlen, weil ihre Aktie nicht mehr gehandelt wird.`:""} Die Reihenfolge ist keine Bewertung.${ZEHN.rows.some(z => z.dos)?` Recherche gibt es zu den Firmen, die bei der Auswahl am 23.12.2026 über drei Jahre und im neuesten Quartal mindestens 15 % gewachsen waren und unter 20 Mrd. € wert sind.`:""}</p>
       <ul class="zl o">${l.map(z => { const w = zehnHinweise(z); return `<li><button type="button" class="ze o zw" data-zehn="${esc(z.k)}"><span><b>${esc(z.n)}${FAV[z.k]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(zSektor(z))}${zPasst(z)?` · <span class="drin">deine Regeln ✓</span>`:""}</small><small class="ku">Umsatz ${jp(z.w3)} pro Jahr</small><small class="ku">Forschung ${num(z.fe,0)} %</small></span>${zehnLinie(z)}<span class="nt zmc">${mrd(z.mc)}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Auffälligkeiten zeigen">⚠ ${w.length}</button><div class="wtext" hidden>${w.map(t => `<p>${esc(t)}</p>`).join("")}</div>`:""}</li>`; }).join("") || `<li class="note">Keine Firma passt zu dieser Auswahl.</li>`}</ul>
-      ${zehnStudie(S)}${zehnBuch()}`;
+      ${zehnWeg(S)}${zehnStudie(S)}${zehnBuch()}`;
     $("zf").onchange = e => set({zf:e.target.value}); $("zs").onchange = e => set({zs:e.target.value});
   }
   const zq = q => `${num(q.quote,1)} %`;
+  // Rückschläge unterwegs und was aus halbierten Aktien wurde (scripts/studie_tenbagger.py)
+  function zehnWeg(S){
+    const w = S.weg, h = S.halbierung; if (!w || !h) return "";
+    const bal = (n, v, t="") => `<div class="wb"><span>${n}</span><i style="--w:${v}%"></i><b>${num(v,0)} von 100</b>${t?`<small>${t}</small>`:""}</div>`;
+    return `<details class="r-card zd"><summary>So holprig war der Weg</summary>
+      <p>${num(w.n,0)} Verzehnfacher mit echten Kursen, jeweils die 10 Jahre ab dem Starttag. So viele fielen unterwegs mindestens einmal so tief unter ihr bisheriges Hoch:</p>
+      ${bal("um 30 %",w.tief["30"])}${bal("um 50 %",w.tief["50"])}${bal("um 70 %",w.tief["70"])}
+      <p>Beim mittleren Verzehnfacher ging es einmal um <b>${num(w.median,0)} %</b> nach unten. Die längste Wartezeit auf ein neues Hoch dauerte <b>${num(w.monate,0)} Monate</b>.</p>
+      <h3>Mit Stopp verkauft</h3><p>Wer immer verkauft, sobald der Kurs so weit unter dem Hoch seit dem Kauf steht, wäre bei so vielen dieser Aktien <b>vor</b> dem Zehnfachen ausgestiegen:</p>
+      <table class="r-tab"><thead><tr><th>Stopp</th><th>zu früh raus</th><th>Faktor beim Verkauf</th></tr></thead><tbody>${w.stopp.map(x => `<tr><td>${x.ab} % unter Hoch</td><td><b>${x.raus} von 100</b></td><td>×${num(x.faktor,1)}</td></tr>`).join("")}</tbody></table>
+      <p class="note">Das beweist nicht, dass Stopps schaden: Hier zählen nur Gewinner. Vor Verlierern schützt ein Stopp. Was überwiegt, lässt sich nicht belegen, weil für verschwundene Firmen die Kurse fehlen.</p>
+      <h3>Die Gegenseite: halbierte Aktien</h3><p>${num(h.halb.n,0)} Fälle bei allen geprüften Firmen, 2010 bis 2019: Der Wert je Aktie hatte sich gegenüber den drei Jahren davor mindestens halbiert. Fünf Jahre später:</p>
+      ${bal("wieder beim alten Wert",h.halb.zurueck)}${bal("verdoppelt",h.halb.verdoppelt,`bei nicht halbierten Aktien ${num(h.rest.verdoppelt,0)} von 100`)}${bal("nicht mehr an der Börse",h.halb.weg,`bei nicht halbierten Aktien ${num(h.rest.weg,0)} von 100`)}
+      <p>Gute Zahlen beim Absturz (Umsatz gewachsen und Gewinn im letzten Jahresbericht) halfen nicht belegbar: Mit guten Zahlen kamen ${num(h.gut.zurueck,0)} von 100 zurück, ohne ${num(h.schlecht.zurueck,0)} von 100.</p>
+      <p><b>Heißt:</b> Ein tiefer Fall gehört bei Verzehnfachern meist dazu. Aber ein tiefer Fall macht noch keinen Verzehnfacher.</p>
+      <p class="note">Kurse zum Monatsende (Yahoo), an einzelnen Tagen ging es noch tiefer. Halbierte Aktien: ein Wert pro Jahr, mit echten Kursen oder berechnet aus Börsenwert und Aktienzahl laut SEC. „Nicht mehr an der Börse“ heißt übernommen, abgemeldet oder pleite, die Daten trennen das nicht. Spanne für „wieder beim alten Wert“: ${num(h.halb.von,0)} bis ${num(h.halb.bis,0)} von 100.</p></details>`;
+  }
   function zehnStudie(S){
     const M = [["forschung","Forschung ab 8 % vom Umsatz"],["brutto","Bruttogewinn ab 30 % der Bilanzsumme"],["gewinn","Gewinn"],["kuv","Günstig: Börsenwert höchstens 2 Jahresumsätze"],["wachstum","Umsatzwachstum ab 20 % im Jahr"],["klein","Klein: Börsenwert unter 2 Mrd. $"]];
     return `<details class="r-card zd"><summary>So ist die Regel entstanden</summary>
@@ -2859,7 +2876,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
           <div id="akchart">${cbox("Kursverlauf "+r.n)}</div>
           <div class="zz"><button type="button" class="r-btn" data-ziehen aria-pressed="false">Kaufzone ziehen</button><span class="note" id="zhin" hidden>Mit dem Finger im Diagramm von oben nach unten ziehen.</span></div>
           <div class="leg"><span id="kleg"><i class="pkt" style="background:var(--ink);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
-          <p class="note" id="vwtext" hidden></p></div>
+          <p class="note" id="hotext" hidden></p><p class="note" id="vwtext" hidden></p></div>
       <div class="akk"><div><div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>${zoneBox(id(r))}${mengeBox(r)}</div>${x&&x.alle&&note(r)!=null?`<div>${noteBox(r)}</div>`:""}</div>
       <div class="det"><div>
         ${dosBox(dosVon(id(r)))}
@@ -2898,7 +2915,17 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       }); else chart2(ziel, ser, opt);
       if (fx && (z || kauf)) $("aksub").textContent += `. ${[z?"Grün: deine Kaufzone":"", kauf?"Linie „Kauf“: dein Kaufkurs":""].filter(Boolean).join(", ")}${cur!=="EUR"?" (zum heutigen Wechselkurs)":""}`;
       vwapText(r, k, j);
+      hochText(r, k);
     });
+  }
+
+  // Abstand zum Hoch der letzten 3 Jahre; ab der Hälfte mit dem Ergebnis der Rückschau (tenbagger_studie.json)
+  function hochText(r, k){
+    const w = reihe2(k, 3).map(p => p[1]).filter(v => v!=null), kurs = k.dc[k.dc.length-1], h = ZEHN?.studie?.halbierung; if (w.length<20 || kurs==null) return;
+    const x = Math.round((1-kurs/Math.max(kurs, ...w))*100);
+    $("hotext").hidden = false;
+    $("hotext").textContent = (x>=1 ? `${num(x,0)} % unter dem Hoch der letzten 3 Jahre.` : "Auf dem Hoch der letzten 3 Jahre.")
+      + (x>=50 && h ? ` Rückschau: Von 100 US-Aktien, die sich so halbiert hatten, standen 5 Jahre später ${num(h.halb.zurueck,0)} wieder beim alten Wert. ${num(h.halb.weg,0)} waren nicht mehr an der Börse. Ein tiefer Kurs allein ist kein Kaufgrund.` : "");
   }
 
   // VWAP ist reine Information: kein Kriterium, keine Note, keine Farbe. Alte Kursdateien haben kein „dv“.

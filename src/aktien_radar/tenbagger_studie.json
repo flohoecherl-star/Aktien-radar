@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-23",
+ "stand": "2026-12-24",
  "grundgesamtheit": 5010,
  "geprueft": {
   "treffer": 139,
@@ -319,6 +319,73 @@
   ],
   "regel": 15.0,
   "index": 11.7
+ },
+ "weg": {
+  "n": 126,
+  "tief": {
+   "20": 94,
+   "30": 82,
+   "50": 44,
+   "70": 15
+  },
+  "median": 46,
+  "monate": 26,
+  "stopp": [
+   {
+    "ab": 20,
+    "raus": 91,
+    "faktor": 1.0
+   },
+   {
+    "ab": 30,
+    "raus": 75,
+    "faktor": 1.3
+   },
+   {
+    "ab": 50,
+    "raus": 32,
+    "faktor": 1.6
+   }
+  ]
+ },
+ "halbierung": {
+  "halb": {
+   "n": 843,
+   "zurueck": 12.3,
+   "von": 10.3,
+   "bis": 14.3,
+   "verdoppelt": 18.4,
+   "verdoppelt_von": 16.2,
+   "verdoppelt_bis": 20.7,
+   "weg": 43
+  },
+  "gut": {
+   "n": 241,
+   "zurueck": 12.4,
+   "von": 8.8,
+   "bis": 16.2,
+   "verdoppelt": 19.5,
+   "verdoppelt_von": 15.6,
+   "verdoppelt_bis": 23.7,
+   "weg": 39
+  },
+  "schlecht": {
+   "n": 513,
+   "zurueck": 12.3,
+   "von": 10.0,
+   "bis": 14.5,
+   "verdoppelt": 17.7,
+   "verdoppelt_von": 14.9,
+   "verdoppelt_bis": 20.6,
+   "weg": 45
+  },
+  "rest": {
+   "n": 5357,
+   "verdoppelt": 21.1,
+   "verdoppelt_von": 20.2,
+   "verdoppelt_bis": 22.0,
+   "weg": 27
+  }
  },
  "beispiele": [
   {

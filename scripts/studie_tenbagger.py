@@ -155,6 +155,98 @@ def jahr_fuer_jahr(daten: dict[int, dict], reihe: dict, index: pd.Series) -> dic
     return {"jahre": out, "regel": pa("regel"), "index": pa("index")}
 
 
+def weg_der_treffer(daten: dict[int, dict], reihe: dict) -> dict:
+    """Wie holprig war der Weg? Nur Verzehnfacher mit echten Kursen, Monatsschlusskurse der 10 Jahre ab dem ersten Starttag.
+    tief: Anteil mit einem Rückgang vom Hoch um mindestens x %; stopp: Anteil, der bei „Verkauf x % unter dem Hoch“ vor dem
+    Zehnfachen verkauft worden wäre, dazu der mittlere Faktor beim Verkauf."""
+    wege = []
+    for cik, d in daten.items():
+        z = next((z for z in beobachtungen(cik, d, START, kurs=reihe.get(cik)) if z.get("echt") and z["faktor"] >= 10), None)
+        if z:
+            tag = min(e for e, w in boersenwerte(d["dei"]).items() if D(e).year == z["jahr"] and w >= MIN_WERT)
+            ab, k = pd.Timestamp(tag).replace(day=1), reihe[cik]
+            wege.append(k[(k.index >= ab) & (k.index <= ab + pd.DateOffset(years=10))].tolist())
+    tiefe, wartezeit = [], []
+    for k in wege:
+        hoch, tief, unten, laengste = k[0], 0.0, 0, 0
+        for x in k:
+            unten = 0 if x >= hoch else unten + 1
+            hoch, laengste = max(hoch, x), max(laengste, unten)
+            tief = min(tief, x / hoch - 1)
+        tiefe.append(tief)
+        wartezeit.append(laengste)
+    anteil = lambda n: round(100 * n / len(wege))
+    stopp = []
+    for ab in (0.2, 0.3, 0.5):
+        aus = []
+        for k in wege:
+            hoch = k[0]
+            for x in k:
+                hoch = max(hoch, x)
+                if x >= 10 * k[0]:
+                    break
+                if x <= hoch * (1 - ab):
+                    aus.append(x / k[0])
+                    break
+        stopp.append({"ab": round(100 * ab), "raus": anteil(len(aus)), "faktor": round(statistics.median(aus), 1)})
+    return {"n": len(wege), "tief": {str(g): anteil(sum(t <= -g / 100 for t in tiefe)) for g in (20, 30, 50, 70)},
+            "median": round(-100 * statistics.median(tiefe)), "monate": round(statistics.median(wartezeit)), "stopp": stopp}
+
+
+def nach_halbierung(daten: dict[int, dict], reihe: dict) -> dict:
+    """Was wurde fünf Jahre später aus Aktien, die sich gegenüber dem höchsten Jahreswert der drei Jahre davor mindestens
+    halbiert hatten? Mit verschwundenen Firmen. Je Firma nur ein Fall in fünf Jahren. Zum Vergleich: alle übrigen Aktien.
+    gut: Umsatz gewachsen und Gewinn im letzten Jahresbericht, der an dem Tag schon veröffentlicht war."""
+    halb, rest = [], []
+    for cik, d in daten.items():
+        g, p, kurs, zuletzt, zuletzt_rest = d["g"], boersenwerte(d["dei"]), reihe.get(cik), None, None
+        umsatz = sec.jahreswerte(g, sec.UMSATZ)
+        folge = lambda e: min((x for x in umsatz if 0 < (D(x) - D(e)).days <= 370), default=None)
+
+        def faktor(a, b):
+            echt = kursfaktor(kurs, a, b)
+            if echt:
+                return echt
+            x, y = folge(a), folge(b)
+            f = sec.aktienfaktor(g, x, y) if x and y and x != y else None
+            return p[b] / p[a] / f if f else None
+
+        tage = sorted(p)
+        for i, e in enumerate(tage):
+            if not 2010 <= D(e).year <= 2019 or p[e] < MIN_WERT:
+                continue
+            vorher = [f for x in tage[:i] if (D(e) - D(x)).days <= 1140 and (f := faktor(x, e))]
+            if not vorher or min(vorher) < 0.02:
+                continue
+            nach = sec.nahe(p, date(D(e).year + 5, D(e).month, min(D(e).day, 28)), 100)
+            r = faktor(e, nach) if nach else None
+            if nach and r is None:
+                continue
+            m = sec.merkmale(g, e)
+            m = m if m and (D(e) - D(m["ende"])).days <= 460 and m.get("wachstum1") is not None and m["gewinn"] is not None else None
+            z = {"cik": cik, "weg": nach is None, "faktor": r or 0.0, "zurueck": (r or 0) * min(vorher) >= 1, "m": m}
+            if min(vorher) <= 0.5:
+                if not zuletzt or (D(e) - D(zuletzt)).days >= 1800:
+                    halb.append(z)
+                    zuletzt = e
+            elif not zuletzt_rest or (D(e) - D(zuletzt_rest)).days >= 1800:
+                rest.append(z)
+                zuletzt_rest = e
+
+    def teil(zeilen):
+        if not zeilen:
+            return {"n": 0}
+        q = quote(zeilen, 2)
+        z = quote([{**x, "faktor": float(x["zurueck"])} for x in zeilen], 1)
+        return {"n": q["n"], "zurueck": z["quote"], "von": z["von"], "bis": z["bis"], "verdoppelt": q["quote"],
+                "verdoppelt_von": q["von"], "verdoppelt_bis": q["bis"], "weg": q["weg"]}
+
+    gut = lambda z: z["m"]["wachstum1"] > 0 and z["m"]["gewinn"] > 0
+    mit = [z for z in halb if z["m"]]
+    return {"halb": teil(halb), "gut": teil([z for z in mit if gut(z)]), "schlecht": teil([z for z in mit if not gut(z)]),
+            "rest": {k: v for k, v in teil(rest).items() if k in ("n", "verdoppelt", "verdoppelt_von", "verdoppelt_bis", "weg")}}
+
+
 def umsatzwachstum(daten: dict[int, dict]) -> list[dict]:
     """Wie viele Firmen haben ihren Umsatz 10 Jahre lang um mindestens 25,9 % (Verzehnfachung) und 15 % im Jahr gesteigert?"""
     klassen = [(50e6, 5e8), (5e8, 1e9), (1e9, 5e9), (5e9, 2e10), (2e10, math.inf)]
@@ -231,6 +323,7 @@ def main(ordner: str) -> int:
         "startwert": {"median": round(statistics.median(z["wert"] for z in beste.values())),
                       "groesster": round(max(z["wert"] for z in beste.values()))},
         "umsatz": umsatzwachstum(daten), "jaehrlich": jahr_fuer_jahr(daten, reihe, kurse[index].dropna()),
+        "weg": weg_der_treffer(daten, reihe), "halbierung": nach_halbierung(daten, reihe),
         "beispiele": [{"n": pop[z["cik"]], "jahr": z["jahr"], "wert": round(z["wert"]), "faktor": round(z["faktor"], 1), "echt": bool(z.get("echt"))}
                       for z in beispiele]}
     ziel = Path(__file__).resolve().parents[1] / "src/aktien_radar/tenbagger_studie.json"
