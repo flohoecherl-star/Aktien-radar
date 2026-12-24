@@ -113,3 +113,10 @@ def test_ranking_json_enthaelt_messwerte(tmp_path):
         kz = web.ranking_rows(conn, "2026-12-22", {}, {})[0]["kz"]
     assert kz["ug"] == pytest.approx(10, abs=0.1) and kz["mg"] == 10.0 and kz["gj"] == "2025-12-31"
     json.dumps(kz, allow_nan=False)
+
+
+def test_kgv_mit_zwei_waehrungen():
+    assert rank.kgv_in_einer_waehrung(338.0, 0.089, 20.4) == pytest.approx(30.1, abs=0.1)
+    assert rank.kgv_in_einer_waehrung(29.5, 0.134, 26.5) == 29.5  # hier rechnet Yahoo schon richtig
+    assert rank.kgv_in_einer_waehrung(20.0, 1.28, None) == pytest.approx(25.6)
+    assert rank.kgv_in_einer_waehrung(20.0, None, 15.0) is None
