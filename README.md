@@ -236,6 +236,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - `scripts/studie_sturz.py` zählt sechs Risikomerkmale und wie oft sich solche Firmen binnen eines Jahres halbierten (Feld `sturz`, auf der Seite „Absturz-Check“).
 - `scripts/rueckschau_kurz.py` nach jeder neuen Rückschau aufrufen: schreibt die Kurzfassung ohne Einzelwerte (4 statt 267 KB am Handy).
 - `scripts/studie_kgv.py` vergleicht gute Firmen mit niedrigem und hohem KGV nach einem und drei Jahren (Feld `kgv`).
+- `scripts/studie_zeit.py` zählt, wie oft DAX und S&P 500 nach 1 bis 20 Jahren noch im Minus lagen (Feld `zeit`, im Rechner).
 - `scripts/studie_waehrung.py` misst, was Wechselkurse für Anleger mit Euro ausmachen (Feld `waehrung`).
 - `scripts/studie_stutzen.py` vergleicht, ob man große Gewinner laufen lassen oder stutzen sollte (Feld `stutzen`).
 - `scripts/studie_praesident.py` und `scripts/studie_insider_de.py` prüfen, ob Folgen sich gelohnt hätte (Felder `praesident` und `insider_de`). Beides: kein Vorteil belegt.
