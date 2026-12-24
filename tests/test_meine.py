@@ -151,3 +151,12 @@ def test_jahresumsatz_im_letzten_quartal():
     assert "2025-12-31" not in ohne and len(ohne) == 3
     echt = {**q, "2025-12-31": 300.0}  # starkes Weihnachtsquartal, aber nicht das ganze Jahr
     assert meine.ohne_jahreswerte(echt, {"2025-12-31": {"TotalRevenue": 630.0}}) == echt and meine.ohne_jahreswerte(q, {}) == q
+
+
+def test_schaetzung_der_besser_verfolgten_notierung():
+    a, b = {"k": 200.0, "kz": {"kn": 44.0}}, {"k": 200.0, "kz": {"kn": 25.0, "kl": 29.0}}
+    meine.schaetzung_abgleichen([a, b])
+    assert a["kz"]["kn"] == 25.0 and b["kz"]["kn"] == 25.0
+    klasse = {"k": 90.0, "kz": {"kn": 14.0}}  # andere Aktiengattung mit anderem Kurs: bleibt
+    meine.schaetzung_abgleichen([klasse, b])
+    assert klasse["kz"]["kn"] == 14.0

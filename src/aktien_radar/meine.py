@@ -344,6 +344,20 @@ def _gleiche_zahlen(a: dict, b: dict) -> bool:
                for k in ("ug", "mg"))
 
 
+def schaetzung_abgleichen(gleich: list[dict]) -> None:
+    """Dieselbe Firma an zwei Börsen: Weicht das KGV auf den erwarteten Gewinn stark ab, gilt das der besser verfolgten Notierung,
+    erkennbar an der Schätzung für das laufende Jahr (Airbus: Xetra 43,9, Paris 24,8). Der Kursunterschied wird umgerechnet."""
+    gut = [r for r in gleich if (r["kz"].get("kn") or 0) > 0 and r["kz"].get("kl") is not None and r.get("k")]
+    if not gut:
+        return
+    for r in gleich:
+        kn = r["kz"].get("kn")
+        if r["kz"].get("kl") is None and kn and kn > 0 and r.get("k") and 0.9 < r["k"] / gut[0]["k"] < 1.1:
+            soll = gut[0]["kz"]["kn"] * r["k"] / gut[0]["k"]
+            if not 0.8 < kn / soll < 1.25:
+                r["kz"]["kn"] = round(soll, 1)
+
+
 def doppelnotierungen(rows: list[dict]) -> None:
     """Setzt `dl` (gemeinsamer Schlüssel) bei Zeilen, die dieselbe Firma unter zwei Kürzeln sind."""
     nach_name: dict[str, list[dict]] = {}
@@ -358,4 +372,5 @@ def doppelnotierungen(rows: list[dict]) -> None:
             if len(gleich) > 1:
                 for r in gleich:
                     r["dl"] = f"{erste['m']}:{erste['t']}"
+                schaetzung_abgleichen(gleich)
             rest = [r for r in rest if all(r is not g for g in gleich)]
