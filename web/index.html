@@ -2667,7 +2667,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const tage = Object.keys(VERL).sort(), out = [{d:tage[0], a:1, w:1}]; let a = 1, w = 1, fehlt = 0;
     for (let i=1; i<tage.length; i++) {
       const alt = VERL[tage[i-1]].t||[], v = VERL[tage[i]].v||{};
-      const r = alt.map(x => v[x.k]/x.p).filter(q => q>1/3 && q<3); fehlt += alt.length - r.length;  // Sprünge sind Splits oder Fehler
+      const teilt = k => (SPLITS[k]||[]).reduce((f,[d,y]) => d>tage[i-1] && d<=tage[i] ? f*y : f, 1), r = alt.map(x => v[x.k]*teilt(x.k)/x.p).filter(q => q>1/3 && q<3); fehlt += alt.length - r.length;  // Splits sind umgerechnet, größere Sprünge sind Fehler
       const e0 = weltBei(tage[i-1]), e1 = weltBei(tage[i]);
       if (!r.length || !e0 || !e1) continue;
       a *= r.reduce((x,y) => x+y, 0)/r.length; w *= e1/e0; out.push({d:tage[i], a, w});
@@ -3854,7 +3854,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="start") renderStart(); if (st.view==="sek") renderSek(); if (st.view==="dep") renderDep(); }, 150); });
   $("sekchart").addEventListener("mouseleave", () => { const t = $("sekchart").querySelector(".tip"), xh = $("sekchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
   const zehnDaten = fetch("tenbagger.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  fetch("dividenden.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (!j?.w) return; DIV = {w:j.w, ohne:new Set(j.ohne||[]), stand:j.stand}; SPLITS = j.sp||{}; if (HOLDS!==null && Object.keys(SPLITS).length) { setzeKaeufe(GESPEICHERT); FAV = favNachSplit(FAV); } if (st.view==="mein" && D.length) renderMein(); else if (st.view==="treffer" && D.length) trefferListe(); });
+  fetch("dividenden.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (!j?.w) return; DIV = {w:j.w, ohne:new Set(j.ohne||[]), stand:j.stand}; SPLITS = j.sp||{}; if (HOLDS!==null && Object.keys(SPLITS).length) { const betrifft = [...GESPEICHERT.map(h => h.k), ...Object.keys(FAV)].some(k => SPLITS[k]); setzeKaeufe(GESPEICHERT); FAV = favNachSplit(FAV); if (betrifft && D.length && ["heute","fav","aktie"].includes(st.view)) render(); } if (st.view==="mein" && D.length) renderMein(); else if (st.view==="treffer" && D.length) trefferListe(); });
   let STATUS = null; fetch("status.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { STATUS = j; if (st.view==="stand") renderStand(); });
   const messDaten = fetch("messlabor.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const weltDaten = fetch("welt.json").then(r => r.ok ? r.json() : null).catch(() => null);
