@@ -51,6 +51,7 @@ START = date(2026, 12, 8)      # fest: erster Kauf zum Schlusskurs dieses Tages
 AUSWERTUNG = ["2027-12-08", "2028-12-08", "2029-12-08"]  # vorab festgelegte Auswertungstermine
 TOP_N = 5
 HALTE_RANG = 15                # Haltepuffer: bleibt, solange Rang <= 15 in der Briefing-Liste
+GENUG = 0.6                    # Anteil der Aktien mit Kursen, ab dem ein neuer Stand den alten ersetzt
 STARTWERT = 10_000.0           # € je Depot
 GEBUEHR_EUR = {"DE": 1.0, "EU": 1.0, "US": 1.0, "INT": 15.0}  # je Order; Welt = Auslandsorder
 SPREAD_BPS = {"DE": 10, "EU": 15, "US": 15, "INT": 25}        # Spread + Kursabweichung je Kauf bzw. Verkauf
@@ -680,6 +681,11 @@ def stand_speichern(conn, lauf: str, daten: dict) -> None:
                      "bench_rendite, max_dd, kosten, orders) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
 
 
+def genug_kurse(kurse: pd.DataFrame, soll: int) -> bool:
+    """Sperrt Yahoo mitten im Lauf, darf ein fast leeres Ergebnis den bisherigen Verlauf nicht ersetzen."""
+    return kurse.shape[1] >= GENUG * soll and kurse.tail(5).notna().any().sum() >= GENUG * soll
+
+
 def run(heute: date | None = None) -> int:
     from .universe import load_universe
 
@@ -692,6 +698,9 @@ def run(heute: date | None = None) -> int:
         return 0
     log.info("Depot: %d Listen neu, %d Wochen seit %s", neu, signale["datum"].nunique(), START.isoformat())
     kurse, extra, ohne_fx = kurse_laden(signale, heute)
+    if not genug_kurse(kurse, len(load_universe())):
+        log.error("Depot: zu wenige Kurse (%d Aktien), der bisherige Stand bleibt", kurse.shape[1])
+        return 1
     namen = {(u["ticker"], u["market"]): u["name"] for u in load_universe()}
     daten = berechnen(signale, kurse, extra, namen, heute)
     daten["ohne_fx"] = ohne_fx

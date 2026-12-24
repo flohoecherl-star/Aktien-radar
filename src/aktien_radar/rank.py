@@ -24,6 +24,7 @@ HISTORY_DIR = DATA_DIR / "history"
 
 LEER_IN_FOLGE = 20  # so viele leere Antworten nacheinander gelten als Sperre mitten im Lauf
 WARTEN_BEI_SPERRE = (120, 600, 1200)  # Sekunden, zusammen rund eine halbe Stunde
+SPERREN_MAX = 3  # antwortet Yahoo immer nur kurz und sperrt wieder, ist nach so vielen Sperren im Lauf Schluss
 
 
 def yahoo_antwortet(symbole: list[str], warten: tuple[int, ...] = WARTEN_BEI_SPERRE) -> bool:
@@ -48,12 +49,17 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
         prices = fetch_all_prices(universe)
     heute = date.today()
     rows = []
-    antwortet, leer = yahoo_antwortet(list(symbols)), 0
+    antwortet, leer, sperren = yahoo_antwortet(list(symbols)), 0, 0
     for i, (sym, u) in enumerate(symbols.items(), 1):
         info = yahoo.fetch_info(sym) if antwortet else {}
         leer = 0 if info else leer + 1
         if antwortet and leer >= LEER_IN_FOLGE:  # die Lücken holt danach retry_missing_info
-            antwortet, leer = yahoo_antwortet(list(symbols)), 0
+            sperren, leer = sperren + 1, 0
+            if sperren >= SPERREN_MAX:
+                log.warning("Yahoo sperrt zum %d. Mal: Für die übrigen Aktien gelten die Werte früherer Läufe", sperren)
+                antwortet = False
+            else:
+                antwortet = yahoo_antwortet(list(symbols))
         close = prices[sym] if sym in prices else pd.Series(dtype=float)
         rows.append({
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],
@@ -306,10 +312,14 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
             return
         log.info("%d Aktien ohne Kennzahlen, %d. Versuch in %.0f s", len(failed), runde, warten)
         time.sleep(warten)
-        recovered = 0
+        recovered = leer = 0
         for i in failed:
+            if leer >= LEER_IN_FOLGE:  # Sperre: nicht stundenlang weiter fragen
+                log.warning("Nachladen abgebrochen: %d leere Antworten in Folge", leer)
+                return
             r = rows[i]
             info = yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])])
+            leer = 0 if info else leer + 1
             neu = _fundamentals(info) if info else {}
             # eine wieder nur halbe Antwort ersetzt nichts, außer es gab noch gar nichts
             if info and (not unvollstaendig({"sector": info.get("sector"), **neu}) or not r.get("market_cap")):

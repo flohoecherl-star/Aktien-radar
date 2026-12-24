@@ -12,6 +12,7 @@
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
 6b. Jahreswerte und Kursverläufe für alle Aktien (ohne KI, ändert keinen Rang; fundamente.py)
 6c. Tenbagger-Bereich: Firmen mit den Merkmalen früherer Verzehnfacher (ohne KI, ändert keinen Rang; tenbagger.py)
+6c2. Besondere Lagen: Rauswürfe aus dem S&P 500, Abspaltungen, Kongress-Trades (reine Anzeige; sonderlagen.py)
 6d. Jahreszahlen und Bewertungsgeschichte für die Aktienseite (reine Anzeige; zahlen.py)
 7. KI-Texte: Standard ist ein Auftrag in data/ki/, den die Wochenaufgabe selbst bearbeitet (ki.py, keine
    API-Kosten). Nur bei KI_MODUS=api: Dossiers über die bezahlte Schnittstelle, danach Seiten-Daten
@@ -28,7 +29,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, datenpruefung, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k,
+from . import (briefing, collect, datenpruefung, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k, sonderlagen,
                strategien_lauf, tenbagger, themes, universe, web, zahlen)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
@@ -126,6 +127,11 @@ def run() -> int:
         tenbagger.run()
     except Exception as e:
         log.error("Tenbagger-Bereich fehlgeschlagen: %s", e)
+
+    try:  # Beobachtungsliste: Rauswürfe aus dem S&P 500, Abspaltungen, Kongress-Trades je Aktie (ändert keinen Rang)
+        sonderlagen.run()
+    except Exception as e:
+        log.error("Besondere Lagen fehlgeschlagen: %s", e)
 
     try:  # Jahreszahlen und Bewertungsgeschichte in die Kursdateien der Seite; nutzt die SEC-Zahlen des Schritts davor
         zahlen.run()

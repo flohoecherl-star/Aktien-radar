@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db, dossier, eignung, fundamente, isin, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, insider_de, isin, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import MINOR_UNITS, PROFILES
@@ -114,6 +114,23 @@ def charts(datum: str, auswahl: list[tuple[str, str]]) -> dict[str, dict]:
     return out
 
 
+def charts_ergaenzen(neu: dict[str, dict], auswahl, pfad: Path, datum: str) -> dict[str, dict]:
+    """Fehlt heute eine Kerzenreihe (Yahoo gesperrt), bleibt der letzte Chart dieser Aktie, höchstens CHART_ALT Tage lang.
+    Jeder Chart trägt sein eigenes Datum."""
+    fehlt = {f"{m}:{t}" for t, m in auswahl or []} - set(neu)
+    if not fehlt or not pfad.exists():
+        return neu
+    try:
+        alt = json.loads(pfad.read_text(encoding="utf-8"))["charts"]
+    except (ValueError, KeyError, OSError):
+        return neu
+    ab = (date.fromisoformat(datum) - timedelta(days=CHART_ALT)).isoformat()
+    bleibt = {k: alt[k] for k in fehlt if k in alt and str(alt[k].get("datum") or "") >= ab}
+    if bleibt:
+        log.warning("Charts: %d von %d fehlen heute, %d bleiben vom letzten Mal", len(fehlt), len(auswahl), len(bleibt))
+    return {**neu, **bleibt}
+
+
 def strategie_tags(conn, datum: str) -> dict[tuple[str, str], list[str]]:
     """Welche Strategie-Screens eine Aktie an diesem Tag getroffen hat. Leer, wenn es die Tabelle noch nicht gibt."""
     try:
@@ -126,6 +143,7 @@ def strategie_tags(conn, datum: str) -> dict[tuple[str, str], list[str]]:
     return out
 
 
+CHART_ALT = 14  # Tage, die ein alter Chart einspringen darf
 UE_TAGE = 270  # älter ist ein von Hand belegter Stand zur Übernahme überholt; dann zählt wieder nur das Kurssignal
 
 
@@ -188,7 +206,9 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         neueste = {r["ticker"]: r for r in conn.execute("SELECT * FROM sec_deckblatt")}
     except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
         neueste = {}
-    isins = isin.sichere()
+    # amtliche ISINs der BaFin füllen Lücken, geprüfte gehen vor
+    amtlich = insider_de.isins(conn, [{"ticker": r.ticker, "market": r.market, "name": names.get((r.ticker, r.market), "")} for r in today.itertuples()])
+    isins = {**amtlich, **isin.sichere()}
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)
@@ -247,7 +267,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     return rows
 
 
-def export(datum: str, chart_daten: dict[str, dict] | None = None) -> None:
+def export(datum: str, chart_daten: dict[str, dict] | None = None, auswahl: list[tuple[str, str]] | None = None) -> None:
     from .universe import load_universe
 
     uni = load_universe()
@@ -262,6 +282,7 @@ def export(datum: str, chart_daten: dict[str, dict] | None = None) -> None:
         json.dumps({"datum": datum, "freitage": freitage, "regime": regime, "rows": rows}, ensure_ascii=False,
                    separators=(",", ":")), encoding="utf-8")
     if chart_daten is not None:
+        chart_daten = charts_ergaenzen(chart_daten, auswahl, WEB_DIR / "charts.json", datum)
         (WEB_DIR / "charts.json").write_text(
             json.dumps({"datum": datum, "charts": chart_daten}, ensure_ascii=False, separators=(",", ":")),
             encoding="utf-8")
@@ -276,7 +297,8 @@ def run() -> int:
             log.error("Noch kein Ranking vorhanden")
             return 1
         today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
-    export(datum, charts(datum, chart_auswahl(today)))
+    auswahl = chart_auswahl(today)
+    export(datum, charts(datum, auswahl), auswahl)
     try:
         welt_export()
     except Exception as e:

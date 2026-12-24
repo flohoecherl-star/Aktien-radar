@@ -82,8 +82,9 @@ STRATEGIEN: dict[str, Strategie] = {s.key: s for s in [
               "Cohen, Malloy & Pomorski 2012 (opportunistische Insider-Käufe)", "belegt (USA)",
               "USA: SEC-Meldungen über Finnhub; Finnhub nennt keine Funktion des Insiders, Großaktionäre über 10 % "
               "zählen mit. Europa und Welt: Yahoo, nur wo es Daten gibt (vor allem Großbritannien, Spanien, Kanada, "
-              "Hongkong, Australien; für Deutschland, Frankreich, Niederlande und die Schweiz meist nichts). Dort lassen "
-              "sich Routine-Käufe nicht erkennen, und die Studie dazu stammt aus den USA. Nur für die Spitzenwerte geprüft."),
+              "Hongkong, Australien; für Frankreich, Niederlande und die Schweiz meist nichts), nur für die Spitzenwerte geprüft. "
+              "Deutschland: Datenbank der BaFin, ab 50.000 €. Außerhalb der USA lassen sich Routine-Käufe nicht erkennen, "
+              "und die Studie dazu stammt aus den USA."),
 ]}
 
 

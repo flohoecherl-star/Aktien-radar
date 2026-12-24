@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import db
+from . import db, insider_de, isin
 from . import strategien as S
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
@@ -40,11 +40,13 @@ BILANZ_ALTER_TAGE = 90
 BILANZ_LEER_IN_FOLGE = 15  # so viele leere Antworten nacheinander gelten als Sperre
 BILANZ_FORMAT_AB = "2026-12-22"
 QUAL_MIN_ABDECKUNG = 0.7     # Qualitäts-Liste erst, wenn 70 % eines Marktes Abschlüsse haben
-INSIDER_MAX = 120
+INSIDER_MAX = 560          # alle US-Aktien des Radars; Finnhub erlaubt 60 Abfragen je Minute, also rund zehn Minuten
+INSIDER_ALT = 90           # älter als das darf der letzte Kauf eines übernommenen Treffers nicht sein
+INSIDER_FEHLER = 8         # so viele Fehlschläge nacheinander: Quelle gesperrt, Rest beim nächsten Lauf
 INSIDER_YAHOO_MAX = 90
 # Nur Käufe am Markt; Zuteilungen, Optionen und Rückkäufe der Firma selbst zählen nicht
 KAUF_TEXTE = ("Bought at price", "Purchase at price", "Acquisition in the public market")
-OHNE_INSIDERDATEN = {"DE", "US"}   # DE: Yahoo hat keine Daten; US kommt über Finnhub
+OHNE_INSIDERDATEN = {"DE", "US"}   # DE kommt von der BaFin (insider_de.py), US über Finnhub
 PROFIL_SPITZE = 15           # je Markt und Profil: diese Werte bekommen Prüfschicht und Insider-Check
 
 SCHEMA = """
@@ -474,17 +476,26 @@ def spitzenwerte(conn, datum: str | None) -> list[tuple[str, str]]:
     return out
 
 
-def treffer_insider(kandidaten: list[str], key: str | None, heute: date, pause: float = 1.1) -> list[dict]:
+def treffer_insider(kandidaten: list[str], key: str | None, heute: date, pause: float = 1.1, status: dict | None = None) -> list[dict]:
+    """status["insider_offen"]: Kürzel, die nicht geprüft werden konnten."""
+    offen = set(kandidaten[:INSIDER_MAX])
+    if status is not None:
+        status["insider_offen"] = offen
     if not key:
         log.info("Insider-Check übersprungen: kein FINNHUB_API_KEY")
         return []
-    rows = []
+    rows, fehler = [], 0
     for t in kandidaten[:INSIDER_MAX]:
         try:
             c = S.insider_cluster(insider_holen(t, key, heute), heute)
+            fehler = 0
+            offen.discard(t)
         except Exception as e:
             log.info("Insider %s: %s", t, e)
-            c = None
+            c, fehler = None, fehler + 1
+            if fehler >= INSIDER_FEHLER:
+                log.warning("Insider: %d Abfragen nacheinander gescheitert, Rest beim nächsten Lauf", fehler)
+                break
         time.sleep(pause)
         if c:
             rows.append({"strategie": "insider", "ticker": t, "market": "US", "wert": c["usd"], "status": "Kauf-Cluster",
@@ -495,6 +506,21 @@ def treffer_insider(kandidaten: list[str], key: str | None, heute: date, pause: 
         r["rang"] = i
     log.info("Insider: %d Cluster bei %d geprüften US-Werten", len(rows), min(len(kandidaten), INSIDER_MAX))
     return rows
+
+
+def insider_von_zuletzt(conn, offen: set[str], heute: date) -> list[dict]:
+    """Letzter bekannter Kauf-Cluster von US-Aktien, die heute nicht abfragbar waren; der letzte Kauf höchstens INSIDER_ALT Tage her."""
+    if not offen:
+        return []
+    ab, out = (heute - timedelta(days=INSIDER_ALT)).isoformat(), {}
+    for r in conn.execute("SELECT * FROM strategie_treffer WHERE strategie='insider' AND market='US' AND datum>=? AND datum<? ORDER BY datum",
+                          (ab, heute.isoformat())):
+        if r["ticker"] in offen and str(json.loads(r["details"] or "{}").get("bis") or "") >= ab:
+            out[r["ticker"]] = {"strategie": "insider", "ticker": r["ticker"], "market": "US", "wert": r["wert"], "rang": r["rang"],
+                                "status": r["status"], "text": r["text"], "details": json.loads(r["details"] or "{}")}
+    if out:
+        log.warning("Insider: %d US-Treffer vom letzten Lauf übernommen, weil heute nicht abfragbar", len(out))
+    return list(out.values())
 
 
 def _f(v):
@@ -630,14 +656,26 @@ def run(heute: date | None = None) -> int:
             except Exception as e:
                 log.error("Strategie %s fehlgeschlagen: %s", name, e)
         us = [t for t, m in spitze if m == "US"] + sorted({r["ticker"] for r in rows if r["market"] == "US"})
+        us += sorted(u["ticker"] for u in universe if u["market"] == "US")  # Spitzenwerte zuerst, dann alle übrigen
         try:
-            rows.extend(treffer_insider(list(dict.fromkeys(us)), load_settings().finnhub_api_key, heute))
+            rows.extend(treffer_insider(list(dict.fromkeys(us)), load_settings().finnhub_api_key, heute, status=status))
+            rows.extend(insider_von_zuletzt(conn, status.get("insider_offen") or set(), heute))
         except Exception as e:
             log.error("Strategie Insider fehlgeschlagen: %s", e)
         try:
             rows.extend(treffer_insider_yahoo(spitze, kerzen, heute, status=status))
         except Exception as e:
             log.error("Strategie Insider (außerhalb USA) fehlgeschlagen: %s", e)
+        try:  # Deutschland: amtliche Meldungen der BaFin, ein einziger Abruf für alle Aktien
+            try:
+                n = insider_de.sammeln(conn, heute)
+            except Exception as e:  # die gesammelten Meldungen bleiben nutzbar
+                n = 0
+                log.warning("BaFin nicht abrufbar (%s), frühere Meldungen bleiben", e)
+            rows.extend(deutsch := insider_de.treffer(conn, universe, {t: i for (t, m), i in isin.sichere().items() if m == "DE"}, heute))
+            log.info("Insider Deutschland: %d Meldungen gelesen, %d Kauf-Cluster", n, len(deutsch))
+        except Exception as e:
+            log.error("Strategie Insider (Deutschland) fehlgeschlagen: %s", e)
         warnungen = [(t, m, pruef[(t, m)]["warnungen"]) for t, m in spitze if pruef.get((t, m), {}).get("warnungen")]
         speichern(conn, datum, rows)
     labor = None
