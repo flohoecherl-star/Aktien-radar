@@ -40,7 +40,8 @@ BILANZ_ALTER_TAGE = 90
 BILANZ_LEER_IN_FOLGE = 15  # so viele leere Antworten nacheinander gelten als Sperre
 BILANZ_FORMAT_AB = "2026-12-22"
 QUAL_MIN_ABDECKUNG = 0.7     # Qualitäts-Liste erst, wenn 70 % eines Marktes Abschlüsse haben
-INSIDER_MAX = 120
+INSIDER_MAX = 560          # alle US-Aktien des Radars; Finnhub erlaubt 60 Abfragen je Minute, also rund zehn Minuten
+INSIDER_FEHLER = 8         # so viele Fehlschläge nacheinander: Quelle gesperrt, Rest beim nächsten Lauf
 INSIDER_YAHOO_MAX = 90
 # Nur Käufe am Markt; Zuteilungen, Optionen und Rückkäufe der Firma selbst zählen nicht
 KAUF_TEXTE = ("Bought at price", "Purchase at price", "Acquisition in the public market")
@@ -478,13 +479,17 @@ def treffer_insider(kandidaten: list[str], key: str | None, heute: date, pause: 
     if not key:
         log.info("Insider-Check übersprungen: kein FINNHUB_API_KEY")
         return []
-    rows = []
+    rows, fehler = [], 0
     for t in kandidaten[:INSIDER_MAX]:
         try:
             c = S.insider_cluster(insider_holen(t, key, heute), heute)
+            fehler = 0
         except Exception as e:
             log.info("Insider %s: %s", t, e)
-            c = None
+            c, fehler = None, fehler + 1
+            if fehler >= INSIDER_FEHLER:
+                log.warning("Insider: %d Abfragen nacheinander gescheitert, Rest beim nächsten Lauf", fehler)
+                break
         time.sleep(pause)
         if c:
             rows.append({"strategie": "insider", "ticker": t, "market": "US", "wert": c["usd"], "status": "Kauf-Cluster",
@@ -630,6 +635,7 @@ def run(heute: date | None = None) -> int:
             except Exception as e:
                 log.error("Strategie %s fehlgeschlagen: %s", name, e)
         us = [t for t, m in spitze if m == "US"] + sorted({r["ticker"] for r in rows if r["market"] == "US"})
+        us += sorted(u["ticker"] for u in universe if u["market"] == "US")  # Spitzenwerte zuerst, dann alle übrigen
         try:
             rows.extend(treffer_insider(list(dict.fromkeys(us)), load_settings().finnhub_api_key, heute))
         except Exception as e:
