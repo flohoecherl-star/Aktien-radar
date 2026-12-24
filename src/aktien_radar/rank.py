@@ -43,14 +43,14 @@ def yahoo_antwortet(symbole: list[str], warten: tuple[int, ...] = WARTEN_BEI_SPE
     return False
 
 
-def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame | None = None) -> pd.DataFrame:
+def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame | None = None, ordner=None) -> pd.DataFrame:
     symbols = {yahoo.yahoo_symbol(u["ticker"], u["market"]): u for u in universe}
     if prices is None:
         prices = fetch_all_prices(universe)
     heute = date.today()
     rows = []
     antwortet, leer, sperren = yahoo_antwortet(list(symbols)), 0, 0
-    for i, (sym, u) in enumerate(symbols.items(), 1):
+    for i, (sym, u) in enumerate(reihenfolge(symbols, heute, ordner), 1):
         info = yahoo.fetch_info(sym) if antwortet else {}
         leer = 0 if info else leer + 1
         if antwortet and leer >= LEER_IN_FOLGE:  # die Lücken holt danach retry_missing_info
@@ -72,9 +72,18 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
             log.info("Kennzahlen %d/%d", i, len(symbols))
         if antwortet:
             time.sleep(pause)
+    platz = {(u["ticker"], u["market"]): i for i, u in enumerate(symbols.values())}
+    rows.sort(key=lambda r: platz[(r["ticker"], r["market"])])  # Ausgabe wie die Aktienliste
     if antwortet:
         retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
+
+
+def reihenfolge(symbols: dict[str, dict], heute: date, ordner=None) -> list[tuple[str, dict]]:
+    """Die ältesten Kennzahlen zuerst. Sperrt Yahoo mitten im Lauf (24.12.2026: nach rund 750 Aktien), trifft es sonst jede Woche
+    dieselben, bis deren Werte zu alt sind."""
+    alt = fruehere_kennzahlen(heute, ordner)
+    return sorted(symbols.items(), key=lambda x: alt.get((x[1]["ticker"], x[1]["market"]), ("", {}))[0])  # stabil: gleich alte bleiben in Listenfolge
 
 
 # Stammen nur aus Yahoos Kennzahlen-Antwort. Fehlen sie alle samt Sektor, kam die Antwort leer oder nur halb
