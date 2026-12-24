@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sqlite3
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -143,6 +144,19 @@ def mit_abstand(ue: dict, kurs, waehrung: str | None) -> dict:
     return ue
 
 
+def aktienzahl_auffrischen(zeile: dict, neu, datum: str) -> None:
+    """Nimmt das Wachstum der Aktienzahl aus dem neuesten Quartalsbericht, wenn es deutlich über dem der Jahresabschlüsse liegt
+    (Devon nach einer Übernahme: +82 % statt -4,5 %). Nur wenn die Zahl zum Börsenwert passt; bei mehreren Aktiengattungen
+    nennt das Deckblatt oft nur eine."""
+    mc, k = (zeile.get("kz") or {}).get("mc"), zeile.get("k")
+    if not mc or not k or (date.fromisoformat(datum) - date.fromisoformat(neu["tag"])).days > 200:
+        return
+    if abs(neu["anzahl"] * k / 1e9 / mc - 1) > 0.05 or neu["wachstum"] > 400:
+        return
+    if zeile.get("ak") is None or neu["wachstum"] - zeile["ak"] > 3:
+        zeile["ak"], zeile["akq"] = neu["wachstum"], neu["tag"]
+
+
 def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     themes = pd.read_sql_query(
@@ -170,6 +184,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     bekannt = meine.branchen(conn)
     _, signale = meine.laden(conn, datum)
     jahreswerte = fundamente.laden(conn)
+    try:
+        neueste = {r["ticker"]: r for r in conn.execute("SELECT * FROM sec_deckblatt")}
+    except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
+        neueste = {}
     isins = isin.sichere()
     rows = []
     for r in today.itertuples():
@@ -211,6 +229,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         kz.update(fundamente.kennzahlen(jahreswerte.get(k, {}), kz.get("mg"), bool(kz.get("fin"))))
         if _txt(getattr(r, "kennzahlen_vom", None)):
             rows[-1]["kzv"] = r.kennzahlen_vom  # Datum der übernommenen Kennzahlen oder „fehlt“
+        if r.market == "US" and r.ticker in neueste:
+            aktienzahl_auffrischen(rows[-1], neueste[r.ticker], datum)
         rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
         rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
         if f"{r.market}:{r.ticker}" in ue:
