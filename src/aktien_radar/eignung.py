@@ -95,6 +95,8 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool 
         marge = float(gewinn[gemeinsam[-1]] / umsatz[gemeinsam[-1]])
         if marge <= 1:
             out["mg"] = marge
+            if gemeinsam[-1] != umsatz.index[-1]:
+                out["mgj"] = str(gemeinsam[-1].date())  # Marge noch aus dem Vorjahr: Der Gewinn des neuesten Jahres fehlt
         else:  # mehr Gewinn als Umsatz: meist Beteiligungserträge, als Marge sinnlos
             out["mgx"] = 1
     if not finanzfirma and fin is not None and {"net", "fcf"} <= set(fin):
@@ -159,7 +161,7 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
         kgv_neu = None
     out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg", "u1")},
            "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
-           "gp": a.get("gp"), "gpj": a.get("gpj"), "mgx": a.get("mgx"), "am": a.get("am"),
+           "gp": a.get("gp"), "gpj": a.get("gpj"), "mgx": a.get("mgx"), "mgj": a.get("mgj"), "am": a.get("am"),
            "uq": _r(umsatz_quartal * 100, 1) if _ok(umsatz_quartal) else None,
            # negatives erwartetes KGV = erwarteter Verlust; bleibt stehen, damit die Seite es als verfehlt zeigt
            "kn": _r(kgv_neu, 1), "kl": _r(kgv_lfd, 1), "ka": _r(kgv_alt, 1),

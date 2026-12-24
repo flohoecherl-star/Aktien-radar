@@ -53,6 +53,7 @@ def test_gewinn_aus_dem_amtlichen_bericht_nur_wenn_der_umsatz_passt():
     voll = e.aus_sec_ergaenzen(fin, {**vor, "2026-11-01": {"u": 120.5, "g": 30.0, "f": 25.0}})
     assert voll.net.iloc[-1] == 30 and voll.fcf.iloc[-1] == 25 and pd.isna(fin.net.iloc[-1])  # Vorlage bleibt unverändert
     assert e.aus_abschluss(voll)["mg"] == pytest.approx(0.25) and e.aus_abschluss(fin)["mg"] == pytest.approx(0.1)
+    assert e.web(fin, False)["mgj"] == "2025-10-31" and "mgj" not in e.web(voll, False)  # die Seite sagt, aus welchem Jahr die Marge stammt
     assert pd.isna(e.aus_sec_ergaenzen(fin, {**vor, "2026-11-01": {"u": 150.0, "g": 30.0}}).net.iloc[-1])  # andere Umsatz-Abgrenzung
     assert pd.isna(e.aus_sec_ergaenzen(fin, {"2025-11-01": {"u": 120.0, "g": 30.0}}).net.iloc[-1])  # falsches Jahr
     anders = e.aus_sec_ergaenzen(fin, {"2025-11-01": {"u": 100.0, "g": 10.0, "f": -40.0}, "2026-11-01": {"u": 120.0, "g": 30.0, "f": 25.0}})
