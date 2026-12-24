@@ -136,6 +136,15 @@ def test_aelteste_kennzahlen_werden_zuerst_geholt(tmp_path, monkeypatch):
     assert [s[0] for s in gefragt] == ["C", "B", "A"] and list(m.ticker) == ["A", "B", "C"]  # Ausgabe bleibt in Listenfolge
 
 
+def test_schaetzungstrend_bleibt_wenn_nur_der_zusatzabruf_fehlt(tmp_path):
+    werte = {"sector": "Tech", "roa": 0.2, "waehrung": "USD", "kurs": 100.0}
+    _datei(tmp_path, 5, [_zeile("A", **werte, rev_90t=0.03, rev_breite=0.5), _zeile("B", **werte, rev_90t=0.03)])
+    leer = {"rev_90t": None, "rev_breite": None}
+    out = rank.kennzahlen_ergaenzen(pd.DataFrame([_zeile("A", **werte, **leer), _zeile("B", **werte, **{**leer, "rev_90t": -0.1}), _zeile("C", **werte, **leer)]), HEUTE, tmp_path).set_index("ticker")
+    assert out.rev_90t["A"] == 0.03 and out.rev_breite["A"] == 0.5 and out.rev_vom["A"] and pd.isna(out.kennzahlen_vom["A"])
+    assert out.rev_90t["B"] == -0.1 and pd.isna(out.rev_vom["B"]) and pd.isna(out.rev_90t["C"])  # neuer Wert gilt; nie erfunden
+
+
 def test_flackernde_sperre_haelt_den_lauf_nicht_stundenlang_auf(monkeypatch):
     """Die Probe klappt jedes Mal, danach kommt wieder nichts: früher eine Wartezeit je 20 Aktien."""
     gefragt, pausen = [], []
