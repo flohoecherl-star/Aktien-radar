@@ -53,14 +53,16 @@ def _monat(e: str) -> str:
 
 def sec_jahre(g: dict) -> dict[str, dict]:
     """Umsatz, Gewinn, freies Geld und Aktienzahl (relativ zum letzten Jahr) je Geschäftsjahr aus den 10-K."""
-    u, n, c, i = (sec.jahreswerte(g, f) for f in (sec.UMSATZ, sec.GEWINN, sec.CASHFLOW, sec.INVEST))
+    u, enger = sec.gesamtumsatz(g), sec.jahreswerte(g, sec.UMSATZ)
+    n, c, i = (sec.jahreswerte(g, f) for f in (sec.GEWINN, sec.CASHFLOW, sec.INVEST))
     enden = sorted(u)[-(JAHRE + 1):]
     out = {}
     for e in enden:
         if out and (date.fromisoformat(e) - date.fromisoformat(max(out))).days < 300:
             continue  # umgestelltes Geschäftsjahr: kein volles Jahr Abstand
         x = 1.0 if e == enden[-1] else (1 / f if (f := sec.aktienfaktor(g, e, enden[-1])) else None)
-        out[e] = {"u": u[e][0], "g": n[e][0] if e in n else None,
+        out[e] = {"u": u[e][0], **({"v": enger[e][0]} if e in enger and enger[e][0] != u[e][0] else {}),  # v: engerer Posten, falls Yahoo den meint
+                  "g": n[e][0] if e in n else None,
                   "f": c[e][0] - i[e][0] if e in c and e in i else None, "x": x}
     return out
 
@@ -76,11 +78,27 @@ def sec_ablegen(conn, daten: dict[str, dict], heute: date) -> None:
 
 # ------------------------------------------------------------------ Zusammenführen (reine Funktionen)
 
+def umsatz(j: dict) -> float | None:
+    """Gesamtumsatz eines Jahres. Yahoos Feld „TotalRevenue“ stimmt bei US-Firmen in 97 von 100 Jahren mit dem Jahresbericht überein,
+    „OperatingRevenue“ nur in 85 (Prüfung vom 24.12.2026 an 1.976 Jahren): dort fehlen etwa bei Hilton und Delta große Teile.
+    Selten ist „TotalRevenue“ unsinnig; dann entscheidet Bruttogewinn plus Umsatzkosten."""
+    o, t = j.get("OperatingRevenue"), j.get("TotalRevenue")
+    if t is None or t <= 0:
+        return o if o is not None else t
+    if not o or o <= 0 or 0.4 <= t / o <= 2.5:
+        return t
+    if j.get("GrossProfit") is not None and j.get("CostOfRevenue") is not None:
+        gk = j["GrossProfit"] + j["CostOfRevenue"]
+        return o if abs(gk - o) <= 0.02 * o else t
+    g = j.get("NetIncome")
+    return t if g is None or abs(g) <= t else o
+
+
 def jahre_yahoo(daten: dict[str, dict]) -> dict[str, dict]:
     out = {}
     for e in sorted(daten):
         j = daten[e]
-        u = j.get("OperatingRevenue") or j.get("TotalRevenue")
+        u = umsatz(j)
         if u is None and j.get("NetIncome") is None:
             continue
         out[e] = {"u": u, "g": j.get("NetIncome"), "f": j.get("FreeCashFlow"), "a": j.get("OrdinarySharesNumber")}
@@ -96,16 +114,22 @@ def zusammen(yh: dict[str, dict], se: dict[str, dict]) -> tuple[dict[str, dict],
     if gleich is None:
         return yh, "Yahoo"
     passt = lambda a, b: a is not None and b is not None and abs(a - b) <= PASST * max(abs(a), abs(b), 1)
-    if not passt(yh[erstes]["u"], se[gleich]["u"]):
+    ums = lambda j, eng: j.get("v", j["u"]) if eng else j["u"]
+    eng = not passt(yh[erstes]["u"], se[gleich]["u"])
+    if eng and not passt(yh[erstes]["u"], ums(se[gleich], True)):
         return yh, "Yahoo"
     mit_g = passt(yh[erstes]["g"], se[gleich]["g"])
     basis, x0 = yh[erstes]["a"], se[gleich].get("x")
-    out = {}
-    for e in sorted(se):
-        if e >= gleich:
+    frueher, naechstes = [], gleich  # rückwärts, bis ein Jahr fehlt: Lücken würden die Balken verzerren
+    for e in sorted((e for e in se if e < gleich), reverse=True):
+        if (date.fromisoformat(naechstes) - date.fromisoformat(e)).days > 460:
             break
+        frueher.append(e)
+        naechstes = e
+    out = {}
+    for e in reversed(frueher):
         j = se[e]
-        out[e] = {"u": j["u"], "g": j["g"] if mit_g else None, "f": j["f"],
+        out[e] = {"u": ums(j, eng), "g": j["g"] if mit_g else None, "f": j["f"],
                   "a": basis * j["x"] / x0 if basis and x0 and j.get("x") else None}
     return {**out, **yh}, "SEC und Yahoo" if out else "Yahoo"
 

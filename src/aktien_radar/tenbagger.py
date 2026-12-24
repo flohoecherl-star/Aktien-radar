@@ -93,7 +93,7 @@ def aus_yahoo(jahre: dict[str, dict], forschung: float | None) -> dict | None:
     enden = [e for e in sorted(jahre) if jahre[e].get("NetIncome") is not None]
     if not enden or forschung is None:
         return None
-    um = {e: jahre[e].get("OperatingRevenue") or jahre[e].get("TotalRevenue") for e in enden}
+    um = {e: zahlen.umsatz(jahre[e]) for e in enden}
     ende, j = enden[-1], jahre[enden[-1]]
     if not um[ende]:
         return None

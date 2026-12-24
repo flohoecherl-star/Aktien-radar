@@ -109,6 +109,18 @@ def jahreswerte(g: dict, felder: tuple[str, ...], bis: str | None = None, einhei
     return out
 
 
+def gesamtumsatz(g: dict) -> dict[str, tuple]:
+    """Wie jahreswerte, aber je Jahr der größte aller Umsatz-Posten. Viele Firmen melden Teilumsätze (etwa nur aus Kundenverträgen,
+    ohne Mieten oder Zinsen) neben dem ganzen Umsatz; der ganze ist nie kleiner als ein Teil. Nur für die Anzeige der Jahreszahlen,
+    die Tenbagger-Studie bleibt bei der Reihenfolge in UMSATZ."""
+    out: dict[str, tuple] = {}
+    for feld in UMSATZ:
+        for ende, v in jahreswerte(g, (feld,)).items():
+            if ende not in out or v[0] > out[ende][0]:
+                out[ende] = v
+    return out
+
+
 def nahe(reihe, ziel: date, tage: int = 45) -> str | None:
     """Das Datum aus reihe, das ziel am nächsten liegt, höchstens tage entfernt."""
     k = [e for e in reihe if abs((_tag(e) - ziel).days) <= tage]

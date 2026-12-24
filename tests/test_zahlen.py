@@ -71,3 +71,35 @@ def test_lauf_schreibt_eigene_dateien(tmp_path, monkeypatch):
     assert "k" not in d["US:BBB"]  # Börsenwert passt nicht zur Aktienzahl
     assert d["EU:PEN.L"]["k"]["j"] == 20  # Kurs in Pence
     assert "US:OHNE" not in d
+
+
+def test_umsatz_nimmt_den_ganzen_und_erkennt_unsinn():
+    assert zahlen.umsatz({"OperatingRevenue": 47.0, "TotalRevenue": 120.0, "GrossProfit": 30.0, "CostOfRevenue": 90.0}) == 120.0
+    assert zahlen.umsatz({"OperatingRevenue": 100.0, "TotalRevenue": 104.0}) == 104.0
+    assert zahlen.umsatz({"OperatingRevenue": 700.0, "TotalRevenue": -60.0}) == 700.0
+    assert zahlen.umsatz({"OperatingRevenue": 23000.0, "TotalRevenue": 23.0, "GrossProfit": 3000.0, "CostOfRevenue": 20000.0}) == 23000.0
+    assert zahlen.umsatz({"OperatingRevenue": 23000.0, "TotalRevenue": 23.0, "NetIncome": 400.0}) == 23000.0
+    assert zahlen.umsatz({"TotalRevenue": 5.0}) == 5.0 and zahlen.umsatz({"OperatingRevenue": 5.0}) == 5.0 and zahlen.umsatz({}) is None
+
+
+def test_sec_umsatz_ist_der_groesste_posten():
+    from aktien_radar import secdaten as sec
+    zeile = lambda j, v: [f"{j}-01-01", f"{j}-12-31", v, f"{j + 1}-02-01", "10-K", "a"]
+    g = {"RevenueFromContractWithCustomerExcludingAssessedTax": {"USD": [zeile(2020, 9), zeile(2021, 10)]},
+         "Revenues": {"USD": [zeile(2020, 1500), zeile(2021, 1600)]}}
+    assert {e: v[0] for e, v in sec.gesamtumsatz(g).items()} == {"2020-12-31": 1500, "2021-12-31": 1600}
+    assert sec.jahreswerte(g, sec.UMSATZ)["2021-12-31"][0] == 10  # die Studie bleibt bei ihrer Reihenfolge
+
+
+def test_sec_jahre_enden_an_einer_luecke():
+    j = lambda u: {"u": u, "g": 1.0, "f": 1.0, "x": 1.0}
+    se = {"2014-12-31": j(5.0), "2018-12-31": j(80.0), "2019-12-31": j(90.0), "2020-12-31": j(100.0)}
+    yh = {"2020-12-31": {"u": 100.0, "g": 1.0, "f": 1.0, "a": 10.0}, "2021-12-31": {"u": 110.0, "g": 1.0, "f": 1.0, "a": 10.0}}
+    assert list(zahlen.zusammen(yh, se)[0]) == ["2018-12-31", "2019-12-31", "2020-12-31", "2021-12-31"]
+
+
+def test_engerer_umsatzposten_wenn_yahoo_ihn_meint():
+    j = lambda u, v: {"u": u, "v": v, "g": 1.0, "f": 1.0, "x": 1.0}
+    yh = {"2020-12-31": {"u": 100.0, "g": 1.0, "f": 1.0, "a": 10.0}, "2021-12-31": {"u": 110.0, "g": 1.0, "f": 1.0, "a": 10.0}}
+    out, _ = zahlen.zusammen(yh, {"2019-12-31": j(120.0, 90.0), "2020-12-31": j(130.0, 100.0)})
+    assert out["2019-12-31"]["u"] == 90.0
