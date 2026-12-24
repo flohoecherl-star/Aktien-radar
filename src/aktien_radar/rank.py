@@ -216,7 +216,8 @@ def kurse_mit_geduld(universe: list[dict], heute: date, warten: tuple[int, ...] 
     denn eine Rangliste ohne Kurse würde die gute vom letzten Lauf ersetzen."""
     for runde in range(len(warten) + 1):
         p = fetch_all_prices(universe)
-        neu = p[p.index >= pd.Timestamp(heute - timedelta(days=10))] if len(p) else p
+        grenze = heute - timedelta(days=10)
+        neu = p[[t.date() >= grenze for t in p.index]] if len(p) else p
         da = int(neu.notna().any().sum()) if len(neu) else 0
         if da >= GENUG_KURSE * len(universe):
             return p
