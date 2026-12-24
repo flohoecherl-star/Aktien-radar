@@ -131,3 +131,13 @@ def test_quartalsgewinn_mit_vorjahr():
     z = zahlen.eintrag(jahre, "x", "USD", q, date(2026, 8, 1), None, {"2025-06-28": 10e6, "2026-06-30": -5e6, "2024-01-01": 1e6})
     assert z["qu"][-1] == ["2026-06", 120.0, 20.0, -5.0, 10.0]
     assert z["qu"][1] == ["2025-09", 100.0, None]  # kein Gewinn bekannt: Zeile bleibt kurz
+
+
+def test_neuester_quartalsbericht_gilt_auch_bei_rueckkaeufen():
+    from aktien_radar import web
+    neu = lambda w: {"tag": "2026-11-20", "anzahl": 1e9, "wachstum": w}
+    zeile = lambda ak: {"k": 10.0, "ak": ak, "kz": {"mc": 10.0}}
+    for vorher, gemeldet, soll in ((-3.4, -15.0, -15.0), (60.0, -5.0, -5.0), (1.0, 2.5, 1.0), (0.0, -50.0, 0.0), (2.0, 80.0, 80.0)):
+        z = zeile(vorher)
+        web.aktienzahl_auffrischen(z, neu(gemeldet), "2026-12-24")
+        assert z["ak"] == soll  # kleine Unterschiede und Halbierungen (Zusammenlegung) zählen nicht
