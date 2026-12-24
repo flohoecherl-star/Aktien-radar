@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import db, insider_de, isin
+from . import db, fundamente, insider_de, isin
 from . import strategien as S
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
@@ -129,13 +129,22 @@ def reihum(todo: list[tuple[str, str]], cache: dict) -> list[tuple[str, str]]:
     return out
 
 
+def _enden(row: dict) -> tuple[str | None, str | None]:
+    """(Ende des neuesten Jahres mit Gewinn, Ende des neuesten Jahres mit Umsatz) aus dem Zwischenspeicher."""
+    d = json.loads(row.get("daten") or "{}")
+    ende = lambda *felder: max((t[:10] for f in felder for t, v in (d.get(f) or {}).items() if v is not None), default=None)
+    return ende("net"), ende("net", "revenue", "umsatz_gesamt", "umsatz_operativ")
+
+
 def bilanzen(conn, universe: list[dict], max_neu: int = BILANZ_NEU_JE_LAUF, pause: float = 0.3) -> dict:
     """Jahresabschlüsse aus dem Zwischenspeicher; fehlende oder alte werden nachgeladen (je Lauf höchstens max_neu)."""
     # Abschlüsse von vor BILANZ_FORMAT_AB kennen die zwei Umsatz-Definitionen noch nicht und werden einmal erneuert
     grenze = max((datetime.now(timezone.utc) - timedelta(days=BILANZ_ALTER_TAGE)).isoformat(), BILANZ_FORMAT_AB)
     cache = {(r["ticker"], r["market"]): dict(r) for r in conn.execute("SELECT * FROM bilanz_cache")}
+    heute, gemeldet = datetime.now(timezone.utc).date(), fundamente.meldetermine(conn)
     todo = [(u["ticker"], u["market"]) for u in universe
-            if (u["ticker"], u["market"]) not in cache or cache[(u["ticker"], u["market"])]["updated"] < grenze]
+            if (k := (u["ticker"], u["market"])) not in cache or cache[k]["updated"] < grenze
+            or fundamente.neues_jahr_offen(*_enden(cache[k]), cache[k]["updated"], heute, gemeldet.get(k))]
     todo = reihum(todo, cache)
     if todo:
         log.info("Jahresabschlüsse: %d fehlen oder sind alt, lade %d", len(todo), min(len(todo), max_neu))

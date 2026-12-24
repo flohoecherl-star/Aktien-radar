@@ -33,6 +33,8 @@ STEUERFAKTOR = 0.75        # Teil der Definition: ROIC = EBIT × 0,75 / eingeset
 UEBER = 999.0              # Nenner nicht positiv: die Seite zeigt „über 100 %“ bzw. „auffällig“
 AKTIEN_SPIEL = 1.002       # F-Score: bis 0,2 % mehr Aktien (Rundung, Mitarbeiteraktien) zählt nicht als Ausgabe
 NEU_NACH_TAGEN = 90
+JAHR_SUCHE = 200   # so lange nach dem Geschäftsjahresende wird wöchentlich nach dem neuen Abschluss gefragt
+OHNE_TERMIN = 75   # ohne bekannten Zahlentermin gilt der Abschluss nach so vielen Tagen als erschienen
 LEER_NACH_TAGEN = 6
 JE_LAUF = int(os.getenv("FUNDAMENTE_JE_LAUF") or 2000)
 ABRUF_THREADS = 4
@@ -167,6 +169,29 @@ def abrufen(symbol: str) -> dict | None:
     return out
 
 
+def neues_jahr_offen(voll: str | None, neuestes: str | None, abgerufen: str, heute: date, gemeldet: str | None = None) -> bool:
+    """Gibt es wohl schon einen neueren Jahresabschluss als den gespeicherten? Dann jede Woche nachfragen statt erst nach 90 Tagen.
+    voll: Ende des neuesten Jahres mit Gewinn, neuestes: Ende des neuesten Jahres überhaupt (Yahoo liefert nach der Meldung oft erst den
+    Umsatz), gemeldet: letzter verstrichener Zahlentermin. Nach JAHR_SUCHE Tagen gilt wieder der normale Abstand."""
+    if not voll or (heute - date.fromisoformat(abgerufen[:10])).days < 4:  # höchstens einmal je Wochenlauf
+        return False
+    if neuestes and neuestes > voll:
+        return (heute - date.fromisoformat(neuestes)).days <= JAHR_SUCHE
+    ende = date.fromisoformat(voll) + timedelta(days=365)
+    seit = (heute - ende).days
+    if not 0 < seit <= JAHR_SUCHE:
+        return False
+    return date.fromisoformat(gemeldet) >= ende + timedelta(days=10) if gemeldet else seit >= OHNE_TERMIN
+
+
+def meldetermine(conn) -> dict[tuple[str, str], str]:
+    """{(Kürzel, Markt): letzter verstrichener Zahlentermin}; leer vor dem ersten Lauf mit dieser Spalte."""
+    try:
+        return {(r["ticker"], r["market"]): r["gemeldet"] for r in conn.execute("SELECT ticker, market, gemeldet FROM kurs_signale WHERE gemeldet IS NOT NULL")}
+    except Exception:
+        return {}
+
+
 def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_neu: int = JE_LAUF,
           threads: int = ABRUF_THREADS) -> int:
     heute = heute or date.today()
@@ -174,9 +199,16 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
         conn.executescript(SCHEMA)
         stand = {(r["ticker"], r["market"]): (r["abgerufen"], r["daten"] != "{}")
                  for r in conn.execute("SELECT * FROM jahreswerte_cache")}
+        gemeldet, enden = meldetermine(conn), {}
+        for r in conn.execute("SELECT * FROM jahreswerte_cache WHERE daten != '{}'"):
+            d = json.loads(r["daten"])
+            enden[(r["ticker"], r["market"])] = (max((e for e, z in d.items() if z.get("NetIncome") is not None), default=None), max(d, default=None))
 
     def faellig(u):
-        e = stand.get((u["ticker"], u["market"]))
+        k = (u["ticker"], u["market"])
+        e = stand.get(k)
+        if e and e[1] and neues_jahr_offen(*enden.get(k, (None, None)), e[0], heute, gemeldet.get(k)):
+            return True
         return e is None or (heute - date.fromisoformat(e[0])).days >= (NEU_NACH_TAGEN if e[1] else LEER_NACH_TAGEN)
 
     picked = sorted((u for u in universe if faellig(u)), key=lambda u: (u["ticker"], u["market"]) in stand)[:max_neu]

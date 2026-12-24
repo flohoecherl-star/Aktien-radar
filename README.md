@@ -241,6 +241,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - Neue Funktionen für den Nutzer in `NEUES` (`web/index.html`) oben eintragen, mit neuem Datum. „Heute“ weist dann einmal darauf hin.
 
+## Neue Jahresabschlüsse
+
+- Hat eine Firma ihr neues Geschäftsjahr gemeldet und fehlt es hier oder hat Yahoo erst den Umsatz, fragt der Lauf jede Woche nach (`fundamente.neues_jahr_offen`), statt erst nach 90 Tagen.
+- Bei US-Firmen kommen Gewinn und freies Geld des neuesten Jahres aus dem amtlichen Bericht der SEC, wenn Yahoo sie noch nicht hat und beide denselben Umsatz nennen (`eignung.aus_sec_ergaenzen`).
+
 ## Quellensteuer auf Dividenden
 
 - Die Aktienseite (Zahlen) und das Depot (Planung) zeigen, was von ausländischen Dividenden bleibt. Tabelle `QST` in `web/index.html`.
