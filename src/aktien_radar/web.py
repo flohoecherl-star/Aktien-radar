@@ -143,6 +143,7 @@ def strategie_tags(conn, datum: str) -> dict[tuple[str, str], list[str]]:
     return out
 
 
+AKTIEN_MINUS = -20  # Prozent in einem Jahr
 CHART_ALT = 14  # Tage, die ein alter Chart einspringen darf
 UE_TAGE = 270  # älter ist ein von Hand belegter Stand zur Übernahme überholt; dann zählt wieder nur das Kurssignal
 
@@ -163,15 +164,18 @@ def mit_abstand(ue: dict, kurs, waehrung: str | None) -> dict:
 
 
 def aktienzahl_auffrischen(zeile: dict, neu, datum: str) -> None:
-    """Nimmt das Wachstum der Aktienzahl aus dem neuesten Quartalsbericht, wenn es deutlich über dem der Jahresabschlüsse liegt
-    (Devon nach einer Übernahme: +82 % statt -4,5 %). Nur wenn die Zahl zum Börsenwert passt; bei mehreren Aktiengattungen
+    """Nimmt das Wachstum der Aktienzahl aus dem neuesten Quartalsbericht, wenn es deutlich von dem der Jahresabschlüsse abweicht
+    (Devon nach einer Übernahme: +82 % statt -4,5 %; Salesforce nach Rückkäufen: -15 % statt -3,4 %). Ein Rückgang um mehr als
+    AKTIEN_MINUS ist eher eine Zusammenlegung oder Aufspaltung als ein Rückkauf und zählt nicht. Nur wenn die Zahl zum Börsenwert passt; bei mehreren Aktiengattungen
     nennt das Deckblatt oft nur eine."""
     mc, k = (zeile.get("kz") or {}).get("mc"), zeile.get("k")
     if not mc or not k or (date.fromisoformat(datum) - date.fromisoformat(neu["tag"])).days > 200:
         return
     if abs(neu["anzahl"] * k / 1e9 / mc - 1) > 0.05 or neu["wachstum"] > 400:
         return
-    if zeile.get("ak") is None or neu["wachstum"] - zeile["ak"] > 3:
+    if neu["wachstum"] < AKTIEN_MINUS:
+        return
+    if zeile.get("ak") is None or abs(neu["wachstum"] - zeile["ak"]) > 3:
         zeile["ak"], zeile["akq"] = neu["wachstum"], neu["tag"]
 
 
