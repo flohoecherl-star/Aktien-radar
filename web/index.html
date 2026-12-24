@@ -2289,6 +2289,25 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const teil = (titel, f) => { const je = {}; l.forEach(x => { const n = f(x); je[n] = (je[n]||0)+x.w; }); return `<div class="r-card"><h3>${titel}</h3>${Object.entries(je).sort((a,b) => b[1]-a[1]).map(([n,w]) => `<div class="wb"><span>${esc(n)}</span><b>${num(w/sum*100,0)} %</b><i style="--w:${(w/sum*100).toFixed(1)}%"></i></div>`).join("")}</div>`; };
     return `<div class="sec"><h2>So verteilt sich dein Geld</h2><div class="zg2 breit">${teil("Aktien", x => x.r.n)}${teil("Sektoren", x => sname(sektorVon(x.r)||"Unbekannt"))}${teil("Märkte", x => MARKT[x.r.m])}${teil("Handelswährung", x => { const c = x.r.cur==="GBp" ? "GBP" : x.r.cur; return WN[c]||c||"unbekannt"; })}</div><p class="note">Nach heutigem Wert. Die Handelswährung sagt nicht, wo die Firma ihr Geld verdient.</p></div>`;
   }
+  // Gleichlauf: wie ähnlich sich zwei Aktien Woche für Woche bewegen (Korrelation der Wochenänderungen, drei Jahre)
+  async function wochenDaten(r){ const k = await kursVon(r); if (!k?.wc?.length) return null; const m = new Map(), n = k.wc.length; for (let i = Math.max(1, n-157); i<n; i++) { const a = k.wc[i-1], b = k.wc[i]; if (a>0 && b>0) m.set(Math.round((k.w0+i*7)/7), b/a-1); } return m; }
+  function korrelation(a, b){ const x = [], y = []; a.forEach((v,t) => { if (b.has(t)) { x.push(v); y.push(b.get(t)); } }); const n = x.length; if (n<52) return null; const s = l => l.reduce((p,q) => p+q, 0)/n, mx = s(x), my = s(y); let xy = 0, xx = 0, yy = 0; for (let i = 0; i<n; i++) { xy += (x[i]-mx)*(y[i]-my); xx += (x[i]-mx)**2; yy += (y[i]-my)**2; } return xx && yy ? xy/Math.sqrt(xx*yy) : null; }
+  const gleichWort = c => c>=.7 ? "fast im Gleichschritt" : c>=.5 ? "oft gemeinsam" : c>=.3 ? "manchmal gemeinsam" : "weitgehend unabhängig";
+  const depotAktien = () => { const da = new Set(); return (HOLDS||[]).map(h => byId(h.k)).filter(r => r && !da.has(firma(r)) && da.add(firma(r))).slice(0,15); };
+  async function gleichlaufDepot(){
+    const box = $("gleichlauf"), A = depotAktien(); if (!box) return; box.innerHTML = ""; if (A.length<2) return;
+    const W = await Promise.all(A.map(wochenDaten)), P = []; for (let i = 0; i<A.length; i++) for (let j = i+1; j<A.length; j++) { const c = W[i] && W[j] ? korrelation(W[i], W[j]) : null; if (c!=null) P.push({a:A[i], b:A[j], c}); }
+    if (!P.length || st.view!=="mein" || !$("gleichlauf")) return; P.sort((x,y) => y.c-x.c); const m = P.reduce((s,p) => s+p.c, 0)/P.length;
+    $("gleichlauf").innerHTML = `<div class="r-card"><h3>Fallen deine Aktien gemeinsam?</h3><p>${P.length===1 ? `${esc(A[0].n)} und ${esc(A[1].n)} bewegen sich <b>${gleichWort(m)}</b> (${num(m,2)}).` : `Im Schnitt bewegen sie sich <b>${gleichWort(m)}</b> (${num(m,2)}).`}</p>
+      ${P.length>1?`<ul class="fw">${P.slice(0,3).map(p => `<li>${ic(p.c>=.5?"warn":"ok")}<span>${esc(p.a.n)} und ${esc(p.b.n)}: ${gleichWort(p.c)} (${num(p.c,2)})</span></li>`).join("")}</ul>`:""}
+      <p class="note">1 heißt immer gleich, 0 heißt unabhängig. Gerechnet aus den Wochenkursen der letzten drei Jahre, jede Aktie in ihrer Währung. Je niedriger, desto eher fängt eine die andere auf. In einem Börsencrash fallen aber auch sonst unabhängige Aktien meist zusammen.</p></div>`;
+  }
+  async function gleichlaufAktie(r){  // vor einem Kauf: läuft die Aktie wie etwas, das schon im Depot liegt?
+    const A = depotAktien().filter(x => firma(x)!==firma(r)); const leer = t => { const e = $("akgleich")?.querySelector("p"); if (e && st.ak===id(r)) e.textContent = t; };
+    const w = await wochenDaten(r); if (!w) return leer("Zu dieser Aktie gibt es zu wenige Wochenkurse."); const P = (await Promise.all(A.map(async x => { const v = await wochenDaten(x), c = v ? korrelation(w, v) : null; return c==null ? null : {x, c}; }))).filter(Boolean).sort((a,b) => b.c-a.c);
+    const el = $("akgleich"); if (!P.length) return leer("Zu wenige gemeinsame Wochenkurse."); if (!el || st.ak!==id(r)) return;
+    el.innerHTML = `<summary>Passt sie zu deinem Depot?</summary><p>Am ähnlichsten läuft sie zu ${esc(P[0].x.n)}: <b>${gleichWort(P[0].c)}</b> (${num(P[0].c,2)}).${P[0].c>=.5?" Zusammen streuen die beiden wenig.":""}</p><p class="note">1 heißt immer gleich, 0 unabhängig. Wochenkurse der letzten drei Jahre.</p>`;
+  }
   // Wertverlauf: jeder Tag mit Stückzahl, Schlusskurs und Wechselkurs von damals (fx.json); dieselben Beträge in den Welt-ETF
   let FXD, verlaufNr = 0;
   async function depotVerlauf(){
@@ -2380,7 +2399,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="btn" data-hakt="vk" data-hid="${esc(h.id)}">Verkauf eintragen</button><button type="button" class="linkbtn" data-hakt="dv" data-hid="${esc(h.id)}">Dividende</button><button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
         <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div>${buchForm(h, x)}</article>`).join("")
       || (HOLDS ? `<p class="note">Noch kein Kauf eingetragen.</p>` : "");
-    sparks($("holds")); holdSektoren(); $("verkauft").innerHTML = verkauftBox() + freibetragBox(); $("aufteilung").innerHTML = aufteilungBox(); depotVerlauf(); sicherungFuellen();
+    sparks($("holds")); holdSektoren(); $("verkauft").innerHTML = verkauftBox() + freibetragBox(); $("aufteilung").innerHTML = aufteilungBox()+`<div id="gleichlauf"></div>`; gleichlaufDepot(); depotVerlauf(); sicherungFuellen();
     // Kursverläufe der gehaltenen Aktien für die Höchstkurs-Regel nachladen
     const fehlen = (HOLDS||[]).map(h => byId(h.k)).filter(r => r && r.kf!=null && !kurseDa.has(r.kf));
     if (fehlen.length) Promise.all(fehlen.map(kursTeil)).then(() => { if (st.view==="mein") renderMein(); });
@@ -3285,9 +3304,10 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
           <p class="note" id="hotext" hidden></p><p class="note" id="vwtext" hidden></p></div>
       <div class="det"><div>${x&&x.alle&&note(r)!=null?noteBox(r):x?`<p class="hin">Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, deshalb keine Note. <button type="button" class="linkbtn inl" data-at="krit">Kriterien ansehen</button></p>`:""}
         <div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
-        <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
+        <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>${depotAktien().some(x => firma(x)!==firma(r)) && !(HOLDS||[]).some(h => h.k===id(r)) ? `<details class="r-card zd" id="akgleich"><summary>Passt sie zu deinem Depot?</summary><p class="note">Wird gerechnet …</p></details>` : ""}
         <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${zoneBox(id(r))}${notizBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
     const lauf = ++aktLauf;
+    $("akgleich")?.addEventListener("toggle", e => { if (e.target.open) gleichlaufAktie(r); }, {once:true});  // erst beim Aufklappen: braucht die großen Kursdateien
     if (at==="fakten" && kiFrei===undefined) kiHolen().then(kiNeu);
     if (at==="zahlen") { zahlenVon(r).then(z => { if (lauf===aktLauf && $("akzahlen")) renderZahlen($("akzahlen"), r, z); }); return; }
     if (at!=="ueber") return;
