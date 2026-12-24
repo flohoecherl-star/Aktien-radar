@@ -52,7 +52,7 @@ tbody tr.main:hover{background:var(--accent-soft)}
 .name{font-weight:500;white-space:normal;min-width:11rem}
 .tick{font-family:var(--f-num);color:var(--muted);font-size:13px;margin-left:4px}
 .score{display:inline-block;min-width:2.6rem;text-align:center;border-radius:6px;padding:1px 6px;font-weight:500;background:var(--accent-soft);color:var(--accent)}
-.pos{color:var(--good)} .neg{color:var(--bad)}
+.pos,.neg{white-space:nowrap}.pos{color:var(--good)} .neg{color:var(--bad)}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
@@ -1105,17 +1105,17 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const kriteriumMuss = c => !HINWEIS_IMMER.includes(c.k) && !(KRIT.hinweis||[]).includes(c.k);
   let KRIT = null, kzStand = "", kCache = new Map();
   const z1 = v => num(v, Math.abs(v)<10 && v%1 ? 1 : 0);
-  const pz = v => `${v>0?"+":""}${z1(v)} %`;
+  const pz = v => `${v>0?"+":""}${z1(v)} %`;
   const LEER = {v:null, t:"keine Daten"};
   const wert = (v, f) => v==null ? LEER : {v, t:f(v)};
   // Jahresabschlüsse, die älter als etwa 15 Monate sind, werden markiert
   const ALT_TAGE = 457;
   const altAbschluss = z => !!(z && z.gj && kzStand) && (new Date(kzStand) - new Date(z.gj)) / 864e5 > ALT_TAGE;
   const KDEF = [
-    {k:"ug", n:"Umsatzwachstum pro Jahr", e:"Wie viel mehr die Firma im Schnitt der letzten drei Geschäftsjahre verkauft hat", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
+    {k:"ug", n:"Umsatzwachstum pro Jahr", e:"Wie viel mehr die Firma im Schnitt der letzten drei Geschäftsjahre verkauft hat", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
       get:(r,z,w)=> z.ug2!=null && (z.ug>=w)!==(z.ug2>=w) ? {v:null, t:`${pz(z.ug)} oder ${pz(z.ug2)}, je nachdem, was als Umsatz zählt`} : wert(z.ug,pz)},
-    {k:"uq", n:"Umsatz im letzten Quartal", e:"Verkäufe gegenüber dem gleichen Quartal im Vorjahr: Wächst die Firma jetzt noch?", soll:w=>`mindestens +${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.uq,pz)},
-    {k:"gw", n:"Gewinn oder Cashflow pro Jahr", e:"Ob vom Wachstum auch Geld übrig bleibt; der bessere der beiden Werte zählt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
+    {k:"uq", n:"Umsatz im letzten Quartal", e:"Verkäufe gegenüber dem gleichen Quartal im Vorjahr: Wächst die Firma jetzt noch?", soll:w=>`mindestens +${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.uq,pz)},
+    {k:"gw", n:"Gewinn oder Cashflow pro Jahr", e:"Ob vom Wachstum auch Geld übrig bleibt; der bessere der beiden Werte zählt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w,
       get:(r,z)=>{ const a = [[z.gg,"Gewinn"],[z.fg,"Cashflow"]].filter(x=>x[0]!=null).sort((x,y)=>y[0]-x[0])[0];
         return a ? {v:a[0], t:`${pz(a[0])} (${a[1]})`} : {v:null, t:z.gj ? "nicht berechenbar, weil ein Verlustjahr dabei ist oder Zahlen fehlen" : "keine Daten"}; }},
     {k:"gp", n:"Verdient dauerhaft Geld", e:"Gewinn und freier Cashflow (Geld, das nach allen Investitionen übrig bleibt) in jedem der letzten drei Geschäftsjahre", soll:()=>"immer positiv", ok:v=>v===1,
@@ -1123,23 +1123,23 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     {k:"ni3", n:"Immer Gewinn", e:"Nettogewinn in jedem der letzten drei Geschäftsjahre", soll:()=>"in jedem der letzten 3 Jahre", ok:v=>v===1, get:(r,z)=>wert(z.ni3,v=>v?"ja":"nein")},
     {k:"fcfsumme", n:"Freies Geld", e:"Freier Cashflow über drei Jahre zusammen: Geld, das nach allen Ausgaben übrig bleibt", soll:()=>"über 3 Jahre zusammen im Plus", ok:v=>v===1,
       get:(r,z)=> z.fin ? {v:null, t:"bei Banken und Versicherern nicht sinnvoll"} : wert(z.ccs,v=>v?"im Plus":"im Minus")},
-    {k:"roic", n:"Kapitalrendite (ROIC)", e:"Gewinn im Jahr je 100 € eingesetztes Geld (ohne Bargeld)", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.ro,v=>v>100?"über 100 %":`${num(v,1)} %`)},
-    {k:"mg", n:"Marge", e:"Wie viel von 100 € Umsatz als Gewinn übrig bleibt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=> z.mgx ? {v:null, t:"über 100 %, vermutlich Beteiligungserträge"} : wert(z.mg,v=>z1(v)+" %")},
+    {k:"roic", n:"Kapitalrendite (ROIC)", e:"Gewinn im Jahr je 100 € eingesetztes Geld (ohne Bargeld)", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.ro,v=>v>100?"über 100 %":`${num(v,1)} %`)},
+    {k:"mg", n:"Marge", e:"Wie viel von 100 € Umsatz als Gewinn übrig bleibt", soll:w=>`mindestens ${z1(w)} %`, ok:(v,w)=>v>=w, get:(r,z)=> z.mgx ? {v:null, t:"über 100 %, vermutlich Beteiligungserträge"} : wert(z.mg,v=>z1(v)+" %")},
     {k:"nd", n:"Verschuldung", e:"Schulden minus Bargeld, geteilt durch EBITDA (operativer Gewinn vor Abschreibungen): Jahre bis zur Tilgung", soll:w=>`höchstens ${z1(w)}`, ok:(v,w)=>v<=w,
       get:(r,z)=> z.fin ? {v:null, t:"bei Banken und Versicherern nicht sinnvoll"} : z.am ? {v:null, t:"bei Vermögensverwaltern nicht sinnvoll"} : z.ev ? {v:Infinity, t:"operativer Verlust"} : z.nd==null ? LEER : {v:z.nd, t:z.nd<0 ? "mehr Bargeld als Schulden" : num(z.nd,1)}},
     {k:"kgv", n:"KGV auf erwarteten Gewinn", e:"Wie viele der erwarteten Jahresgewinne du für die Aktie bezahlst (Schätzung der Analysten)", soll:w=>`höchstens ${z1(w)}`, ok:(v,w)=>v>0 && v<=w,
       get:(r,z)=> z.knx ? {v:null, t:"Schätzung bei Yahoo passt nicht zum Kurs, etwa nach einem Aktiensplit"} : z.kn==null ? LEER : z.kn<=0 ? {v:-1, t:"Verlust erwartet"} : {v:z.kn, t:num(z.kn,0)}},
     {k:"mc", n:"Größe der Firma", e:"Börsenwert: was die ganze Firma an der Börse kostet", soll:w=>`mindestens ${z1(w)} Mrd. €`, ok:(v,w)=>v>=w, get:(r,z)=>wert(z.mc,v=>`${num(v,v<10?1:0)} Mrd. €`)},
-    {k:"akmax", n:"Kein Verwässern", e:"Neue Aktien machen deinen Anteil kleiner", soll:w=>`höchstens +${z1(w)} %`, ok:(v,w)=>v<=w, darf:true, get:r=>wert(r.ak,v=>`${v>0?"+":""}${num(v,1)} %${r.akq?`, Quartalsbericht vom ${datum(r.akq)}`:""}`)},
+    {k:"akmax", n:"Kein Verwässern", e:"Neue Aktien machen deinen Anteil kleiner", soll:w=>`höchstens +${z1(w)} %`, ok:(v,w)=>v<=w, darf:true, get:r=>wert(r.ak,v=>`${v>0?"+":""}${num(v,1)} %${r.akq?`, Quartalsbericht vom ${datum(r.akq)}`:""}`)},
     {k:"fs", n:"Bilanz-Check (F-Score)", e:"0 bis 9 Punkte: Wird die Firma gesünder?", soll:w=>`mindestens ${z1(w)} von 9`, ok:(v,w)=>v>=w, darf:true, get:(r,z)=>wert(z.fs,v=>`${v} von 9`)},
-    {k:"tr", n:"Kurs zur 200-Tage-Linie", e:"Abstand des Kurses zu seinem Schnitt der letzten 200 Handelstage", soll:()=>"darüber", ok:v=>v>0, get:r=>wert(r.tr,v=>`${v>0?"+":""}${num(v,1)} %`)},
-    {k:"rv", n:"Gewinnschätzungen in 90 Tagen", e:"Ob Analysten zuletzt optimistischer oder pessimistischer wurden", soll:()=>KRIT.rvmax!=null ? `höchstens ${z1(KRIT.rvmax)} % gesunken` : "nicht gesunken", ok:v=>v>=-(KRIT.rvmax??0), get:r=>wert(r.rv,v=>`${v>0?"+":""}${num(v,1)} %`)},
-    {k:"ak", n:"Aktienzahl zum Vorjahr", e:"Gibt die Firma neue Aktien aus, gehört dir ein kleinerer Teil davon", soll:w=>`höchstens +${z1(w)} %`, ok:(v,w)=>v<=w, get:r=>wert(r.ak,v=>`${v>0?"+":""}${num(v,1)} %${r.akq?`, Quartalsbericht vom ${datum(r.akq)}`:""}`)},
+    {k:"tr", n:"Kurs zur 200-Tage-Linie", e:"Abstand des Kurses zu seinem Schnitt der letzten 200 Handelstage", soll:()=>"darüber", ok:v=>v>0, get:r=>wert(r.tr,v=>`${v>0?"+":""}${num(v,1)} %`)},
+    {k:"rv", n:"Gewinnschätzungen in 90 Tagen", e:"Ob Analysten zuletzt optimistischer oder pessimistischer wurden", soll:()=>KRIT.rvmax!=null ? `höchstens ${z1(KRIT.rvmax)} % gesunken` : "nicht gesunken", ok:v=>v>=-(KRIT.rvmax??0), get:r=>wert(r.rv,v=>`${v>0?"+":""}${num(v,1)} %`)},
+    {k:"ak", n:"Aktienzahl zum Vorjahr", e:"Gibt die Firma neue Aktien aus, gehört dir ein kleinerer Teil davon", soll:w=>`höchstens +${z1(w)} %`, ok:(v,w)=>v<=w, get:r=>wert(r.ak,v=>`${v>0?"+":""}${num(v,1)} %${r.akq?`, Quartalsbericht vom ${datum(r.akq)}`:""}`)},
     {k:"cc", n:"Freies Geld zum Gewinn", e:"Ob der Gewinn als Geld ankommt: freier Cashflow je 100 € Gewinn, ohne Minusjahr", an:K=>K.ccmin!=null || K.ccmax!=null,
-      soll:()=>[KRIT.ccmin!=null?`ab ${z1(KRIT.ccmin)} €`:"", KRIT.ccmax!=null?`bis ${z1(KRIT.ccmax)} €`:""].filter(Boolean).join(" ")+" je 100 € Gewinn, kein Jahr im Minus",
-      ok:(v,w)=>(KRIT.ccmin==null||v.c>=KRIT.ccmin) && (KRIT.ccmax==null||v.c<=KRIT.ccmax) && !v.f, get:(r,z)=>z.cc==null ? LEER : {v:{c:z.cc,f:z.fn}, t:`${num(z.cc,0)} €${z.fn?`, ${z.fn} Jahr(e) im Minus`:""}`}},
+      soll:()=>[KRIT.ccmin!=null?`ab ${z1(KRIT.ccmin)} €`:"", KRIT.ccmax!=null?`bis ${z1(KRIT.ccmax)} €`:""].filter(Boolean).join(" ")+" je 100 € Gewinn, kein Jahr im Minus",
+      ok:(v,w)=>(KRIT.ccmin==null||v.c>=KRIT.ccmin) && (KRIT.ccmax==null||v.c<=KRIT.ccmax) && !v.f, get:(r,z)=>z.cc==null ? LEER : {v:{c:z.cc,f:z.fn}, t:`${num(z.cc,0)} €${z.fn?`, ${z.fn} Jahr(e) im Minus`:""}`}},
     {k:"pk", w:"pkmax", n:"Gewinnspitze", e:"Operative Marge des letzten Jahres im Vergleich zu den Vorjahren", soll:w=>`höchstens ${z1(w)}-mal so hoch wie davor`, ok:(v,w)=>v<=w, darf:true, get:(r,z)=>wert(z.pk,v=>v>9?"mehr als 9-mal":`${num(v,2)}-mal`)},
-    {k:"vtop", n:"Starke Schwankung", e:"Ob die Aktie zu den unruhigsten im Radar gehört", soll:w=>`nicht unter den unruhigsten ${z1(w)} %`, ok:(v,w)=>v<vGrenze(w), get:r=>wert(r.v,v=>`${num(v*100,0)} % im Jahr`)},
+    {k:"vtop", n:"Starke Schwankung", e:"Ob die Aktie zu den unruhigsten im Radar gehört", soll:w=>`nicht unter den unruhigsten ${z1(w)} %`, ok:(v,w)=>v<vGrenze(w), get:r=>wert(r.v,v=>`${num(v*100,0)} % im Jahr`)},
     {k:"mk", n:"Markt", e:"Wo du suchst", soll:w=>w.map(m=>MARKT[m]).join(", "), ok:(v,w)=>w.includes(v), get:r=>({v:r.m, t:MARKT[r.m]})},
   ];
   // Ergebnis je Aktie; ok ist true, false oder null (nicht prüfbar). Hinweis-Kriterien zählen nicht mit.
@@ -1237,7 +1237,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const w = [], ax = r.x ? r.x[P().x] : "";
     if (r.ue || r.fp) w.push({t:ueTitel(r), bad:true});
     if (r.kz && r.kz.eg) w.push({t:"Billig nur durch Einmalgewinn?", bad:true});
-    if (r.tr!=null && r.tr<0) w.push({t:`${num(-r.tr,0)} % unter der 200-Tage-Linie`, bad:false});
+    if (r.tr!=null && r.tr<0) w.push({t:`${num(-r.tr,0)} % unter der 200-Tage-Linie`, bad:false});
     if (r.fe) w.push({t:"Datenwert gestrichen", bad:false});
     if (ax) w.push({t:"Zurückgestuft: "+ax, bad:false});
     if (r.zp) r.zp.h.filter(h => h[2]).forEach(h => w.push({t:h[1], bad:true}));
@@ -1252,9 +1252,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const meter = v => `<span class="meter"><span class="track" aria-hidden="true"><span class="fill" style="width:${v??0}%"></span></span><span class="n">${round(v)}</span></span>`;
   // Vorzeichen-Farbe nur für echte Kursveränderungen; Abstände zum Hoch bleiben neutral
-  const chg = v => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,0)} %</span>`;
-  const plain = v => v==null ? "–" : `${v>0?"+":""}${num(v,0)} %`;
-  const athTxt = v => v==null ? "–" : (v>=0 ? "am Hoch" : `${num(-v,0)} %`);
+  const chg = v => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,0)} %</span>`;
+  const plain = v => v==null ? "–" : `${v>0?"+":""}${num(v,0)} %`;
+  const athTxt = v => v==null ? "–" : (v>=0 ? "am Hoch" : `${num(-v,0)} %`);
   const colLabel = lab => ({"Bewertung":"Günstig","Momentum":"Schwung","Niedriges Risiko":"Ruhe"}[lab] || lab);
 
   function columns(){
@@ -1309,11 +1309,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
 
   const STAERKE = {
-    Bewertung: v => `Im Branchenvergleich günstig: günstiger als rund ${v} % der Vergleichswerte.`,
-    Qualität: v => `Ertragsstark und solide finanziert: besser als rund ${v} % der Branche.`,
-    Momentum: v => `Starker Kurstrend über 12 Monate: stärker als rund ${v} % des Marktes.`,
-    Wachstum: v => `Wächst schneller als rund ${v} % des Marktes.`,
-    "Niedriges Risiko": v => `Ruhiger Kurs: schwankt weniger als rund ${v} % des Marktes.`,
+    Bewertung: v => `Im Branchenvergleich günstig: günstiger als rund ${v} % der Vergleichswerte.`,
+    Qualität: v => `Ertragsstark und solide finanziert: besser als rund ${v} % der Branche.`,
+    Momentum: v => `Starker Kurstrend über 12 Monate: stärker als rund ${v} % des Marktes.`,
+    Wachstum: v => `Wächst schneller als rund ${v} % des Marktes.`,
+    "Niedriges Risiko": v => `Ruhiger Kurs: schwankt weniger als rund ${v} % des Marktes.`,
   };
   const SCHWAECHE = {
     Bewertung: "teuer bewertet", Qualität: "schwache Ertragskraft oder hohe Schulden", Momentum: "schwacher Kurstrend",
@@ -1336,7 +1336,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const plus = vals.filter(([,v]) => v>=70).sort((a,b) => b[1]-a[1]).map(([lab,v]) => STAERKE[lab](Math.round(v)));
     const minus = vals.filter(([,v]) => v<=30).map(([lab,v]) => `${SCHWAECHE[lab]} (${Math.round(v)} von 100)`);
     // Schwung misst 12 Monate bis vor einem Monat; ein frischer Einbruch zeigt sich erst an der 200-Tage-Linie
-    if (r.tr!=null && r.tr<0) minus.push(`Kurs ${num(Math.abs(r.tr),0)} % unter dem 200-Tage-Schnitt`);
+    if (r.tr!=null && r.tr<0) minus.push(`Kurs ${num(Math.abs(r.tr),0)} % unter dem 200-Tage-Schnitt`);
     const bars = pr.bars.map(([lab,,get]) => { const v = get(r); return `<div class="bar"><span>${colLabel(lab)}</span><span class="track"><span class="fill" style="width:${v??0}%"></span></span><span class="v">${round(v)}</span></div>`; }).join("");
     const themen = r.th.slice(0,3).map(t => `<span class="chip" title="${esc(t[2]||"")}">${esc(t[0])} ${t[1]}/10</span>`).join(" ");
     const treffer = ((T && T.treffer) || []).filter(x => x.m===r.m && x.t===r.t);
@@ -1371,9 +1371,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         ["200-Tage-Linie", num(c.sma200)],
         ["Unterstützungen", c.unterstuetzungen.length ? c.unterstuetzungen.map(v=>num(v)).join(" · ") : "–"],
         ["Widerstände", c.widerstaende.length ? c.widerstaende.map(v=>num(v)).join(" · ") : "keine (nahe Hoch)"],
-        ["52-Wochen-Hoch (Tageskurse)", `${num(c.hoch52)} (${num(c.abstand_hoch52_pct,1)} %)`],
+        ["52-Wochen-Hoch (Tageskurse)", `${num(c.hoch52)} (${num(c.abstand_hoch52_pct,1)} %)`],
         ["RSI 14", `${num(c.rsi,0)} · ${c.rsi_text}`],
-        ["Übliche Tagesbewegung", `${num(c.atr)} = ${num(c.atr_pct,1)} %`]])}</div>
+        ["Übliche Tagesbewegung", `${num(c.atr)} = ${num(c.atr_pct,1)} %`]])}</div>
       ${chartLinks(r)}`;
   }
 
@@ -1387,15 +1387,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const sek = sektorKontext(r);
     const neuT = r.nr && r.nr[1]!=null ? `<div><h3>Zusätzliche Kennzahlen (Vergleichs-Score)</h3><table class="mini"><tbody>
         <tr><th scope="row">Bruttogewinn / Bilanzsumme</th><td>${r.gp==null?"–":num(r.gp,0)+" %"}</td></tr>
-        <tr><th scope="row">Aktienzahl zum Vorjahr</th><td>${r.ak==null?"–":`${r.ak>0?"+":""}${num(r.ak,1)} % <span class="note">${r.ak>1?"Verwässerung":r.ak<-1?"Rückkäufe":""}</span>`}</td></tr>
-        <tr><th scope="row">Gewinnschätzung in 90 Tagen</th><td>${r.rv==null?"–":`${r.rv>0?"+":""}${num(r.rv,1)} %`}</td></tr>
+        <tr><th scope="row">Aktienzahl zum Vorjahr</th><td>${r.ak==null?"–":`${r.ak>0?"+":""}${num(r.ak,1)} % <span class="note">${r.ak>1?"Verwässerung":r.ak<-1?"Rückkäufe":""}</span>`}</td></tr>
+        <tr><th scope="row">Gewinnschätzung in 90 Tagen</th><td>${r.rv==null?"–":`${r.rv>0?"+":""}${num(r.rv,1)} %`}</td></tr>
         <tr><th scope="row">Änderungen letzte 30 Tage</th><td>${r.rb==null?"–":r.rb>0.2?"mehr Anhebungen":r.rb<-0.2?"mehr Senkungen":"ausgeglichen"}</td></tr>
         <tr><th scope="row">Rang im Vergleichs-Score</th><td>${Object.values(PROFILES).map(o => `${o.label} ${r.nr[o.x] ?? "–"}`).join(" · ")}</td></tr></tbody></table></div>` : "";
     const fehler = r.fe ? `<p class="warnbox">Als unplausibel gestrichen: ${esc(r.fe)}</p>` : "";
     return `${fehler}${kz}${zp}${neuT}
       <div><h3>Kursverlauf (ändert den Rang nicht)</h3><table class="mini"><tbody>
         <tr><th scope="row">1 Jahr</th><td>${chg(r.l1)}</td></tr>
-        <tr><th scope="row">10 Jahre</th><td>${chg(r.l10)}${r.l10p==null?"":` · besser als ${num(r.l10p,0)} % im Markt`}</td></tr>
+        <tr><th scope="row">10 Jahre</th><td>${chg(r.l10)}${r.l10p==null?"":` · besser als ${num(r.l10p,0)} % im Markt`}</td></tr>
         <tr><th scope="row">Unter Allzeithoch</th><td>${athTxt(r.ah)}${r.ahj?` · Hoch ${r.ahj} (Monatsschluss, mit Dividenden)`:""}</td></tr>
         <tr><th scope="row">Zum 200-Tage-Schnitt</th><td>${plain(r.tr)}</td></tr>
         <tr><th scope="row">Schwankung pro Jahr</th><td>${r.v==null?"–":Math.round(r.v*100)+" %"}</td></tr>
@@ -1478,7 +1478,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${kasse ? `<p class="warnbox">Die Regel hält derzeit Kasse: Der Markt liegt unter seinem 200-Tage-Schnitt. Die Liste zeigt nur, welche Aktien sonst im Depot wären.</p>` : ""}
       <p>${esc(s.regel)}</p>
       <details class="plain"><summary>Belege und Grenzen</summary><p><b>Beleg:</b> ${esc(s.beleg)}</p><p><b>Grenzen:</b> ${esc(s.grenzen)}</p>
-      ${rb ? `<p><b>Eigener Rückblick ${esc(MARKT[st.m])}:</b> ${rb.n} Fälle, ${num(rb.treffer*100,0)} % Treffer, ${num(rb.mehrrendite*100,1)} Prozentpunkte Mehrrendite, t-Wert ${num(rb.t,2)} (erst ab etwa 3 belastbar).</p>` : ""}</details>`;
+      ${rb ? `<p><b>Eigener Rückblick ${esc(MARKT[st.m])}:</b> ${rb.n} Fälle, ${num(rb.treffer*100,0)} % Treffer, ${num(rb.mehrrendite*100,1)} Prozentpunkte Mehrrendite, t-Wert ${num(rb.t,2)} (erst ab etwa 3 belastbar).</p>` : ""}</details>`;
     const pr = P(), list = hits.map(x => ({x, r: D.find(r => r.m===x.m && r.t===x.t)}));
     stratNav = list.filter(o => o.r).map(o => id(o.r));
     $("stb").innerHTML = list.map(({x,r}) => `<tr tabindex="0" ${r?`data-id="${esc(id(r))}"`:""}><td class="name">${esc(r?r.n:x.t)}<span class="sub">${esc(x.t)}${st.m==="ALL"?" · "+x.m:""}</span></td>
@@ -1630,8 +1630,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     "Communication Services":"Kommunikation"};
   const GES = "_gesamt", SLOTS = 8, WIN = {"1M":"1 Monat","3M":"3 Monate","1J":"1 Jahr"};
   function sname(s){ return s===GES ? "Alle Aktien" : (SEKTOR_DE[s] || s || ""); }
-  const pct = (v, d=2) => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,d)} %</span>`;
-  const pctTxt = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v,d)} %`;
+  const pct = (v, d=2) => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,d)} %</span>`;
+  const pctTxt = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v,d)} %`;
   const sekM = () => S && S.maerkte ? S.maerkte[st.m] : null;
   function reihe(m, win, s, g=st.sg, c=st.sc){
     const x = m.fenster[win] && m.fenster[win].s[s]; const y = x && x[g];
@@ -1762,7 +1762,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const zeile = (s, ref) => {
       const z = m.sektoren[s], col = farbe(s), top = z.top;
       const key = ref ? `<span class="dash-key"></span>` : `<span class="dot ${col?"on":""}" style="--c:${col||"var(--muted)"}"></span>`;
-      const topTxt = st.sg==="cap" && top ? `${esc(top[0])} ${Math.round(top[1]*100)} %` : "";
+      const topTxt = st.sg==="cap" && top ? `${esc(top[0])} ${Math.round(top[1]*100)} %` : "";
       return `<tr class="${ref?"ref":""}" ${ref?"":`data-s="${esc(s)}" tabindex="0" aria-current="${!!col}"`}>
         <td class="sname">${key}${esc(ref ? "Alle Aktien "+MARKT[st.m] : sname(s))}</td>
         <td class="num hide-sm">${z.n}</td>
@@ -1787,11 +1787,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // ---------- Top-5-Depot (depot.json): virtuelles Depot ab 8.12.2026, je Markt und Profil (Regeln Version 2)
   let DEP = null;
   const PNAME = {defensiv:"Defensiv", ausgewogen:"Ausgewogen", offensiv:"Offensiv"};
-  const pctF = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v*100, d)} %`;
+  const pctF = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v*100, d)} %`;
   const pctS = (v, d=1) => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${pctF(v, d)}</span>`;
   const datKurz = t => new Date(t+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"short"});
   const datLang = t => new Date(t+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
-  const eur = v => v==null ? "–" : `${num(v, 0)} €`;
+  const eur = v => v==null ? "–" : `${num(v, 0)} €`;
   const namen = l => l.map(([t,n]) => `${esc(n)} <span class="tick">${esc(t)}</span>`).join(", ");
   // Linien: Farbe folgt der Linie, nicht dem Rang. Standard sichtbar: Depot, gleichgewichteter Markt, Welt-ETF.
   const DSER = [
@@ -1886,7 +1886,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ["Vorsprung", pctS(v.vorsprung, 2), "Depot minus Markt, Prozentpunkte"],
       ["Welt-ETF", pctS(v.welt_rendite, 2), `Index ${m.index_info.label} ${pctF(v.index_rendite, 2)}`],
       ["Nach Steuer, Verkauf heute", eur(V.steuer.wert_nach_steuer), `Welt-ETF: ${eur(m.welt_nach_steuer)}`],
-      ["Kosten", eur(v.kosten), `${v.orders||0} Orders · bei ${num((DEP.annahmen||{}).gebuehr_test||2,0)} € je Order ${eur(v.kosten_test)}`],
+      ["Kosten", eur(v.kosten), `${v.orders||0} Orders · bei ${num((DEP.annahmen||{}).gebuehr_test||2,0)} € je Order ${eur(v.kosten_test)}`],
       ["Max. Rückgang", v.max_dd==null ? "–" : pctS(v.max_dd, 1), `ohne Puffer ${pctF(V.ohne_puffer.rendite, 1)}`],
       ["Kasse-Regel", pctS(V.regel.rendite, 2), `${x.liste.kasse ? "in Kasse" : "investiert"} · Markt ${ab==null?"–":`<span class="${regKlasse}">${pctF(ab,1)}</span>`} zur 200-T-Linie`],
       ...[["bremse","Handelsbremse"],["breit","Breit (25 Werte)"]].filter(([k]) => V[k] && V[k].rendite!=null).map(([k,l]) =>
@@ -1907,7 +1907,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const ruhig = x.wechsel.length - mitWechsel.length;
     const w = mitWechsel.slice().reverse().map(z => `<li><b>${datLang(z.ausgefuehrt)}</b>: ${z.verkauf.length||z.kauf.length
       ? (z.verkauf.length?`raus ${namen(z.verkauf)}`:"") + (z.verkauf.length&&z.kauf.length?"; ":"") + (z.kauf.length?`rein ${namen(z.kauf)}`:"")
-      : "keine Änderung"} · Kosten ${num(z.kosten,2)} €${(z.ohne_kurs||[]).length?` · ohne Kurs, nicht gekauft: ${esc(z.ohne_kurs.join(", "))}`:""}</li>`).join("");
+      : "keine Änderung"} · Kosten ${num(z.kosten,2)} €${(z.ohne_kurs||[]).length?` · ohne Kurs, nicht gekauft: ${esc(z.ohne_kurs.join(", "))}`:""}</li>`).join("");
     const krAlle = x.wechsel_regel.filter(z => z.kasse).map(z => datKurz(z.datum));
     const kr = krAlle.length > 6 ? [`${krAlle.length} Wochen, zuletzt ${krAlle.slice(-3).join(", ")}`] : krAlle;
     $("depwechsel").innerHTML = `<h2>Wechsel je Woche</h2>${w ? `<ul>${w}</ul>` : `<p class="sekmsg">Noch kein ausgeführter Kauf.</p>`}`
@@ -1915,11 +1915,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (!V.bremse && !V.breit) $("depwechsel").insertAdjacentHTML("beforeend", `<p class="note">Die Nebenlinien „Handelsbremse“ und „Breit (25 Werte)“ starten mit der ersten Wochenliste nach dem 21. Dezember 2026. Sie werden nicht zurückgerechnet.</p>`);
     $("depehrlich").innerHTML = ehrlichText(m, v);
     const a = DEP.annahmen || {};
-    $("depnote").innerHTML = esc(`Regeln (Version ${DEP.regel_version||1}, festgelegt am ${DEP.festgelegt ? datLang(DEP.festgelegt) : "–"}): Start ${datLang(DEP.start)} mit ${num(a.startwert||10000,0)} € je Depot, gleich verteilt auf die ersten ${a.top_n||5} der Briefing-Liste des Profils (höchstens 2 Werte je Sektor, Offensiv 3, ohne Werte mit vielen Datenlücken). `
+    $("depnote").innerHTML = esc(`Regeln (Version ${DEP.regel_version||1}, festgelegt am ${DEP.festgelegt ? datLang(DEP.festgelegt) : "–"}): Start ${datLang(DEP.start)} mit ${num(a.startwert||10000,0)} € je Depot, gleich verteilt auf die ersten ${a.top_n||5} der Briefing-Liste des Profils (höchstens 2 Werte je Sektor, Offensiv 3, ohne Werte mit vielen Datenlücken). `
       + `Umgestellt wird höchstens einmal je Woche, beim ersten Lauf der Woche. Ein Wert bleibt, solange er auf Rang 1 bis ${a.halte_rang||15} steht; frei werdendes Geld geht zu gleichen Teilen an die besten noch nicht gehaltenen Top-5-Werte. Bleibende Werte werden nicht neu gewichtet. `
-      + `Kauf und Verkauf zum Schlusskurs des Lauftags; der Lauf kennt nur Kurse bis zum Vortag. Kosten je Order ${num(m.gebuehr,0)} €${st.dm==="INT"?" (Auslandsorder)":""} plus ${num((m.spread_bps||0)/100,2)} % Spread. Alles in Euro, Kurse mit Dividenden. `
+      + `Kauf und Verkauf zum Schlusskurs des Lauftags; der Lauf kennt nur Kurse bis zum Vortag. Kosten je Order ${num(m.gebuehr,0)} €${st.dm==="INT"?" (Auslandsorder)":""} plus ${num((m.spread_bps||0)/100,2)} % Spread. Alles in Euro, Kurse mit Dividenden. `
       + `Markt gleichgewichtet: alle ${m.markt_n} Aktien des Radar-Markts zu gleichen Teilen, wöchentlich neu gewichtet, ohne Kosten (heutige Indexmitglieder). Index: ${m.index_info.text} Welt-ETF: ${DEP.welt_info ? DEP.welt_info.text : ""} `
-      + `Kasse-Regel: raus, wenn der gleichgewichtete Markt am Vortag mehr als ${num(band*100,0)} % unter seiner 200-Tage-Linie liegt, wieder rein über +${num(band*100,0)} %. ${DEP.kasse_info||""} `
+      + `Kasse-Regel: raus, wenn der gleichgewichtete Markt am Vortag mehr als ${num(band*100,0)} % unter seiner 200-Tage-Linie liegt, wieder rein über +${num(band*100,0)} %. ${DEP.kasse_info||""} `
       + `Nach Steuer: 26,375 % auf Gewinne beim Verkauf, Aktien-Verlusttopf, ohne Pauschbetrag und ohne Steuer auf Dividenden; Welt-ETF mit 30 % Teilfreistellung.`
       + ((DEP.ohne_fx||[]).length ? ` Achtung: Für ${DEP.ohne_fx.join(", ")} fehlte der Wechselkurs, diese Werte sind nicht in Euro umgerechnet.` : ""));
   }
@@ -1984,8 +1984,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const lkText = r => r?.lk==null ? "" : `${r.lk ? `Seit ${datum(r.lk)} gibt es keinen Kurs mehr` : "Es gibt keinen Kurs"}. Die Aktie wurde vermutlich übernommen, von der Börse genommen oder hat ein neues Kürzel.`;
   // ue: belegte Übernahme (uebernahmen.json), fp: Kurs verhält sich wie bei einem festen Kaufangebot (meine.py)
   const ueTitel = r => r?.ue ? {fest:"Übernahme läuft", aktien:"Übernahme läuft", beendet:"Übernahmeangebot abgeschlossen"}[r.ue.a] : r?.fp ? "Übernahme möglich" : "";
-  const ueText = r => r?.ue ? r.ue.t : r?.fp ? `Der Kurs bewegt sich seit Wochen kaum noch (rund ${num(r.fp[0],1)} % am Tag)${r.fp[2]>=5?`, nach einem Sprung von +${num(r.fp[2],0)} % am ${datum(r.fp[1])}`:""}. Das ist typisch, wenn ein Übernahmepreis feststeht. Viel mehr als dieser Preis ist dann nicht drin.` : "";
-  const ueFolge = u => u.a==="fest" ? (u.ab!=null ? `Bis zum Angebotspreis sind es ${u.ab>=0?`noch ${num(u.ab,1)} %`:`${num(-u.ab,1)} % weniger als der Kurs`}. Mehr ist nur mit einem höheren Angebot drin. Platzt die Übernahme, fällt der Kurs oft deutlich.` : "Viel mehr als der Angebotspreis ist nur mit einem höheren Angebot drin. Platzt die Übernahme, fällt der Kurs oft deutlich.")
+  const ueText = r => r?.ue ? r.ue.t : r?.fp ? `Der Kurs bewegt sich seit Wochen kaum noch (rund ${num(r.fp[0],1)} % am Tag)${r.fp[2]>=5?`, nach einem Sprung von +${num(r.fp[2],0)} % am ${datum(r.fp[1])}`:""}. Das ist typisch, wenn ein Übernahmepreis feststeht. Viel mehr als dieser Preis ist dann nicht drin.` : "";
+  const ueFolge = u => u.a==="fest" ? (u.ab!=null ? `Bis zum Angebotspreis sind es ${u.ab>=0?`noch ${num(u.ab,1)} %`:`${num(-u.ab,1)} % weniger als der Kurs`}. Mehr ist nur mit einem höheren Angebot drin. Platzt die Übernahme, fällt der Kurs oft deutlich.` : "Viel mehr als der Angebotspreis ist nur mit einem höheren Angebot drin. Platzt die Übernahme, fällt der Kurs oft deutlich.")
     : u.a==="aktien" ? "Der Kurs hängt jetzt vor allem am Käufer, weil du dessen Aktien bekommst." : "Die Aktie wird kaum noch frei gehandelt. Eigene Kursgründe spielen kaum eine Rolle.";
   const ueBox = r => ueText(r) ? `<p class="hin"><b>${ueTitel(r)}.</b> ${esc(ueText(r))}${r.ue?` ${ueFolge(r.ue)}${/^https:\/\//.test(r.ue.url)?` <a href="${esc(r.ue.url)}" target="_blank" rel="noopener">${esc(r.ue.q)}, ${datum(r.ue.d)}</a>`:""}`:""}</p>` : "";
   const kStand = r => datum(r?.lk || r?.kt || kzStand);
@@ -2043,8 +2043,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   // Kaufzone eines Favoriten, Kurs in Euro: o = bis, u = ab (freiwillig), d = festgelegt am
   const inZone = (z, kurs) => !!z && kurs!=null && kurs<=z.o && (z.u==null || kurs>=z.u);
-  const zoneText = z => z.u==null ? `bis ${num(z.o,2)} €` : `${num(z.u,2)} bis ${num(z.o,2)} €`;
-  const zoneLage = (z, kurs) => kurs==null ? "kein Kurs" : inZone(z, kurs) ? "Kurs liegt darin" : kurs>z.o ? `Kurs noch ${num((kurs/z.o-1)*100,1)} % darüber` : "Kurs liegt darunter";
+  const zoneText = z => z.u==null ? `bis ${num(z.o,2)} €` : `${num(z.u,2)} bis ${num(z.o,2)} €`;
+  const zoneLage = (z, kurs) => kurs==null ? "kein Kurs" : inZone(z, kurs) ? "Kurs liegt darin" : kurs>z.o ? `Kurs noch ${num((kurs/z.o-1)*100,1)} % darüber` : "Kurs liegt darunter";
   function zoneBox(k){
     const f = FAV[k]; if (!f) return "";
     const z = f.z, r = aktie(k), w = v => v==null ? "" : String(v).replace(".", ",");
@@ -2114,28 +2114,28 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       if (!frisch) add(n, "np", "noch keine aktuellen Wochenwerte (kommen mit dem Wochenlauf)");
       else if (v.some(x => x!=null && x>=0)) add(n, "ok", `nicht an ${R.freitage} Freitagen in Folge darunter`);
       else if (v.length < R.freitage || v.some(x => x==null)) add(n, "np", "nicht genug Wochenwerte");
-      else add(n, "beob", `Schlusskurs an ${R.freitage} Freitagen in Folge unter der 200-Tage-Linie (zuletzt ${num(v[0],1)} %, ${datum(FREITAGE[0])}).`);
+      else add(n, "beob", `Schlusskurs an ${R.freitage} Freitagen in Folge unter der 200-Tage-Linie (zuletzt ${num(v[0],1)} %, ${datum(FREITAGE[0])}).`);
     }
 
     n = "Umsatz je Quartal";
     if (regel(n, ["wachstum","quartale"])) {
-      const v = (r.uy||[]).slice(0, R.quartale), grenze = `${num(R.wachstum,1)} %`;
-      const werte = v.map(q => `bis ${datum(q[0])}: ${num(q[1],1)} %`).join(", ");
+      const v = (r.uy||[]).slice(0, R.quartale), grenze = `${num(R.wachstum,1)} %`;
+      const werte = v.map(q => `bis ${datum(q[0])}: ${num(q[1],1)} %`).join(", ");
       if (!v.length) add(n, "np", "keine vergleichbaren Quartalszahlen (z. B. nur Halbjahresberichte)");
       else if (v.length >= R.quartale && v.every(q => q[1]<R.wachstum)) add(n, "pruefen", `Umsatzwachstum in ${R.quartale} Quartalen in Folge unter ${grenze} zum Vorjahresquartal (${werte}).`);
-      else if (v[0][1] < R.wachstum) add(n, "beob", `Umsatzwachstum im letzten Quartal unter ${grenze} (bis ${datum(v[0][0])}: ${num(v[0][1],1)} %).`);
-      else add(n, "ok", `letztes Quartal mindestens ${grenze} (${num(v[0][1],1)} %)`);
+      else if (v[0][1] < R.wachstum) add(n, "beob", `Umsatzwachstum im letzten Quartal unter ${grenze} (bis ${datum(v[0][0])}: ${num(v[0][1],1)} %).`);
+      else add(n, "ok", `letztes Quartal mindestens ${grenze} (${num(v[0][1],1)} %)`);
     }
 
     n = "Umsatz im Geschäftsjahr";  // laut Rückschau das brauchbarste Zahlenzeichen
     if (!regel(n, ["umsatzjahr"], r && r.kz?.u1==null ? "keine zwei vergleichbaren Jahresumsätze" : "")) {}
-    else if (r.kz.u1<0 && r.kz.u1 <= -R.umsatzjahr) add(n, "pruefen", `Jahresumsatz um ${num(-r.kz.u1,1)} % gesunken${r.kz.gj?` (Jahr bis ${datum(r.kz.gj)})`:""}${r.kz.uq!=null?`, neuestes Quartal ${pz(r.kz.uq)} zum Vorjahr`:""}.`);
+    else if (r.kz.u1<0 && r.kz.u1 <= -R.umsatzjahr) add(n, "pruefen", `Jahresumsatz um ${num(-r.kz.u1,1)} % gesunken${r.kz.gj?` (Jahr bis ${datum(r.kz.gj)})`:""}${r.kz.uq!=null?`, neuestes Quartal ${pz(r.kz.uq)} zum Vorjahr`:""}.`);
     else add(n, "ok", `${pz(r.kz.u1)} zum Vorjahr`);
 
     n = "Gewinnschätzungen";
     if (!regel(n, ["schaetzung"], r && r.rv==null ? "keine Schätzungsdaten" : "")) {}
-    else if (r.rv < -R.schaetzung) add(n, "pruefen", `Gewinnschätzungen der Analysten in 90 Tagen um ${num(-r.rv,1)} % gesunken.`);
-    else add(n, "ok", `${r.rv>0?"+":""}${num(r.rv,1)} % in 90 Tagen`);
+    else if (r.rv < -R.schaetzung) add(n, "pruefen", `Gewinnschätzungen der Analysten in 90 Tagen um ${num(-r.rv,1)} % gesunken.`);
+    else add(n, "ok", `${r.rv>0?"+":""}${num(r.rv,1)} % in 90 Tagen`);
 
     const kx = r && krit(r), alt = r && altAbschluss(r.kz);
     for (const [k, name] of [["gw","Gewinn oder Cashflow"],["gp","Dauerhaft Gewinn"],["ni3","Immer Gewinn"],["fcfsumme","Freies Geld"],["mg","Marge"],["nd","Verschuldung"]]) {
@@ -2156,8 +2156,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (!regel(n, ["verlust"], rendite==null ? ohneKurs : zwei && r.v==null ? "Schwankung der Aktie unbekannt" : "")) {}
     else {
       const stark = zwei && r.v*100 > R.schwankung, grenze = stark ? R.verlust_hoch : R.verlust, zusatz = stark ? " (höhere Grenze, weil die Aktie stark schwankt)" : "";
-      if (rendite*100 <= -grenze + 1e-9) add(n, "beob", `Kurs ${num(-rendite*100,0)} % unter deinem Kaufkurs${zusatz}. Nach einem Aktiensplit zuerst Kaufkurs und Stückzahl anpassen.`);
-      else add(n, "ok", `nicht ${grenze} % unter Kaufkurs${zusatz}`);
+      if (rendite*100 <= -grenze + 1e-9) add(n, "beob", `Kurs ${num(-rendite*100,0)} % unter deinem Kaufkurs${zusatz}. Nach einem Aktiensplit zuerst Kaufkurs und Stückzahl anpassen.`);
+      else add(n, "ok", `nicht ${grenze} % unter Kaufkurs${zusatz}`);
     }
 
     n = "Abstand zum Höchstkurs seit Kauf";
@@ -2167,16 +2167,16 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       const ab = Date.parse(h.datum+"T00:00:00Z")/864e5, seit = k.wc.filter((c,i) => c!=null && k.w0+i*7 >= ab);
       const jetzt = k.dc[k.dc.length-1], abstand = seit.length ? (jetzt/Math.max(...seit)-1)*100 : null;
       if (abstand==null) add(n, "ok", "noch kein Freitagsschluss seit dem Kauf");
-      else if (abstand <= -R.hoch + 1e-9) add(n, "beob", `Kurs ${num(-abstand,0)} % unter dem höchsten Freitagsschluss seit dem Kauf.`);
-      else add(n, "ok", `${abstand>0?"+":""}${num(abstand,0)} % zum höchsten Freitagsschluss seit dem Kauf`);
+      else if (abstand <= -R.hoch + 1e-9) add(n, "beob", `Kurs ${num(-abstand,0)} % unter dem höchsten Freitagsschluss seit dem Kauf.`);
+      else add(n, "ok", `${abstand>0?"+":""}${num(abstand,0)} % zum höchsten Freitagsschluss seit dem Kauf`);
     }
 
     n = "Anteil am Depot";
     const teil = r ? anteilAmDepot(r) : null;
     if (!regel(n, ["gewicht"], teil==null ? "nicht für alle Käufe gibt es einen Kurs" : "")) {}
-    else if (R.ab_aktien!=null && depotRegeln(HOLDS).firmen.size < R.ab_aktien) add(n, "ok", `${num(teil,0)} % deiner eingetragenen Aktien; die Regel gilt erst ab ${R.ab_aktien} Aktien`);
-    else if (teil > R.gewicht + 1e-9) add(n, "pruefen", `Diese Aktie macht ${num(teil,0)} % deiner eingetragenen Aktien aus, deine Obergrenze ist ${R.gewicht} %.${R.ziel_anteil!=null?` Prüfen, ob du auf rund ${R.ziel_anteil} % verkleinerst.`:""}`);
-    else add(n, "ok", `${num(teil,0)} % deiner eingetragenen Aktien`);
+    else if (R.ab_aktien!=null && depotRegeln(HOLDS).firmen.size < R.ab_aktien) add(n, "ok", `${num(teil,0)} % deiner eingetragenen Aktien; die Regel gilt erst ab ${R.ab_aktien} Aktien`);
+    else if (teil > R.gewicht + 1e-9) add(n, "pruefen", `Diese Aktie macht ${num(teil,0)} % deiner eingetragenen Aktien aus, deine Obergrenze ist ${R.gewicht} %.${R.ziel_anteil!=null?` Prüfen, ob du auf rund ${R.ziel_anteil} % verkleinerst.`:""}`);
+    else add(n, "ok", `${num(teil,0)} % deiner eingetragenen Aktien`);
     return out;
   }
 
@@ -2218,7 +2218,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       let gesamt = neuW, eigen = neuW, offen = false;
       for (const x of HOLDS.filter(h => h.id!==hedit)) { const y = byId(x.k); if (!y || y.k==null) { offen = true; continue; } gesamt += y.k*x.stk; if (firma(y)===firma(r)) eigen += y.k*x.stk; }
       if (offen) out.push("Obergrenze je Aktie nicht prüfbar: nicht für alle Käufe gibt es einen Kurs.");
-      else if (eigen/gesamt*100 > R.kauf_max + 1e-9) out.push(`Mit diesem Kauf macht die Aktie ${num(eigen/gesamt*100,0)} % deiner Aktien aus, beim Kauf sind höchstens ${R.kauf_max} % vorgesehen.`);
+      else if (eigen/gesamt*100 > R.kauf_max + 1e-9) out.push(`Mit diesem Kauf macht die Aktie ${num(eigen/gesamt*100,0)} % deiner Aktien aus, beim Kauf sind höchstens ${R.kauf_max} % vorgesehen.`);
     }
     if (firmen.has(firma(r))) return out;
     if (R.aktien!=null && firmen.size+1 > R.aktien) out.push(`Mit diesem Kauf hältst du ${firmen.size+1} verschiedene Aktien, deine Obergrenze ist ${R.aktien}.`);
@@ -2241,7 +2241,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (r?.lk!=null) flags.push(lkText(r));
     if (ueText(r)) flags.push(ueText(r));
     if (rang!=null && h.rang>0 && rang > h.rang) flags.push(`Rang ${rang} ist schlechter als deine Grenze ${h.rang}.`);
-    if (rendite!=null && h.verlust>0 && rendite*100 <= -h.verlust) flags.push(`Verlust ${num(-rendite*100,0)} % über deiner Grenze ${h.verlust} %.`);
+    if (rendite!=null && h.verlust>0 && rendite*100 <= -h.verlust) flags.push(`Verlust ${num(-rendite*100,0)} % über deiner Grenze ${h.verlust} %.`);
     if (h.pruefen && h.pruefen <= heute()) flags.push(`Prüftermin ${datum(h.pruefen)} ist erreicht.`);
     if (r && r.w.length) flags.push("Es gibt eine negative Nachricht.");
     // Verkaufskosten: 26,375 % auf den Gewinn (ohne Sparerpauschbetrag) plus 1 € Ordergebühr
@@ -2293,9 +2293,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const v = ROH.flatMap(h => (h.vk||[]).map((x,i) => ({h, x, i}))).sort((a,b) => b.x.d.localeCompare(a.x.d)), dv = ROH.flatMap(h => (h.dv||[]).map((x,i) => ({h, x, i}))).sort((a,b) => b.x.d.localeCompare(a.x.d));
     if (!v.length && !dv.length) return "";
     const g = v.reduce((a,{h,x}) => a+(x.kurs-h.kurs)*x.stk, 0), ein = v.reduce((a,{h,x}) => a+h.kurs*x.stk, 0), d = dv.reduce((a,{x}) => a+x.b, 0), weg = (h, art, i) => { const s = `${h.id}|${art}|${i}`; return `<button type="button" class="linkbtn" data-vkweg="${esc(s)}">${vweg===s?"Wirklich entfernen?":"Entfernen"}</button>`; };
-    return `<div class="sec"><h2>Verkauft und eingenommen</h2><div class="kpis">${v.length?`<div class="kpi"><span class="k">Gewinn aus Verkäufen</span><span class="v">${pctS(g/ein,1)}</span><span class="s">${g<0?"-":"+"}${num(Math.abs(g),0)} € vor Steuern</span></div>`:""}${dv.length?`<div class="kpi"><span class="k">Dividenden</span><span class="v">${num(d,2)} €</span><span class="s">${dv.length} ${dv.length===1?"Zahlung":"Zahlungen"}</span></div>`:""}</div>
-      ${v.length?`<ul class="heu">${v.map(({h,x,i}) => { const r = byId(h.k), w = weltZwischen(h.datum, x.d), seit = r?.k!=null && !r.lk ? r.k/x.kurs-1 : null; return `<li class="vkz"><b>${esc(r?.n||h.name)}</b><span>${pctS(x.kurs/h.kurs-1,1)}</span><small>${stkT(x.stk)} Stück, ${h.datum?datum(h.datum)+" bis ":""}${datum(x.d)}, ${num(h.kurs,2)} € → ${num(x.kurs,2)} €${w!=null?`. Welt-ETF in derselben Zeit ${pctS(w,1)}`:""}${seit!=null?`. Seit dem Verkauf ${pctS(seit,1)}`:""}.${x.g?` Grund: ${esc(x.g)}`:""}</small>${weg(h,"vk",i)}</li>`; }).join("")}</ul>`:""}
-      ${dv.length?`<details class="plain"><summary>Dividenden einzeln</summary><ul class="heu">${dv.map(({h,x,i}) => `<li class="vkz"><b>${esc(byId(h.k)?.n||h.name)}</b><span>${num(x.b,2)} €</span><small>${datum(x.d)}</small>${weg(h,"dv",i)}</li>`).join("")}</ul></details>`:""}</div>`;
+    return `<div class="sec"><h2>Verkauft und eingenommen</h2><div class="kpis">${v.length?`<div class="kpi"><span class="k">Gewinn aus Verkäufen</span><span class="v">${pctS(g/ein,1)}</span><span class="s">${g<0?"-":"+"}${num(Math.abs(g),0)} € vor Steuern</span></div>`:""}${dv.length?`<div class="kpi"><span class="k">Dividenden</span><span class="v">${num(d,2)} €</span><span class="s">${dv.length} ${dv.length===1?"Zahlung":"Zahlungen"}</span></div>`:""}</div>
+      ${v.length?`<ul class="heu">${v.map(({h,x,i}) => { const r = byId(h.k), w = weltZwischen(h.datum, x.d), seit = r?.k!=null && !r.lk ? r.k/x.kurs-1 : null; return `<li class="vkz"><b>${esc(r?.n||h.name)}</b><span>${pctS(x.kurs/h.kurs-1,1)}</span><small>${stkT(x.stk)} Stück, ${h.datum?datum(h.datum)+" bis ":""}${datum(x.d)}, ${num(h.kurs,2)} € → ${num(x.kurs,2)} €${w!=null?`. Welt-ETF in derselben Zeit ${pctS(w,1)}`:""}${seit!=null?`. Seit dem Verkauf ${pctS(seit,1)}`:""}.${x.g?` Grund: ${esc(x.g)}`:""}</small>${weg(h,"vk",i)}</li>`; }).join("")}</ul>`:""}
+      ${dv.length?`<details class="plain"><summary>Dividenden einzeln</summary><ul class="heu">${dv.map(({h,x,i}) => `<li class="vkz"><b>${esc(byId(h.k)?.n||h.name)}</b><span>${num(x.b,2)} €</span><small>${datum(x.d)}</small>${weg(h,"dv",i)}</li>`).join("")}</ul></details>`:""}</div>`;
   }
   // Sparerpauschbetrag (Deutschland, 1.000 € je Person seit 2023): Aktienverluste mindern nur Aktiengewinne, nie Dividenden
   const FREI = 1000;
@@ -2303,10 +2303,10 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (!ROH.length) return ""; const jahr = heute().slice(0,4), von = d => d?.slice(0,4)===jahr;
     const g = ROH.reduce((a,h) => a+(h.vk||[]).filter(x => von(x.d)).reduce((b,x) => b+(x.kurs-h.kurs)*x.stk, 0), 0), d = ROH.reduce((a,h) => a+(h.dv||[]).filter(x => von(x.d)).reduce((b,x) => b+x.b, 0), 0);
     const p = Math.max(0, g)+d, rest = Math.max(0, FREI-p), fee1 = (PLAN.kgebuehr||0)*2, T = steuerPlan(rest+Math.max(0, -g), fee1), fee = fee1*T.l.length, spart = Math.max(0, Math.min(rest, T.summe-Math.max(0, -g)))*.26375, monat = +heute().slice(5,7);
-    return `<div class="r-card" id="steuer"><h3>Steuerfrei in ${jahr}</h3><p>${p>0?`<b>${num(p,2)} €</b> von ${num(FREI,0)} € Freibetrag genutzt${p>FREI?". Auf alles darüber fallen rund 26,4 % Steuer an.":`, ${num(rest,2)} € sind noch frei.`}`:`Noch nichts von ${num(FREI,0)} € Freibetrag genutzt.`}</p><div class="wb"><i style="--w:${Math.min(100, p/FREI*100).toFixed(1)}%"></i></div>
-      ${g<0 ? `<p>Du hast dieses Jahr ${num(-g,2)} € Verlust aus Verkäufen. So viel Aktiengewinn bleibt zusätzlich steuerfrei; was übrig ist, gilt auch in den nächsten Jahren.</p><p class="note">Verluste aus Aktien zählen bisher nur gegen Gewinne aus Aktien, nicht gegen Dividenden. Das Verfassungsgericht hat diese Regel laut Fachpresse Ende 2026 beanstandet, eine neue steht noch aus.</p>` : ""}
-      ${T.l.length && spart>fee+5 ? `<h4>Was du noch steuerfrei mitnehmen kannst</h4><ul class="fw">${T.l.map(x => `<li>${ic("info")}<span>${esc(x.n)}: ${stkT(x.stk)} Stück verkaufen bringt ${num(x.g,0)} € Gewinn</span></li>`).join("")}</ul><p>Verkaufst du sie und kaufst gleich wieder, steigt dein Kaufkurs. Das spart später rund <b>${num(spart,0)} €</b> Steuer${fee?`, die Gebühren kosten etwa ${num(fee,0)} €`:", davon gehen die Gebühren ab"}. ${monat>=11 ? "Der Freibetrag verfällt am 31. Dezember." : "Zeit hast du bis zum 31. Dezember."}</p>` : `<p class="note">${T.l.length ? "Deine offenen Gewinne sind noch zu klein: Die Gebühren würden den Vorteil aufzehren." : "Zurzeit hast du keine offenen Gewinne, die du steuerfrei mitnehmen könntest."}</p>`}
-      <p class="note">Aus deinen eingetragenen Verkäufen (${g<0?"-":"+"}${num(Math.abs(g),2)} €) und Dividenden (${num(d,2)} €). Zinsen und andere Depots zählen auch mit. Gilt für Deutschland und nur mit Freistellungsauftrag. Zuerst gekaufte Stücke gelten als zuerst verkauft. Den Rückkauf am selben Tag hat der Bundesfinanzhof bei Verlusten akzeptiert; für Gewinne kläre es mit einem Steuerberater. Keine Steuerberatung.</p></div>`;
+    return `<div class="r-card" id="steuer"><h3>Steuerfrei in ${jahr}</h3><p>${p>0?`<b>${num(p,2)} €</b> von ${num(FREI,0)} € Freibetrag genutzt${p>FREI?". Auf alles darüber fallen rund 26,4 % Steuer an.":`, ${num(rest,2)} € sind noch frei.`}`:`Noch nichts von ${num(FREI,0)} € Freibetrag genutzt.`}</p><div class="wb"><i style="--w:${Math.min(100, p/FREI*100).toFixed(1)}%"></i></div>
+      ${g<0 ? `<p>Du hast dieses Jahr ${num(-g,2)} € Verlust aus Verkäufen. So viel Aktiengewinn bleibt zusätzlich steuerfrei; was übrig ist, gilt auch in den nächsten Jahren.</p><p class="note">Verluste aus Aktien zählen bisher nur gegen Gewinne aus Aktien, nicht gegen Dividenden. Das Verfassungsgericht hat diese Regel laut Fachpresse Ende 2026 beanstandet, eine neue steht noch aus.</p>` : ""}
+      ${T.l.length && spart>fee+5 ? `<h4>Was du noch steuerfrei mitnehmen kannst</h4><ul class="fw">${T.l.map(x => `<li>${ic("info")}<span>${esc(x.n)}: ${stkT(x.stk)} Stück verkaufen bringt ${num(x.g,0)} € Gewinn</span></li>`).join("")}</ul><p>Verkaufst du sie und kaufst gleich wieder, steigt dein Kaufkurs. Das spart später rund <b>${num(spart,0)} €</b> Steuer${fee?`, die Gebühren kosten etwa ${num(fee,0)} €`:", davon gehen die Gebühren ab"}. ${monat>=11 ? "Der Freibetrag verfällt am 31. Dezember." : "Zeit hast du bis zum 31. Dezember."}</p>` : `<p class="note">${T.l.length ? "Deine offenen Gewinne sind noch zu klein: Die Gebühren würden den Vorteil aufzehren." : "Zurzeit hast du keine offenen Gewinne, die du steuerfrei mitnehmen könntest."}</p>`}
+      <p class="note">Aus deinen eingetragenen Verkäufen (${g<0?"-":"+"}${num(Math.abs(g),2)} €) und Dividenden (${num(d,2)} €). Zinsen und andere Depots zählen auch mit. Gilt für Deutschland und nur mit Freistellungsauftrag. Zuerst gekaufte Stücke gelten als zuerst verkauft. Den Rückkauf am selben Tag hat der Bundesfinanzhof bei Verlusten akzeptiert; für Gewinne kläre es mit einem Steuerberater. Keine Steuerberatung.</p></div>`;
   }
   // Gewinne bis zum freien Betrag: je Aktie die ältesten Stücke zuerst (so rechnet das Finanzamt), ganze Stücke, größter Gewinn je Stück zuerst
   function steuerPlan(frei, fee=0){
@@ -2320,9 +2320,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   function kernBox(){
     if (HOLDS===null || !HOLDS.length) return "";
     const akt = HOLDS.reduce((a,h) => { const r = byId(h.k); return r?.k!=null ? a+r.k*h.stk : a; }, 0), etf = PLAN.etf, ziel = PLAN.etfziel, sum = akt+(etf||0); if (!(akt>0)) return "";
-    const z = (n, w) => `<div class="wb"><span>${n}</span><b>${eur(w)} · ${num(w/sum*100,0)} %</b><i style="--w:${(w/sum*100).toFixed(1)}%"></i></div>`, ist = (etf||0)/sum*100, feld = (n, t, v) => `<label>${t}<input name="${n}" inputmode="decimal" autocomplete="off" value="${v??""}"></label>`;
-    const lage = etf==null || ziel==null ? "" : Math.abs(ist-ziel)<=5 ? `<p class="kcs g">Dein ETF-Anteil passt: ${num(ist,0)} %, Ziel ${num(ziel,0)} %.</p>` : `<p class="kcs h">Dein ETF-Anteil liegt bei ${num(ist,0)} %, Ziel ${num(ziel,0)} %.</p>`;
-    return `<div class="r-card kern"><h3>ETF-Kern und Einzelaktien</h3>${etf!=null ? `${z("ETFs", etf)}${z("Einzelaktien", akt)}${lage}<p>${etf>0 ? `Halbieren sich alle deine Einzelaktien, fehlen dir <b>${num(akt/2/sum*100,0)} %</b> von diesem Geld.` : "Ohne ETF-Kern hängt alles an deiner Auswahl. Halbieren sich deine Aktien, fehlt die Hälfte."}</p>` : `<p>Trag ein, wie viel du in breit gestreuten ETFs hast. Dann siehst du, wie viel von deinem Geld an einzelnen Aktien hängt.</p>`}
+    const z = (n, w) => `<div class="wb"><span>${n}</span><b>${eur(w)} · ${num(w/sum*100,0)} %</b><i style="--w:${(w/sum*100).toFixed(1)}%"></i></div>`, ist = (etf||0)/sum*100, feld = (n, t, v) => `<label>${t}<input name="${n}" inputmode="decimal" autocomplete="off" value="${v??""}"></label>`;
+    const lage = etf==null || ziel==null ? "" : Math.abs(ist-ziel)<=5 ? `<p class="kcs g">Dein ETF-Anteil passt: ${num(ist,0)} %, Ziel ${num(ziel,0)} %.</p>` : `<p class="kcs h">Dein ETF-Anteil liegt bei ${num(ist,0)} %, Ziel ${num(ziel,0)} %.</p>`;
+    return `<div class="r-card kern"><h3>ETF-Kern und Einzelaktien</h3>${etf!=null ? `${z("ETFs", etf)}${z("Einzelaktien", akt)}${lage}<p>${etf>0 ? `Halbieren sich alle deine Einzelaktien, fehlen dir <b>${num(akt/2/sum*100,0)} %</b> von diesem Geld.` : "Ohne ETF-Kern hängt alles an deiner Auswahl. Halbieren sich deine Aktien, fehlt die Hälfte."}</p>` : `<p>Trag ein, wie viel du in breit gestreuten ETFs hast. Dann siehst du, wie viel von deinem Geld an einzelnen Aktien hängt.</p>`}
       <form class="plan mehrf">${feld("etf","Geld in breiten ETFs (€)",etf)}${feld("etfziel","Zielanteil ETFs (%), frei wählbar",ziel)}<button type="submit" class="r-btn">Speichern</button></form><p class="note" role="status"></p>
       ${lage ? `<label class="neug">Neues Geld (€): Wohin damit?<input data-neug inputmode="decimal" autocomplete="off"></label><p id="neugt" aria-live="polite">${neuesGeld("", etf, akt, ziel)}</p>` : ""}
       <p class="note">Bleibt privat und ändert sich nicht von selbst. In der Rückschau lag ein breiter ETF im mittleren Fall vor zwölf Einzelaktien. <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur Rechnung</button></p></div>`;
@@ -2332,7 +2332,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const t = String(text).trim(), x = Number(t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g,"").replace(",", ".") : t), sum = etf+akt, q = ziel/100, ist = etf/sum;
     if (t==="" || !(x>0)) { if (Math.abs(ist-q)<.005) return "Neues Geld teilst du im Zielverhältnis auf."; const n = ist<q ? (q<1 ? (q*sum-etf)/(1-q) : null) : (q>0 ? etf/q-sum : null);
       return n==null ? "Das Ziel lässt sich nur durch Verkaufen erreichen." : `Bis zum Ziel fehlen <b>${eur(n)}</b> in ${ist<q?"ETFs":"Einzelaktien"}. So erreichst du es ohne Verkauf und ohne Steuer.`; }
-    const e = Math.min(x, Math.max(0, q*(sum+x)-etf)), a = x-e, neu = (etf+e)/(sum+x)*100; return `<b>${eur(e)}</b> in ETFs, <b>${eur(a)}</b> in Einzelaktien. Danach liegt der ETF-Anteil bei ${num(neu,0)} %.`;
+    const e = Math.min(x, Math.max(0, q*(sum+x)-etf)), a = x-e, neu = (etf+e)/(sum+x)*100; return `<b>${eur(e)}</b> in ETFs, <b>${eur(a)}</b> in Einzelaktien. Danach liegt der ETF-Anteil bei ${num(neu,0)} %.`;
   }
   document.addEventListener("input", e => { if (!e.target.matches?.("[data-neug]")) return; const akt = HOLDS.reduce((a,h) => { const r = byId(h.k); return r?.k!=null ? a+r.k*h.stk : a; }, 0); $("neugt").innerHTML = neuesGeld(e.target.value, PLAN.etf||0, akt, PLAN.etfziel); });
   // Kaufplan: in festem Rhythmus vom heutigen Bestand zum Ziel aus den Prüfregeln
@@ -2352,7 +2352,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const gut = L.map(r => [r, planGeeignet(r)]), frei = gut.filter(x => !x[1].length), zu = gut.filter(x => x[1].length);
     return `<div class="r-card" id="kplan"><h3>Dein Kaufplan</h3>${p.ziel==null ? `<p>Trag unter „Depot“ bei den Prüfregeln ein, wie viele Aktien du haben willst. Dann rechnet der Plan den Weg dorthin.</p>` : p.offen===0 ? `<p class="kcs g">Dein Ziel von ${p.ziel} Aktien ist erreicht.</p>` : !an ? `<p>Du hast ${p.hat}, dein Ziel ist ${p.ziel}: Es fehlen <b>${p.offen}</b>. Mit Betrag und Rhythmus wird daraus ein Plan.</p>` :
       `<p class="kcs ${p.dran?"h":"g"}">${p.dran ? "Der nächste Kauf ist dran." : `Nächster Kauf ab ${datum(p.naechster)}.`}</p><p>Noch <b>${p.offen} ${p.offen===1?"Kauf":"Käufe"}</b> zu ${eur(p.b)}, zusammen ${eur(p.b*p.offen)}. Bei einem Kauf ${p.m===1?"im Monat":`alle ${p.m} Monate`} bist du ${p.offen===1?"dann":`im ${tagText(Date.parse(p.ende)/864e5,{month:"long",year:"numeric"})}`} bei ${p.ziel} Aktien.</p>
-      ${p.quote!=null ? `<div class="flag ${p.quote>1?"":"ok"}">Gebühren: ${num(p.quote,1)} % je Kauf${p.quote>1 ? `. Ab ${eur(p.g*100)} je Kauf wären es höchstens 1 %. Lieber seltener und dafür mehr kaufen.` : "."}</div>` : ""}
+      ${p.quote!=null ? `<div class="flag ${p.quote>1?"":"ok"}">Gebühren: ${num(p.quote,1)} % je Kauf${p.quote>1 ? `. Ab ${eur(p.g*100)} je Kauf wären es höchstens 1 %. Lieber seltener und dafür mehr kaufen.` : "."}</div>` : ""}
       ${frei.length ? `<h4>Dagegen spricht gerade nichts</h4><p>${frei.map(([r]) => `<button type="button" class="linkbtn inl" data-aktie="${esc(id(r))}">${esc(r.n)}</button>`).join(", ")}</p>` : ""}${zu.length ? `<h4>Lieber warten</h4><ul class="fw">${zu.map(([r,o]) => `<li>${ic("warn")}<span>${esc(r.n)}: ${esc(o.join(", "))}</span></li>`).join("")}</ul>` : ""}`}
       ${p.ziel!=null && p.offen>0 ? `<form class="plan mehrf">${f("kbetrag","Betrag je Kauf (€)",p.b)}${f("kmonate","Ein Kauf alle … Monate",p.m)}${f("kgebuehr","Gebühr je Kauf (€)",p.g)}<button type="submit" class="r-btn">Speichern</button></form><p class="note" role="status"></p><p class="note">In Raten kaufen bringt im Schnitt nicht mehr Rendite. Es verhindert, dass alles an einem schlechten Tag gekauft wird, und gibt dir Zeit, jede Firma zu prüfen.</p>` : ""}</div>`;
   }
@@ -2360,7 +2360,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const l = (HOLDS||[]).map(h => ({r:byId(h.k), h})).filter(x => x.r?.k!=null).map(x => ({...x, w:x.r.k*x.h.stk})), sum = l.reduce((a,x) => a+x.w, 0);
     if (new Set(l.map(x => firma(x.r))).size<2 || !(sum>0)) return "";
     const WN = {USD:"US-Dollar", EUR:"Euro", GBP:"Pfund", CHF:"Franken", NOK:"Norwegische Krone", SEK:"Schwedische Krone", DKK:"Dänische Krone", PLN:"Zloty", CAD:"Kanadischer Dollar", AUD:"Australischer Dollar", HKD:"Hongkong-Dollar"};
-    const teil = (titel, f) => { const je = {}; l.forEach(x => { const n = f(x); je[n] = (je[n]||0)+x.w; }); return `<div class="r-card"><h3>${titel}</h3>${Object.entries(je).sort((a,b) => b[1]-a[1]).map(([n,w]) => `<div class="wb"><span>${esc(n)}</span><b>${num(w/sum*100,0)} %</b><i style="--w:${(w/sum*100).toFixed(1)}%"></i></div>`).join("")}</div>`; };
+    const teil = (titel, f) => { const je = {}; l.forEach(x => { const n = f(x); je[n] = (je[n]||0)+x.w; }); return `<div class="r-card"><h3>${titel}</h3>${Object.entries(je).sort((a,b) => b[1]-a[1]).map(([n,w]) => `<div class="wb"><span>${esc(n)}</span><b>${num(w/sum*100,0)} %</b><i style="--w:${(w/sum*100).toFixed(1)}%"></i></div>`).join("")}</div>`; };
     return `<div class="sec"><h2>So verteilt sich dein Geld</h2><div class="zg2 breit">${teil("Aktien", x => x.r.n)}${teil("Sektoren", x => sname(sektorVon(x.r)||"Unbekannt"))}${teil("Märkte", x => MARKT[x.r.m])}${teil("Handelswährung", x => { const c = x.r.cur==="GBp" ? "GBP" : x.r.cur; return WN[c]||c||"unbekannt"; })}</div><p class="note">Nach heutigem Wert. Die Handelswährung sagt nicht, wo die Firma ihr Geld verdient.</p></div>`;
   }
   // Gleichlauf: wie ähnlich sich zwei Aktien Woche für Woche bewegen (Korrelation der Wochenänderungen, drei Jahre)
@@ -2419,7 +2419,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div id="erganz"></div>
       <div class="r-card"><h3>So liest du das</h3><ul class="zg"><li>Die Reihenfolge ist die deiner Top 10. Hier wird nichts neu bewertet.</li><li><b>Schwankung</b> heißt: So stark bewegte sich ein Depot aus gleichen Teilen pro Jahr, gerechnet aus Wochenkursen der letzten drei Jahre in der Heimatwährung.</li><li>Fast jede weitere Aktie senkt die Schwankung eines kleinen Depots. Wichtig ist der Vergleich zwischen den Aktien, nicht die Zahl allein.</li><li>Weniger Schwankung heißt nicht mehr Gewinn. Keine Anlageberatung.</li></ul></div>`;
     const anzahl = () => { const h = RUECK?.halten, e = $("erganz"); if (!h?.anzahl || !e || lauf!==ergLauf) return; const l = Object.entries(h.anzahl).map(([n,x]) => ({n:+n, ...x})), lo = Math.min(...l.map(x => x.pech)), hi = Math.max(...l.map(x => x.glueck)), X = w => ((w-lo)/(hi-lo)*100).toFixed(1), z = l.find(x => x.n===12) || l[0], w = l[0];
-      e.innerHTML = `<div class="r-card"><h3>Warum die Zahl der Aktien zählt</h3><p>Mit ${w.n} Aktien lag die Rendite je nach Glück zwischen ${num(w.pech,1)} und ${num(w.glueck,1)} % im Jahr, mit ${z.n} zwischen <b>${num(z.pech,1)} und ${num(z.glueck,1)} %</b>. Auch der mittlere Fall wurde mit mehr Aktien besser.</p><ul class="vkl">${l.map(x => `<li><span>${x.n} Aktien<small>${num(x.pech,1)} bis ${num(x.glueck,1)} %</small></span><b>${num(x.mitte,1)} %</b><i role="img" aria-label="Pech ${num(x.pech,1)}, Mitte ${num(x.mitte,1)}, Glück ${num(x.glueck,1)} Prozent im Jahr"><em class="fest" style="left:${X(x.pech)}%;width:${(X(x.glueck)-X(x.pech)).toFixed(1)}%"></em><s style="left:${X(x.mitte)}%"></s></i></li>`).join("")}</ul><p class="note">Zufällig gewählte gute US-Firmen, ${h.von} bis ${h.bis}, nach Steuer und Gebühren, ohne Dividenden, ${num(h.laeufe,0)} Durchläufe je Zeile. Balken: 90 von 100 Depots lagen darin. Zum Vergleich der S&amp;P-500-ETF: ${num(h.etf,1)} %. <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur ganzen Rechnung</button></p></div>`; };
+      e.innerHTML = `<div class="r-card"><h3>Warum die Zahl der Aktien zählt</h3><p>Mit ${w.n} Aktien lag die Rendite je nach Glück zwischen ${num(w.pech,1)} und ${num(w.glueck,1)} % im Jahr, mit ${z.n} zwischen <b>${num(z.pech,1)} und ${num(z.glueck,1)} %</b>. Auch der mittlere Fall wurde mit mehr Aktien besser.</p><ul class="vkl">${l.map(x => `<li><span>${x.n} Aktien<small>${num(x.pech,1)} bis ${num(x.glueck,1)} %</small></span><b>${num(x.mitte,1)} %</b><i role="img" aria-label="Pech ${num(x.pech,1)}, Mitte ${num(x.mitte,1)}, Glück ${num(x.glueck,1)} Prozent im Jahr"><em class="fest" style="left:${X(x.pech)}%;width:${(X(x.glueck)-X(x.pech)).toFixed(1)}%"></em><s style="left:${X(x.mitte)}%"></s></i></li>`).join("")}</ul><p class="note">Zufällig gewählte gute US-Firmen, ${h.von} bis ${h.bis}, nach Steuer und Gebühren, ohne Dividenden, ${num(h.laeufe,0)} Durchläufe je Zeile. Balken: 90 von 100 Depots lagen darin. Zum Vergleich der S&amp;P-500-ETF: ${num(h.etf,1)} %. <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur ganzen Rechnung</button></p></div>`; };
     if (RUECK) anzahl(); else fetch("rueckschau.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (j) { RUECK = j; anzahl(); } });
     if (!A.length) return;
     (async () => {
@@ -2429,9 +2429,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       if (basis==null) { $("ergs").textContent = "Zu deinen Aktien gibt es zu wenige gemeinsame Wochenkurse für die Schwankung."; L.forEach(r => setze(r, "info", "Schwankung nicht berechenbar")); return; }
       await Promise.all(L.map(async r => { const w = await wochenDaten(r).catch(() => null); if (!gut()) return; const neu = w && schwankung([...W, w]); if (neu==null) return setze(r, "info", "Schwankung nicht berechenbar: zu wenige Wochenkurse"); alle.push(w);
         const n = [...A.keys()].map(i => W[i] ? korrelation(w, W[i]) : null).filter(c => c!=null), c = n.length ? Math.max(...n) : null;
-        setze(r, neu<basis-.5?"ok":neu>basis+.5?"warn":"info", `Schwankung ${num(basis,0)} % → <b>${num(neu,0)} %</b>${c!=null?`, läuft zu deinen Aktien ${gleichWort(c)}`:""}`); }));
+        setze(r, neu<basis-.5?"ok":neu>basis+.5?"warn":"info", `Schwankung ${num(basis,0)} % → <b>${num(neu,0)} %</b>${c!=null?`, läuft zu deinen Aktien ${gleichWort(c)}`:""}`); }));
       if (!gut()) return; const zus = alle.length>W.length+1 ? schwankung(alle) : null;
-      $("ergs").innerHTML = `Dein Depot in gleichen Teilen schwankte rund <b>${num(basis,0)} %</b> im Jahr${zus!=null?`, zusammen mit allen ${alle.length-W.length} Aktien unten rund <b>${num(zus,0)} %</b>`:""}${welt?.k?.length>252?`. Zum Vergleich der Welt-ETF: ${num(weltSchwankung(),0)} %`:""}.`;
+      $("ergs").innerHTML = `Dein Depot in gleichen Teilen schwankte rund <b>${num(basis,0)} %</b> im Jahr${zus!=null?`, zusammen mit allen ${alle.length-W.length} Aktien unten rund <b>${num(zus,0)} %</b>`:""}${welt?.k?.length>252?`. Zum Vergleich der Welt-ETF: ${num(weltSchwankung(),0)} %`:""}.`;
     })();
   }
   const weltSchwankung = () => { const k = welt.k.slice(-756), x = []; for (let i = 5; i<k.length; i += 5) x.push(k[i]/k[i-5]-1); const m = x.reduce((a,v) => a+v, 0)/x.length; return Math.sqrt(x.reduce((a,v) => a+(v-m)**2, 0)/(x.length-1)*52)*100; };
@@ -2506,7 +2506,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const einsatz = mit.reduce((a,z) => a+z.x.einsatz, 0), wert = mit.reduce((a,z) => a+z.x.wert, 0);
     const alsEtf = mit.reduce((a,z) => a+z.x.einsatz*(1+z.x.welt), 0);
     const jahrDiv = list.reduce((a,z) => a+(z.x.wert!=null && z.x.r ? z.x.wert*(divRendite(z.x.r)||0)/100 : 0), 0);
-    const pruef = list.filter(z => z.x.flags.length).length, eurV = v => `${v>0?"+":v<0?"-":""}${num(Math.abs(v),0)} €`;
+    const pruef = list.filter(z => z.x.flags.length).length, eurV = v => `${v>0?"+":v<0?"-":""}${num(Math.abs(v),0)} €`;
     $("holdkpi").innerHTML = mit.length ? `<div class="r-card dkopf"><div><span>Wert</span><b>${eur(wert)}</b><p>${pctS(wert/einsatz-1, 1)} <small>seit Kauf (${eurV(wert-einsatz)})</small></p></div>
       <dl><div><dt>Gleiches Geld im Welt-ETF</dt><dd>${eur(alsEtf)} <small>${pctS(alsEtf/einsatz-1, 1)}</small></dd></div><div><dt>Dein Abstand zum ETF</dt><dd>${eurV(wert-alsEtf)} <small>${pctS((wert-alsEtf)/einsatz, 1)}</small></dd></div>${jahrDiv>0?`<div><dt>Dividenden im Jahr</dt><dd>rund ${eur(jahrDiv)}</dd></div>`:""}<div><dt>Zu prüfen</dt><dd>${pruef} <small>von ${list.length} Käufen</small></dd></div></dl>
       <p class="note">Eingezahlt: ${eur(einsatz)}. Aktien ohne Dividenden, ETF mit. Dividenden vor Steuern, wenn sie so bleiben.${mit.length<list.length?" Käufe ohne Kurs oder Datum fehlen in der Summe.":""}</p></div>` : "";
@@ -2516,7 +2516,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         <div><span>Welt-ETF</span><b>${x.welt==null?"–":pctS(x.welt,1)}</b></div>
         <div><span>Wert</span><b>${x.wert==null?"–":eur(x.wert)}</b></div></div>
       ${x.r ? spk(x.r, 1) : ""}
-      ${x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}${x.beob.map(t => `<div class="flag beob">Beobachten: ${esc(t)}${/200-Tage-Linie/.test(t) ? ` <button type="button" class="linkbtn inl" data-gehe="verkauf">Wie viel das aussagt</button>` : ""}</div>`).join("")}${x.r?.kz?.u1<0 && REGELN?.umsatzjahr==null?`<div class="flag beob">Beobachten: Umsatz im letzten Geschäftsjahr${x.r.kz.gj?` (bis ${datum(x.r.kz.gj)})`:""} um ${num(-x.r.kz.u1,1)} % gesunken. Früher liefen solche Aktien danach im Schnitt etwas schlechter.${x.r.kz.uq!=null?` Im neuesten Quartal: ${pz(x.r.kz.uq)} zum Vorjahr.`:""} <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur Rückschau</button> <button type="button" class="linkbtn inl" data-umregel>Als Prüfregel einschalten</button></div>`:""}
+      ${x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}${x.beob.map(t => `<div class="flag beob">Beobachten: ${esc(t)}${/200-Tage-Linie/.test(t) ? ` <button type="button" class="linkbtn inl" data-gehe="verkauf">Wie viel das aussagt</button>` : ""}</div>`).join("")}${x.r?.kz?.u1<0 && REGELN?.umsatzjahr==null?`<div class="flag beob">Beobachten: Umsatz im letzten Geschäftsjahr${x.r.kz.gj?` (bis ${datum(x.r.kz.gj)})`:""} um ${num(-x.r.kz.u1,1)} % gesunken. Früher liefen solche Aktien danach im Schnitt etwas schlechter.${x.r.kz.uq!=null?` Im neuesten Quartal: ${pz(x.r.kz.uq)} zum Vorjahr.`:""} <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur Rückschau</button> <button type="button" class="linkbtn inl" data-umregel>Als Prüfregel einschalten</button></div>`:""}
       <details class="plain" data-hoffen="${esc(h.id)}"${hOffen.has(h.id)?" open":""}><summary>Einzelheiten</summary><div class="hdet">${regelBlock(h, x)}
       ${neinText(x)}
       ${x.r?.isin ? broker(x.r) : ""}
@@ -2524,7 +2524,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${x.r && krit(x.r) ? `<div>${kritChip(x.r)} <span class="note">deiner Kriterien heute${h.krit?`, beim Kauf ${h.krit.gut} von ${h.krit.n}`:""}</span></div>` : ""}
       <p>${esc(h.these)}</p>
       ${h.spl?.length?`<p class="note">Aktiensplit ${h.spl.map(([d,f]) => `am ${datum(d)}: aus ${f>=1?1:num(1/f,1)} ${f>=1?"wurden":"wurde"} ${f>=1?num(f,Number.isInteger(f)?0:2):1}`).join(", ")}. Stückzahl und Kaufkurs sind umgerechnet.</p>`:""}
-      <p class="note">${h.stk<h.stk0?`Noch ${stkT(h.stk)} von ${stkT(h.stk0)} Stück. `:""}${h.dv?.length?`Dividenden bisher ${num(divSumme(h),2)} €. `:""}${x.wert==null ? "" : `Wert ${eur(x.wert)}. Verkauf heute kostet rund ${eur(x.steuer+1)} (Steuer auf den Gewinn ohne Sparerpauschbetrag, 1 € Order). `}Regel: Rang über ${h.rang||"–"}${h.verlust?`, Verlust über ${h.verlust} %`:""}.</p></div></details>
+      <p class="note">${h.stk<h.stk0?`Noch ${stkT(h.stk)} von ${stkT(h.stk0)} Stück. `:""}${h.dv?.length?`Dividenden bisher ${num(divSumme(h),2)} €. `:""}${x.wert==null ? "" : `Wert ${eur(x.wert)}. Verkauf heute kostet rund ${eur(x.steuer+1)} (Steuer auf den Gewinn ohne Sparerpauschbetrag, 1 € Order). `}Regel: Rang über ${h.rang||"–"}${h.verlust?`, Verlust über ${h.verlust} %`:""}.</p></div></details>
       <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="btn" data-hakt="vk" data-hid="${esc(h.id)}">Verkauf eintragen</button><button type="button" class="linkbtn" data-hakt="dv" data-hid="${esc(h.id)}">Dividende</button><button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
         <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div>${buchForm(h, x)}</article>`).join("")
       || (HOLDS ? `<p class="note">Noch kein Kauf eingetragen.</p>` : "");
@@ -2734,7 +2734,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         const rect = svg.getBoundingClientRect(), d = x0+(ev.clientX-rect.left-L)/(W-L-R)*(x1-x0), nah = p => p.reduce((m,q) => Math.abs(q[0]-d)<Math.abs(m[0]-d) ? q : m);
         if (K) { const a = K.reduce((m,q) => Math.abs(q[0]+o.kt/2-d)<Math.abs(m[0]+o.kt/2-d) ? q : m), m = mitte(a), li = ser[0].p.filter(q => q[0]>=a[0] && q[0]<a[0]+o.kt).pop();
           fk.setAttribute("x1", m); fk.setAttribute("x2", m); fk.style.display = "";
-          tip.innerHTML = `<b>${o.kn} ab ${tagText(a[0])}</b><br>Start: ${o.w(a[1])}<br>Hoch: ${o.w(a[2])}<br>Tief: ${o.w(a[3])}<br>Ende: ${o.w(a[4])} (${a[4]>=a[1]?"+":""}${num((a[4]/a[1]-1)*100,1)} %)` + (li && li[2]!=null ? `<br>200-Tage-Linie: ${o.w(li[2])}` : "") + (o.vwap && li && li[3]!=null ? `<br>VWAP 1 Jahr: ${o.w(li[3])}` : "");
+          tip.innerHTML = `<b>${o.kn} ab ${tagText(a[0])}</b><br>Start: ${o.w(a[1])}<br>Hoch: ${o.w(a[2])}<br>Tief: ${o.w(a[3])}<br>Ende: ${o.w(a[4])} (${a[4]>=a[1]?"+":""}${num((a[4]/a[1]-1)*100,1)} %)` + (li && li[2]!=null ? `<br>200-Tage-Linie: ${o.w(li[2])}` : "") + (o.vwap && li && li[3]!=null ? `<br>VWAP 1 Jahr: ${o.w(li[3])}` : "");
           tip.style.display = "block"; const tb = tip.offsetWidth; tip.style.left = Math.max(0, m+14+tb>W ? m-tb-14 : m+14)+"px"; return; }
         const h = nah(ser[0].p); fk.setAttribute("x1", X(h[0])); fk.setAttribute("x2", X(h[0])); fk.style.display = "";
         tip.innerHTML = `<b>${tagText(h[0])}</b><br>` + ser.map(q => `${esc(q.n)}: ${o.w(nah(q.p)[1])}`).join("<br>") + (o.linie && h[2]!=null ? `<br>200-Tage-Linie: ${o.w(h[2])}` : "") + (o.vwap && h[3]!=null ? `<br>VWAP 1 Jahr: ${o.w(h[3])}` : "");
@@ -2764,20 +2764,20 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (z.u1<0) w.push(`Umsatz im letzten Geschäftsjahr gesunken: ${pz(z.u1)}${z.uq!=null?`, im neuesten Quartal ${pz(z.uq)}`:""}`);  // laut Rückschau das brauchbarste Warnzeichen
     if (x) x.fehlt.forEach(y => w.push(`${y.n}: ${y.t}, deine Schwelle: ${y.soll}`));
     if (x) x.hin.forEach(y => w.push(`${y.n}: ${y.t}`));
-    if (r.q>=70) f.push(`Qualität besser als bei ${round(r.q)} % der Branche`); else if (r.q!=null && r.q<=30) w.push(`Qualität nur besser als bei ${round(r.q)} % der Branche`);
-    if (r.b>=70) f.push(`Günstiger als ${round(r.b)} % der Branche`); else if (r.b!=null && r.b<=30) w.push(`Teuer: nur günstiger als ${round(r.b)} % der Branche`);
-    if (r.mo>=70) f.push(`Kurstrend stärker als bei ${round(r.mo)} %`); else if (r.mo!=null && r.mo<=30) w.push(`Kurstrend schwächer als bei ${round(100-r.mo)} %`);
-    if (ok("mg")) f.push(`Von 100 € Umsatz bleiben ${num(z.mg,0)} € Gewinn`);
-    if (rueckkauf(r)) f.push(`Kauft eigene Aktien zurück: ${num(-r.ak,1)} % weniger als vor einem Jahr`);
+    if (r.q>=70) f.push(`Qualität besser als bei ${round(r.q)} % der Branche`); else if (r.q!=null && r.q<=30) w.push(`Qualität nur besser als bei ${round(r.q)} % der Branche`);
+    if (r.b>=70) f.push(`Günstiger als ${round(r.b)} % der Branche`); else if (r.b!=null && r.b<=30) w.push(`Teuer: nur günstiger als ${round(r.b)} % der Branche`);
+    if (r.mo>=70) f.push(`Kurstrend stärker als bei ${round(r.mo)} %`); else if (r.mo!=null && r.mo<=30) w.push(`Kurstrend schwächer als bei ${round(100-r.mo)} %`);
+    if (ok("mg")) f.push(`Von 100 € Umsatz bleiben ${num(z.mg,0)} € Gewinn`);
+    if (rueckkauf(r)) f.push(`Kauft eigene Aktien zurück: ${num(-r.ak,1)} % weniger als vor einem Jahr`);
     if (ok("ug")) f.push(`Wächst: ${pz(z.ug)} Umsatz pro Jahr`);
-    if (r.ri>=70 && r.v!=null) f.push(`Eher ruhig: schwankt rund ${num(r.v*100,0)} % im Jahr`);
+    if (r.ri>=70 && r.v!=null) f.push(`Eher ruhig: schwankt rund ${num(r.v*100,0)} % im Jahr`);
     return {f:f.slice(0,5), w:w.slice(0,6)};
   }
   const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li class="nix">${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
   // Eine Aktie als Zeile: Platz, Name, Kurslinie, Note. o: ohne Platz
   const warnListe = r => { const x = krit(r); return [lkText(r), kzHerkunft(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
   const zeile = (r, o={}) => { const w = o.hin ? warnListe(r) : [];
-    return `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small><small class="ku">${r.k!=null?`${num(r.k,2)} €`:""}<span data-chg="${esc(id(r))}"></span></small>${o.seit?`<small class="seit">${o.seit}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Warnungen zeigen">⚠ ${w.length}</button><p class="wtext" hidden>${esc(w.join(" · "))}</p>`:""}</li>`; };
+    return `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small><small class="ku">${r.k!=null?`${num(r.k,2)} €`:""}<span data-chg="${esc(id(r))}"></span></small>${o.seit?`<small class="seit">${o.seit}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Warnungen zeigen">⚠ ${w.length}</button><p class="wtext" hidden>${esc(w.join(" · "))}</p>`:""}</li>`; };
   const zkopf = `<div class="zk" aria-hidden="true"><span></span><span>5 Jahre</span><span>Note</span></div>`;
   const wertungHtml = r => `<div class="wertung"><b>${round(note(r))}</b><span>Note</span></div>`;
   const vglBtn = r => `<button type="button" class="r-btn" data-cmp="${esc(id(r))}" aria-pressed="${vwahl.includes(id(r))}">${vwahl.includes(id(r))?"✓ Gewählt":"Vergleichen"}</button>`;
@@ -2788,7 +2788,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Note als Zahl, darunter woraus sie besteht: drei gleich gewichtete Balken
   const balken = r => `<span class="nbal">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<span><span>${n}</span><i><i style="width:${Math.max(0, Math.min(100, r[k]??0))}%"></i></i><b>${round(r[k])}</b></span>`).join("")}</span>`;
   const noteBox = r => `<div class="r-card nbox"><div class="ngr"><b>${round(note(r))}</b><span>Note von 100</span></div>${balken(r)}</div>`;
-  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
+  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
   const warnText = r => { const x = krit(r); return [lkText(r).replace(/\.$/,""), kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
   const kzHerkunft = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
@@ -2799,9 +2799,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (!keys.length) return `<div class="r-card"><h3>Noch keine Favoriten</h3><p>Tippe bei einer Aktie auf „♡ Merken“. Dann kannst du hier eine Kaufzone eintragen, und „Heute“ meldet sich, wenn der Kurs darin liegt.</p><div class="toolbar"><button type="button" class="r-btn" data-gehe="top">Zu den Top 10</button><button type="button" class="r-btn" data-gehe="treffer">Zur Suche</button></div></div>`;
     return `<ul class="zl o">${keys.map(k => { const f = FAV[k], r = byId(k);
       const y = !r && zehnVon(k);
-      if (y) { const a = aktie(k); return `<li><button type="button" class="ze o" data-zehn="${esc(k)}"><span><b>${esc(y.n)} <span class="hz" aria-label="Favorit">♥</span></b><small>Tenbagger-Bereich</small><small class="ku">${a.k!=null?`${num(a.k,2)} €`:""}</small><small class="seit">Gemerkt am ${datum(f.d)}${f.k && a.k ? ` · damals ${num(f.k,2)} €, seitdem ${pctS(a.k/f.k-1,1)}`:""}${f.z?`<br><span${inZone(f.z,a.k)?' class="drin"':""}>Kaufzone ${zoneText(f.z)} · ${zoneLage(f.z,a.k)}</span>`:""}</small></span>${zehnLinie(y)}<span class="nt">–</span></button></li>`; }
+      if (y) { const a = aktie(k); return `<li><button type="button" class="ze o" data-zehn="${esc(k)}"><span><b>${esc(y.n)} <span class="hz" aria-label="Favorit">♥</span></b><small>Tenbagger-Bereich</small><small class="ku">${a.k!=null?`${num(a.k,2)} €`:""}</small><small class="seit">Gemerkt am ${datum(f.d)}${f.k && a.k ? ` · damals ${num(f.k,2)} €, seitdem ${pctS(a.k/f.k-1,1)}`:""}${f.z?`<br><span${inZone(f.z,a.k)?' class="drin"':""}>Kaufzone ${zoneText(f.z)} · ${zoneLage(f.z,a.k)}</span>`:""}</small></span>${zehnLinie(y)}<span class="nt">–</span></button></li>`; }
       if (!r) return `<li class="weg"><span><b>${esc(f.n||k)}</b><small>Nicht mehr im Radar</small></span>${herz(k, true)}</li>`;
-      const seit = f.k && r.k ? ` · damals ${num(f.k,2)} €, seitdem ${pctS(r.k/f.k-1, 1)}` : "", w = warnText(r);
+      const seit = f.k && r.k ? ` · damals ${num(f.k,2)} €, seitdem ${pctS(r.k/f.k-1, 1)}` : "", w = warnText(r);
       const zone = f.z ? `<br><span${inZone(f.z, r.k)?' class="drin"':""}>Kaufzone ${zoneText(f.z)} · ${zoneLage(f.z, r.k)}</span>` : "";
       return zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`, hin:w, seit:`Gemerkt am ${datum(f.d)}${seit}${zone}`}); }).join("")}</ul>
       <p class="note">„Seitdem“ ist die Kursänderung in Euro ohne Dividenden. Ein Favorit ist nur gemerkt, kein Kauf und keine Empfehlung.</p>`;
@@ -2871,11 +2871,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const je = new Map(), tagV = (k, r) => { const t = TAG?.k?.[k]; return t && t.v>0 && r?.k===t.p && (r.kt===t.t || r.nurZehn) ? t.p/t.v-1 : null; };
     (HOLDS||[]).forEach(h => { const x = holdRechnen(h), a = je.get(h.k) || {k:h.k, r:x.r, n:x.r?.n||h.name, wert:0, einsatz:0, ok:true}; a.ok = a.ok && x.wert!=null && x.einsatz>0; a.wert += x.wert||0; a.einsatz += x.einsatz||0; je.set(h.k, a); });
     const spalte = (v, t) => `<span><b>${v==null ? "–" : pctS(v, 1)}</b><small>${t}</small></span>`;
-    const zeile = (k, r, n, l) => `<li><button type="button" class="dpz" data-${r?.nurZehn?"zehn":"aktie"}="${esc(k)}"${r?"":" disabled"}><span class="nm"><b>${esc(n)}</b><small>${r?.k!=null?`${num(r.k,2)} €`:"kein Kurs"}</small></span>${l}</button></li>`;
+    const zeile = (k, r, n, l) => `<li><button type="button" class="dpz" data-${r?.nurZehn?"zehn":"aktie"}="${esc(k)}"${r?"":" disabled"}><span class="nm"><b>${esc(n)}</b><small>${r?.k!=null?`${num(r.k,2)} €`:"kein Kurs"}</small></span>${l}</button></li>`;
     const dep = [...je.values()], voll = dep.filter(a => a.ok), wert = voll.reduce((s,a) => s+a.wert,0), einsatz = voll.reduce((s,a) => s+a.einsatz,0);
     const mitV = voll.filter(a => tagV(a.k, a.r)!=null), davor = mitV.reduce((s,a) => s+a.wert/(1+tagV(a.k, a.r)),0), heuteV = mitV.length===voll.length && davor>0 ? wert/davor-1 : null;
     const fav = Object.keys(FAV).filter(k => !je.has(k)).map(k => ({k, r:aktie(k)})).filter(x => x.r);
-    const eurS = v => `${v>0?"+":v<0?"-":""}${num(Math.abs(v),0)} €`;
+    const eurS = v => `${v>0?"+":v<0?"-":""}${num(Math.abs(v),0)} €`;
     const vor = [...dep.map(a => [a.k, a.r]), ...fav.map(x => [x.k, x.r])].some(([k,r]) => tagV(k,r)!=null), vs = (k, r) => vor ? spalte(tagV(k, r), "Vortag") : "";  // ohne Vortageswerte keine leere Spalte
     return (voll.length ? `<div class="r-card"><h3>Dein Depot</h3><div class="zz2"><div><b>${eur(wert)}</b><span>${heuteV!=null?`${eurS(wert-davor)} zum Vortag`:"Wert"}</span></div><div><b>${pctS(wert/einsatz-1, 1)}</b><span>seit Kauf (${eurS(wert-einsatz)})</span></div></div>
         <ul class="heu">${dep.map(a => zeile(a.k, a.r, a.n, vs(a.k, a.r)+spalte(a.ok ? a.wert/a.einsatz-1 : null, "seit Kauf"))).join("")}</ul>${voll.length<dep.length?`<p class="note">Aktien ohne Kurs fehlen in der Summe.</p>`:""}</div>` : "")
@@ -2888,7 +2888,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     // je Quartal: [Ende, Umsatz, Umsatz zum Vorjahr in %, Gewinn, Gewinn im Vorjahresquartal]
     const u = l[2], gDa = l[3]!=null && l[4]!=null, um = u<0, gm = gDa && l[3]<l[4], vu = l[1]/(1+u/100), m = gDa && l[1]>0 && vu>0 ? [l[3]/l[1]*100, l[4]/vu*100] : null;
     const g = !gDa ? "Gewinn noch nicht erfasst" : l[3]<0 ? (l[4]<0 ? (gm ? "Verlust größer" : "Verlust kleiner") : "jetzt Verlust statt Gewinn") : l[4]<=0 ? "jetzt Gewinn statt Verlust" : `Gewinn ${pz((l[3]/l[4]-1)*100)}`;
-    return {e:l[0], art: um && (gm || !gDa) ? "bad" : um || gm ? "warn" : gDa ? "ok" : "info", g:gDa, t:`Umsatz ${pz(u)}, ${g}${m ? `, Marge ${num(m[0],0)} statt ${num(m[1],0)} %` : ""}`};
+    return {e:l[0], art: um && (gm || !gDa) ? "bad" : um || gm ? "warn" : gDa ? "ok" : "info", g:gDa, t:`Umsatz ${pz(u)}, ${g}${m ? `, Marge ${num(m[0],0)} statt ${num(m[1],0)} %` : ""}`};
   }
   const ampelWort = a => a.art==="bad" && !a.g ? "Umsatz gesunken" : AMPELW[a.art];
   const AMPELW = {bad:"beides schlechter", warn:"gemischt", ok:"beides besser", info:"Umsatz gestiegen", na:"nicht prüfbar"};
@@ -2909,7 +2909,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   function renderHeute(){
     const a = auswahl(), li = (r, t, cls="") => `<li><button type="button" class="hz-z" data-aktie="${esc(id(r))}"><b>${esc(r.n)}</b><small class="${cls}">${esc(t)}</small></button></li>`;
     const karte = (titel, l) => l.length ? `<div class="r-card"><h3>${titel}</h3><ul class="heu">${l.join("")}</ul></div>` : "";
-    const zonen = Object.entries(FAV).map(([k,f]) => ({r:aktie(k), z:f.z, k})).filter(x => x.r && inZone(x.z, x.r.k)).map(x => (x.r.nurZehn ? (r,t,c) => li(r,t,c).replace("data-aktie","data-zehn") : li)(x.r, `${num(x.r.k,2)} € liegt in deiner Zone (${zoneText(x.z)})`, "drin"));
+    const zonen = Object.entries(FAV).map(([k,f]) => ({r:aktie(k), z:f.z, k})).filter(x => x.r && inZone(x.z, x.r.k)).map(x => (x.r.nurZehn ? (r,t,c) => li(r,t,c).replace("data-aktie","data-zehn") : li)(x.r, `${num(x.r.k,2)} € liegt in deiner Zone (${zoneText(x.z)})`, "drin"));
     const depot = (HOLDS||[]).map(h => ({h, x:holdRechnen(h)})).filter(y => y.x.flags.length)
       .map(({h,x}) => `<li><button type="button" class="hz-z" data-gehe="mein"><b>${esc(x.r ? x.r.n : h.name)}</b><small class="h">${esc(x.flags[0])}${x.flags.length>1?` (+${x.flags.length-1})`:""}</small></button></li>`);
     const vor = Object.keys(VERL).filter(d => d<kzStand).sort().pop();
@@ -2919,7 +2919,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     // Markt in einer Zeile und die nächsten Termine aus Depot, Favoriten und Top 10
     const lebt = D.filter(r => r.tr!=null && r.lk==null), auf = lebt.length ? lebt.filter(r => r.tr>0).length/lebt.length*100 : null, w = welt?.k, wm = w?.length>21 ? w[w.length-1]/w[w.length-22]-1 : null, wj = w?.length>252 ? w[w.length-1]/w[w.length-253]-1 : null;
     const eig = new Set(eigene().map(id)), kommt = [...new Map([...eigene(), ...a.top].map(r => [id(r), r])).values()].filter(r => r.et && r.et>=heute()).sort((x,y) => x.et.localeCompare(y.et)).slice(0,4);
-    const markt = auf==null ? "" : `<div class="r-card"><div class="r-kopf"><h3>Markt</h3><button type="button" class="linkbtn inl" data-gehe="markt">Mehr</button></div><div class="nums n3"><div><span>Aktien im Aufwärts&shy;trend</span><b>${num(auf,0)} %</b></div>${wm!=null?`<div><span>Welt-ETF 1 Monat</span><b>${pctS(wm,1)}</b></div>`:""}${wj!=null?`<div><span>Welt-ETF 1 Jahr</span><b>${pctS(wj,1)}</b></div>`:""}</div></div>`;
+    const markt = auf==null ? "" : `<div class="r-card"><div class="r-kopf"><h3>Markt</h3><button type="button" class="linkbtn inl" data-gehe="markt">Mehr</button></div><div class="nums n3"><div><span>Aktien im Aufwärts&shy;trend</span><b>${num(auf,0)} %</b></div>${wm!=null?`<div><span>Welt-ETF 1 Monat</span><b>${pctS(wm,1)}</b></div>`:""}${wj!=null?`<div><span>Welt-ETF 1 Jahr</span><b>${pctS(wj,1)}</b></div>`:""}</div></div>`;
     const termine = kommt.length ? `<div class="r-card"><div class="r-kopf"><h3>Nächste Quartalszahlen</h3><button type="button" class="linkbtn inl" data-gehe="termine">Alle</button></div><ul class="heu tz">${kommt.map(r => `<li><button type="button" class="hz-z" data-aktie="${esc(id(r))}"><b>${esc(r.n)}</b><span>${datum(r.et)}</span><small>${eig.has(id(r))?"Depot oder Favorit":"Top 10"}${r.ee?", geschätzt":""}</small></button></li>`).join("")}</ul></div>` : "";
     const wohin = [ZEHN?.rows?.length && ["zehn","Tenbagger",`${ZEHN.rows.length} Firmen mit den Merkmalen früherer Verzehnfacher`], HOLDS?.length && a.an ? ["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"] : ["treffer","Suche","Alle Aktien nach eigenen Werten filtern"], ["lehren","Was die Daten sagen","Alle Rückschauen in kurzen Sätzen"], hatPflicht() && ["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"]].filter(Boolean);
     const top3 = a.an && a.top.length ? `<div class="r-card"><div class="r-kopf"><h3>Deine ersten drei</h3><button type="button" class="linkbtn inl" data-gehe="top">Ganze Top 10</button></div><ul class="zl">${a.top.slice(0,3).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:true})).join("")}</ul>${(() => { const w = wechsel(); return w && w.neu.length ? `<p class="note">Neu in den Top 10: ${w.neu.map(x => esc(x.r.n)).join(", ")}.</p>` : ""; })()}</div>` : "";
@@ -3018,10 +3018,10 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       if (R.aktien!=null && firmen.size+1>R.aktien) warn.push(`Damit wären es ${firmen.size+1} verschiedene Aktien, deine Obergrenze ist ${R.aktien}.`);
       if (R.sektor!=null && s && (je[s]||0)+1>R.sektor) warn.push(`Damit wären es ${(je[s]||0)+1} Aktien aus dem Sektor ${sname(s)}, deine Obergrenze ist ${R.sektor}.`);
     }
-    h += stk ? `<div class="nums"><div><span>Stück</span><b>${num(stk,0)}</b></div><div><span>Betrag</span><b>${eur(betrag)}</b></div><div><span>Anteil</span><b>${num((betrag+schon)/S*100,1)} %</b></div></div>
-        ${grenze!=null?`<p>Greift deine Verlustgrenze von ${grenze} %, fehlen dir rund <b>${eur(betrag*grenze/100)}</b>. Es kann mehr sein: Geprüft wird nur wöchentlich, und Kurse springen.</p>`:""}`
-      : `<p>${schon>0 && schon>=ziel-r.k ? `Du hast schon ${eur(schon)} in dieser Aktie, mehr sieht deine Aufteilung nicht vor.` : `Eine Aktie kostet ${num(r.k,2)} €, dein Anteil je Aktie ist ${eur(ziel)}. Damit ist sie für diese Summe zu teuer.`}</p>`;
-    return h+warn.map(t => `<div class="flag beob">${esc(t)}</div>`).join("")+`<p class="note">Rechnung: ${eur(S)} geteilt durch ${n} Aktien${R.kauf_max!=null?`, höchstens ${R.kauf_max} % je Aktie`:""}${schon>0?`, abzüglich ${eur(schon)}, die du schon hast`:""}. Keine Anlageberatung.</p></details>`;
+    h += stk ? `<div class="nums"><div><span>Stück</span><b>${num(stk,0)}</b></div><div><span>Betrag</span><b>${eur(betrag)}</b></div><div><span>Anteil</span><b>${num((betrag+schon)/S*100,1)} %</b></div></div>
+        ${grenze!=null?`<p>Greift deine Verlustgrenze von ${grenze} %, fehlen dir rund <b>${eur(betrag*grenze/100)}</b>. Es kann mehr sein: Geprüft wird nur wöchentlich, und Kurse springen.</p>`:""}`
+      : `<p>${schon>0 && schon>=ziel-r.k ? `Du hast schon ${eur(schon)} in dieser Aktie, mehr sieht deine Aufteilung nicht vor.` : `Eine Aktie kostet ${num(r.k,2)} €, dein Anteil je Aktie ist ${eur(ziel)}. Damit ist sie für diese Summe zu teuer.`}</p>`;
+    return h+warn.map(t => `<div class="flag beob">${esc(t)}</div>`).join("")+`<p class="note">Rechnung: ${eur(S)} geteilt durch ${n} Aktien${R.kauf_max!=null?`, höchstens ${R.kauf_max} % je Aktie`:""}${schon>0?`, abzüglich ${eur(schon)}, die du schon hast`:""}. Keine Anlageberatung.</p></details>`;
   }
 
   // ---------- Regel-Check: die eigenen Pflicht-Kriterien an früheren Jahren, gerechnet nur hier im Browser ----------
@@ -3068,7 +3068,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       let e = 0, g = 0; for (const x of D.values()) { e += x[0]*(1-G); g += x[0]*(1-G)-x[1]; } v.push(((bar+e-Math.max(g-topf, 0)*S)**(1/J.length)-1)*100); }
     v.sort((a,b) => a-b); return {lo:v[Math.floor(laeufe*.05)], mi:v[Math.floor(laeufe/2)], hi:v[Math.floor(laeufe*.95)], verk:verk/laeufe/J.length};
   }
-  const pjD = v => `${num(v,1)} %`;
+  const pjD = v => `${num(v,1)} %`;
   function rkDepotKarte(K){ const n = REGELN?.ziel_von || 10, z = [["umsatz","wenn der Umsatz sinkt"],["krit","wenn sie deine Kriterien verfehlt"],["nie","nie"]].map(([k,t]) => [t, rkDepot(K, n, k)]); if (z.some(x => !x[1])) return ""; const etf = rkEtf(), best = Math.max(...z.map(x => x[1].mi)), tief = Math.min(...z.map(x => x[1].mi));
         return `<div class="r-card"><h3>Und wenn du laufen lässt?</h3><p>${n} zufällige Firmen aus deinen Treffern, freie Plätze jedes Jahr neu gefüllt, <b>nach Steuer und Gebühren</b>:</p><table class="r-tab"><thead><tr><th>Eine Aktie geht …</th><th>Mitte</th><th>Pech bis Glück</th></tr></thead><tbody>${z.map(([t,x]) => `<tr><td>${t}<br><small>${num(x.verk,1)} Verkäufe im Jahr</small></td><td class="nb"><b>${pjD(x.mi)}</b></td><td>${num(x.lo,1)} bis ${pjD(x.hi)}</td></tr>`).join("")}<tr><td>S&amp;P-500-ETF</td><td class="nb"><b>${pjD(etf)}</b></td><td>–</td></tr></tbody></table><p class="note">${best-tief<1 ? "Die Verkaufsregel macht kaum einen Unterschied." : "Der Unterschied zwischen den Regeln kann Zufall sein."} ${etf>best ? "Der ETF lag im mittleren Fall vorn." : etf<tief ? "Alle drei lagen im mittleren Fall vor dem ETF, aber innerhalb der Glücksspanne." : ""} 300 Durchläufe, ohne Dividenden, 26,375 % Steuer ohne Freibetrag. <button type="button" class="linkbtn inl" data-gehe="verkauf">Mehr dazu</button></p></div>`; }
   const rkEtf = () => { const J = Object.values(RUECK.index), z = J.reduce((p,x) => p*(1+x/100), 1); return ((z-(z-1)*.26375*.7)**(1/J.length)-1)*100; };  // Aktien-ETF: 30 % steuerfrei
@@ -3078,7 +3078,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const df = l.filter(y => y.n).map(y => y.r-y.x), dm = df.reduce((x,y) => x+y,0)/(df.length||1);
     return df.length>2 ? 1.77*Math.sqrt(df.reduce((x,y) => x+(y-dm)**2,0)/(df.length-1)/df.length) : null;
   }
-  const pj = v => v==null ? "–" : `${num(v,1)} %`;
+  const pj = v => v==null ? "–" : `${num(v,1)} %`;
   // Daten der Rückschau einmal laden, dann die offene Ansicht neu zeichnen
   function ruckDa(box, kopf, ansicht, zeichne){
     if (RUECK) return true;
@@ -3104,7 +3104,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     box.innerHTML = kopf+`<div class="hin"><b>Eine Liste zum Beobachten, keine Kaufliste.</b> Nichts davon ändert deine Top 10. Prüfe jede Aktie zuerst mit dem Kauf-Check.</div>
       ${PR || P ? `<div class="seg voll" role="group" aria-label="Art der Lagen"><button type="button" data-so="f" aria-pressed="${!pol}">Firmen</button><button type="button" data-so="p" aria-pressed="${pol}">Politik</button></div>` : ""}
       <div class="stack${pol?" dtaus":""}">      <div class="r-card"><h3>Firmen, die wirklich Aktien zurückkaufen</h3>${K ? `<p>${pstuf(K.alle.von>0)} Firmen, deren Aktienzahl um mindestens 2 % sank, liefen im Jahr danach ${num(Math.abs(K.alle.u),1)} Punkte ${K.alle.u<0?"schlechter":"besser"} als andere${K.gute.von>0 ? `, unter bereits guten Firmen ${num(K.gute.u,1)} Punkte` : ""}. Gegen den S&amp;P 500 ist kein Vorsprung belegt.</p>` : ""}
-        ${rk.length ? `<h4>${A.an?"Aus deinen Treffern":"Im Radar"}</h4>${mehrLi(rk, 8, r => `<li class="vkz"><b><button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button></b><span>${num(r.ak,1)} %</span><small>Aktienzahl zum Vorjahr · Note ${note(r)!=null?round(note(r)):"–"}</small></li>`)}` : `<p>Zurzeit keine unter deinen Treffern.</p>`}<button type="button" class="r-btn" data-fsuche="${FERTIG.findIndex(f => f[0]==="Echte Rückkäufe")}">Alle in der Suche</button></div>
+        ${rk.length ? `<h4>${A.an?"Aus deinen Treffern":"Im Radar"}</h4>${mehrLi(rk, 8, r => `<li class="vkz"><b><button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button></b><span>${num(r.ak,1)} %</span><small>Aktienzahl zum Vorjahr · Note ${note(r)!=null?round(note(r)):"–"}</small></li>`)}` : `<p>Zurzeit keine unter deinen Treffern.</p>`}<button type="button" class="r-btn" data-fsuche="${FERTIG.findIndex(f => f[0]==="Echte Rückkäufe")}">Alle in der Suche</button></div>
       <div class="r-card"><h3>Chefs kaufen eigene Aktien</h3><p>${pstuf(false, RUECK.insider_de ? "nicht belegt" : "hier nicht geprüft")} Kaufen mehrere aus Vorstand oder Aufsichtsrat kurz nacheinander am Markt, war das in älteren Studien ein gutes Zeichen.${(q => { const w = q?.["13"]; if (!w) return ""; const f = w.von>0 ? "Vorteil" : w.bis<0 ? "Nachteil" : ""; return ` In unserer Nachrechnung für Deutschland (${q.faelle} Fälle seit ${datum(q.ab)}) war ${f ? `ein ${f}` : "kein Vorteil"} zu sehen: nach drei Monaten im Schnitt ${pk1(w.schnitt)} Punkte gegen die anderen deutschen Aktien, Spanne ${pk1(w.von)} bis ${pk1(w.bis)}. Ein Jahr ist kurz.`; })(RUECK.insider_de)}</p>${ins.length ? mehrLi(ins, 8, x => { const r = byId(`${x.m}:${x.t}`); return `<li class="vkz"><b>${r?`<button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button>`:esc(x.t)}</b><span></span><small>${esc(insText(x.x))}</small></li>`; }) : `<p>Im letzten Lauf keine gefunden.</p>`}<p class="note">Bis der Kauf gemeldet und hier sichtbar ist, kann ein Teil des Vorteils schon im Kurs stecken. Deutsche Firmen: amtliche Meldungen der BaFin. USA: Finnhub. Übriges Europa: Yahoo, dort sind Routinekäufe nicht erkennbar.</p></div>
       ${a ? `<div class="hgrid"><div><div class="r-card"><h3>Aus dem S&amp;P 500 geflogen</h3>${test(S?.r, "Rauswürfe")}${a.raus.length ? mehrLi(a.raus, 8, lage) : `<p>Keine in den letzten zwei Jahren.</p>`}</div></div><div><div class="r-card"><h3>Abspaltungen</h3>${test(S?.a, "Abspaltungen")}${a.ab.length ? mehrLi(a.ab, 8, lage) : `<p>Keine in den letzten drei Jahren.</p>`}</div></div></div><p class="note">Prozent seit dem zweiten Handelstag nach dem Stichtag, in Dollar, ohne Dividenden. Nur US-Börsen, Quelle: Wikipedia.</p>` : `<p class="hin">Indexwechsel, Abspaltungen und Politik kommen mit dem nächsten Wochenlauf.</p>`}
       </div><div class="stack${pol?"":" dtaus"}">
@@ -3115,7 +3115,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   async function sonderAktie(r){  // auf der Aktienseite nur, wenn es etwas gibt
     if (!SONDER) await sonderLaden(); const e = $("aksonder"); if (!e || st.ak!==id(r) || !SONDER) return; const {a, ins} = SONDER, l = [], t = r.m==="US" ? r.t.replace(".", "-") : null;
-    ins.filter(x => x.m===r.m && x.t===r.t).forEach(x => l.push(["info", `Insiderkäufe: ${insText(x.x)}`])); if (rueckkauf(r)) l.push(["ok", `Kauft wirklich eigene Aktien zurück: ${num(r.ak,1)} % weniger Aktien als vor einem Jahr`]);
+    ins.filter(x => x.m===r.m && x.t===r.t).forEach(x => l.push(["info", `Insiderkäufe: ${insText(x.x)}`])); if (rueckkauf(r)) l.push(["ok", `Kauft wirklich eigene Aktien zurück: ${num(r.ak,1)} % weniger Aktien als vor einem Jahr`]);
     const raus = t && a?.raus.find(x => x.t===t), ab = t && a?.ab.find(x => x.t===t), p = t && a?.pol?.aktien[t]; if (raus) l.push(["info", `Am ${datum(raus.d)} aus dem S&P 500 geflogen`]); if (ab) l.push(["info", `Abspaltung vom ${datum(ab.d)}`]);
     const pr = t && a?.pr?.aktien[t]; if (pr) l.push(["info", `Präsident Trump meldete seit ${datum(a.pr.ab)}: ${pr[0]}-mal gekauft, ${pr[1]}-mal verkauft`]);
     if (p) l.push(["info", `US-Abgeordnete seit ${datum(a.pol.ab)}: ${p[0]} Käufer, ${p[1]} Verkäufer. Zuletzt ${p[3].slice(0,2).map(x => `${x[1]} (${x[2]==="K"?"Kauf":"Verkauf"}, ${datum(x[0])})`).join(", ")}`]);
@@ -3127,14 +3127,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const {verkauf:V, note:N, halten:H, linie:G, warnung:W, rueckkauf:K, sonder:SO} = RUECK, Z = ZEHN?.studie, l = [], b = x => num(Math.abs(x),1), fest = z => z.von>0 || z.bis<0, je = (z, gut, schlecht, offen) => !fest(z) ? offen : z.u>0 ? gut : schlecht;
     const da = (art, titel, text, ziel) => l.push({art, titel, text, ziel});
     if (H) { const m = H.regeln.umsatz, a3 = H.anzahl?.["3"], a20 = H.anzahl?.["20"];
-      da("info", H.etf>m.mitte ? "Ein breiter ETF war schwer zu schlagen" : "Einzelaktien lagen im mittleren Fall vor dem ETF", `Zwölf gute Einzelaktien brachten nach Steuer im mittleren Fall ${b(m.mitte)} % im Jahr, ein S&P-500-ETF ${b(H.etf)} %. Mit Glück waren es ${b(m.glueck)} %, mit Pech ${b(m.pech)} %.`, "verkauf");
-      if (a3 && a20) da("info", "Mehr Aktien, weniger Glücksspiel", `Mit 3 Aktien reichte die Spanne von ${num(a3.pech,1)} bis ${num(a3.glueck,1)} % im Jahr, mit 20 von ${num(a20.pech,1)} bis ${num(a20.glueck,1)} %.`, "ergaenzen"); }
+      da("info", H.etf>m.mitte ? "Ein breiter ETF war schwer zu schlagen" : "Einzelaktien lagen im mittleren Fall vor dem ETF", `Zwölf gute Einzelaktien brachten nach Steuer im mittleren Fall ${b(m.mitte)} % im Jahr, ein S&P-500-ETF ${b(H.etf)} %. Mit Glück waren es ${b(m.glueck)} %, mit Pech ${b(m.pech)} %.`, "verkauf");
+      if (a3 && a20) da("info", "Mehr Aktien, weniger Glücksspiel", `Mit 3 Aktien reichte die Spanne von ${num(a3.pech,1)} bis ${num(a3.glueck,1)} % im Jahr, mit 20 von ${num(a20.pech,1)} bis ${num(a20.glueck,1)} %.`, "ergaenzen"); }
     if (V) { const u = V.zeichen.umsatz, k = V.zeichen.kurs;
       da(fest(u)?"ok":"na", "Sinkender Umsatz ist ein Warnzeichen", je(u, `Aktien liefen danach ${b(u.u)} Punkte besser.`, `Im Jahr danach liefen solche Aktien ${b(u.u)} Punkte schlechter als andere gute Firmen.`, "Der Unterschied im Jahr danach war nicht belegbar."), "verkauf");
       da(fest(k)?"ok":"na", "Ein Kurssturz allein sagt wenig", je(k, `Nach einem Sturz um über 25 % liefen gute Firmen ${b(k.u)} Punkte besser.`, `Nach einem Sturz um über 25 % liefen gute Firmen ${b(k.u)} Punkte schlechter.`, "Nach einem Sturz um über 25 % liefen gute Firmen weder belegbar besser noch schlechter."), "verkauf"); }
     if (G) { const x = G.linie["1"]; da(fest(x)?"ok":"na", "Die 200-Tage-Linie ist ein schwaches Zeichen", je(x, `Aktien darunter liefen ${b(x.u)} Punkte besser als der Schnitt.`, `Aktien darunter liefen im Jahr danach ${b(x.u)} Punkte schlechter als der Schnitt. Das ist weniger, als Steuer und Gebühren beim Verkauf oft kosten.`, "Der Unterschied war nicht belegbar."), "verkauf"); }
     if (N) { const x = N.teile.note, f = Math.abs(x.t)>=2.2; da(f?"ok":"na", "Die Note sortiert, sie sagt nichts voraus", f ? `Die zehn besten Noten liefen ${b(x.u)} Punkte ${x.u>0?"besser":"schlechter"} als andere gute Firmen.` : "Die zehn besten Noten liefen nicht nachweisbar besser als zehn zufällig gezogene gute Firmen.", "note"); }
-    if (W) { const x = W.zeichen.eine; da(x.malvon>1?"ok":"na", "Warnungen zeigen Absturzgefahr", `Mit Warnung fielen ${num(x.mit,1)} % der Aktien im Jahr danach um über 30 %, ohne Warnung ${num(x.ohne,1)} %. ${fest(x) ? "" : "Die mittlere Rendite war nicht belegbar anders."}`, "note"); }
+    if (W) { const x = W.zeichen.eine; da(x.malvon>1?"ok":"na", "Warnungen zeigen Absturzgefahr", `Mit Warnung fielen ${num(x.mit,1)} % der Aktien im Jahr danach um über 30 %, ohne Warnung ${num(x.ohne,1)} %. ${fest(x) ? "" : "Die mittlere Rendite war nicht belegbar anders."}`, "note"); }
     if (K) da(fest(K.alle)?"ok":"na", "Echte Rückkäufe sind ein gutes Zeichen", je(K.alle, `Firmen, deren Aktienzahl um mindestens 2 % sank, liefen im Jahr danach ${b(K.alle.u)} Punkte besser als andere. Gegen den S&P 500 war kein Vorsprung belegt.`, `Firmen mit sinkender Aktienzahl liefen ${b(K.alle.u)} Punkte schlechter.`, "Der Unterschied war nicht belegbar."), "sonder");
     if (SO) { const x = SO.r["1"], y = SO.a["1"], ok = z => z["1"].von>0 && z["2"].von>0; da(ok(SO.r)||ok(SO.a)?"ok":"na", "Rauswürfe und Abspaltungen sind Lotterielose", `Im mittleren Fall lagen Rauswürfe aus dem S&P 500 nach einem Jahr ${num(x.mitte,1)} Punkte vor dem Index, Abspaltungen ${num(y.mitte,1)}. Der hohe Schnitt kommt von wenigen Riesengewinnern.`, "sonder"); }
     if (Z) da(Z.regel.von>Z.rest.bis?"ok":"na", "Verzehnfacher bleiben selten", `Mit den drei Tenbagger-Merkmalen schafften es ${num(Z.regel.quote,0)} von 100 Firmen in rund zehn Jahren, ohne sie ${num(Z.rest.quote,1)}. Die meisten schaffen es also auch mit den Merkmalen nicht.`, "zehn");
@@ -3152,9 +3152,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         <p>${satz} ${v.zufall[0]<=T.note.u && T.note.u<=v.zufall[1] ? "Das Ergebnis liegt in dem Bereich, den auch reiner Zufall liefert." : "Das Ergebnis liegt außerhalb dessen, was Zufall meist liefert."}</p><p class="note">In Prozentpunkten gegenüber allen guten Firmen desselben Jahres, Schnitt aus ${T.note.jahre} Jahren.</p></div>
       <div class="r-card"><h3>Was das für dich heißt</h3><ul class="zg"><li><b>Deine Pflicht-Kriterien sind der Filter, die Note ist nur eine Sortierung.</b> Ob eine Aktie auf Platz 1 oder 8 steht, sagt nichts Belegbares über den Gewinn.</li><li>Lies bei jeder Aktie die Gründe dafür und dagegen, statt dem Platz zu folgen.</li><li>Zehn Aktien sind wenig: Zehn zufällig gezogene gute Firmen lagen in einem einzelnen Jahr meist zwischen ${p1(v.zufall1[0])} und ${p1(v.zufall1[1])} Punkten neben dem Schnitt.</li></ul></div>
       <div class="r-card"><h3>Die Teile der Note</h3><table class="r-tab"><thead><tr><th>Zehn beste nach</th><th>Punkte</th><th>Jahre besser</th></tr></thead><tbody>${[["Note",T.note],["Qualität",T.q],["Kurstrend",T.mo],["Preis",T.b],["Note, nur ab 5 Mrd. $",v.gross],["Note, 50 statt 10",v.top50]].map(([n,x]) => `<tr><td>${n}</td><td><b>${p1(x.u)}</b></td><td>${x.besser} von ${x.jahre}</td></tr>`).join("")}</tbody></table><p class="note">${[...Object.values(T), v.gross, v.top50].some(fest) ? "Nur Werte mit sehr klarem Abstand sind belegt." : "Keiner dieser Werte ist belegt. Auch der Kurstrend nicht: Er schwankte von Jahr zu Jahr zu stark."}</p></div>
-      ${W ? `<div class="r-card" id="warnst"><h3>Und die Warnungen?</h3><div class="zz2"><div><b>${num(W.eine.mit,1)} %</b><span>mit Warnung fielen im Jahr danach um über 30 %</span></div><div><b>${num(W.eine.ohne,1)} %</b><span>ohne Warnung</span></div></div>
+      ${W ? `<div class="r-card" id="warnst"><h3>Und die Warnungen?</h3><div class="zz2"><div><b>${num(W.eine.mit,1)} %</b><span>mit Warnung fielen im Jahr danach um über 30 %</span></div><div><b>${num(W.eine.ohne,1)} %</b><span>ohne Warnung</span></div></div>
         <p>${W.eine.malvon>1 ? `Warnungen zeigen <b>belegbar mehr Absturzgefahr</b>: ${num(W.eine.mal,1)}-mal so oft.` : "Ein Unterschied beim Absturz ist nicht belegt."} ${W.eine.von>0||W.eine.bis<0 ? `Bei der mittleren Rendite waren es ${p1(W.eine.u)} Punkte.` : "Die mittlere Rendite war nicht belegbar anders."} „Ohne Warnung“ macht dein Depot also ruhiger, nicht unbedingt ertragreicher.</p>
-        <table class="r-tab"><thead><tr><th>Warnung</th><th>Absturz mit</th><th>ohne</th></tr></thead><tbody>${[["unruhe","Kurs sehr unruhig"],["geld","Wenig freies Geld je Gewinn"],["trend","Kurs unter der 10-Monats-Linie"],["marge","Marge viel höher als früher"]].map(([k,n]) => `<tr><td>${n}${W[k].malvon>1?"":"<br><small>nicht belegt</small>"}</td><td class="nb"><b>${num(W[k].mit,1)} %</b></td><td class="nb">${num(W[k].ohne,1)} %</td></tr>`).join("")}</tbody></table>
+        <table class="r-tab"><thead><tr><th>Warnung</th><th>Absturz mit</th><th>ohne</th></tr></thead><tbody>${[["unruhe","Kurs sehr unruhig"],["geld","Wenig freies Geld je Gewinn"],["trend","Kurs unter der 10-Monats-Linie"],["marge","Marge viel höher als früher"]].map(([k,n]) => `<tr><td>${n}${W[k].malvon>1?"":"<br><small>nicht belegt</small>"}</td><td class="nb"><b>${num(W[k].mit,1)} %</b></td><td class="nb">${num(W[k].ohne,1)} %</td></tr>`).join("")}</tbody></table>
         <p class="note">Absturz heißt: über 30 % Kursverlust in einem Jahr. Vier Warnungen lassen sich für früher nachrechnen, mit runden Grenzen statt deinen. Unruhe und Trend gibt es fast nur für Firmen, die heute noch gehandelt werden.</p></div>` : ""}
       <details class="r-card zd"><summary>So wurde gerechnet und was es nicht zeigt</summary><ul class="zg"><li>${num(v.faelle,0)} Fälle von ${num(v.firmen,0)} US-Firmen ab 0,5 Mrd. $, ${v.von} bis ${v.bis}. Verschwundene Firmen zählen mit.</li><li>„Gut“ heißt hier: drei Jahre Gewinn, Umsatz über drei Jahre nicht gesunken, Kapitalrendite ab 8 %. Das sind runde Grenzen, nicht deine.</li>
         <li>Die Note ist nachgebaut, nicht gleich: Beim Preis zählt der letzte statt des erwarteten Gewinns, und verglichen wird über alle Branchen. Die echte Note kann besser oder schlechter sein.</li><li>Ein fehlender Beleg heißt nicht, dass die Note schadet. ${T.note.jahre} Jahre sind für einen Nachweis kurz.</li><li>Ohne Dividenden, Steuern und Kosten. Nur US-Firmen, ohne Banken und Versicherer.</li></ul></details>
@@ -3180,7 +3180,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${G ? `<div class="r-card"><h3>Und die 200-Tage-Linie?</h3><p>Aktien unter der Linie liefen im Jahr danach im Schnitt <b>${num(Math.abs(G.linie["1"].u),1)} Punkte schlechter</b> als der Schnitt aller Aktien. Das ist wenig. ${Math.abs(G.linie["4"].median)<1?"Im mittleren Fall gab es kaum einen Unterschied":`Im mittleren Fall waren es ${p1(G.linie["4"].median)} Punkte`}.</p>${vkListe([["Erste Woche unter der Linie", G.linie["1"]],["Vierte Woche in Folge", G.linie["4"]],["Dreizehnte Woche in Folge", G.linie["13"]],["20 % unter dem Zweijahreshoch", G.hoch["20"]],["30 % unter dem Zweijahreshoch", G.hoch["30"]],["40 % unter dem Zweijahreshoch", G.hoch["40"]],["50 % unter dem Zweijahreshoch", G.hoch["50"]]])}
         <p class="note">${num(G.aktien,0)} Aktien des Radars, Wochenkurse der letzten zehn Jahre, jeweils beim ersten Auftreten gemessen. Wichtige Verzerrung: Es sind nur heutige Indexmitglieder. Pleiten fehlen, deshalb sehen tiefe Abstürze hier zu gut aus.</p></div>` : ""}
       ${A ? `<div class="r-card"><h3>Als ganzes Depot gerechnet</h3><p>${A.plaetze} zufällig gewählte gute Firmen, ${A.von} bis ${A.bis}, nach Steuer und Gebühren. <b>Die Verkaufsregel machte kaum einen Unterschied, das Glück bei der Auswahl einen großen.</b></p>
-        <table class="r-tab"><thead><tr><th>Eine Aktie geht …</th><th>Mitte</th><th>Pech bis Glück</th></tr></thead><tbody>${[["umsatz","wenn der Umsatz sinkt"],["umsatz5","wenn er um über 5 % sinkt"],["jahr","wenn die Firma nicht mehr gut ist"],["nie","nie"]].map(([k,n]) => { const x = A.regeln[k]; return `<tr><td>${n}<br><small>${num(x.verkaeufe,1)} Verkäufe im Jahr</small></td><td class="nb"><b>${num(x.mitte,1)} %</b></td><td>${num(x.pech,1)} bis ${num(x.glueck,1)} %</td></tr>`; }).join("")}<tr><td>Zum Vergleich: S&amp;P-500-ETF</td><td class="nb"><b>${num(A.etf,1)} %</b></td><td>–</td></tr></tbody></table>
+        <table class="r-tab"><thead><tr><th>Eine Aktie geht …</th><th>Mitte</th><th>Pech bis Glück</th></tr></thead><tbody>${[["umsatz","wenn der Umsatz sinkt"],["umsatz5","wenn er um über 5 % sinkt"],["jahr","wenn die Firma nicht mehr gut ist"],["nie","nie"]].map(([k,n]) => { const x = A.regeln[k]; return `<tr><td>${n}<br><small>${num(x.verkaeufe,1)} Verkäufe im Jahr</small></td><td class="nb"><b>${num(x.mitte,1)} %</b></td><td>${num(x.pech,1)} bis ${num(x.glueck,1)} %</td></tr>`; }).join("")}<tr><td>Zum Vergleich: S&amp;P-500-ETF</td><td class="nb"><b>${num(A.etf,1)} %</b></td><td>–</td></tr></tbody></table>
         <p class="note">Rendite im Jahr aus ${num(A.laeufe,0)} Durchläufen. Pech und Glück: Je 5 von 100 Depots liefen noch schlechter oder besser. ${A.etf>A.regeln.umsatz.mitte?"Im mittleren Fall lag der ETF vorn. ":""}Ohne Dividenden auf beiden Seiten.</p></div>` : ""}
       <details class="r-card zd"><summary>So wurde gerechnet und was es nicht zeigt</summary><ul class="zg"><li>${num(v.faelle,0)} Fälle von ${num(v.firmen,0)} US-Firmen ab 0,5 Mrd. $, ${v.von} bis ${v.bis}. Verschwundene Firmen zählen mit.</li><li>„Gut“ heißt hier: drei Jahre Gewinn, Umsatz über drei Jahre nicht gesunken, Kapitalrendite ab 8 %. Das sind runde Grenzen, nicht deine.</li>
         <li>In der ersten Hälfte (${v.von} bis 2017) waren es ${p1(v.haelften[0].u)} Punkte, Spanne ${p1(v.haelften[0].von)} bis ${p1(v.haelften[0].bis)}: allein nicht belegt. In der zweiten ${p1(v.haelften[1].u)} Punkte, Spanne ${p1(v.haelften[1].von)} bis ${p1(v.haelften[1].bis)}.</li><li>Bei sieben geprüften Zeichen kann eines leichter durch Zufall auffallen als bei einem.</li><li>Ohne Dividenden, Steuern und Kosten. Wer verkauft, zahlt Steuer auf den Gewinn; das kostet einen Teil des Vorteils.</li><li>Nur US-Firmen, ohne Banken und Versicherer. Ein Teil der Kurse ist aus Börsenwert und Aktienzahl berechnet.</li></ul></details>`;
@@ -3219,7 +3219,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         <li>Beim KGV zählt der letzte Jahresgewinn, weil es alte Analysten-Schätzungen nicht frei gibt.</li>
         ${nichtDrin.length?`<li>Nicht prüfbar und deshalb weggelassen: ${esc(nichtDrin.join(", "))}.</li>`:""}
         <li>${hin?`Deine ${hin} Hinweis-Kriterien und die`:"Die"} Note aus Qualität, Kurstrend und Preis sind nicht dabei. Deine Top 10 ist also strenger als diese Gruppe.</li>
-        <li>Kurse: ${num(RUECK.zahl.echt/(RUECK.zeilen.length)*100,0)} % echte Kurse, sonst aus Börsenwert und Aktienzahl berechnet.</li></ul></details>`;
+        <li>Kurse: ${num(RUECK.zahl.echt/(RUECK.zeilen.length)*100,0)} % echte Kurse, sonst aus Börsenwert und Aktienzahl berechnet.</li></ul></details>`;
     setTimeout(() => { const e = $("rkdep"); if (e && st.view==="check") e.innerHTML = rkDepotKarte(K); }, 60);  // rechnet kurz, deshalb erst nach dem Zeichnen
     $("rkform").onsubmit = e => { e.preventDefault(); const N = {...meine}; let gut = true;
       for (const i of e.target.querySelectorAll("input")) { const t = i.value.trim().replace(",","."); if (t==="") delete N[i.name]; else if (Number.isFinite(+t)) N[i.name] = +t; else gut = false; }
@@ -3240,22 +3240,22 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const GICS = {"Information Technology":"Technologie","Health Care":"Gesundheit","Communication Services":"Kommunikation","Consumer Discretionary":"Zyklischer Konsum","Consumer Staples":"Basiskonsum","Industrials":"Industrie","Financials":"Finanzen","Materials":"Grundstoffe","Energy":"Energie","Utilities":"Versorger","Real Estate":"Immobilien"};
   const zSektor = z => byId(z.k) ? sname(byId(z.k).s) : GICS[z.s] || sname(z.s);
   const mrd = v => v==null ? "–" : v>=1000 ? `${num(v/1000,1)} Bio. €` : `${num(v, v<10?1:0)} Mrd. €`;
-  const jp = v => v==null ? "–" : `${v>0?"+":""}${num(v,0)} %`;
+  const jp = v => v==null ? "–" : `${v>0?"+":""}${num(v,0)} %`;
   const zehnLinie = z => `<span class="spk">${z.px ? sparkSvg(z.px.map((v,i) => [i,v]), true) : ""}</span>`;
   // Auffälligkeiten: nur Zahlenvergleiche, keine Meinung
   function zehnHinweise(z){
     const o = [], ub = ueText(byId(z.k)?.ue || byId(z.k)?.fp ? byId(z.k) : z), g = ZEHN.studie.umsatz.find(u => z.umu*1e6>=u.von && (u.bis==null || z.umu*1e6<u.bis));
     if (ub) o.push(`${ueTitel(byId(z.k)?.ue || byId(z.k)?.fp ? byId(z.k) : z)}: ${ub}`);
-    if (z.om!=null && z.om<0) o.push(`Das laufende Geschäft macht Verlust (${num(z.om,1)} % vom Umsatz). Der Gewinn kommt aus anderen Posten.`);
+    if (z.om!=null && z.om<0) o.push(`Das laufende Geschäft macht Verlust (${num(z.om,1)} % vom Umsatz). Der Gewinn kommt aus anderen Posten.`);
     const mio = v => v>=1000 ? `${num(v/1000,2)} Mrd. $` : `${num(v,0)} Mio. $`;
     if (z.st>0.05*z.gw) o.push(z.st>=z.gw ? `Ohne eine Steuergutschrift von ${mio(z.st)} hätte die Firma keinen Gewinn gemacht (gemeldeter Gewinn: ${mio(z.gw)}).` : `Vom Gewinn (${mio(z.gw)}) stammen ${mio(z.st)} aus einer Steuergutschrift. Normalerweise verkleinern Steuern den Gewinn.`);
-    else if (z.om>=0 && z.ma>1.3*z.om) o.push(`Gewinn (${num(z.ma,1)} % vom Umsatz) deutlich höher als das laufende Geschäft (${num(z.om,1)} %). Ein Teil kommt also nicht aus dem laufenden Geschäft, zum Beispiel aus Zinsen oder Beteiligungen.`);
+    else if (z.om>=0 && z.ma>1.3*z.om) o.push(`Gewinn (${num(z.ma,1)} % vom Umsatz) deutlich höher als das laufende Geschäft (${num(z.om,1)} %). Ein Teil kommt also nicht aus dem laufenden Geschäft, zum Beispiel aus Zinsen oder Beteiligungen.`);
     if (z.v?.length>1 && z.v[z.v.length-2][2]<0) o.push("Im Geschäftsjahr davor noch Verlust. Ob der Gewinn bleibt, ist offen.");
     if (z.w1>100) o.push(`Umsatz in einem Jahr mehr als verdoppelt (${jp(z.w1)}). Einmalzahlungen verzerren so einen Wert oft.`);
     if (z.w1<0) o.push(`Umsatz im letzten Geschäftsjahr gesunken (${jp(z.w1)}).`);
     if (z.wq<0) o.push(`Umsatz im neuesten Quartal gesunken (${jp(z.wq)} zum Vorjahr).`);
     if (z.fcf<0) o.push("Im letzten Geschäftsjahr ist mehr Geld abgeflossen als hereingekommen.");
-    if (z.ak3>20) o.push(`${num(z.ak3,0)} % mehr Aktien als vor drei Jahren (neue Aktien oder Börsengang). Dein Anteil wäre dadurch kleiner geworden.`);
+    if (z.ak3>20) o.push(`${num(z.ak3,0)} % mehr Aktien als vor drei Jahren (neue Aktien oder Börsengang). Dein Anteil wäre dadurch kleiner geworden.`);
     if (g && g.zehnfach===0) o.push(`In der Rückschau hat keine Firma mit so viel Umsatz ihn in 10 Jahren verzehnfacht (${num(g.n,0)} Beobachtungen).`);
     if (z.f10>=10) o.push(`Der Kurs hat sich in den letzten 10 Jahren schon ver-${num(z.f10,0)}-facht.`);
     return o;
@@ -3275,14 +3275,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="r-card"><h3>Die drei Merkmale</h3><ul class="kr"><li>${ic("ok")}<span>Macht Gewinn<small>im letzten Geschäftsjahr</small></span></li><li>${ic("ok")}<span>Steckt viel in Forschung<small>mindestens 8 % vom Umsatz</small></span></li><li>${ic("ok")}<span>Verdient viel mit wenig Vermögen<small>Bruttogewinn mindestens 30 % der Bilanzsumme</small></span></li></ul></div>
       <div class="filt"><select id="zf" aria-label="Auswahl">${Object.entries(ZFILT).map(([k,v]) => `<option value="${k}"${k===fi?" selected":""}>${v[0]} (${ZEHN.rows.filter(v[1]).length})</option>`).join("")}</select><select id="zs" aria-label="Sortieren">${Object.entries(ZSORT).map(([k,v]) => `<option value="${k}"${k===so?" selected":""}>${v[0]}</option>`).join("")}</select></div>
       <p class="note">${num(ZEHN.geprueft,0)} Firmen geprüft am ${datum(ZEHN.datum)}: alle Aktien des Radars, dazu die US-Listen S&amp;P 400 und S&amp;P 600.${ZEHN.weg?` ${ZEHN.weg} passende Firmen fehlen, weil ihre Aktie nicht mehr gehandelt wird.`:""} Die Reihenfolge ist keine Bewertung.${ZEHN.rows.some(z => z.dos)?` Recherche gibt es zu den Firmen, die bei der Auswahl am 24.12.2026 über drei Jahre und im neuesten Quartal mindestens 10 % gewachsen waren und unter 20 Mrd. € wert sind.`:""}</p>
-      <ul class="zl o">${l.map(z => { const w = zehnHinweise(z); return `<li><button type="button" class="ze o zwr" data-zehn="${esc(z.k)}"><span><b>${esc(z.n)}${FAV[z.k]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(zSektor(z))}${zPasst(z)?` · <span class="drin">deine Regeln ✓</span>`:""}</small><small class="ku">Umsatz ${jp(z.w3)} pro Jahr</small><small class="ku">Forschung ${num(z.fe,0)} %</small></span>${zehnLinie(z)}<span class="nt zmc">${mrd(z.mc)}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Auffälligkeiten zeigen">⚠ ${w.length}</button><div class="wtext" hidden>${w.map(t => `<p>${esc(t)}</p>`).join("")}</div>`:""}</li>`; }).join("") || `<li class="note">Keine Firma passt zu dieser Auswahl.</li>`}</ul>
+      <ul class="zl o">${l.map(z => { const w = zehnHinweise(z); return `<li><button type="button" class="ze o zwr" data-zehn="${esc(z.k)}"><span><b>${esc(z.n)}${FAV[z.k]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(zSektor(z))}${zPasst(z)?` · <span class="drin">deine Regeln ✓</span>`:""}</small><small class="ku">Umsatz ${jp(z.w3)} pro Jahr</small><small class="ku">Forschung ${num(z.fe,0)} %</small></span>${zehnLinie(z)}<span class="nt zmc">${mrd(z.mc)}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Auffälligkeiten zeigen">⚠ ${w.length}</button><div class="wtext" hidden>${w.map(t => `<p>${esc(t)}</p>`).join("")}</div>`:""}</li>`; }).join("") || `<li class="note">Keine Firma passt zu dieser Auswahl.</li>`}</ul>
       ${S.anzahl ? `<div class="r-card"><h3>Eine allein ist ein Los</h3><p>Chance, dass <b>mindestens ein</b> Verzehnfacher dabei gewesen wäre, bei zufälliger Auswahl aus den Firmen mit diesen Merkmalen:</p>
         ${S.anzahl.filter(x => x.n!==5).map(x => zahlBalken(x.n===1 ? "1 Firma" : `${x.n} Firmen`, x.chance)).join("")}
         <p class="note">Je nach Startjahr bei 10 Firmen ${S.anzahl.find(x => x.n===10).von} bis ${S.anzahl.find(x => x.n===10).bis} von 100. Das sagt nichts darüber, wie viel die übrigen Firmen verlieren: ${S.regel.weg} von 100 waren nach 10 Jahren nicht mehr an der Börse.</p></div>` : ""}
       ${zehnWeg(S)}${zehnStudie(S)}${zehnBuch()}`;
     $("zf").onchange = e => set({zf:e.target.value}); $("zs").onchange = e => set({zs:e.target.value});
   }
-  const zq = q => `${num(q.quote,1)} %`;
+  const zq = q => `${num(q.quote,1)} %`;
   // Rückschläge unterwegs und was aus halbierten Aktien wurde (scripts/studie_tenbagger.py)
   const zahlBalken = (n, v, t="") => `<div class="wb"><span>${n}</span><b>${num(v,0)} von 100</b><i style="--w:${v}%"></i>${t?`<small>${t}</small>`:""}</div>`;
   function zehnWeg(S){
@@ -3290,9 +3290,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     return `<details class="r-card zd"><summary>So holprig war der Weg</summary>
       <p>${num(w.n,0)} Verzehnfacher mit echten Kursen, jeweils die 10 Jahre ab dem Starttag. So viele fielen unterwegs mindestens einmal so tief unter ihr bisheriges Hoch:</p>
       ${zahlBalken("um 30 %",w.tief["30"])}${zahlBalken("um 50 %",w.tief["50"])}${zahlBalken("um 70 %",w.tief["70"])}
-      <p>Beim mittleren Verzehnfacher ging es einmal um <b>${num(w.median,0)} %</b> nach unten. Die längste Wartezeit auf ein neues Hoch dauerte <b>${num(w.monate,0)} Monate</b>.</p>
+      <p>Beim mittleren Verzehnfacher ging es einmal um <b>${num(w.median,0)} %</b> nach unten. Die längste Wartezeit auf ein neues Hoch dauerte <b>${num(w.monate,0)} Monate</b>.</p>
       <h3>Mit Stopp verkauft</h3><p>Wer immer verkauft, sobald der Kurs so weit unter dem Hoch seit dem Kauf steht, wäre bei so vielen dieser Aktien <b>vor</b> dem Zehnfachen ausgestiegen:</p>
-      <table class="r-tab"><thead><tr><th>Stopp</th><th>zu früh raus</th><th>Verkauf bei</th></tr></thead><tbody>${w.stopp.map(x => `<tr><td>${x.ab} %</td><td><b>${x.raus} von 100</b></td><td>×${num(x.faktor,1)}</td></tr>`).join("")}</tbody></table>
+      <table class="r-tab"><thead><tr><th>Stopp</th><th>zu früh raus</th><th>Verkauf bei</th></tr></thead><tbody>${w.stopp.map(x => `<tr><td>${x.ab} %</td><td><b>${x.raus} von 100</b></td><td>×${num(x.faktor,1)}</td></tr>`).join("")}</tbody></table>
       <p class="note">„Verkauf bei ×1,3“ heißt: mittlerer Verkaufskurs beim 1,3-Fachen des Kaufkurses. Das beweist nicht, dass Stopps schaden: Hier zählen nur Gewinner. Vor Verlierern schützt ein Stopp. Was überwiegt, lässt sich nicht belegen, weil für verschwundene Firmen die Kurse fehlen.</p>
       <h3>Die Gegenseite: halbierte Aktien</h3><p>${num(h.halb.n,0)} Fälle bei allen geprüften Firmen, 2010 bis 2019: Der Wert je Aktie hatte sich gegenüber den drei Jahren davor mindestens halbiert. Fünf Jahre später:</p>
       ${zahlBalken("wieder beim alten Wert",h.halb.zurueck)}${zahlBalken("verdoppelt",h.halb.verdoppelt,`bei nicht halbierten Aktien ${num(h.rest.verdoppelt,0)} von 100`)}${zahlBalken("nicht mehr an der Börse",h.halb.weg,`bei nicht halbierten Aktien ${num(h.rest.weg,0)} von 100`)}
@@ -3307,7 +3307,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <table class="r-tab"><thead><tr><th>Merkmal</th><th>mit</th><th>ohne</th></tr></thead><tbody>${M.map(([k,n]) => `<tr><td>${n}</td><td><b>${zq(S.merkmale[k].mit)}</b></td><td>${zq(S.merkmale[k].ohne)}</td></tr>`).join("")}<tr><td><b>Alle drei zusammen (Regel)</b></td><td><b>${zq(S.regel)}</b></td><td>${zq(S.rest)}</td></tr></tbody></table>
       <p class="note">Anteil der Verzehnfacher nach rund 10 Jahren. Klein, günstig, schnell wachsend oder Gewinn: Für sich allein hat das wenig oder nichts gebracht. Gewinn hilft erst zusammen mit den beiden anderen Merkmalen.</p>
       <h3>Gegenprobe mit neuen Jahrgängen</h3><p>Start 2016 bis 2018, Stand 2025: Mindestens <b>verfünffacht</b> haben sich ${zq(S.probe_regel)} der Firmen mit allen drei Merkmalen und ${zq(S.probe_rest)} der übrigen. Diese Jahrgänge kamen beim Finden der Regel nicht vor.</p>
-      ${S.jaehrlich?`<h3>Alle Regel-Firmen gekauft statt eine</h3><p>Jedes Jahr zur Jahresmitte alle Firmen mit den drei Merkmalen ab 2 Mrd. $ Börsenwert zu gleichen Teilen, im Schnitt ${num(S.jaehrlich.jahre.reduce((x,y) => x+y.n,0)/S.jaehrlich.jahre.length,0)} Firmen: <b>${num(S.jaehrlich.regel,1)} % im Jahr</b>. S&amp;P 500: <b>${num(S.jaehrlich.index,1)} %</b>. Besser war die Regel in ${S.jaehrlich.jahre.filter(y => y.regel>y.index).length} von ${S.jaehrlich.jahre.length} Jahren.</p>
+      ${S.jaehrlich?`<h3>Alle Regel-Firmen gekauft statt eine</h3><p>Jedes Jahr zur Jahresmitte alle Firmen mit den drei Merkmalen ab 2 Mrd. $ Börsenwert zu gleichen Teilen, im Schnitt ${num(S.jaehrlich.jahre.reduce((x,y) => x+y.n,0)/S.jaehrlich.jahre.length,0)} Firmen: <b>${num(S.jaehrlich.regel,1)} % im Jahr</b>. S&amp;P 500: <b>${num(S.jaehrlich.index,1)} %</b>. Besser war die Regel in ${S.jaehrlich.jahre.filter(y => y.regel>y.index).length} von ${S.jaehrlich.jahre.length} Jahren.</p>
         <table class="r-tab"><thead><tr><th>Ab Mitte</th><th>Regel</th><th>S&amp;P 500</th></tr></thead><tbody>${S.jaehrlich.jahre.map(y => `<tr><td>${y.j}</td><td><b>${jp(y.regel)}</b></td><td>${jp(y.index)}</td></tr>`).join("")}</tbody></table>
         <p class="note">Beide ohne Dividenden, Steuern und Kosten. Ein großer Teil dieser Jahre ist derselbe Zeitraum, in dem die Regel gefunden wurde. Der Vorsprung ist deshalb eher zu hoch angesetzt.</p>`:""}
       <h3>Beispiele, die die Regel erkannt hätte</h3><p>${S.beispiele.slice(0,12).map(b => `${esc(b.n.replace(/,? (inc|corp|co|corporation|incorporated)\.?$/i,"").toLowerCase().replace(/(^|[ -])[a-z]/g, c => c.toUpperCase()))} (${b.jahr}, ×${num(b.faktor,0)})`).join(", ")}.</p>
@@ -3337,11 +3337,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const zl = (ok, t, soll, wert) => `<li>${ic(ok)}<span>${t}<small>${soll}</small></span><b>${wert}</b></li>`;
     box.innerHTML = `<button type="button" class="linkbtn" data-zehn="" style="justify-self:start">← Tenbagger</button>
       <div class="band"><h1>${esc(z.n)}</h1><p>${esc(zSektor(z))}${z.u?` · ${esc(z.u)}`:""} · ${esc(z.k.split(":")[1])}</p>
-        <div class="preis"><div><b>${a?.k!=null?`${num(a.k,2)} €`:"–"}</b><span>Kurs, Stand ${datum(a?.kt || kzStand)}</span></div><div><b>${mrd(z.mc)}</b><span>Börsenwert</span></div>${z.f10?`<div><b>×${num(z.f10,1)}</b><span>Kurs in 10 Jahren</span></div>`:""}</div>${ueBox(r?.ue||r?.fp?r:z)}</div>
-      ${z.px?`<div class="r-card"><div class="spk gross">${sparkSvg(z.px.map((v,i) => [i,v]))}</div><p class="note">Monatsschlusskurse seit ${esc(z.p0.split("-").reverse().join("/"))}, ohne Dividenden.${z.tief!=null?` Größter Absturz in dieser Zeit: <b>${num(z.tief,0)} %</b>.`:""}</p></div>`:""}
+        <div class="preis"><div><b>${a?.k!=null?`${num(a.k,2)} €`:"–"}</b><span>Kurs, Stand ${datum(a?.kt || kzStand)}</span></div><div><b>${mrd(z.mc)}</b><span>Börsenwert</span></div>${z.f10?`<div><b>×${num(z.f10,1)}</b><span>Kurs in 10 Jahren</span></div>`:""}</div>${ueBox(r?.ue||r?.fp?r:z)}</div>
+      ${z.px?`<div class="r-card"><div class="spk gross">${sparkSvg(z.px.map((v,i) => [i,v]))}</div><p class="note">Monatsschlusskurse seit ${esc(z.p0.split("-").reverse().join("/"))}, ohne Dividenden.${z.tief!=null?` Größter Absturz in dieser Zeit: <b>${num(z.tief,0)} %</b>.`:""}</p></div>`:""}
       <div class="akt2 band">${herz(z.k)}${r?`<button type="button" class="r-btn" data-aktie="${esc(z.k)}">Zur Aktienseite</button>`:""}</div>${zoneBox(z.k)}
       ${r?.d || z.d ? `<div><h3>Was macht die Firma?</h3><p>${esc(r?.d || z.d)}</p>${!r?.d && z.dq?`<p class="note">Quelle: <a href="${esc(z.dq)}" target="_blank" rel="noopener">${z.dq.includes("wikipedia")?"Wikipedia":"Firmenangaben"}</a></p>`:""}</div>`:""}
-      <div class="r-card"><h3>Die drei Merkmale</h3><ul class="kr">${zl("ok","Gewinn vom Umsatz","über 0 %",`${num(z.ma,1)} %`)}${zl("ok","Forschung vom Umsatz","mindestens 8 %",`${num(z.fe,1)} %`)}${zl("ok","Bruttogewinn auf die Bilanzsumme","mindestens 30 %",`${num(z.ba,0)} %`)}</ul>
+      <div class="r-card"><h3>Die drei Merkmale</h3><ul class="kr">${zl("ok","Gewinn vom Umsatz","über 0 %",`${num(z.ma,1)} %`)}${zl("ok","Forschung vom Umsatz","mindestens 8 %",`${num(z.fe,1)} %`)}${zl("ok","Bruttogewinn auf die Bilanzsumme","mindestens 30 %",`${num(z.ba,0)} %`)}</ul>
         <p class="note">Geschäftsjahr bis ${datum(z.gj)}. ${z.q?`Quelle: <a href="${esc(z.q)}" target="_blank" rel="noopener">Jahresbericht bei der SEC</a>.`:"Quelle: Yahoo Finance."}</p></div>
       ${z.v ? (() => { const mx = Math.max(...z.v.map(y => y[1])), ku = v => v==null ? "–" : Math.abs(v)>=1000 ? `${num(v/1000,1)} Mrd.` : `${num(v,0)} Mio.`;
         return `<div class="r-card"><h3>Umsatz und Gewinn</h3><table class="r-tab uv"><thead><tr><th>Jahr bis</th><th>Umsatz</th><th></th><th>Gewinn</th></tr></thead><tbody>${z.v.map(y => `<tr><td>${esc(y[0].slice(5,7)+"/"+y[0].slice(0,4))}</td><td class="bk"><i style="width:${Math.max(1,y[1]/mx*100).toFixed(0)}%"></i></td><td>${ku(y[1])}</td><td class="${y[2]<0?"neg":""}">${ku(y[2])}</td></tr>`).join("")}</tbody></table>
@@ -3351,13 +3351,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="r-card"><div class="r-kopf"><h3>Was für das Zehnfache passieren müsste</h3><div class="seg" role="group" aria-label="Zeitraum">${[10,15].map(x => `<button type="button" data-zj="${x}" aria-pressed="${x===j}">${x} Jahre</button>`).join("")}</div></div>
         <table class="r-tab"><tbody><tr><td>Börsenwert dann</td><td><b>${mrd(ziel)}</b>${groesser!=null?`<br><small>heute sind ${groesser} von ${num(D.length,0)} größer</small>`:""}</td></tr>
           <tr><td>Umsatz heute</td><td><b>${z.umu!=null?usd(z.umu):"–"}</b></td></tr>
-          <tr><td>Nötiges Umsatzwachstum, wenn die Bewertung gleich bleibt</td><td><b>${num(n(1),0)} % im Jahr</b><br><small>zuletzt ${jp(z.w3)} im Jahr (3 Jahre)</small></td></tr>
-          <tr><td>… wenn sich die Bewertung halbiert</td><td><b>${num(n(.5),0)} % im Jahr</b></td></tr>
-          <tr><td>… wenn sie sich verdoppelt</td><td><b>${num(n(2),0)} % im Jahr</b></td></tr>
+          <tr><td>Nötiges Umsatzwachstum, wenn die Bewertung gleich bleibt</td><td><b>${num(n(1),0)} % im Jahr</b><br><small>zuletzt ${jp(z.w3)} im Jahr (3 Jahre)</small></td></tr>
+          <tr><td>… wenn sich die Bewertung halbiert</td><td><b>${num(n(.5),0)} % im Jahr</b></td></tr>
+          <tr><td>… wenn sie sich verdoppelt</td><td><b>${num(n(2),0)} % im Jahr</b></td></tr>
           <tr><td>Bewertung heute</td><td><b>${z.ps!=null?`${num(z.ps,1)} Jahresumsätze`:"–"}</b></td></tr></tbody></table>
         ${g?`<p><b>So oft kam das vor:</b> Von US-Firmen mit ähnlich viel Umsatz haben ihn ${num(g.zehnfach,1)} von 100 in 10 Jahren verzehnfacht. Mindestens 15 % Wachstum im Jahr schafften ${num(g.ab15,1)} von 100.</p>`:""}
         <p class="note">Reine Rechnung bei gleicher Aktienzahl und gleicher Gewinnspanne, keine Prognose. Häufigkeiten: SEC-Jahresberichte, Start 2011 bis 2015${us?"":". Sie gelten für US-Firmen"}.</p></div>
-      <div class="r-card"><h3>Weitere Zahlen</h3><table class="r-tab"><tbody>${[["Umsatz im letzten Jahr",jp(z.w1)],["Umsatz im Schnitt der letzten 3 Jahre",jp(z.w3)],["Laufendes Geschäft (operative Marge)",z.om!=null?`${num(z.om,1)} %`:"–"],["Freier Geldzufluss, gemessen am Börsenwert",z.fcf!=null?`${num(z.fcf,1)} %`:"–"],["Aktienzahl in 3 Jahren",jp(z.ak3)]].map(([k,v]) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join("")}</tbody></table></div>`;
+      <div class="r-card"><h3>Weitere Zahlen</h3><table class="r-tab"><tbody>${[["Umsatz im letzten Jahr",jp(z.w1)],["Umsatz im Schnitt der letzten 3 Jahre",jp(z.w3)],["Laufendes Geschäft (operative Marge)",z.om!=null?`${num(z.om,1)} %`:"–"],["Freier Geldzufluss, gemessen am Börsenwert",z.fcf!=null?`${num(z.fcf,1)} %`:"–"],["Aktienzahl in 3 Jahren",jp(z.ak3)]].map(([k,v]) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join("")}</tbody></table></div>`;
   }
 
   function renderTop(){
@@ -3403,12 +3403,12 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const sk = X.map(r => r.s), doppelt = [...new Set(sk.filter((s,i) => sk.indexOf(s)!==i))];
     tx.push(doppelt.length ? `Achtung: ${doppelt.map(s => `${X.filter(r => r.s===s).map(r => r.n).join(" und ")}: derselbe Sektor (${sname(s)})`).join("; ")}.` : "Alle aus verschiedenen Sektoren.");
     if (HOLDS?.length && REGELN?.sektor!=null) { const je = depotRegeln(HOLDS).je; [...new Set(sk)].filter(s => je[s]).forEach(s => tx.push(`${sname(s)} hast du schon ${je[s]} Mal im Depot, dein Höchstwert ist ${REGELN.sektor}.`)); }
-    const proz = v => v==null ? null : `${v>0?"+":""}${num(v,1)} %`;
-    const Z = [["Umsatzwachstum pro Jahr", r=>r.kz?.ug, proz, 1],["Umsatz letztes Geschäftsjahr", r=>r.kz?.u1, proz, 1],["Umsatz letztes Quartal", r=>r.kz?.uq, proz, 1],["Marge", r=>r.kz?.mg, v=>`${num(v,1)} %`, 1],
-      ["Kapitalrendite (ROIC)", r=>r.kz?.ro, v=>v>100?"über 100 %":`${num(v,1)} %`, 1],["Freies Geld je 100 € Gewinn", r=>r.kz?.cc, v=>`${num(v,0)} €`, 0],["Bilanz-Check (F-Score, von 9)", r=>r.kz?.fs, v=>num(v,0), 1],
+    const proz = v => v==null ? null : `${v>0?"+":""}${num(v,1)} %`;
+    const Z = [["Umsatzwachstum pro Jahr", r=>r.kz?.ug, proz, 1],["Umsatz letztes Geschäftsjahr", r=>r.kz?.u1, proz, 1],["Umsatz letztes Quartal", r=>r.kz?.uq, proz, 1],["Marge", r=>r.kz?.mg, v=>`${num(v,1)} %`, 1],
+      ["Kapitalrendite (ROIC)", r=>r.kz?.ro, v=>v>100?"über 100 %":`${num(v,1)} %`, 1],["Freies Geld je 100 € Gewinn", r=>r.kz?.cc, v=>`${num(v,0)} €`, 0],["Bilanz-Check (F-Score, von 9)", r=>r.kz?.fs, v=>num(v,0), 1],
       ["Schulden in Jahresgewinnen (EBITDA)", r=>r.kz?.nd, v=>v<0?"keine, Bargeld überwiegt":num(v,1), -1],["KGV auf erwarteten Gewinn", r=>r.kz?.kn, v=>v<=0?"Verlust erwartet":num(v,1), 0],
-      ["Gewinnschätzung in 90 Tagen", r=>r.rv, proz, 1],["Abstand zur 200-Tage-Linie", r=>r.tr, proz, 0],["Schwankung im Jahr", r=>r.v, v=>`${num(v*100,0)} %`, -1],
-      ["Rendite in einem Jahr, mit Dividenden", r=>r.l1, proz, 0],["Rendite in 10 Jahren, pro Jahr", r=>r.l10!=null && r.l10>-100 ? ((1+r.l10/100)**.1-1)*100 : null, proz, 0],["Dividendenrendite", divRendite, v=>v?`${num(v,1)} %`:"zahlt keine", 0],["Börsenwert", r=>r.kz?.mc, v=>`${num(v,v<10?1:0)} Mrd. €`, 0]];
+      ["Gewinnschätzung in 90 Tagen", r=>r.rv, proz, 1],["Abstand zur 200-Tage-Linie", r=>r.tr, proz, 0],["Schwankung im Jahr", r=>r.v, v=>`${num(v*100,0)} %`, -1],
+      ["Rendite in einem Jahr, mit Dividenden", r=>r.l1, proz, 0],["Rendite in 10 Jahren, pro Jahr", r=>r.l10!=null && r.l10>-100 ? ((1+r.l10/100)**.1-1)*100 : null, proz, 0],["Dividendenrendite", divRendite, v=>v?`${num(v,1)} %`:"zahlt keine", 0],["Börsenwert", r=>r.kz?.mc, v=>`${num(v,v<10?1:0)} Mrd. €`, 0]];
     box.innerHTML = h + `<div class="band"><h2>${esc(titel)}</h2>${tx.map(t => `<p>${esc(t)}</p>`).join("")}</div>
       <div class="sp" style="--n:${X.length}">${X.map(r => { const fw = fuerWider(r); return `<div class="r-card"><div class="r-zeile"><div class="leg"><i class="pkt" style="background:${FARBEN[vwahl.indexOf(id(r))]}"></i><div>${link(r)}${unter(r)}</div></div>${note(r)!=null?wertungHtml(r):""}</div>
         <h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul><h3>Spricht dagegen</h3><ul class="fw">${wLi(fw)}</ul></div>`; }).join("")}</div>
@@ -3425,7 +3425,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     });
     Promise.all(X.map(zahlenVon)).then(zs => {  // lange Sicht aus den Jahreszahlen, jede Firma in ihrer Abschlusswährung
       const el = $("vglj"); if (!el || !zs.some(Boolean)) return;
-      const lang = (z, f) => { if (!z) return "–"; const v = z[f], a = v.findIndex(x => x!=null); let b = v.length-1; while (b>=0 && v[b]==null) b--; if (a<0 || b-a<3) return "–"; const jj = (+z.e[b].slice(0,4)+(+z.e[b].slice(5))/12)-(+z.e[a].slice(0,4)+(+z.e[a].slice(5))/12), w = prozJahr(v[a], v[b], jj); return w==null ? (v[b]<=0 ? "zuletzt Verlust" : "früher Verlust") : `${w>0?"+":""}${num(w*100,0)} % seit ${gjahr(z.e[a])}`; };
+      const lang = (z, f) => { if (!z) return "–"; const v = z[f], a = v.findIndex(x => x!=null); let b = v.length-1; while (b>=0 && v[b]==null) b--; if (a<0 || b-a<3) return "–"; const jj = (+z.e[b].slice(0,4)+(+z.e[b].slice(5))/12)-(+z.e[a].slice(0,4)+(+z.e[a].slice(5))/12), w = prozJahr(v[a], v[b], jj); return w==null ? (v[b]<=0 ? "zuletzt Verlust" : "früher Verlust") : `${w>0?"+":""}${num(w*100,0)} % seit ${gjahr(z.e[a])}`; };
       const gut = z => { const v = z?.g?.filter(x => x!=null); return v?.length ? `${v.filter(x => x>0).length} von ${v.length}` : "–"; };
       el.innerHTML = [["Umsatz im Jahr, lange Sicht", z => lang(z,"u")],["Gewinn im Jahr, lange Sicht", z => lang(z,"g")],["Freies Geld im Jahr, lange Sicht", z => lang(z,"f")],["Jahre mit Gewinn", gut],["KGV heute und übliche Spanne", z => z?.k ? `${num(z.k.j,0)}, üblich ${num(z.k.u,0)} bis ${num(z.k.o,0)}` : "–"]].map(([n,f]) => `<tr><th scope="row">${n}</th>${zs.map(z => `<td>${esc(f(z))}</td>`).join("")}</tr>`).join("");
     });
@@ -3445,12 +3445,12 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       : x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ");
     return zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`, hin}); };
   // Suche mit freien Filtern: [Schlüssel, Name, Wert, Anzeige, übliche Richtung (1 = mindestens, -1 = höchstens), Schritt]
-  const pz1 = v => `${v>0?"+":""}${num(v,1)} %`, SFELD = [
+  const pz1 = v => `${v>0?"+":""}${num(v,1)} %`, SFELD = [
     ["note","Note",r => note(r),v => num(v,0),1,1],["ug","Umsatzwachstum pro Jahr (%)",r => r.kz?.ug,pz1,1,1],["uq","Umsatz im letzten Quartal (%)",r => r.kz?.uq,pz1,1,1],["u1","Umsatz im letzten Geschäftsjahr (%)",r => r.kz?.u1,pz1,1,1],["gg","Gewinnwachstum pro Jahr (%)",r => r.kz?.gg,pz1,1,1],
-    ["mg","Marge (%)",r => r.kz?.mg,v => `${num(v,1)} %`,1,1],["ro","Kapitalrendite ROIC (%)",r => r.kz?.ro,v => v>=999?"über 100 %":`${num(v,1)} %`,1,1],["nd","Schulden (Jahre EBITDA)",r => r.kz?.nd,v => num(v,1),-1,.5],["fs","Bilanz-Check (0 bis 9)",r => r.kz?.fs,v => `${v} von 9`,1,1],
+    ["mg","Marge (%)",r => r.kz?.mg,v => `${num(v,1)} %`,1,1],["ro","Kapitalrendite ROIC (%)",r => r.kz?.ro,v => v>=999?"über 100 %":`${num(v,1)} %`,1,1],["nd","Schulden (Jahre EBITDA)",r => r.kz?.nd,v => num(v,1),-1,.5],["fs","Bilanz-Check (0 bis 9)",r => r.kz?.fs,v => `${v} von 9`,1,1],
     ["kn","KGV auf erwarteten Gewinn",r => r.kz?.kn>0?r.kz.kn:null,v => num(v,1),-1,1],["ka","KGV letzte 12 Monate",r => r.kz?.ka>0?r.kz.ka:null,v => num(v,1),-1,1],["kl","KGV laufendes Geschäftsjahr",r => r.kz?.kl>0?r.kz.kl:null,v => num(v,1),-1,1],["mc","Börsenwert (Mrd. €)",r => r.kz?.mc,v => `${num(v,v<10?1:0)} Mrd. €`,1,1],
-    ["tr","Abstand zur 200-Tage-Linie (%)",r => r.tr,pz1,1,1],["l1","Rendite in einem Jahr, mit Dividenden (%)",r => r.l1,pz1,1,5],["l10j","Rendite in 10 Jahren, pro Jahr, mit Dividenden (%)",r => r.l10!=null && r.l10>-100 ? ((1+r.l10/100)**.1-1)*100 : null,pz1,1,1],["ah","Abstand zum Allzeithoch (%)",r => r.ah,pz1,-1,5],["v","Schwankung im Jahr (%)",r => r.v!=null?r.v*100:null,v => `${num(v,0)} %`,-1,5],
-    ["dy","Dividendenrendite (%)",r => divRendite(r),v => `${num(v,1)} %`,1,.5],["rv","Gewinnschätzungen in 90 Tagen (%)",r => r.rv,pz1,1,1],["ak","Aktienzahl zum Vorjahr (%)",r => r.ak,pz1,-1,1],["q","Qualität (0 bis 100)",r => r.q,v => num(v,0),1,5],["mo","Kurstrend (0 bis 100)",r => r.mo,v => num(v,0),1,5],["b","Preis (0 bis 100, hoch = günstig)",r => r.b,v => num(v,0),1,5]], sfeld = k => SFELD.find(f => f[0]===k);
+    ["tr","Abstand zur 200-Tage-Linie (%)",r => r.tr,pz1,1,1],["l1","Rendite in einem Jahr, mit Dividenden (%)",r => r.l1,pz1,1,5],["l10j","Rendite in 10 Jahren, pro Jahr, mit Dividenden (%)",r => r.l10!=null && r.l10>-100 ? ((1+r.l10/100)**.1-1)*100 : null,pz1,1,1],["ah","Abstand zum Allzeithoch (%)",r => r.ah,pz1,-1,5],["v","Schwankung im Jahr (%)",r => r.v!=null?r.v*100:null,v => `${num(v,0)} %`,-1,5],
+    ["dy","Dividendenrendite (%)",r => divRendite(r),v => `${num(v,1)} %`,1,.5],["rv","Gewinnschätzungen in 90 Tagen (%)",r => r.rv,pz1,1,1],["ak","Aktienzahl zum Vorjahr (%)",r => r.ak,pz1,-1,1],["q","Qualität (0 bis 100)",r => r.q,v => num(v,0),1,5],["mo","Kurstrend (0 bis 100)",r => r.mo,v => num(v,0),1,5],["b","Preis (0 bis 100, hoch = günstig)",r => r.b,v => num(v,0),1,5]], sfeld = k => SFELD.find(f => f[0]===k);
   // KGV für Rechnungen: ka = gemeldeter Gewinn der letzten 12 Monate, kl = Schätzung für das laufende Geschäftsjahr. Liegen beide weit
   // auseinander, steckt meist ein Sondereffekt im gemeldeten Gewinn; dann zählt die Schätzung, und die Seite sagt es.
   function kgvBasis(r){
@@ -3464,7 +3464,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const k = id(r), d = DIV?.w[k]; if (!DIV) return "";
     if (!d) return DIV.ohne.has(k) ? `<div class="r-card"><h3>Dividende</h3><p>Zahlt keine Dividende, in den letzten zehn Jahren nie.</p><p class="note">Der Gewinn bleibt in der Firma oder fließt in Aktienrückkäufe.</p></div>` : "";
     const w = waehrung(r).replace(" (GBp)",""), f = v => `${num(v, v<1?3:2)} ${w}`, kb = kgvBasis(r), voll = d.j.filter(x => x[0]<new Date().getFullYear()), anteil = d.y>0 && kb ? d.y*kb.v : null;
-    const satz = [d.y==null ? "Die Rendite ist nicht berechenbar, eine Zahlung war außergewöhnlich hoch." : d.y===0 ? "Seit mehr als einem Jahr kam keine Zahlung mehr." : `${num(d.y,1)} % vom Kurs.`,
+    const satz = [d.y==null ? "Die Rendite ist nicht berechenbar, eine Zahlung war außergewöhnlich hoch." : d.y===0 ? "Seit mehr als einem Jahr kam keine Zahlung mehr." : `${num(d.y,1)} % vom Kurs.`,
       d.e && d.y>0 ? "Eine Zahlung war ungewöhnlich hoch und kommt so kaum wieder." : "", voll.length>2 ? d.k ? `Seit ${voll[0][0]} in ${d.k} ${d.k===1?"Jahr":"Jahren"} gekürzt.` : `Seit ${voll[0][0]} nie gekürzt.` : "",
       anteil!=null ? anteil>100 ? `Mehr als der ${kb.s?"geschätzte ":""}Gewinn: Das geht nicht auf Dauer.` : `Kostet ${num(anteil,0)} von 100 Teilen des ${kb.s?"geschätzten ":""}Gewinns.` : ""].filter(Boolean).join(" ");
     return saeulen("Dividende je Aktie", d.j.map(x => `${x[0]}-12`), d.j.map(x => x[1]), f, `${satz} Das laufende Jahr ist noch nicht voll.`) || `<div class="r-card"><h3>Dividende</h3><p>${satz}</p></div>`;
@@ -3556,7 +3556,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   function preisSatz(kb, bisher){
     const kgv = kb.v, r = +st.pr||8, m = +st.pm||18, g = noetig(kgv, r, m), q = geschafft(g), t = ZEHN?.studie?.gewinn;
-    return `<p>Beim heutigen Kurs muss der Gewinn 10 Jahre lang um <b>${num(g*100,0)} % im Jahr</b> ${g<0?"steigen (also darf er sogar sinken)":"wachsen"}, damit du ${num(r,0)} % im Jahr verdienst.</p>
+    return `<p>Beim heutigen Kurs muss der Gewinn 10 Jahre lang um <b>${num(g*100,0)} % im Jahr</b> ${g<0?"steigen (also darf er sogar sinken)":"wachsen"}, damit du ${num(r,0)} % im Jahr verdienst.</p>
       ${q ? `<p>In der Rückschau schafften das ${q.rund!=null?`rund ${num(q.rund,0)} von 100`:q.ueber!=null?`mindestens ${num(q.ueber,0)} von 100`:`weniger als ${num(Math.max(1,q.unter),0)} von 100`} US-Firmen.</p>` : ""}${bisher!=null?`<p>Bei dieser Firma waren es bisher ${pctS(bisher,0)} im Jahr.</p>`:""}
       <p class="note">Rechnung ohne Dividenden und Steuern, mit ${kb.t}.${q?` Rückschau: ${num(t.n,0)} US-Firmen mit Gewinn, Start 2010 bis 2015, jeweils 10 Jahre. ${t.weg} von 100 gaben danach keinen Jahresbericht mehr ab und zählen als nicht geschafft.`:""}</p>`;
   }
@@ -3581,7 +3581,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const qu = z.qu?.length>1 ? saeulen("Umsatz je Quartal", z.qu.map(q => q[0]), z.qu.map(q => q[1]), geld, (z.qu[z.qu.length-1][2]!=null ? `Neuestes Quartal: ${pctS(z.qu[z.qu.length-1][2]/100,0)} zum Vorjahr.` : "Kein Vergleich zum Vorjahresquartal möglich.") + schief).replace(/data-jahr>[^<]*/, `data-jahr>${quartal(z.qu[z.qu.length-1][0])}`).replace(/data-j="([^"]*)"/g, (_, x) => `data-j="${x}"`) : "";
     box.innerHTML = `<div class="zg2">
       ${saeulen("Umsatz", z.e, z.u, geld, wachs(z.u)+(bank?". Bei Banken und Versicherern wenig aussagekräftig.":""))}${saeulen("Gewinn", z.e, z.g, geld, wachs(z.g))}${saeulen("Freies Geld", z.e, z.f, geld, `${wachs(z.f)}. Was nach Investitionen übrig bleibt.`)}
-      ${bank?"":saeulen("Gewinn je 100 Umsatz", z.e, marge, v => `${num(v,1)} %`, ma>=0 && mb>ma ? `Von ${num(marge[ma],0)} auf ${num(marge[mb],0)} % seit ${gjahr(z.e[ma])}` : "")}${saeulen("Anzahl Aktien", z.e, z.a, v => v>=1000?`${num(v/1000,2)} Mrd.`:`${num(v,v<10?2:1)} Mio.`, aa>=0 && ab>aa ? `${pctS(z.a[ab]/z.a[aa]-1,0).replace(/class="[a-z]+"/,"")} seit ${gjahr(z.e[aa])}. ${z.a[ab]/z.a[aa]>1.05?"Mehr Aktien: Dein Anteil wird kleiner.":z.a[ab]/z.a[aa]<.95?"Weniger Aktien: Dein Anteil wird größer.":"Kaum verändert."}` : "")}${qu}${divBox(r)}</div>
+      ${bank?"":saeulen("Gewinn je 100 Umsatz", z.e, marge, v => `${num(v,1)} %`, ma>=0 && mb>ma ? `Von ${num(marge[ma],0)} auf ${num(marge[mb],0)} % seit ${gjahr(z.e[ma])}` : "")}${saeulen("Anzahl Aktien", z.e, z.a, v => v>=1000?`${num(v/1000,2)} Mrd.`:`${num(v,v<10?2:1)} Mio.`, aa>=0 && ab>aa ? `${pctS(z.a[ab]/z.a[aa]-1,0).replace(/class="[a-z]+"/,"")} seit ${gjahr(z.e[aa])}. ${z.a[ab]/z.a[aa]>1.05?"Mehr Aktien: Dein Anteil wird kleiner.":z.a[ab]/z.a[aa]<.95?"Weniger Aktien: Dein Anteil wird größer.":"Kaum verändert."}` : "")}${qu}${divBox(r)}</div>
       <div class="zg2 breit">${wert}
         <div class="r-card"><h3>Was im Kurs schon steckt</h3><div id="preis">${kgv ? preisSatz(kgv, bisher) : `<p class="note">Nicht berechenbar: kein nennenswerter Gewinn in den letzten 12 Monaten und keiner geschätzt.</p>`}</div>
           ${kgv?`<div class="pin"><label for="ppr">Gewünschte Rendite<span><input type="number" id="ppr" min="1" max="30" step="1" value="${+st.pr||8}" inputmode="numeric"> % im Jahr</span></label><label for="ppm">KGV in 10 Jahren<span><input type="number" id="ppm" min="5" max="60" step="1" value="${+st.pm||18}" inputmode="numeric"></span></label></div>`:""}</div></div>
@@ -3658,7 +3658,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const zeilen = muss => x ? x.zeilen.filter(y => y.muss===muss).map(y => `<li>${ic(y.ok===null?"na":y.ok?"ok":muss?"bad":"warn")}<span>${esc(y.n)}<small>${esc(y.soll)}</small></span><b>${y.ok===null?"nicht prüfbar":esc(y.t)}</b></li>`).join("") : "";
     box.innerHTML = `<button type="button" class="linkbtn" data-zurueck style="justify-self:start">← Zurück</button>
       <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.lk!=null?`<p class="hin">${esc(lkText(r))}</p>`:""}${ueBox(r)}${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
-        <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs vom ${kStand(r)}</span></div>${platz?`<div><b>${platz}</b><span>Top-10-Platz</span></div>`:""}
+        <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs vom ${kStand(r)}</span></div>${platz?`<div><b>${platz}</b><span>Top-10-Platz</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>Zahlen${r.ee?" (geschätzt)":" am"}</span></div></div>
         </div></div>
         <div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}" aria-label="Als Kauf eintragen"><span><span class="lang">Als </span>Kauf<span class="lang"> eintragen</span></span></button></div>
@@ -3693,7 +3693,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
       $("aksub").textContent = `${kurz?`seit ${tagText(p[0][0],{month:"long",year:"numeric"})}`:`in ${j} ${j===1?"Jahr":"Jahren"}`}, ohne Dividenden${cur?`, in ${cur}`:""}`;
       const zehn = reihe2(k, 10); let hoch = 0, fall = 0; zehn.forEach(y => { hoch = Math.max(hoch, y[1]); fall = Math.min(fall, y[1]/hoch-1); });
       $("akw").querySelector("li.nix")?.remove();
-      $("akw").insertAdjacentHTML("beforeend", fwLi("warn", `Größter Absturz in den letzten ${num(Math.max(1, (k.d[k.d.length-1]-zehn[0][0])/365.25),0)} Jahren: ${num(fall*100,0)} %`));
+      $("akw").insertAdjacentHTML("beforeend", fwLi("warn", `Größter Absturz in den letzten ${num(Math.max(1, (k.d[k.d.length-1]-zehn[0][0])/365.25),0)} Jahren: ${num(fall*100,0)} %`));
       // Zone und Kaufkurs stehen in Euro, das Diagramm in Heimatwährung: heutiger Wechselkurs
       const fx = r.kw>0 ? k.dc[k.dc.length-1]/teiler/r.kw : null, z = FAV[id(r)]?.z, kauf = (HOLDS||[]).find(h => h.k===id(r));
       const opt = {linie:true, vwap: st.vwap!==false && j===1, w:geld,
@@ -3719,7 +3719,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const w = reihe2(k, 3).map(p => p[1]).filter(v => v!=null), kurs = k.dc[k.dc.length-1], h = ZEHN?.studie?.halbierung; if (w.length<20 || kurs==null) return;
     const x = Math.round((1-kurs/Math.max(kurs, ...w))*100);
     $("hotext").hidden = false;
-    $("hotext").textContent = (x>=1 ? `${num(x,0)} % unter dem Hoch der letzten 3 Jahre.` : "Auf dem Hoch der letzten 3 Jahre.")
+    $("hotext").textContent = (x>=1 ? `${num(x,0)} % unter dem Hoch der letzten 3 Jahre.` : "Auf dem Hoch der letzten 3 Jahre.")
       + (x>=50 && h ? ` Rückschau: Von 100 US-Aktien, die sich so halbiert hatten, standen 5 Jahre später ${num(h.halb.zurueck,0)} wieder beim alten Wert. ${num(h.halb.weg,0)} waren nicht mehr an der Börse. Ein tiefer Kurs allein ist kein Kaufgrund.` : "");
   }
 
@@ -3730,7 +3730,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     $("vwleg").hidden = false;
     $("vwleg").innerHTML = j===1 ? `<button type="button" class="r-btn" data-vwap aria-pressed="${an}"><i style="width:18px;border-top:3px dotted var(--accent)"></i>VWAP 1 Jahr</button>` : "VWAP-Linie: nur in der Ansicht „1 Jahr“";
     $("vwtext").hidden = false;
-    $("vwtext").textContent = `Kurs ${x ? `${num(Math.abs(x),0)} % ${x>0?"über":"unter"}` : "auf Höhe"}${x?" dem":" des"} VWAP (Durchschnittspreis aller Käufe der letzten 12 Monate).`
+    $("vwtext").textContent = `Kurs ${x ? `${num(Math.abs(x),0)} % ${x>0?"über":"unter"}` : "auf Höhe"}${x?" dem":" des"} VWAP (Durchschnittspreis aller Käufe der letzten 12 Monate).`
       + (["DE","EU","NEB"].includes(r.m) ? " Bei europäischen Aktien zählt Yahoo meist nur den Handel an einer Börse." : "");
   }
 
@@ -3858,13 +3858,13 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const gruppen = [...new Set(MESS.signale.map(s => s.gruppe))];
     const max = Math.max(0.1, ...Object.values(e.signale).map(x => Math.abs(x.ic)));
     const bar = (k, x) => { const w = Math.min(50, Math.abs(x.ic)/max*50);
-      return `<div class="icbar" title="${x.n} Läufe, ${x.n_getrennt} getrennt${x.spread==null?"":`, Spitze 20 minus Markt ${num(x.spread*100,1)} %`}"><span>${esc(namen[k].label)}</span>
+      return `<div class="icbar" title="${x.n} Läufe, ${x.n_getrennt} getrennt${x.spread==null?"":`, Spitze 20 minus Markt ${num(x.spread*100,1)} %`}"><span>${esc(namen[k].label)}</span>
         <span class="axis"><i style="${x.ic>=0?`left:50%`:`right:50%`};width:${w}%;background:var(--${x.ic>=0?"div-up":"div-down"})"></i></span>
         <span class="v">${x.ic>0?"+":""}${num(x.ic,3)}${x.t==null?"":`<br><span class="note">t ${num(x.t,1)}</span>`}</span></div>`; };
     $("labbody").innerHTML = `<div class="kpis">${kpi}</div>` + gruppen.map(g => {
       const z = MESS.signale.filter(s => s.gruppe===g && e.signale[s.key]);
       return z.length ? `<div class="card"><h2>${esc(g)}</h2>${z.map(s => bar(s.key, e.signale[s.key])).join("")}</div>` : ""; }).join("")
-      + `<div class="card">${erklaerung}<p class="note">Für ${num((e.abdeckung||0)*100,0)} % der damals bewerteten Aktien gibt es heute noch Kurse.</p></div>`;
+      + `<div class="card">${erklaerung}<p class="note">Für ${num((e.abdeckung||0)*100,0)} % der damals bewerteten Aktien gibt es heute noch Kurse.</p></div>`;
   }
 
   // ---------- Überblick ----------
@@ -3894,7 +3894,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const r3 = m && reihe(m,"3M",GES,"eq","eur"), c3 = m && chgOf(m,"3M",GES,"eq","eur");
     out.push(["Markt, 3 Monate", c3==null ? "–" : pctS(c3/100, 1), r3 ? spark(r3, 200, 34, "var(--accent)", 100) : "", "durchschnittliche Aktie, in Euro"]);
     const tr = D.filter(r => r.m===mk && r.tr!=null), ueber = tr.length ? Math.round(tr.filter(r => r.tr>0).length/tr.length*100) : null;
-    out.push(["Marktbreite", ueber==null ? "–" : `${ueber} %`, `<div class="gauge"><span style="width:${ueber??0}%"></span></div>`, "der Aktien über ihrem 200-Tage-Schnitt"]);
+    out.push(["Marktbreite", ueber==null ? "–" : `${ueber} %`, `<div class="gauge"><span style="width:${ueber??0}%"></span></div>`, "der Aktien über ihrem 200-Tage-Schnitt"]);
     const dm = DEP && DEP.maerkte && DEP.maerkte[mk], v = dm && dm.profile[st.p] && dm.profile[st.p].varianten.voll;
     out.push(["Test-Depot gegen Markt", v && v.vorsprung!=null ? `${pctS(v.vorsprung,1)} <small>Pkt.</small>` : "–",
       v ? spark(v.w.map((x,i) => x!=null && dm.markt[i]!=null ? x-dm.markt[i] : null), 200, 34, "var(--accent)", 0) : "",
@@ -3904,7 +3904,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     out.push(["Klumpen in den Top 10", `${c} <small>von ${top.length}</small>`, `<div class="segbar">${Array.from({length:10},(_,i) => `<i class="${i<c?"on":""}"></i>`).join("")}</div>`,
       `aus dem Sektor ${esc(sname(sek))}${c>=4?": mehrfach dieselbe Wette":""}`]);
     const mr = MREG[mk];
-    $("mktnote").textContent = mr ? `Markt ${MARKT[mk]}: ${mr[0]>=0?"über":"unter"} seiner 200-Tage-Linie (${mr[0]>0?"+":""}${num(mr[0],1)} %, alle Aktien gleich gewichtet, Stand ${datum(mr[1])}).`
+    $("mktnote").textContent = mr ? `Markt ${MARKT[mk]}: ${mr[0]>=0?"über":"unter"} seiner 200-Tage-Linie (${mr[0]>0?"+":""}${num(mr[0],1)} %, alle Aktien gleich gewichtet, Stand ${datum(mr[1])}).`
       : `Markt ${MARKT[mk]}: Lage zur 200-Tage-Linie nicht prüfbar (kommt mit dem nächsten Wochenlauf).`;
     $("tiles").innerHTML = out.map(([k,val,g,sub]) => `<div class="tile"><span class="k">${k}</span><span class="v">${val}</span>${g}<span class="s">${sub}</span></div>`).join("");
   }
@@ -3997,7 +3997,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const a = zaehl(top), b = zaehl(all);
     const zeilen = Object.keys(b).map(s => [s, (a[s]||0)/(top.length||1), b[s]/(all.length||1)]).sort((x,y) => y[1]-x[1] || y[2]-x[2]);
     const max = Math.max(.01, ...zeilen.flatMap(z => [z[1], z[2]]));
-    $("share").innerHTML = zeilen.map(([s,t,m]) => `<span>${esc(sname(s))}</span><span class="bars"><span style="--c:var(--accent);width:${(t/max*100).toFixed(1)}%;${t?"":"visibility:hidden"}"></span><span style="--c:color-mix(in srgb,var(--muted) 50%,transparent);width:${(m/max*100).toFixed(1)}%"></span></span><span class="n"><b>${Math.round(t*100)} %</b> / ${Math.round(m*100)} %</span>`).join("");
+    $("share").innerHTML = zeilen.map(([s,t,m]) => `<span>${esc(sname(s))}</span><span class="bars"><span style="--c:var(--accent);width:${(t/max*100).toFixed(1)}%;${t?"":"visibility:hidden"}"></span><span style="--c:color-mix(in srgb,var(--muted) 50%,transparent);width:${(m/max*100).toFixed(1)}%"></span></span><span class="n"><b>${Math.round(t*100)} %</b> / ${Math.round(m*100)} %</span>`).join("");
   }
 
   function miniDep(){
@@ -4054,20 +4054,20 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   }
   function wechselRechnen(){
     const v = {...WEV, ...(st.we||{})}, x = wechselBraucht(v), d = x.braucht-v.r;
-    $("weerg").innerHTML = `<div class="nums"><div><span>Neue Aktie braucht</span><b>${num(x.braucht,1)} %</b></div><div><span>Mehr als die alte</span><b>${num(Math.max(0,d),1)} Punkte</b></div><div><span>Steuer jetzt</span><b>${num(x.steuer*100,1)} %</b></div></div>
+    $("weerg").innerHTML = `<div class="nums"><div><span>Neue Aktie braucht</span><b>${num(x.braucht,1)} %</b></div><div><span>Mehr als die alte</span><b>${num(Math.max(0,d),1)} Punkte</b></div><div><span>Steuer jetzt</span><b>${num(x.steuer*100,1)} %</b></div></div>
       <p>Von 1.000 € bleiben nach Steuer und Kosten ${eur(x.start*1000)} für die neue Aktie. Sie muss ${v.j===1?"in diesem Jahr":`${v.j} Jahre lang jedes Jahr`} <b>${num(Math.max(0,d),1)} Punkte besser</b> laufen als die alte, nur um gleichzuziehen.</p><p class="note">26,375 % Steuer auf Gewinne, ohne Kirchensteuer, ohne Freibetrag und ohne Verlusttopf. Am Ende wird beides verkauft und versteuert.${v.g<0?" Bei einem Verlust fällt keine Steuer an; der Verlust kann spätere Aktiengewinne mindern.":""} Zum Vergleich: Ein Umsatzrückgang kostete in der Rückschau rund 3 Punkte im Jahr danach. <button type="button" class="linkbtn inl" data-gehe="verkauf">Wann verkaufen?</button></p>`;
   }
   document.addEventListener("input", e => { const k = e.target.dataset?.we; if (!k) return; const f = WEF.find(x => x[0]===k), t = e.target.value, w = +t; if (t==="" || !(w>=f[2] && w<=f[3])) return; st.we = {...WEV, ...(st.we||{}), [k]:k==="j" ? Math.round(w) : w}; wechselRechnen(); });
   function rechnen(){
     const v = {...RKV, ...(st.rk||{})}, L = [-3,0,3].map(d => ({d, l:sparen(v.s, v.m, v.j, v.r+d)})), ein = v.s+v.m*12*v.j, w = L[1].l[v.j], real = w/(1+v.i/100)**v.j, max = Math.max(...L.flatMap(x => x.l), ein, 1), X = j => 2+j/v.j*96, Y = y => 58-y/max*54;
     const pfad = l => l.map((y,j) => `${j?"L":"M"}${X(j).toFixed(2)} ${Y(y).toFixed(2)}`).join(""), einz = [...Array(v.j+1).keys()].map(j => v.s+v.m*12*j);
-    $("rkerg").innerHTML = `<div class="r-card"><p class="zw"><b>${eur(w)}</b><br><span>nach ${v.j} ${v.j===1?"Jahr":"Jahren"} bei ${pzk(v.r)} % im Jahr</span></p>
+    $("rkerg").innerHTML = `<div class="r-card"><p class="zw"><b>${eur(w)}</b><br><span>nach ${v.j} ${v.j===1?"Jahr":"Jahren"} bei ${pzk(v.r)} % im Jahr</span></p>
       <svg class="rkc" viewBox="0 0 100 60" preserveAspectRatio="none" role="img" aria-label="Verlauf über ${v.j} Jahre: eingezahlt ${eur(ein)}, am Ende ${eur(w)}"><path class="e" d="${pfad(einz)}"/><path class="n" d="${pfad(L[0].l)}"/><path class="n" d="${pfad(L[2].l)}"/><path class="h" d="${pfad(L[1].l)}"/></svg>
       <div class="zl2"><span><i class="q rq" style="background:var(--accent)"></i>deine Annahme</span><span><i class="q rq" style="background:var(--accent);opacity:.4"></i>3 Punkte mehr oder weniger</span><span><i class="q rq" style="background:var(--muted)"></i>eingezahlt</span></div>
       <div class="nums"><div><span>Eingezahlt</span><b>${eur(ein)}</b></div><div><span>Dazugekommen</span><b>${eur(w-ein)}</b></div><div><span>Kaufkraft heute</span><b>${eur(real)}</b></div></div>
-      <p>Bei ${pzk(v.r-3)} % wären es ${eur(L[0].l[v.j])}, bei ${pzk(v.r+3)} % ${eur(L[2].l[v.j])}.</p>
+      <p>Bei ${pzk(v.r-3)} % wären es ${eur(L[0].l[v.j])}, bei ${pzk(v.r+3)} % ${eur(L[2].l[v.j])}.</p>
       <p class="note">Die Rendite ist deine Annahme, keine Vorhersage. Echte Jahre schwanken stark, die Linie ist glatt. Ohne Steuern und Gebühren. Kaufkraft: was der Betrag heute wert wäre.</p></div>
-      <div class="r-card"><h3>Wie viel Plus nach einem Verlust?</h3><table class="r-tab"><thead><tr><th>Verlust</th><th>Nötiges Plus</th><th>Bei ${pzk(Math.max(1,v.r))} % im Jahr</th></tr></thead><tbody>${[10,20,30,50,70,90].map(x => { const p = 1/(1-x/100); return `<tr><td>−${x} %</td><td>+${num((p-1)*100,0)} %</td><td>${num(Math.log(p)/Math.log(1+Math.max(1,v.r)/100),1)} Jahre</td></tr>`; }).join("")}</tbody></table><p class="note">Je tiefer der Fall, desto steiler der Weg zurück. In unserer Rückschau waren nur 13 von 100 halbierten Aktien nach fünf Jahren wieder auf dem alten Wert.</p></div>`;
+      <div class="r-card"><h3>Wie viel Plus nach einem Verlust?</h3><table class="r-tab"><thead><tr><th>Verlust</th><th>Nötiges Plus</th><th>Bei ${pzk(Math.max(1,v.r))} % im Jahr</th></tr></thead><tbody>${[10,20,30,50,70,90].map(x => { const p = 1/(1-x/100); return `<tr><td>−${x} %</td><td>+${num((p-1)*100,0)} %</td><td>${num(Math.log(p)/Math.log(1+Math.max(1,v.r)/100),1)} Jahre</td></tr>`; }).join("")}</tbody></table><p class="note">Je tiefer der Fall, desto steiler der Weg zurück. In unserer Rückschau waren nur 13 von 100 halbierten Aktien nach fünf Jahren wieder auf dem alten Wert.</p></div>`;
   }
   document.addEventListener("input", e => { const k = e.target.dataset?.rk; if (!k) return; const f = RKF.find(x => x[0]===k), t = e.target.value, w = +t; if (t==="" || !(w>=f[2] && w<=f[3])) return; st.rk = {...RKV, ...(st.rk||{}), [k]:k==="j" ? Math.round(w) : w}; save(); rechnen(); });
   function renderLexikon(){
@@ -4090,9 +4090,9 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const W = 300, H = 90, X = i => i/(reihe.length-1)*W, Y = v => H-v/100*H;
     box.innerHTML = `<div class="kopf"><h1 class="gt">Marktlage</h1><p>${lage(jetzt)}: ${num(jetzt,0)} von 100 Aktien stehen über ihrem Schnitt der letzten 200 Tage.</p></div>
       <div class="r-card"><h3>Anteil im Aufwärtstrend</h3>${reihe.length>4?`<svg class="mb" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Anteil der Aktien über der 200-Tage-Linie an den letzten ${reihe.length} Freitagen, von ${num(reihe[0][1],0)} auf ${num(reihe[reihe.length-1][1],0)} Prozent"><line x1="0" x2="${W}" y1="${Y(50)}" y2="${Y(50)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline points="${reihe.map((x,i) => `${X(i).toFixed(1)},${Y(x[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-        <div class="zx"><span>vor ${reihe.length} Wochen: ${num(reihe[0][1],0)} %</span><span>jetzt: ${num(jetzt,0)} %</span></div>`:""}<p class="note">Graue Linie: die Hälfte aller Aktien.${vor4!=null?` Vor vier Wochen waren es ${num(vor4,0)} %.`:""}</p></div>
-      <div class="r-card"><h3>Nach Markt</h3><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Markt</th><th>Trend</th><th>vor 4 Wo.</th><th>KGV</th></tr></thead><tbody>${m.map(x => `<tr><td>${MARKT[x.k]}<br><small>${x.n} Aktien</small></td><td><b>${x.a==null?"–":`${num(x.a,0)} %`}</b></td><td>${x.v==null?"–":`${num(x.v,0)} %`}</td><td>${x.kgv==null?"–":num(x.kgv,0)}</td></tr>`).join("")}</tbody></table></div><p class="note">Trend: Anteil der Aktien über ihrer 200-Tage-Linie. KGV auf den erwarteten Gewinn, mittlere Aktie des Markts, nur Firmen mit Gewinn.</p></div>
-      ${w?`<div class="r-card"><h3>Welt-ETF</h3><div class="nums"><div><span>1 Monat</span><b>${pctS(wr(21),1)}</b></div><div><span>3 Monate</span><b>${pctS(wr(63),1)}</b></div><div><span>1 Jahr</span><b>${pctS(wr(252),1)}</b></div></div><p class="note">In Euro, mit Dividenden, bis ${datum(welt.d[welt.d.length-1])}. ${hoch>-.005?"Er steht auf dem Hoch der letzten fünf Jahre.":`Er steht ${num(-hoch*100,1)} % unter dem Hoch der letzten fünf Jahre.`}</p></div>`:""}
+        <div class="zx"><span>vor ${reihe.length} Wochen: ${num(reihe[0][1],0)} %</span><span>jetzt: ${num(jetzt,0)} %</span></div>`:""}<p class="note">Graue Linie: die Hälfte aller Aktien.${vor4!=null?` Vor vier Wochen waren es ${num(vor4,0)} %.`:""}</p></div>
+      <div class="r-card"><h3>Nach Markt</h3><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Markt</th><th>Trend</th><th>vor 4 Wo.</th><th>KGV</th></tr></thead><tbody>${m.map(x => `<tr><td>${MARKT[x.k]}<br><small>${x.n} Aktien</small></td><td><b>${x.a==null?"–":`${num(x.a,0)} %`}</b></td><td>${x.v==null?"–":`${num(x.v,0)} %`}</td><td>${x.kgv==null?"–":num(x.kgv,0)}</td></tr>`).join("")}</tbody></table></div><p class="note">Trend: Anteil der Aktien über ihrer 200-Tage-Linie. KGV auf den erwarteten Gewinn, mittlere Aktie des Markts, nur Firmen mit Gewinn.</p></div>
+      ${w?`<div class="r-card"><h3>Welt-ETF</h3><div class="nums"><div><span>1 Monat</span><b>${pctS(wr(21),1)}</b></div><div><span>3 Monate</span><b>${pctS(wr(63),1)}</b></div><div><span>1 Jahr</span><b>${pctS(wr(252),1)}</b></div></div><p class="note">In Euro, mit Dividenden, bis ${datum(welt.d[welt.d.length-1])}. ${hoch>-.005?"Er steht auf dem Hoch der letzten fünf Jahre.":`Er steht ${num(-hoch*100,1)} % unter dem Hoch der letzten fünf Jahre.`}</p></div>`:""}
       <p class="note">Das ist ein Zustand, keine Vorhersage. Wann der Markt dreht, sieht man hier erst hinterher. <button type="button" class="linkbtn inl" data-gehe="sek">Zu den Sektoren</button></p>`;
   }
   // Termine: Quartalszahlen der nächsten acht Wochen

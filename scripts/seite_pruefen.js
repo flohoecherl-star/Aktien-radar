@@ -59,6 +59,7 @@ async function fenster(browser, breite, farbe, speicher){
     // Zweispaltenraster: Ein drittes Element rutscht in die falsche Spalte und lässt sie leer
     const raster = await p.evaluate(() => [...document.querySelectorAll(".det,.hgrid")].filter(e => e.offsetParent && e.children.length!==2).length); if (raster) melde(`${name}, ${wo}: Spalten falsch belegt`);
     if (quer>0) (quer>ZU_BREIT ? fehler : hinweise).add(`${name}, ${wo}: Seite ist ${quer} Pixel zu breit`); if (wort) melde(`${name}, ${wo}: Text „${wort.trim()}“`); };
+  { const roh = p.innerText.bind(p); p.innerText = async (...a) => (await roh(...a)).replace(/\u00a0/g, " "); }  // geschützte Leerzeichen zählen wie normale
   const klick = async (n, v) => p.evaluate(([n,v]) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, [n,v]);
   const reiter = async t => { await p.click(`#dtabs [data-dtab="${t}"]`); await p.waitForTimeout(120); };  // k Käufe, p Planung, e Eintragen
   return {p, c, name, pruefe, klick, reiter};
@@ -88,7 +89,7 @@ async function bedienung(browser){
   const soll = (ok, t) => { if (!ok) melde("Bedienung: "+t); }, doc = id => p.evaluate(id => window.__st[id] ?? null, id);
   try {
     await klick("gehe", "mein"); await p.waitForTimeout(500);
-    if (lies("/dividenden.json")) { const t = (await p.$$eval("#holds article", l => l.map(x => x.textContent))).find(t => t.includes("Vor dem Split.")) || ""; soll(/Aktiensplit am .*wurden 10/.test(t) && /Noch 15 von 20 Stück/.test(t) && /Seit Kauf[+-]?0,0 %/.test(t), "Aktiensplit falsch umgerechnet: "+t.slice(0,300)); }
+    if (lies("/dividenden.json")) { const t = (await p.$$eval("#holds article", l => l.map(x => x.textContent.replace(/\u00a0/g, " ")))).find(t => t.includes("Vor dem Split.")) || ""; soll(/Aktiensplit am .*wurden 10/.test(t) && /Noch 15 von 20 Stück/.test(t) && /Seit Kauf[+-]?0,0 %/.test(t), "Aktiensplit falsch umgerechnet: "+t.slice(0,300)); }
     if (lies("/dividenden.json")) { await p.click('#views [data-v="fav"]'); await p.waitForTimeout(200); const z = v => v.toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}), t = await p.innerText("#v-fav"); soll(t.includes(`${z(Math.round(S.k*80)/100)} bis ${z(Math.round(S.k*90)/100)} €`), `Kaufzone nach Split falsch (${S.n}, Kurs ${S.k}): ${(t.match(/Kaufzone[^\n]*/g)||[]).join(" | ")}`); await klick("gehe", "mein"); await p.waitForTimeout(400); }
     soll(/Verkauft und eingenommen/.test(await p.innerText("#v-mein")), "Abschnitt „Verkauft“ fehlt");
     soll(!(await p.innerText("#holds")).includes(C.n+"\n"), "ganz verkaufte Aktie steht noch im Bestand");
