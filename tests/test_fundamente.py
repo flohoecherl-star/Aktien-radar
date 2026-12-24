@@ -234,3 +234,20 @@ def test_kapitalrendite_ohne_einmalgewinne():
     a["2024-12-31"]["OperatingIncome"] = None  # nicht in allen Jahren: überall EBIT, nicht mischen
     k = f.kennzahlen(a)
     assert k["ro"] == 30.0 and "rog" not in k
+
+
+def test_altes_format_wird_einmal_erneuert(tmp_path, monkeypatch):
+    from aktien_radar import config, universe
+    echt = db.connect
+    monkeypatch.setattr(f.db, "connect", lambda *a: echt(tmp_path / "t.db"))
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(universe, "load_universe", lambda *a, **k: [{"ticker": "AAA", "market": "US"}, {"ticker": "BBB", "market": "US"}])
+    monkeypatch.setattr(f, "kurse_schreiben", lambda *a, **k: None)
+    with f.db.connect() as c:
+        c.executescript(f.SCHEMA)
+        for t, d in (("AAA", {"EBIT": 1.0}), ("BBB", {"EBIT": 1.0, "OperatingIncome": 1.0}), ("WEG", {"EBIT": 1.0})):
+            c.execute("INSERT INTO jahreswerte_cache (ticker, market, abgerufen, daten) VALUES (?,'US','2026-12-01',?)", (t, json.dumps({"2025-12-31": d})))
+    rufe = []
+    monkeypatch.setattr(f, "holen", lambda uni, heute=None, nur=None, **k: rufe.append(nur) or 0)
+    assert f.run(date(2026, 12, 28)) == 0
+    assert rufe == [None, {("AAA", "US")}]  # erst Fälliges, dann das alte Format; WEG steht nicht mehr in der Liste
