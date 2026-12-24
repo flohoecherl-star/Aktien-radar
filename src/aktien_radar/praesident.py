@@ -151,7 +151,9 @@ def lesen(conn, heute: date, holen=None, to_text=pdf_to_text) -> int:
             with tempfile.TemporaryDirectory() as ordner:
                 datei = Path(ordner) / "m.pdf"
                 datei.write_bytes(p.content)
-                text = to_text(datei) or ""
+                text = to_text(datei)
+            if text is None:
+                raise RuntimeError("PDF-Werkzeug fehlt oder scheitert")
         except Exception as e:
             log.warning("Präsident: Meldung vom %s nicht lesbar: %s", tag, e)
             continue

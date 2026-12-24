@@ -20,7 +20,8 @@ def _lauf(conn, csv, heute=date(2026, 12, 24)):
 
 def test_nur_echte_aktienkaeufe():
     z = i.lesen(_csv({"p": "Muster, Erika"}, {"p": "B", "art": "Sonstiges"}, {"p": "C", "inst": "Derivat"}, {"p": "D", "isin": "kaputt"}, {"p": "E", "art": "Verkauf", "v": "1.000,50 USD"}))
-    assert [(x["person"], x["art"], x["eur"]) for x in z] == [("Muster, Erika", "K", 40000.0), ("E", "V", 0.0)]  # fremde Währung wird nicht geraten
+    assert [(x["person"], x["art"], x["eur"]) for x in z] == [(i.kennung("MUSTER,  Erika"), "K", 40000.0), (i.kennung("E"), "V", 0.0)]  # fremde Währung wird nicht geraten
+    assert "Muster" not in str(z)  # keine Namen in der öffentlichen Datenbank
 
 
 def test_cluster_und_umschichtung(tmp_path):

@@ -157,9 +157,14 @@ def run(heute: date | None = None, holen=None, kurse=None) -> int:
     p = kurse(sorted({e["ticker"] for e in liste}) + ["^GSPC"], start) if liste else pd.DataFrame()
     spx = p["^GSPC"] if "^GSPC" in p else pd.Series(dtype=float)
     out: dict = {"stand": heute.isoformat(), "raus": [], "ab": [], "pol": pol, "pr": pr}
+    try:  # ohne Kurse heute (Yahoo gesperrt) bleiben die Werte vom letzten Mal, mit ihrem eigenen Stand in „bis“
+        alt = json.loads(ZIEL.read_text(encoding="utf-8"))
+        vorher = {(a, x["t"], x["d"]): {f: x[f] for f in ("r", "x", "bis") if f in x} for a in ("raus", "ab") for x in alt[a]}
+    except (OSError, ValueError, KeyError):
+        vorher = {}
     for e in liste:
         werte = seitdem(p[e["ticker"]], spx, date.fromisoformat(e["datum"])) if e["ticker"] in p and len(spx.dropna()) else {}
-        out[e["art"]].append({"t": e["ticker"], "n": e["name"], "d": e["datum"], **({"g": e["grund"]} if e["grund"] else {}), **werte})
+        out[e["art"]].append({"t": e["ticker"], "n": e["name"], "d": e["datum"], **({"g": e["grund"]} if e["grund"] else {}), **(werte or vorher.get((e["art"], e["ticker"], e["datum"]), {}))})
     ZIEL.parent.mkdir(parents=True, exist_ok=True)
     ZIEL.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log.info("Besondere Lagen: %d aus dem S&P 500, %d Abspaltungen, %d Aktien mit Kongress-Trades", len(out["raus"]), len(out["ab"]),

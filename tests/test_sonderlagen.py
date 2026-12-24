@@ -50,8 +50,8 @@ def test_lauf_schreibt_und_uebersteht_einen_ausfall(tmp_path, monkeypatch):
 
     def kaputt(url):
         raise OSError("gesperrt")
-    s.run(heute, kaputt, kurse)
-    assert json.loads((tmp_path / "web" / "sonder.json").read_text())["raus"][0]["t"] == "ALT"
+    s.run(heute, kaputt, lambda sym, start: pd.DataFrame())  # alles gesperrt: Liste und letzte Werte bleiben
+    assert json.loads((tmp_path / "web" / "sonder.json").read_text())["raus"] == a["raus"]
 
 
 def test_abspaltung_meint_die_neue_firma():

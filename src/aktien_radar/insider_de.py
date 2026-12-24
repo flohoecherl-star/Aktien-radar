@@ -7,6 +7,7 @@ Reine Anzeige, ändert keinen Rang.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import logging
 import re
@@ -22,7 +23,7 @@ URL = "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do"
 ABRUF_TAGE, FENSTER_TAGE = 100, 90
 MIN_PERSONEN, MIN_EUR = 2, 50_000
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS bafin_geschaefte (  -- art: K Kauf, V Verkauf; eur: Volumen in Euro
+CREATE TABLE IF NOT EXISTS bafin_geschaefte (  -- person: nur eine Kennung; art: K Kauf, V Verkauf; eur: Volumen in Euro
     isin TEXT, firma TEXT, person TEXT, rolle TEXT, art TEXT, datum TEXT, gemeldet TEXT, preis REAL, eur REAL,
     PRIMARY KEY (isin, person, art, datum, preis, eur));
 """
@@ -35,6 +36,11 @@ def zahl(v) -> float | None:
     return float(m.group(1).replace(".", "").replace(",", ".")) if m else None
 
 
+def kennung(name: str) -> str:
+    """Zum Zählen verschiedener Personen genügt eine Kennung. Die Datenbank liegt in einem öffentlichen Repository: keine Namen."""
+    return hashlib.sha256(" ".join(name.upper().split()).encode("utf-8")).hexdigest()[:12]
+
+
 def lesen(csv: str) -> list[dict]:
     t = pd.read_csv(io.StringIO(csv.lstrip("\ufeff")), sep=";", dtype=str, keep_default_na=False)
     tag = lambda v: pd.to_datetime(v, format="%d.%m.%Y", errors="coerce")
@@ -43,7 +49,7 @@ def lesen(csv: str) -> list[dict]:
         art, d = {"Kauf": "K", "Verkauf": "V"}.get(r["Art des Geschäfts"]), tag(r["Datum des Geschäfts"])
         if art and r["Art des Instruments"] == "Aktie" and pd.notna(d) and re.fullmatch(r"[A-Z]{2}[A-Z0-9]{10}", r["ISIN"]):
             g = tag(r["Mitteilungsdatum"])
-            out.append({"isin": r["ISIN"], "firma": r["Emittent"], "person": r["Meldepflichtiger"], "rolle": r["Position / Status"], "art": art,
+            out.append({"isin": r["ISIN"], "firma": r["Emittent"], "person": kennung(r["Meldepflichtiger"]), "rolle": r["Position / Status"], "art": art,
                         "datum": d.date().isoformat(), "gemeldet": g.date().isoformat() if pd.notna(g) else None,
                         "preis": zahl(r["Durchschnittspreis"]) or 0.0, "eur": zahl(r["Aggregiertes Volumen"]) or 0.0})
     return out
