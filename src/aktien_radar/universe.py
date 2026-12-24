@@ -93,6 +93,8 @@ XETRA = {"1&1 AG": "1U1", "Drägerwerk AG & Co. KGaA": "DRW3", "Dürr AG": "DUE"
          "Südzucker AG": "SZU", "Thyssenkrupp Nucera AG & Co. KGaA": "NCH2", "Wüstenrot & Württembergische AG": "WUW"}
 STAND_PATH = ROOT / "config" / "universum_stand.txt"  # Tag der letzten Erneuerung; das Dateidatum taugt in der Cloud nicht
 
+KEINE_AKTIE = {"VAS.AX"}  # steht in der Wikipedia-Liste des ASX 50, ist aber ein Indexfonds
+
 LOOKUP_PATH = ROOT / "config" / "ticker_lookup.csv"
 SYMBOL_COL = re.compile(r"^(symbol|ticker|ticker symbol|kürzel)$", re.I)
 NAME_COL = re.compile(r"^(security|company|name|unternehmen)$", re.I)
@@ -164,7 +166,8 @@ def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict
                 ticker = f"{_clean_symbol(raw, 'US').rstrip('-').zfill(src.pad)}.{src.suffix}"  # BBD.B -> BBD-B.TO
             else:
                 ticker = _clean_symbol(raw, src.market)
-            rows.append({"ticker": ticker, "name": n, "market": src.market})
+            if ticker not in KEINE_AKTIE:
+                rows.append({"ticker": ticker, "name": n, "market": src.market})
         lo, hi = src.expected
         if lo <= len(rows) <= hi:
             return rows
@@ -202,6 +205,8 @@ def load_universe() -> list[dict]:
     out = []
     for r in rows:  # neue Kürzel gelten sofort, nicht erst mit der nächsten Listenaktualisierung
         neu = SYMBOL_FIX.get(r["ticker"], r["ticker"])
+        if neu in KEINE_AKTIE:
+            continue
         if neu != r["ticker"] and {(m, neu) for m in (r["market"], "EU")} & gibt:
             continue
         out.append({**r, "ticker": neu})
@@ -260,7 +265,7 @@ def ausgeschieden(alt: list[dict], neu: list[dict], lebt) -> list[dict]:
     """Aktien, die aus ihrem Index gefallen sind, aber noch gehandelt werden. Sie bleiben im Radar (ohne Index): Wer eine davon
     besitzt oder beobachtet, soll nicht plötzlich ohne Kurs dastehen. lebt(aktie) sagt, ob es noch frische Kurse gibt."""
     gibt = {r["ticker"] for r in neu}  # Kürzel statt Markt und Kürzel: ein Wechsel vom Nebenwerte- in den großen Index zählt nicht doppelt
-    return [{**r, "indices": ""} for r in alt if r["ticker"] not in gibt and lebt(r)]
+    return [{**r, "indices": ""} for r in alt if r["ticker"] not in gibt | KEINE_AKTIE and lebt(r)]
 
 
 def update(session: requests.Session | None = None, resolve=None, lebt=None) -> list[dict]:

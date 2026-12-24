@@ -92,6 +92,12 @@ def test_sdax_namen_ohne_yahoo_suche():
     assert universe.make_resolver({})("Südzucker AG") == "SZU"
 
 
+def test_indexfonds_ist_keine_aktie(tmp_path, monkeypatch):
+    monkeypatch.setattr(universe, "UNIVERSE_PATH", tmp_path / "u.csv")
+    universe.save_universe([{"ticker": t, "name": t, "market": "INT", "indices": "X"} for t in ("VAS.AX", "BHP.AX")])
+    assert [r["ticker"] for r in universe.load_universe()] == ["BHP.AX"]
+
+
 def fake_client(result):
     return SimpleNamespace(messages=SimpleNamespace(parse=lambda **k: result))
 

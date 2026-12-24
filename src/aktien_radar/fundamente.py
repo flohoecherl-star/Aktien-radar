@@ -10,6 +10,7 @@ import json
 import logging
 import math
 import os
+import sqlite3
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -199,7 +200,24 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
 
 def laden(conn) -> dict[tuple[str, str], dict]:
     conn.executescript(SCHEMA)
-    return {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM jahreswerte_cache")}
+    out = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM jahreswerte_cache")}
+    return gewinn_ergaenzen(conn, out)
+
+
+def gewinn_ergaenzen(conn, alle: dict[tuple[str, str], dict]) -> dict[tuple[str, str], dict]:
+    """Bei wenigen Firmen (etwa Intuitive Surgical) fehlt in diesem Abruf der Gewinn, der andere Zwischenspeicher
+    (bilanz_cache, Spalte net) hat ihn. Ohne ihn wären „drei Jahre Gewinn“ und die Gewinn-Balken leer."""
+    fehlt = [k for k, j in alle.items() if j and all(z.get("NetIncome") is None for z in j.values())]
+    for t, m in fehlt:
+        try:
+            r = conn.execute("SELECT daten FROM bilanz_cache WHERE ticker=? AND market=?", (t, m)).fetchone()
+            netto = json.loads(r["daten"]).get("net") or {} if r and r["daten"] else {}
+        except (sqlite3.Error, ValueError, AttributeError):
+            continue
+        for ende, wert in netto.items():
+            if wert is not None and ende[:10] in alle[(t, m)]:
+                alle[(t, m)][ende[:10]]["NetIncome"] = float(wert)
+    return alle
 
 
 # ------------------------------------------------------------------ Kursverläufe
