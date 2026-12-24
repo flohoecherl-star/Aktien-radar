@@ -208,6 +208,25 @@ def fetch_all_prices(universe: list[dict]) -> pd.DataFrame:
     return prices
 
 
+GENUG_KURSE = 0.6  # Anteil der Aktien mit einem Kurs der letzten zehn Tage; darunter gilt der Abruf als gesperrt
+
+
+def kurse_mit_geduld(universe: list[dict], heute: date, warten: tuple[int, ...] = WARTEN_BEI_SPERRE) -> pd.DataFrame | None:
+    """Kurse aller Aktien. Fehlen zu viele, wird gewartet und neu gefragt. None = weiter keine Kurse: Dann bricht der Lauf ab,
+    denn eine Rangliste ohne Kurse würde die gute vom letzten Lauf ersetzen."""
+    for runde in range(len(warten) + 1):
+        p = fetch_all_prices(universe)
+        neu = p[p.index >= pd.Timestamp(heute - timedelta(days=10))] if len(p) else p
+        da = int(neu.notna().any().sum()) if len(neu) else 0
+        if da >= GENUG_KURSE * len(universe):
+            return p
+        log.warning("Nur für %d von %d Aktien gibt es aktuelle Kurse", da, len(universe))
+        if runde < len(warten):
+            log.warning("Nächster Versuch in %d min", warten[runde] // 60)
+            time.sleep(warten[runde])
+    return None
+
+
 def _market_cap(info: dict) -> float | None:
     """Börsenwert in der Handelswährung, Haupteinheit (bei London-Werten in Pfund, geprüft an SHEL.L, Dez. 2026)."""
     v = info.get("marketCap")
@@ -311,7 +330,10 @@ def run(today: date | None = None) -> int:
     if not universe:
         log.error("Universum leer. Zuerst 'python -m aktien_radar.universe' ausführen")
         return 1
-    prices = fetch_all_prices(universe)
+    prices = kurse_mit_geduld(universe, today)
+    if prices is None:
+        log.error("Yahoo liefert keine Kurse: Lauf abgebrochen, die Rangliste vom letzten Mal bleibt stehen. Später erneut starten")
+        return 1
     metrics = attach_rd(build_metrics(universe, prices=prices))
     metrics = attach_zusatz(metrics, universe)
     with db.connect() as conn:

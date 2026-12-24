@@ -18,6 +18,8 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Im Hintergrund starten und das Ende abwarten. Steht im Protokoll „Yahoo liefert keine Kennzahlen“, wartet der Lauf von selbst,
    zusammen höchstens gut eine halbe Stunde. Nicht abbrechen und nicht neu starten: Danach geht es notfalls mit den Kennzahlen
    des letzten Laufs weiter, und `status.json` sagt es.
+   „Yahoo liefert keine Kurse: Lauf abgebrochen“ heißt: Die Schritte 2b bis 3b auslassen, nichts sichern und die Seite nicht
+   aktualisieren, die vom letzten Mal bleibt stehen. Im Briefing sagen, dass der Lauf später am Tag neu gestartet werden muss.
    Die letzte Zeile der Ausgabe ist der Pfad der Briefing-Datei unter `data/briefings/`.
    Fehler stehen in `data/logs/collect.log`.
 2b. KI-Texte selbst schreiben (ersetzt die bezahlte Schnittstelle, keine API-Kosten): `data/ki/AUFTRAG.md` lesen und

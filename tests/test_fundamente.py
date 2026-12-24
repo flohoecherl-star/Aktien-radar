@@ -212,3 +212,15 @@ def test_sperre_ueberschreibt_keine_vorhandenen_jahreswerte(tmp_path, monkeypatc
     f.holen(uni, date(2026, 12, 1), abruf=lambda s: {})  # leer ohne Fehlermeldung
     with f.db.connect() as conn:
         assert f.laden(conn)[("A", "US")] == {"2025-12-31": {"TotalRevenue": 5.0}}
+
+
+def test_halbe_kursantwort_ersetzt_keine_gute_datei(tmp_path):
+    uni = [{"ticker": "AAA", "market": "US"}]
+    tage = pd.bdate_range("2025-01-01", periods=60)
+    voll = lambda symbole, **kw: pd.DataFrame({s: range(1, 61) for s in symbole}, index=tage, dtype=float)
+    taeglich = lambda symbole: {feld: voll(symbole) for feld in ("Close", "High", "Low", "Volume")}
+    f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=voll, holen_tage=taeglich)
+    datei = tmp_path / f"{f.teil('US:AAA'):02d}.json"
+    vorher = datei.read_text()
+    f.kurse_schreiben(uni, tmp_path, date(2026, 1, 8), holen=lambda s, **kw: pd.DataFrame(), holen_tage=taeglich)  # zehn Jahre fehlen
+    assert datei.read_text() == vorher

@@ -129,3 +129,16 @@ def test_fehlende_waehrung(tmp_path):
         m = pd.DataFrame([{"ticker": t, "market": "EU", "currency": c} for t, c in (("A.L", None), ("B.L", float("nan")), ("C.L", "GBP"), ("D.PA", None))])
         c = list(rank.waehrung_ergaenzen(m, conn).currency)
     assert c[:3] == ["GBp", "USD", "GBP"] and pd.isna(c[3])
+
+
+def test_ohne_kurse_bricht_der_lauf_ab(monkeypatch):
+    pausen, uni = [], [{"ticker": f"X{i}", "market": "US", "name": "X"} for i in range(10)]
+    kurse = lambda n, tag="2026-06-29": pd.DataFrame({f"X{i}": [1.0] for i in range(n)}, index=pd.to_datetime([tag]))
+    monkeypatch.setattr(rank.time, "sleep", pausen.append)
+    antworten = iter([pd.DataFrame(), kurse(3), kurse(10, "2026-05-01"), kurse(8)])  # leer, zu wenige, zu alt, gut
+    monkeypatch.setattr(rank, "fetch_all_prices", lambda u: next(antworten))
+    assert rank.kurse_mit_geduld(uni, HEUTE, (60, 120, 180)).shape[1] == 8 and pausen == [60, 120, 180]
+    monkeypatch.setattr(rank, "fetch_all_prices", lambda u: pd.DataFrame())
+    monkeypatch.setattr(rank, "load_universe", lambda: uni)
+    monkeypatch.setattr(rank, "build_metrics", lambda *a, **k: pytest.fail("darf nicht weiterrechnen"))
+    assert rank.run(HEUTE) == 1
