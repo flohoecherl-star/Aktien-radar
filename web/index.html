@@ -3171,7 +3171,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (a.an) X.filter(r => !gut.includes(r)).forEach(r => { const x = krit(r); tx.push(!x ? `${r.n}: keine Messwerte.` : x.alle ? `${r.n} erfüllt die Pflicht, hat aber Hinweise: ${x.hin.map(y => y.n).join(", ")}.` : `${r.n} erfüllt nicht alle Pflicht-Kriterien.`); });
     X.forEach(r => { const s = ber.filter(y => y.w===r).map(y => y.b[1]); if (s.length) tx.push(`${r.n} ist stärker bei: ${s.join(", ")}.`); });
     const sk = X.map(r => r.s), doppelt = [...new Set(sk.filter((s,i) => sk.indexOf(s)!==i))];
-    tx.push(doppelt.length ? `Achtung: ${doppelt.map(s => `${X.filter(r => r.s===s).map(r => r.n).join(" und ")}: derselbe Sektor (${sname(s)})`).join("; ")}. Zusammen streuen sie weniger.` : "Verschiedene Sektoren: Zusammen streuen sie besser als Aktien aus derselben Branche.");
+    tx.push(doppelt.length ? `Achtung: ${doppelt.map(s => `${X.filter(r => r.s===s).map(r => r.n).join(" und ")}: derselbe Sektor (${sname(s)})`).join("; ")}.` : "Alle aus verschiedenen Sektoren.");
     if (HOLDS?.length && REGELN?.sektor!=null) { const je = depotRegeln(HOLDS).je; [...new Set(sk)].filter(s => je[s]).forEach(s => tx.push(`${sname(s)} hast du schon ${je[s]} Mal im Depot, dein Höchstwert ist ${REGELN.sektor}.`)); }
     const proz = v => v==null ? null : `${v>0?"+":""}${num(v,1)} %`;
     const Z = [["Umsatzwachstum pro Jahr", r=>r.kz?.ug, proz, 1],["Umsatz letztes Geschäftsjahr", r=>r.kz?.u1, proz, 1],["Umsatz letztes Quartal", r=>r.kz?.uq, proz, 1],["Marge", r=>r.kz?.mg, v=>`${num(v,1)} %`, 1],
@@ -3182,12 +3182,17 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     box.innerHTML = h + `<div class="band"><h2>${esc(titel)}</h2>${tx.map(t => `<p>${esc(t)}</p>`).join("")}</div>
       <div class="sp" style="--n:${X.length}">${X.map(r => { const fw = fuerWider(r); return `<div class="r-card"><div class="r-zeile"><div class="leg"><i class="pkt" style="background:${FARBEN[vwahl.indexOf(id(r))]}"></i><div>${link(r)}${unter(r)}</div></div>${note(r)!=null?wertungHtml(r):""}</div>
         <h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul><h3>Spricht dagegen</h3><ul class="fw">${wLi(fw)}</ul></div>`; }).join("")}</div>
-      <div class="sec"><div class="r-kopf"><div><h2>Aus 100 wurden</h2><span class="note" id="vglsub">Alle starten bei 100, jede in ihrer Währung, ohne Dividenden.</span></div>${rngs()}</div><div class="leg" id="vglleg"></div><div id="vglchart">${cbox("Kursvergleich")}</div></div>
+      <div class="sec"><div class="r-kopf"><div><h2>Aus 100 wurden</h2><span class="note" id="vglsub">Alle starten bei 100, jede in ihrer Währung, ohne Dividenden.</span></div>${rngs()}</div><div class="leg" id="vglleg"></div><p class="note" id="vglgl"></p><div id="vglchart">${cbox("Kursvergleich")}</div></div>
       <div class="sec"><h2>Wer ist wo stärker?</h2><ul class="ber">${ber.map(({b,w}) => `<li><div><h3>${b[1]}</h3><span class="note">${b[2]}</span></div><div class="bs">${X.map(r => `<div><span>${esc(r.n)}</span><span class="balk"><i style="width:${r[b[0]]??0}%;background:${FARBEN[vwahl.indexOf(id(r))]}"></i></span><b>${round(r[b[0]])}${w===r?" stärker":""}</b></div>`).join("")}</div></li>`).join("")}</ul></div>
       <div class="sec"><h2>Zahlen nebeneinander</h2><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Wert</th>${X.map(r => `<th>${esc(r.n)}</th>`).join("")}</tr></thead><tbody>${Z.map(([n,get,f,richtung]) => {
         const w = X.map(get).filter(x => x!=null), best = richtung && w.length>1 && new Set(w).size>1 ? (richtung>0 ? Math.max(...w) : Math.min(...w)) : null;
         return `<tr><th scope="row">${n}</th>${X.map(r => `<td${best!=null && get(r)===best?' class="sieg"':""}>${get(r)==null?"nicht prüfbar":f(get(r))}</td>`).join("")}</tr>`; }).join("")}
         <tr><th scope="row">Nächste Zahlen</th>${X.map(r => `<td>${esc(terminText(r))}</td>`).join("")}</tr></tbody><tbody id="vglj"></tbody></table></div><p class="note">✓ steht beim besseren Wert.</p></div>`;
+    if (X.length>1) Promise.all(X.map(wochenDaten)).then(W => {  // gemessen statt behauptet: bewegen sie sich gemeinsam?
+      const el = $("vglgl"), P = []; if (!el) return;
+      for (let i = 0; i<X.length; i++) for (let j = i+1; j<X.length; j++) { const c = W[i] && W[j] ? korrelation(W[i], W[j]) : null; if (c!=null) P.push(`${esc(X[i].n)} und ${esc(X[j].n)} ${gleichWort(c)} (${num(c,2)})`); }
+      if (P.length) el.innerHTML = `Bewegung in den letzten drei Jahren: ${P.join("; ")}. 1 heißt immer gleich, 0 unabhängig. Je niedriger, desto besser streuen beide zusammen.`;
+    });
     Promise.all(X.map(zahlenVon)).then(zs => {  // lange Sicht aus den Jahreszahlen, jede Firma in ihrer Abschlusswährung
       const el = $("vglj"); if (!el || !zs.some(Boolean)) return;
       const lang = (z, f) => { if (!z) return "–"; const v = z[f], a = v.findIndex(x => x!=null); let b = v.length-1; while (b>=0 && v[b]==null) b--; if (a<0 || b-a<3) return "–"; const jj = (+z.e[b].slice(0,4)+(+z.e[b].slice(5))/12)-(+z.e[a].slice(0,4)+(+z.e[a].slice(5))/12), w = prozJahr(v[a], v[b], jj); return w==null ? (v[b]<=0 ? "zuletzt Verlust" : "früher Verlust") : `${w>0?"+":""}${num(w*100,0)} % seit ${gjahr(z.e[a])}`; };
