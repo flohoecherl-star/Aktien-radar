@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k,
+from . import (briefing, collect, datenpruefung, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k,
                strategien_lauf, tenbagger, themes, universe, web, zahlen)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
@@ -49,6 +49,7 @@ def run() -> int:
                  ", ".join(f"{k} {v:.2f} €" for k, v in RESERVEN_EUR.items()))
     else:
         log.info("KI-Modus Wochenaufgabe: keine kostenpflichtigen API-Aufrufe")
+    vorher = datenpruefung.lesen()  # Rangliste des vorigen Laufs, zum Vergleich am Ende
     path = universe.UNIVERSE_PATH
     stale = not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400
     missing = universe.missing_indices(universe.load_universe())
@@ -149,6 +150,11 @@ def run() -> int:
     except Exception as e:
         log.error("KI-Texte fehlgeschlagen: %s", e)
     TRACKER.reserve_freigeben("dossier")
+
+    try:  # Auffälligkeiten gegenüber dem vorigen Lauf für die Ansicht „Datenstand“ (status.json) und das Briefing
+        datenpruefung.pruefen(vorher)
+    except Exception as e:
+        log.error("Datenprüfung fehlgeschlagen: %s", e)
 
     save_usage()
     return briefing.run()

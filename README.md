@@ -192,6 +192,14 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - „Daten sichern“ gibt alle eigenen Angaben als Text aus. „Zurückholen“ ergänzt nur, was fehlt, und überschreibt nie etwas.
 - Notizen je Aktie liegen privat im Dokument `_notizen`.
 
+## Suche, Marktlage, Termine, Datenstand, Lexikon
+
+- **Suche** filtert alle Aktien oder die eigenen Treffer nach Markt, Sektor und bis zu 21 Messwerten; gemerkte Suchen liegen privat im Dokument `_filter`.
+- **Marktlage** zeigt den Anteil der Aktien über ihrer 200-Tage-Linie, heute und an den letzten 26 Freitagen, je Markt. Ein Zustand, keine Prognose.
+- **Termine** listet Quartalszahlen der nächsten acht Wochen für eigene Aktien, Top 10 oder alle Treffer.
+- **Datenstand** sagt, wie frisch und vollständig die Daten sind. `datenpruefung.py` vergleicht jeden Wochenlauf mit dem vorigen (Kurssprünge, Börsenwert passt nicht zum Kurs, plötzlich fehlende Werte) und schreibt `status.json`.
+- **Was sich geändert hat** (Top 10) nennt Zu- und Abgänge seit dem vorigen Wochenstand mit dem Grund.
+
 ## Seitentest
 
 `node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.

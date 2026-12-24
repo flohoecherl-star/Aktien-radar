@@ -17,6 +17,7 @@ const SPEICHER = {  // erfunden
   _kriterien: {ug:4, ni3:1, mg:2, nd:4, kgv:45, mk:["DE","EU","NEB","US","INT"], hinweis:["tr"]}, _regeln: {verlust:33, sektor:4, ziel_von:7, max:15},
   _favoriten: {f:{[key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
   _tag: {d:tag(0), k:{[key(A)]:{p:A.k*1.01, t:tag(0), v:A.k}}, ohne:[B.n], m:[{k:key(A), n:A.n, t:"Erfundene Meldung für den Test.", q:"Beispiel", url:"https://example.com/", d:tag(1)}]},
+  "_verlauf-2026-01-05": {t:[A,B,C].map(r => ({k:key(r), p:r.k*.9})).concat([{k:"US:GIBTSNICHT", p:5}]), v:{}, h:{}},
   _plan: {summe:12345}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
   k3: {k:key(C), name:C.n, stk:2, kurs:C.k*.8, datum:tag(300), rang:0, verlust:0, pruefen:"", these:"Dritter.", vk:[{d:tag(100), kurs:C.k*.7, stk:2}]}, _dossiers: {f:{[key(A)]:{k:key(A), stand:tag(10), wachstum:fakt("Erfundener Satz."), ausblick:[], abhaengigkeit:[], konkurrenz:[], risiken:fakt("Noch ein Satz.")}}},
   k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund.", vk:[{d:tag(20), kurs:A.k*1.1, stk:2, g:"Erfunden"}], dv:[{d:tag(60), b:4.2}]},
@@ -34,7 +35,7 @@ async function fenster(browser, breite, farbe, speicher){
   await p.route(u => !u.href.startsWith(`http://localhost:${server.address().port}/`), r => r.fulfill({body:""}));
   await p.addInitScript(st => { const cbs = []; window.__schreibt = []; window.__st = st; const snap = () => cbs.forEach(cb => cb({docs:Object.entries(st).map(([id,d]) => ({id, data:() => JSON.parse(JSON.stringify(d))}))}));
     const col = {onSnapshot:f => { cbs.push(f); setTimeout(snap, 40); return () => {}; }, doc:id => ({set:async v => { window.__schreibt.push(id); st[id] = v; setTimeout(snap, 20); }, delete:async () => { window.__schreibt.push("-"+id); delete st[id]; setTimeout(snap, 20); }}), add:async v => { window.__schreibt.push("+"); st["n"+Date.now()] = v; setTimeout(snap, 20); }};
-    window.claude = {use:async n => n==="db" ? {collection:() => col} : {id:async () => "test"}}; }, speicher);
+    window.claude = {use:async n => n==="db" ? {collection:() => col} : n==="user" ? {id:async () => "test"} : n==="downloads" ? {save:async x => { window.__datei = x; }} : null}; }, speicher);
   await p.goto(`http://localhost:${server.address().port}/`);
   await p.waitForFunction(() => document.getElementById("v-heute")?.innerText.length > 120, null, {timeout:20000}).catch(() => melde(`${name}: Startseite bleibt leer`));
   await p.waitForTimeout(400);
@@ -49,9 +50,10 @@ async function rundgang(browser, breite, farbe, speicher, aktien, firmen){
   const {p, c, pruefe, klick, name} = await fenster(browser, breite, farbe, speicher);
   try {
     await pruefe("Heute");
+    if (speicher._kriterien) { await p.click('#views [data-v="top"]'); await p.waitForTimeout(300); if (!/nicht mehr im Radar/.test(await p.innerText("#v-top"))) melde(`${name}: „Was sich geändert hat“ fehlt in den Top 10`); }
     for (const v of await p.$$eval("#views [data-v]", l => l.map(b => b.dataset.v))) { await p.click(`#views [data-v="${v}"]`); await p.waitForTimeout(250); await pruefe(v); }
-    const mehr = await p.$$eval("#mehrnav [data-v]", l => l.map(b => b.dataset.v));
-    for (const v of mehr) { await p.click('#views [data-v="mehr"]'); await klick("gehe", v); await p.waitForTimeout(v==="check" ? 1300 : 250); await p.evaluate(() => document.querySelectorAll("details").forEach(d => { if (d.offsetParent) d.open = true; })); await pruefe(v); }
+    await p.click('#views [data-v="mehr"]'); const mehr = await p.$$eval("#v-mehr [data-gehe]", l => l.map(b => b.dataset.gehe)); if (mehr.length<10) melde(`${name}: „Mehr“ zeigt nur ${mehr.length} Bereiche`);
+    for (const v of mehr) { await p.click('#views [data-v="mehr"]'); await p.click(`#v-mehr [data-gehe="${v}"]`); await p.waitForTimeout(v==="check" ? 1300 : 250); await p.evaluate(() => document.querySelectorAll("details").forEach(d => { if (d.offsetParent) d.open = true; })); await pruefe(v); }
     for (const t of ["top","sek"]) { await klick("tm", t); await p.waitForTimeout(200); await pruefe("Top "+t); }
     await klick("zehn", ""); await p.waitForTimeout(250); await p.evaluate(() => document.querySelectorAll("#v-zehn details").forEach(d => d.open = true)); await pruefe("Tenbagger");
     for (const k of firmen) { await klick("zehn", k); await p.waitForTimeout(40); await pruefe("Tenbagger "+k); }
@@ -81,11 +83,16 @@ async function bedienung(browser){
     for (let i = 0; i<2; i++) { await p.click('#verkauft [data-vkweg^="k2|vk"]'); await p.waitForTimeout(200); } soll(!(await doc("k2"))?.vk, "Verkauf lässt sich nicht entfernen");
     await p.evaluate(() => document.getElementById("sicherbox").open = true); await p.waitForTimeout(150); const text = await p.inputValue("#stext"), alles = JSON.parse(text);
     soll(alles.daten.k1 && alles.daten._regeln && alles.daten._notizen && !alles.daten._dossiers, "Sicherung unvollständig");
+    await p.click("#sdatei"); await p.waitForTimeout(80); const datei = await p.evaluate(() => window.__datei); soll(/\.json$/.test(datei?.filename) && datei.data===await p.inputValue("#stext"), "Datei speichern geht nicht");
     delete alles.daten.k1.these; alles.daten.k1.stk = 999; alles.daten.neu1 = {k:key(B), name:"Zurückgeholt", stk:1, kurs:5, datum:tag(9)};
     await p.fill("#szurueck", JSON.stringify(alles)); await p.click("#spruef"); await p.click("#sholen"); await p.waitForTimeout(300);
     soll((await doc("neu1"))?.name==="Zurückgeholt", "Zurückholen ergänzt nichts"); soll((await doc("k1"))?.stk===7, "Zurückholen hat Vorhandenes überschrieben");
     await klick("aktie", key(B)); await p.waitForTimeout(250); await p.fill('form.notiz textarea', "Neue Notiz"); await p.click('form.notiz [type="submit"]'); await p.waitForTimeout(200);
     const n = (await doc("_notizen"))?.n; soll(n?.[key(B)]?.t==="Neue Notiz" && n?.[key(A)]?.t==="Erfundene Notiz.", "Notiz falsch gespeichert"); await pruefe("nach Notiz");
+    await p.click('#views [data-v="treffer"]'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector(".sfd").open = true); await p.click("[data-sfneu]"); await p.selectOption('[data-sf="k"]', "mg"); await p.fill('[data-sf="v"]', "30"); await p.waitForTimeout(150);
+    const erwartet = rows.filter(r => r.lk==null && r.kz?.mg>=30).length; soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), `Filter Marge ab 30: ${await p.innerText("#anz")}, erwartet ${erwartet}`);
+    await p.click("[data-sfspeichern]"); await p.waitForTimeout(200); const fl = (await doc("_filter"))?.l; soll(fl?.length===1 && fl[0].f[0].k==="mg" && fl[0].f[0].v===30, "Suche nicht gemerkt"); await p.click("[data-sfleer]"); await p.click("[data-sfla]"); await p.waitForTimeout(120); soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), "gemerkte Suche liefert etwas anderes"); await pruefe("Suche mit Filter");
+    await p.click("[data-sfdel]"); await p.waitForTimeout(150); soll(!(await doc("_filter"))?.l?.length, "gemerkte Suche lässt sich nicht löschen");
     await klick("fav", key(B)); await p.waitForTimeout(200); soll((await doc("_favoriten"))?.f?.[key(B)], "Favorit nicht gespeichert"); soll((await doc("_favoriten"))?.f?.[key(C)]?.z, "Kaufzone beim Merken verloren");
   } catch (e) { melde(`${name}, Bedienung: Abbruch: ${e.message.split("\n")[0]}`); }
   await c.close();
