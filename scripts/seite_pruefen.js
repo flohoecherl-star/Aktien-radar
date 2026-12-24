@@ -7,7 +7,7 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const REPO = path.resolve(__dirname, ".."), DATEN = path.resolve(process.argv[2] || path.join(REPO, "data/web"));
 let chromium; try { ({chromium} = require("playwright")); } catch (e) { console.log("Nicht geprüft: Playwright fehlt."); process.exit(2); }
 const lies = f => { const p = f==="/" ? path.join(REPO, "web/index.html") : path.join(DATEN, f);
-  if (fs.existsSync(p)) return fs.readFileSync(p); if (f==="/rueckschau.json") return fs.readFileSync(path.join(REPO, "src/aktien_radar/rueckschau.json")); return null; };
+  if (fs.existsSync(p)) return fs.readFileSync(p); if (/^\/rueckschau(_kurz)?\.json$/.test(f)) return fs.readFileSync(path.join(REPO, "src/aktien_radar"+f)); return null; };
 let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { console.log("Nicht geprüft: ranking.json fehlt oder ist kaputt."); process.exit(2); }
 
 const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);

@@ -2390,7 +2390,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Währungen: was die Wechselkurse mit der eigenen Mischung früher gemacht hätten. Ergebnis von scripts/studie_waehrung.py (Feld „waehrung“)
   const WDAT = {NOK:"in norwegischen Kronen", USD:"in US-Dollar", GBP:"in Pfund", CHF:"in Franken", SEK:"in schwedischen Kronen", PLN:"in Zloty", CAD:"in kanadischen Dollar", AUD:"in australischen Dollar", HKD:"in Hongkong-Dollar", DKK:"in dänischen Kronen"};
   async function waehrungDepot(){
-    if (!$("waehrung")) return; RUECK ??= await holDatei("rueckschau.json");
+    if (!$("waehrung")) return; await rueckHolen();
     const box = $("waehrung"), W = RUECK?.waehrung; if (!box || !W) return;
     const l = (HOLDS||[]).map(h => ({r:byId(h.k), h})).filter(x => x.r?.k!=null && x.h.stk>0).map(x => ({c:x.r.cur==="GBp" ? "GBP" : x.r.cur, w:x.r.k*x.h.stk})), sum = l.reduce((a,x) => a+x.w, 0); if (!(sum>0)) return;
     const je = {}; l.forEach(x => { if (x.c && x.c!=="EUR") je[x.c] = (je[x.c]||0)+x.w/sum; }); const C = Object.entries(je).sort((a,b) => b[1]-a[1]), fremd = C.reduce((a,x) => a+x[1], 0), mit = C.filter(([c]) => W.r[c]);
@@ -2424,14 +2424,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     ["kurs","Kurs in einem Jahr um 30 % oder mehr gefallen", r => r.l1==null ? null : r.l1<=-30]];
   const sturzMerkmale = r => { const z = r?.kz; if (!z || z.fin || z.am || r.lk) return null; const l = STURZM.map(([k,t,f]) => ({k, t, ja:f(r,z)})), offen = l.filter(x => x.ja===null).length; return offen>2 ? null : {l, n:l.filter(x => x.ja).length, offen}; };
   async function sturzBox(r){
-    const box = $("aksturz"), m = sturzMerkmale(r); if (!box || !m) return; RUECK ??= await holDatei("rueckschau.json");
+    const box = $("aksturz"), m = sturzMerkmale(r); if (!box || !m) return; await rueckHolen();
     const S = RUECK?.sturz?.stufen?.alle; if (!S || !$("aksturz") || $("aksturz")!==box) return; const g = S[Math.min(3, m.n)], o = S["0"], da = m.l.filter(x => x.ja), un = m.l.filter(x => x.ja===null);
     box.innerHTML = `<div class="r-card"><h3>Absturz-Check</h3><p><b>${m.n===0 ? "Kein Risikomerkmal" : `${m.n} von 6 Risikomerkmalen`}</b>${un.length ? ` (${un.length} nicht prüfbar)` : ""}. ${m.n===0 ? `Von 100 solchen Firmen halbierte sich der Kurs bei rund ${num(g.halb,0)} binnen eines Jahres.` : `Von 100 Firmen mit ${m.n>=3?"drei oder mehr":m.n===1?"einem Merkmal":"zwei Merkmalen"}${m.n>=3?" Merkmalen":""} halbierte sich der Kurs bei rund ${num(g.halb,0)} binnen eines Jahres, ohne Merkmal bei ${num(o.halb,0)}.`}</p>
       ${da.length ? `<ul class="fw">${da.map(x => `<li>${ic("warn")}<span>${x.t}</span></li>`).join("")}</ul>` : ""}<p class="note">Rückschau mit US-Firmen seit 2011, eine Wahrscheinlichkeit, keine Vorhersage. <button type="button" class="linkbtn inl" ${zielAttr("note::sturzst")}>Zur Rechnung</button></p></div>`;
   }
   // Depot: wie viel Geld steckt in Firmen mit Risikomerkmalen?
   async function wagnisDepot(){
-    if (!$("wagnis")) return; RUECK ??= await holDatei("rueckschau.json");
+    if (!$("wagnis")) return; await rueckHolen();
     const box = $("wagnis"), S = RUECK?.sturz?.stufen?.alle; if (!box || !S) return; const je = new Map();
     for (const h of HOLDS||[]) { const r = byId(h.k); if (!(r?.k>0) || !(h.stk>0)) continue; const k = firma(r), x = je.get(k) || {r, w:0}; x.w += r.k*h.stk; je.set(k, x); }
     const L = [...je.values()].map(x => ({...x, m:sturzMerkmale(x.r)})).sort((a,b) => (b.m?.n ?? -1)-(a.m?.n ?? -1) || b.w-a.w), sum = L.reduce((a,x) => a+x.w, 0); if (!(sum>0) || !L.some(x => x.m)) return;
@@ -2493,7 +2493,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="r-card"><h3>So liest du das</h3><ul class="zg"><li>Die Reihenfolge ist die deiner Top 10. Hier wird nichts neu bewertet.</li><li><b>Schwankung</b> heißt: So stark bewegte sich ein Depot aus gleichen Teilen pro Jahr, gerechnet aus Wochenkursen der letzten drei Jahre in der Heimatwährung.</li><li>Fast jede weitere Aktie senkt die Schwankung eines kleinen Depots. Wichtig ist der Vergleich zwischen den Aktien, nicht die Zahl allein.</li><li>Weniger Schwankung heißt nicht mehr Gewinn. Keine Anlageberatung.</li></ul></div>`;
     const anzahl = () => { const h = RUECK?.halten, e = $("erganz"); if (!h?.anzahl || !e || lauf!==ergLauf) return; const l = Object.entries(h.anzahl).map(([n,x]) => ({n:+n, ...x})), lo = Math.min(...l.map(x => x.pech)), hi = Math.max(...l.map(x => x.glueck)), X = w => ((w-lo)/(hi-lo)*100).toFixed(1), z = l.find(x => x.n===12) || l[0], w = l[0];
       e.innerHTML = `<div class="r-card"><h3>Warum die Zahl der Aktien zählt</h3><p>Mit ${w.n} Aktien lag die Rendite je nach Glück zwischen ${num(w.pech,1)} und ${num(w.glueck,1)} % im Jahr, mit ${z.n} zwischen <b>${num(z.pech,1)} und ${num(z.glueck,1)} %</b>. Auch der mittlere Fall wurde mit mehr Aktien besser.</p><ul class="vkl">${l.map(x => `<li><span>${x.n} Aktien<small>${num(x.pech,1)} bis ${num(x.glueck,1)} %</small></span><b>${num(x.mitte,1)} %</b><i role="img" aria-label="Pech ${num(x.pech,1)}, Mitte ${num(x.mitte,1)}, Glück ${num(x.glueck,1)} Prozent im Jahr"><em class="fest" style="left:${X(x.pech)}%;width:${(X(x.glueck)-X(x.pech)).toFixed(1)}%"></em><s style="left:${X(x.mitte)}%"></s></i></li>`).join("")}</ul><p class="note">Zufällig gewählte gute US-Firmen, ${h.von} bis ${h.bis}, nach Steuer und Gebühren, ohne Dividenden, ${num(h.laeufe,0)} Durchläufe je Zeile. Balken: 90 von 100 Depots lagen darin. Zum Vergleich der S&amp;P-500-ETF: ${num(h.etf,1)} %. <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur ganzen Rechnung</button></p></div>`; };
-    if (RUECK) anzahl(); else holDatei("rueckschau.json").then(j => { if (j) { RUECK = j; anzahl(); } });
+    rueckHolen().then(j => { if (j) anzahl(); });
     if (!A.length) return;
     (async () => {
       const W = (await Promise.all(A.map(wochenDaten))).filter(Boolean), gut = () => lauf===ergLauf && st.view==="ergaenzen", basis = W.length ? schwankung(W) : null, alle = [...W];
@@ -3110,7 +3110,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
 
   // ---------- Regel-Check: die eigenen Pflicht-Kriterien an früheren Jahren, gerechnet nur hier im Browser ----------
-  let RUECK = null, RKEIN = null;
+  let RUECK = null, RKEIN = null, rueckLauf = null;
+  // Rückschauen: Die Kurzfassung (15 KB) reicht überall, nur der Regel-Check braucht die 14.000 Einzelwerte der großen Datei
+  async function rueckHolen(voll){
+    if (RUECK && (!voll || RUECK.zeilen)) return RUECK;
+    if (!voll) { RUECK ??= await (rueckLauf ??= holDatei("rueckschau_kurz.json")); if (RUECK) return RUECK; rueckLauf = null; }
+    const j = await holDatei("rueckschau.json"); if (j) RUECK = j; return voll && !j?.zeilen ? null : RUECK;
+  }
   const RKDEF = [  // k: Kriterium, s: Spalte in rueckschau.json, n: Name, e: ab oder höchstens, u: Einheit, ok: erfüllt?
     {k:"mc", s:"w", n:"Größe der Firma", e:"ab", u:" Mrd. $", ok:(v,w) => v>=w}, {k:"ug", s:"ug", n:"Umsatzwachstum pro Jahr", e:"ab", u:" %", ok:(v,w) => v!=null && v>=w},
     {k:"ni3", s:"g3", n:"Drei Jahre Gewinn", ok:v => v===1}, {k:"fcfsumme", s:"fc", n:"Freies Geld", ok:v => v===1},
@@ -3166,9 +3172,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const pj = v => v==null ? "–" : `${num(v,1)} %`;
   // Daten der Rückschau einmal laden, dann die offene Ansicht neu zeichnen
   function ruckDa(box, kopf, ansicht, zeichne){
-    if (RUECK) return true;
+    const voll = ansicht==="check"; if (RUECK && (!voll || RUECK.zeilen)) return true;
     box.innerHTML = kopf+`<p class="note">Daten werden geladen …</p>`;
-    holDatei("rueckschau.json").then(j => { if (j) { RUECK = j; if (st.view===ansicht) zeichne(); } else box.innerHTML = kopf+`<p class="hin">Die Daten für diese Rückschau fehlen noch.</p>`; });
+    rueckHolen(voll).then(j => { if (j) { if (st.view===ansicht) zeichne(); } else box.innerHTML = kopf+`<p class="hin">Die Daten für diese Rückschau fehlen noch.</p>`; });
     return false;
   }
   // Besondere Lagen: Beobachtungsliste aus sonder.json (sonderlagen.py), Insiderkäufen (strategien.json) und Rückkäufen (ranking.json)

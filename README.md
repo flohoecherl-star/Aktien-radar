@@ -234,6 +234,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - `scripts/studie_warten.py` prüft, ob Warten auf einen Rücksetzer oder Raten etwas bringen (Feld `warten`, Ansicht „Wann kaufen?“).
 - `scripts/studie_einmal.py` prüft, ob Aktien, die nur durch einen Einmalgewinn günstig aussehen, schlechter laufen (Feld `einmal`).
 - `scripts/studie_sturz.py` zählt sechs Risikomerkmale und wie oft sich solche Firmen binnen eines Jahres halbierten (Feld `sturz`, auf der Seite „Absturz-Check“).
+- `scripts/rueckschau_kurz.py` nach jeder neuen Rückschau aufrufen: schreibt die Kurzfassung ohne Einzelwerte (4 statt 267 KB am Handy).
 - `scripts/studie_kgv.py` vergleicht gute Firmen mit niedrigem und hohem KGV nach einem und drei Jahren (Feld `kgv`).
 - `scripts/studie_waehrung.py` misst, was Wechselkurse für Anleger mit Euro ausmachen (Feld `waehrung`).
 - `scripts/studie_stutzen.py` vergleicht, ob man große Gewinner laufen lassen oder stutzen sollte (Feld `stutzen`).

@@ -494,7 +494,9 @@ def treffer_insider(kandidaten: list[str], key: str | None, heute: date, pause: 
         log.info("Insider-Check übersprungen: kein FINNHUB_API_KEY")
         return []
     rows, fehler = [], 0
-    for t in kandidaten[:INSIDER_MAX]:
+    for i, t in enumerate(kandidaten[:INSIDER_MAX]):
+        if i and i % 100 == 0:  # rund eine Viertelstunde ohne Meldung sähe wie ein Hänger aus
+            log.info("Insider %d/%d", i, min(len(kandidaten), INSIDER_MAX))
         try:
             c = S.insider_cluster(insider_holen(t, key, heute), heute)
             fehler = 0
