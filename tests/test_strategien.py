@@ -266,3 +266,27 @@ def test_weights_never_break_cap_rest_is_cash():
     assert max(w) <= S.MAX_WEIGHT + 1e-9 and sum(w) == pytest.approx(0.6)
     w = S._inv_vol_weights([0.005] + [0.03] * 14)
     assert max(w) <= S.MAX_WEIGHT + 1e-9 and sum(w) == pytest.approx(1.0)
+
+
+def test_sperre_ueberschreibt_keine_vorhandenen_abschluesse(tmp_path, monkeypatch):
+    import yfinance
+
+    abfragen = []
+
+    class Leer:
+        def __init__(self, symbol):
+            abfragen.append(symbol)
+        income_stmt = balance_sheet = cashflow = pd.DataFrame()
+
+    monkeypatch.setattr(yfinance, "Ticker", Leer)
+    monkeypatch.setattr(L.yahoo, "fetch_info", lambda s, retries=2: {})
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    uni = [{"ticker": f"X{i}", "market": "US"} for i in range(60)]
+    with db.connect(tmp_path / "b.db") as conn:
+        L._schema(conn)
+        conn.executemany("INSERT INTO bilanz_cache VALUES (?,?,?,?,?,?,?,?)",
+                         [(u["ticker"], "US", "2020-01-01", "USD", "USD", "Technology", "Software", _fin(True).to_json(date_format="iso")) for u in uni])
+        L.bilanzen(conn, uni)
+        zeilen = conn.execute("SELECT daten, sector, updated FROM bilanz_cache").fetchall()
+    assert all(z["daten"] and z["sector"] == "Technology" and z["updated"] == "2020-01-01" for z in zeilen)
+    assert len(abfragen) == L.BILANZ_LEER_IN_FOLGE  # bricht früh ab, beim nächsten Lauf geht es weiter

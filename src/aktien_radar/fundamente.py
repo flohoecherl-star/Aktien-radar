@@ -186,8 +186,8 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
             ergebnisse = list(pool.map(lambda u: abruf(yahoo_symbol(u["ticker"], u["market"])), block))
             with db.connect() as conn:
                 for u, d in zip(block, ergebnisse):
-                    if d is None:
-                        continue
+                    if d is None or (not d and stand.get((u["ticker"], u["market"]), ("", False))[1]):
+                        continue  # keine Antwort oder plötzlich leer (Sperre): vorhandene Zahlen bleiben
                     conn.execute("INSERT OR REPLACE INTO jahreswerte_cache VALUES (?,?,?,?)",
                                  (u["ticker"], u["market"], heute.isoformat(), json.dumps(d, separators=(",", ":"))))
                     mit += bool(d)

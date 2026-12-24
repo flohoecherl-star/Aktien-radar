@@ -110,3 +110,12 @@ def test_revisionen_werden_bei_sperre_nicht_abgefragt(monkeypatch):
     monkeypatch.setattr(rank.zusatzkennzahlen, "revisionen", lambda u: pytest.fail("darf nicht fragen"))
     out = rank.attach_zusatz(pd.DataFrame([_zeile("A"), _zeile("B")]), [{"ticker": "A", "market": "US"}, {"ticker": "B", "market": "US"}])
     assert out.rev_90t.isna().all() and len(out) == 2
+
+
+def test_sperre_mitten_im_lauf(monkeypatch):
+    gefragt = []
+    monkeypatch.setattr(rank.time, "sleep", lambda s: None)
+    monkeypatch.setattr(rank.yahoo, "fetch_info", lambda s, retries=2: gefragt.append(s) or (VOLL if len(gefragt) < 50 else {}))
+    m = rank.build_metrics([{"ticker": f"X{i}", "name": f"Firma {i}", "market": "US"} for i in range(500)], prices=pd.DataFrame())
+    assert len(m) == 500 and len(gefragt) < 50 + rank.LEER_IN_FOLGE + 3 * (len(rank.WARTEN_BEI_SPERRE) + 1) + 1
+    assert sum(not rank.unvollstaendig(r) for r in m.to_dict("records")) == 48  # was da war, bleibt

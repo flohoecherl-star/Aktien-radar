@@ -22,6 +22,7 @@ log = logging.getLogger("aktien_radar")
 HISTORY_DIR = DATA_DIR / "history"
 
 
+LEER_IN_FOLGE = 20  # so viele leere Antworten nacheinander gelten als Sperre mitten im Lauf
 WARTEN_BEI_SPERRE = (120, 600, 1200)  # Sekunden, zusammen rund eine halbe Stunde
 
 
@@ -47,9 +48,12 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
         prices = fetch_all_prices(universe)
     heute = date.today()
     rows = []
-    antwortet = yahoo_antwortet(list(symbols))
+    antwortet, leer = yahoo_antwortet(list(symbols)), 0
     for i, (sym, u) in enumerate(symbols.items(), 1):
         info = yahoo.fetch_info(sym) if antwortet else {}
+        leer = 0 if info else leer + 1
+        if antwortet and leer >= LEER_IN_FOLGE:  # die Lücken holt danach retry_missing_info
+            antwortet, leer = yahoo_antwortet(list(symbols)), 0
         close = prices[sym] if sym in prices else pd.Series(dtype=float)
         rows.append({
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],

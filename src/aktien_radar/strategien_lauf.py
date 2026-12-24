@@ -37,6 +37,7 @@ LISTE_N = 10                 # je Markt und Strategie im Briefing
 NACH_ZAHLEN_MAX = 150        # höchstens so viele Kurslücken mit Quartalszahlen abgleichen
 BILANZ_NEU_JE_LAUF = int(os.getenv("STRATEGIE_BILANZEN_JE_LAUF") or 400)  # ca. 1,5 s je Wert
 BILANZ_ALTER_TAGE = 90
+BILANZ_LEER_IN_FOLGE = 15  # so viele leere Antworten nacheinander gelten als Sperre
 BILANZ_FORMAT_AB = "2026-12-22"
 QUAL_MIN_ABDECKUNG = 0.7     # Qualitäts-Liste erst, wenn 70 % eines Marktes Abschlüsse haben
 INSIDER_MAX = 120
@@ -137,7 +138,11 @@ def bilanzen(conn, universe: list[dict], max_neu: int = BILANZ_NEU_JE_LAUF, paus
     if todo:
         log.info("Jahresabschlüsse: %d fehlen oder sind alt, lade %d", len(todo), min(len(todo), max_neu))
     import yfinance as yf
+    leer = 0
     for i, (t, m) in enumerate(todo[:max_neu], 1):
+        if leer >= BILANZ_LEER_IN_FOLGE:
+            log.warning("Jahresabschlüsse: %d Abrufe nacheinander ohne Ergebnis, Rest beim nächsten Lauf", leer)
+            break
         sym = yahoo.yahoo_symbol(t, m)
         try:
             tk = yf.Ticker(sym)
@@ -145,10 +150,17 @@ def bilanzen(conn, universe: list[dict], max_neu: int = BILANZ_NEU_JE_LAUF, paus
             info = yahoo.fetch_info(sym, retries=1)
         except Exception as e:  # ein Wert darf den Lauf nicht stoppen
             log.warning("Jahresabschluss %s nicht verfügbar: %s", sym, e)
+            leer += 1
+            continue
+        alt = cache.get((t, m)) or {}
+        leer = leer + 1 if fin.empty else 0
+        if fin.empty and alt.get("daten"):  # leer heißt bei einer Sperre „keine Antwort“: ein vorhandener Abschluss bleibt
+            time.sleep(pause)
             continue
         row = {"ticker": t, "market": m, "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               "fin_ccy": info.get("financialCurrency") or info.get("currency"), "trade_ccy": info.get("currency"),
-               "sector": info.get("sector"), "industry": info.get("industry"),
+               "fin_ccy": info.get("financialCurrency") or info.get("currency") or alt.get("fin_ccy"),
+               "trade_ccy": info.get("currency") or alt.get("trade_ccy"),
+               "sector": info.get("sector") or alt.get("sector"), "industry": info.get("industry") or alt.get("industry"),
                "daten": fin.to_json(date_format="iso") if not fin.empty else ""}
         conn.execute("INSERT OR REPLACE INTO bilanz_cache VALUES (:ticker,:market,:updated,:fin_ccy,:trade_ccy,:sector,:industry,:daten)", row)
         cache[(t, m)] = row
