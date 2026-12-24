@@ -2,6 +2,7 @@
 
 - Aus dem S&P 500 geflogene Aktien und Abspaltungen, aus den Änderungstabellen der Wikipedia (Datum, Kürzel, Grund), mit der
   Entwicklung seitdem gegen den S&P 500. Was solche Lagen früher brachten, rechnet scripts/studie_sonderlagen.py aus.
+- Gemeldete Geschäfte des US-Präsidenten je Aktie (praesident.py).
 - Gemeldete Käufe und Verkäufe von Mitgliedern des US-Repräsentantenhauses, zusammengefasst je Aktie (Daten aus kongress.py).
 Fällt eine Quelle aus, bleiben die früher gesammelten Ereignisse in der Datenbank und damit auf der Seite.
 Aufruf: python -m aktien_radar.sonderlagen
@@ -19,7 +20,7 @@ from datetime import date, timedelta
 import pandas as pd
 import requests
 
-from . import db
+from . import db, praesident
 from .config import DATA_DIR
 from .sources import yahoo
 from .universe import USER_AGENT
@@ -138,6 +139,15 @@ def run(heute: date | None = None, holen=None, kurse=None) -> int:
         except Exception as e:
             log.warning("Kongress-Trades nicht lesbar: %s", e)
             pol = None
+        pr = None
+        try:
+            log.info("Präsident: %d neue Meldungen gelesen", praesident.lesen(conn, heute, holen))
+        except Exception as e:
+            log.warning("Präsident: Meldungen nicht abrufbar (%s), frühere bleiben", e)
+        try:
+            pr = praesident.zusammenfassen(conn, heute, praesident.firmen_aus(ZIEL.parent / "ranking.json"))
+        except Exception as e:
+            log.warning("Präsident: Auswertung gescheitert: %s", e)
     grenze = {"raus": heute - timedelta(days=RAUS_TAGE), "ab": heute - timedelta(days=ABSPALTUNG_TAGE)}
     liste = [e for e in alle if date.fromisoformat(e["datum"]) >= grenze[e["art"]]]
     if not liste and not (pol and pol["aktien"]):
@@ -146,7 +156,7 @@ def run(heute: date | None = None, holen=None, kurse=None) -> int:
     start = min((e["datum"] for e in liste), default=heute.isoformat())
     p = kurse(sorted({e["ticker"] for e in liste}) + ["^GSPC"], start) if liste else pd.DataFrame()
     spx = p["^GSPC"] if "^GSPC" in p else pd.Series(dtype=float)
-    out: dict = {"stand": heute.isoformat(), "raus": [], "ab": [], "pol": pol}
+    out: dict = {"stand": heute.isoformat(), "raus": [], "ab": [], "pol": pol, "pr": pr}
     for e in liste:
         werte = seitdem(p[e["ticker"]], spx, date.fromisoformat(e["datum"])) if e["ticker"] in p and len(spx.dropna()) else {}
         out[e["art"]].append({"t": e["ticker"], "n": e["name"], "d": e["datum"], **({"g": e["grund"]} if e["grund"] else {}), **werte})

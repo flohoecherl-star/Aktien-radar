@@ -226,6 +226,9 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - Beobachtungsliste, ändert keinen Rang: echte Aktienrückkäufe, Insiderkäufe, Rauswürfe aus dem S&P 500, Abspaltungen und gemeldete Geschäfte von US-Abgeordneten.
 - `sonderlagen.py` schreibt sie nach `data/web/sonder.json`. Quellen: Änderungstabellen der Wikipedia und Meldungen des Repräsentantenhauses. Fällt eine aus, bleiben die gesammelten Einträge.
+- `praesident.py` liest die Pflichtmeldungen von Präsident Trump (OGE Form 278-T) aus eingescannten PDFs. Eine Zeile zählt nur, wenn Firma und Art eindeutig lesbar sind.
+- `insider_de.py` holt die Eigengeschäfte von Führungskräften deutscher Firmen aus der Datenbank der BaFin, ein Abruf je Lauf. Umschichtungen (gekauft und zugleich verkauft) zählen nicht.
+- Dafür muss die Umgebung `extapps2.oge.gov` und `portal.mvp.bafin.de` erlauben.
 - Was solche Lagen früher brachten, messen `scripts/studie_sonderlagen.py` und `scripts/studie_rueckkauf.py` (Felder `sonder` und `rueckkauf`).
 - Insiderkäufe prüft der Lauf jetzt bei allen US-Aktien des Radars statt nur bei den Spitzenwerten. Das dauert rund zehn Minuten länger.
 

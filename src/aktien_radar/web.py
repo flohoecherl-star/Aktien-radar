@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db, dossier, eignung, fundamente, isin, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, insider_de, isin, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import MINOR_UNITS, PROFILES
@@ -188,7 +188,9 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         neueste = {r["ticker"]: r for r in conn.execute("SELECT * FROM sec_deckblatt")}
     except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
         neueste = {}
-    isins = isin.sichere()
+    # amtliche ISINs der BaFin füllen Lücken, geprüfte gehen vor
+    amtlich = insider_de.isins(conn, [{"ticker": r.ticker, "market": r.market, "name": names.get((r.ticker, r.market), "")} for r in today.itertuples()])
+    isins = {**amtlich, **isin.sichere()}
     rows = []
     for r in today.itertuples():
         k = (r.ticker, r.market)

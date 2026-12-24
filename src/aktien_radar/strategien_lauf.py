@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 import requests
 
-from . import db
+from . import db, insider_de, isin
 from . import strategien as S
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
@@ -45,7 +45,7 @@ INSIDER_FEHLER = 8         # so viele Fehlschläge nacheinander: Quelle gesperrt
 INSIDER_YAHOO_MAX = 90
 # Nur Käufe am Markt; Zuteilungen, Optionen und Rückkäufe der Firma selbst zählen nicht
 KAUF_TEXTE = ("Bought at price", "Purchase at price", "Acquisition in the public market")
-OHNE_INSIDERDATEN = {"DE", "US"}   # DE: Yahoo hat keine Daten; US kommt über Finnhub
+OHNE_INSIDERDATEN = {"DE", "US"}   # DE kommt von der BaFin (insider_de.py), US über Finnhub
 PROFIL_SPITZE = 15           # je Markt und Profil: diese Werte bekommen Prüfschicht und Insider-Check
 
 SCHEMA = """
@@ -644,6 +644,12 @@ def run(heute: date | None = None) -> int:
             rows.extend(treffer_insider_yahoo(spitze, kerzen, heute, status=status))
         except Exception as e:
             log.error("Strategie Insider (außerhalb USA) fehlgeschlagen: %s", e)
+        try:  # Deutschland: amtliche Meldungen der BaFin, ein einziger Abruf für alle Aktien
+            n = insider_de.sammeln(conn, heute)
+            rows.extend(deutsch := insider_de.treffer(conn, universe, {t: i for (t, m), i in isin.sichere().items() if m == "DE"}, heute))
+            log.info("Insider Deutschland: %d Meldungen gelesen, %d Kauf-Cluster", n, len(deutsch))
+        except Exception as e:
+            log.error("Strategie Insider (Deutschland) fehlgeschlagen: %s", e)
         warnungen = [(t, m, pruef[(t, m)]["warnungen"]) for t, m in spitze if pruef.get((t, m), {}).get("warnungen")]
         speichern(conn, datum, rows)
     labor = None
