@@ -2337,6 +2337,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${lage ? `<label class="neug">Neues Geld (€): Wohin damit?<input data-neug inputmode="decimal" autocomplete="off"></label><p id="neugt" aria-live="polite">${neuesGeld("", etf, akt, ziel)}</p>` : ""}
       <p class="note">Bleibt privat und ändert sich nicht von selbst. In der Rückschau lag ein breiter ETF im mittleren Fall vor zwölf Einzelaktien. <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur Rechnung</button></p></div>`;
   }
+  // Vorabpauschale auf ETFs (§ 18 InvStG): Jahr → [Basiszins in %, Tag der Abbuchung]. Das BMF gibt den Basiszins jedes Jahr im Januar bekannt: hier ergänzen
+  const BASISZINS = {2026:[3.2,"4. Januar 2027"]};
+  function vorab(etf, jahr){ const b = BASISZINS[jahr]; if (!b || !(etf>0)) return null; const pflichtig = etf*b[0]/100*.7*.7; return {jahr, tag:b[1], pflichtig, steuer:pflichtig*.26375}; }  // 70 % des Basiszinses, bei Aktien-ETFs 30 % steuerfrei
+  function vorabBox(){
+    const [j,m] = heute().split("-").map(Number), v = vorab(PLAN.etf, m===1 ? j-1 : j); if (!v) return ""; const frei = v.pflichtig<=FREI;
+    return `<div class="r-card" id="vorab"><h3>Steuer auf deine ETFs im Januar</h3><p>Hast du ETFs, die nichts ausschütten, bucht die Bank am ${v.tag} die Vorabpauschale für ${v.jahr} ab: höchstens rund <b>${eur(v.steuer)}</b>.</p>
+      <ul class="fw"><li>${ic(frei?"ok":"warn")}<span>${frei ? `Mit einem Freistellungsauftrag, der für ${v.jahr+1} noch frei ist, zahlst du nichts. Verbraucht werden davon höchstens ${eur(v.pflichtig)}.` : `Der Freibetrag von ${eur(FREI)} deckt das nicht ganz: Steuerpflichtig sind höchstens ${eur(v.pflichtig)}.`}</span></li><li>${ic("info")}<span>Lass Anfang Januar etwas Geld auf dem Verrechnungskonto. Sonst rutscht es ins Minus.</span></li><li>${ic("info")}<span>Du zahlst nichts doppelt: Beim Verkauf wird die Vorabpauschale vom Gewinn abgezogen.</span></li></ul>
+      <p class="note">Rechnung: ETF-Geld × ${num(BASISZINS[v.jahr][0],1)} % Basiszins × 0,7, davon 30 % steuerfrei, dann 26,375 %. Es ist weniger, wenn du erst im Lauf des Jahres gekauft hast, der ETF weniger gestiegen ist oder etwas ausschüttet. Gerechnet mit deinem heutigen ETF-Betrag. Keine Steuerberatung.</p></div>`;
+  }
   // Neues Geld so verteilen, dass der Zielanteil näher rückt, ohne etwas zu verkaufen (kein Verkauf, keine Steuer)
   function neuesGeld(text, etf, akt, ziel){
     const t = String(text).trim(), x = Number(t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g,"").replace(",", ".") : t), sum = etf+akt, q = ziel/100, ist = etf/sum;
@@ -2538,7 +2547,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="btn" data-hakt="vk" data-hid="${esc(h.id)}">Verkauf eintragen</button><button type="button" class="linkbtn" data-hakt="dv" data-hid="${esc(h.id)}">Dividende</button><button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
         <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div>${buchForm(h, x)}</article>`).join("")
       || (HOLDS ? `<p class="note">Noch kein Kauf eingetragen.</p>` : "");
-    sparks($("holds")); holdSektoren(); $("verkauft").innerHTML = verkauftBox(); $("aufteilung").innerHTML = kernBox()+freibetragBox()+depotDivBox()+aufteilungBox()+`<div id="haertetest"></div><div id="gleichlauf"></div>${hatPflicht() && HOLDS?.length ? `<button type="button" class="r-btn" data-gehe="ergaenzen" style="justify-self:start">Was ergänzt dein Depot?</button>` : ""}`; gleichlaufDepot(); haertetestDepot(); depotVerlauf(); sicherungFuellen();
+    sparks($("holds")); holdSektoren(); $("verkauft").innerHTML = verkauftBox(); $("aufteilung").innerHTML = kernBox()+vorabBox()+freibetragBox()+depotDivBox()+aufteilungBox()+`<div id="haertetest"></div><div id="gleichlauf"></div>${hatPflicht() && HOLDS?.length ? `<button type="button" class="r-btn" data-gehe="ergaenzen" style="justify-self:start">Was ergänzt dein Depot?</button>` : ""}`; gleichlaufDepot(); haertetestDepot(); depotVerlauf(); sicherungFuellen();
     // Kursverläufe der gehaltenen Aktien für die Höchstkurs-Regel nachladen
     const fehlen = (HOLDS||[]).map(h => byId(h.k)).filter(r => r && r.kf!=null && !kurseDa.has(r.kf));
     if (fehlen.length) Promise.all(fehlen.map(kursTeil)).then(() => { if (st.view==="mein") renderMein(); });

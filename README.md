@@ -243,6 +243,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Rechnung für 100 € über dem Freibetrag: 100 − Abzug − (25 − anrechenbar) × 1,055.
 - Land: aus der ISIN, sonst nach dem Börsenplatz. Fehlt ein Land in der amtlichen Tabelle, steht keine Zahl da.
 
+## Vorabpauschale auf ETFs
+
+- Depot → Planung zeigt, was die Bank Anfang Januar höchstens abbucht. Basiszins je Jahr in `BASISZINS` (`web/index.html`), 2026: 3,20 % (BMF, 13. Januar 2026).
+- **Jedes Jahr im Januar ergänzen**, sobald das BMF den neuen Basiszins nennt. Ohne Eintrag steht die Karte nicht da.
+
 ## Steuerplan
 
 - Im Depot: welche Gewinne sich bis zum Freibetrag steuerfrei mitnehmen lassen, älteste Stücke zuerst, nach Abzug der Gebühren.
