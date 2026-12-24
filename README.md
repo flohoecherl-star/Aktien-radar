@@ -236,6 +236,10 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Fällt eine Quelle mitten im Lauf aus, bleibt der letzte gute Stand: Test-Depot, Charts, Bewertungsgeschichte, Insiderkäufe, Kurse der besonderen Lagen.
 - Insiderkäufe prüft der Lauf jetzt bei allen US-Aktien des Radars statt nur bei den Spitzenwerten. Das dauert rund zehn Minuten länger.
 
+## „Was ist neu?“
+
+- Neue Funktionen für den Nutzer in `NEUES` (`web/index.html`) oben eintragen, mit neuem Datum. „Heute“ weist dann einmal darauf hin.
+
 ## Quellensteuer auf Dividenden
 
 - Die Aktienseite (Zahlen) und das Depot (Planung) zeigen, was von ausländischen Dividenden bleibt. Tabelle `QST` in `web/index.html`.
