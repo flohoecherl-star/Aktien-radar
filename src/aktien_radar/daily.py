@@ -142,15 +142,15 @@ def run() -> int:
     try:  # ISINs nur für Neues, Unsicheres und Altes; nach allen Kursabrufen, damit eine Yahoo-Sperre nichts trifft
         from .universe import load_universe
 
-        universe = load_universe()
+        aktien = load_universe()
         try:
             with db.connect() as conn:
-                amtlich = insider_de.isins(conn, universe)
+                amtlich = insider_de.isins(conn, aktien)
             aus_bafin = isin.aus_bafin(amtlich)
         except Exception as e:
             log.warning("ISIN: Angaben der BaFin nicht prüfbar: %s", e)
             aus_bafin = 0
-        if isin.auffrischen([(u["ticker"], u["market"], u["name"]) for u in universe]) or aus_bafin:
+        if isin.auffrischen([(u["ticker"], u["market"], u["name"]) for u in aktien]) or aus_bafin:
             web.export(datum)
     except Exception as e:
         log.error("ISIN fehlgeschlagen: %s", e)
