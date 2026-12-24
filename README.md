@@ -233,6 +233,8 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - `scripts/studie_verkauf.py` misst, wie bisher gute US-Firmen im Jahr nach sieben Warnzeichen liefen (Feld `verkauf` in `rueckschau.json`). Nach `rueckschau_regeln.py` neu starten, denn das schreibt die Datei ohne dieses Feld.
 - Ergebnis: Nur ein sinkender Umsatz hebt sich belegbar ab. Ein Kurssturz allein nicht.
 - `scripts/studie_linie.py` misst dasselbe für die 200-Tage-Linie und den Abstand zum Zweijahreshoch, mit den Wochenkursen des Radars (Feld `linie`). Ergebnis: ein schwaches Zeichen.
+- `scripts/studie_halten.py` rechnet ein ganzes Depot aus zwölf guten Firmen mit Steuer und Gebühren (Feld `halten`). Ergebnis: Die Verkaufsregel macht kaum einen Unterschied, die Auswahl einen großen.
+- Reihenfolge nach einem neuen `rueckschau_regeln.py`: `studie_verkauf.py`, `studie_note.py`, `studie_halten.py`, `studie_linie.py`.
 
 ## Ladezeit
 
