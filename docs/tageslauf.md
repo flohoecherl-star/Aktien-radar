@@ -11,13 +11,19 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
    git fetch --depth=1 origin daten && git checkout FETCH_HEAD -- data/ config/ || true
    ```
-2. Tageslauf ausführen:
+2. Tageslauf ausführen. Er dauert ein bis zwei Stunden, bei einer Yahoo-Sperre bis zu drei. Deshalb nur mit diesem Skript, nie direkt,
+   auch wenn die Aufgabe den Befehl `python -m aktien_radar.daily` nennt:
+   Einzelne Befehle werden nach 10 Minuten (Vordergrund) oder 30 Minuten (Hintergrund) beendet, der Lauf wäre dann abgeschnitten.
    ```
-   PYTHONPATH=src python -m aktien_radar.daily
+   bash scripts/tageslauf.sh start
    ```
-   Im Hintergrund starten und das Ende abwarten. Steht im Protokoll „Yahoo liefert keine Kennzahlen“, wartet der Lauf von selbst,
-   zusammen höchstens gut eine halbe Stunde. Nicht abbrechen und nicht neu starten: Danach geht es notfalls mit den Kennzahlen
-   des letzten Laufs weiter, und `status.json` sagt es.
+   Danach diesen Befehl im Vordergrund mit 10 Minuten Zeitlimit (`timeout` 600000) so oft wiederholen, bis nicht mehr „LÄUFT NOCH“ kommt.
+   Die Antwort dazwischen nicht beenden, sonst kann die Umgebung einschlafen:
+   ```
+   bash scripts/tageslauf.sh warten
+   ```
+   „FERTIG mit Code 0“: weiter mit 2b. „ABGEBROCHEN“: genau einmal neu starten. Steht im Protokoll „Yahoo liefert keine Kennzahlen“, wartet
+   der Lauf von selbst. Nicht abbrechen und nicht neu starten: Nach der dritten Sperre geht es mit den Kennzahlen des letzten Laufs weiter.
    „Yahoo liefert keine Kurse: Lauf abgebrochen“ heißt: Die Schritte 2b bis 3b auslassen, nichts sichern und die Seite nicht
    aktualisieren, die vom letzten Mal bleibt stehen. Im Briefing sagen, dass der Lauf später am Tag neu gestartet werden muss.
    Die letzte Zeile der Ausgabe ist der Pfad der Briefing-Datei unter `data/briefings/`.
@@ -52,7 +58,7 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Aufruf, in zwei Schritten: zuerst `index.html` mit den Datendateien und `kurse/`, danach `zahlen/`.
    (mit publish_files: dieselben Dateien unter diesen Namen).
    Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json`, `depot.json`, `strategien.json`,
-   `labor.json`, `messlabor.json`, `welt.json`, `fx.json`, `status.json`, `dividenden.json`, `linien.json` oder `tenbagger.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
+   `labor.json`, `messlabor.json`, `welt.json`, `fx.json`, `status.json`, `dividenden.json`, `linien.json`, `sonder.json` oder `tenbagger.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
    ist immer das aktuelle Format (Auswahl über die Profile Defensiv, Ausgewogen, Offensiv); deshalb jedes Mal mitschicken.
    Der private Speicher der Seite (Käufe, das Dokument `_kriterien` mit Flos Schwellen und `_regeln` mit den
    Prüfregeln) wird dabei nie angefasst, und diese Werte kommen nie ins Repo: `ranking.json` enthält nur neutrale Messwerte (Feld `kz`, eignung.py).
