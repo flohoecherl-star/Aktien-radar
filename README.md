@@ -206,6 +206,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Gezeigt auf der Aktienseite unter „Zahlen“, in der Suche als Filter, im Vergleich und im Depot als erwartete Summe im Jahr.
 - Sonderausschüttungen trennt Yahoo nicht ab; Zahlungen über dem Dreifachen der üblichen werden gekennzeichnet.
 
+## Wann verkaufen?
+
+- `scripts/studie_verkauf.py` misst, wie bisher gute US-Firmen im Jahr nach sieben Warnzeichen liefen (Feld `verkauf` in `rueckschau.json`). Nach `rueckschau_regeln.py` neu starten, denn das schreibt die Datei ohne dieses Feld.
+- Ergebnis: Nur ein sinkender Umsatz hebt sich belegbar ab. Ein Kurssturz allein nicht.
+
 ## Ladezeit
 
 - `linien.json` enthält alle kleinen Kurslinien in einer Datei (rund 250 KB). Die großen Kursdateien lädt die Seite nur für die geöffnete Aktie.
