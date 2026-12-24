@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 import logging
 import sys
+from functools import lru_cache
+from pathlib import Path
 
 import pandas as pd
 
@@ -110,6 +112,13 @@ def strategie_tags(conn, datum: str) -> dict[tuple[str, str], list[str]]:
     return out
 
 
+@lru_cache
+def uebernahmen() -> dict[str, dict]:
+    """{Aktie: {t: Satz, q, url, d, p: Angebotspreis, w: Währung}} aus uebernahmen.json; nur Firmen, die gekauft werden."""
+    p = Path(__file__).with_name("uebernahmen.json")
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
 def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     themes = pd.read_sql_query(
@@ -187,6 +196,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         if k in dos:  # Pro und Contra nur für die Spitzenwerte
             rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
                              "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}
+    for r in rows:  # belegte Übernahmen (von Hand geprüft, mit Quelle)
+        ue = uebernahmen().get(f"{r['m']}:{r['t']}")
+        if ue:
+            r["ue"] = ue
     meine.doppelnotierungen(rows)
     return rows
 

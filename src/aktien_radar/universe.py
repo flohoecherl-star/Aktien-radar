@@ -80,6 +80,7 @@ SKIP_COUNTRIES = {"Germany"}
 # Einzelfälle, in denen Land und Börse nicht zusammenpassen (geprüft gegen Yahoo-Kurse)
 SYMBOL_FIX = {"MT.PA": "MT.AS",     # ArcelorMittal: Hauptnotiz Amsterdam
               "AF.AS": "AF.PA",     # Air France-KLM: Kurse nur in Paris
+              "FAGR.AS": "FAGR.BR",  # Fagron: in Amsterdam steht der Kurs still
               "WDP.AS": "WDP.BR",   # Warehouses De Pauw: Brüssel
               "GLPG.AS": "LKFT.AS",  # Galapagos heißt seit Mai 2026 Lakefront Biotherapeutics
               "BIP-UN.TO": "BIP.TO"}  # Brookfield Infrastructure: neues Kürzel seit Dezember 2026

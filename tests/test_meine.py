@@ -117,3 +117,18 @@ def test_letzter_kurstag_meldet_verschwundene_aktien(tmp_path):
                          [(f"ALT{i}",) for i in range(30)])  # früher aus dem Index gefallen: zählt nicht mit
         _, signale = meine.laden(conn, "2026-12-24")
         assert {k[0] for k, s in signale.items() if "lk" in s} == {"X0", "NIE"}
+
+
+def test_eingefrorener_kurs_und_fester_uebernahmepreis():
+    import math
+    tage = pd.bdate_range("2025-12-01", periods=260)
+    wackelt = [100 * (1 + 0.02 * math.sin(i * 1.7)) for i in range(260)]
+    normal = pd.Series(wackelt, index=tage)
+    assert meine.fester_preis(normal) is None and meine.letzter_kurstag(normal) == str(tage[-1].date())
+    angebot = pd.Series(wackelt[:160] + [130.0 + 0.1 * (i % 2) for i in range(100)], index=tage)  # Sprung, danach Ruhe
+    s, tag, sprung = meine.fester_preis(angebot)
+    assert s < 0.1 and tag == str(tage[160].date()) and sprung >= 25
+    ruhig = pd.Series([100 + 0.4 * math.sin(i * 1.7) for i in range(260)], index=tage)  # immer schon ruhig: kein Signal
+    assert meine.fester_preis(ruhig) is None
+    tot = pd.Series([50.0 + i for i in range(100)] + [6.42] * 160, index=tage)
+    assert meine.letzter_kurstag(tot) == str(tage[100].date()) and meine.fester_preis(tot) is None

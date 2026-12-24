@@ -1111,6 +1111,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const m = zeilen.filter(x => x.muss), fehlt = m.filter(x => x.ok===false), offen = m.filter(x => x.ok===null && !x.darf);  // Verwässern und F-Score dürfen fehlen
     const hin = zeilen.filter(x => !x.muss && x.ok!==true && !(x.ok===null && x.darf));  // fehlende Gewinnspitze ist kein Hinweis  // auch „nicht prüfbar“ zählt als Hinweis
     if (altAbschluss(r.kz)) hin.push({n:"Jahresabschluss", t:`vom ${datum(r.kz.gj)}, älter als 15 Monate`});
+    if (r.ue || r.fp) hin.push({k:"ueb", n:"Übernahme", t:r.ue ? "läuft" : "möglich, Kurs steht still"});
     const x = {zeilen, n:m.length, gut:m.length-fehlt.length-offen.length, fehlt, offen, hin, alle:m.length>0 && !fehlt.length && !offen.length};
     kCache.set(key, x); return x;
   }
@@ -1191,6 +1192,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Warnhinweise in fester Rangfolge; in der Liste steht nur der erste
   function warnings(r){
     const w = [], ax = r.x ? r.x[P().x] : "";
+    if (r.ue || r.fp) w.push({t:r.ue ? "Übernahme läuft" : "Übernahme möglich, Kurs steht still", bad:true});
     if (r.kz && r.kz.eg) w.push({t:"Billig nur durch Einmalgewinn?", bad:true});
     if (r.tr!=null && r.tr<0) w.push({t:`${num(-r.tr,0)} % unter der 200-Tage-Linie`, bad:false});
     if (r.fe) w.push({t:"Datenwert gestrichen", bad:false});
@@ -1920,6 +1922,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   // lk: seit über 10 Tagen kein Kurs mehr (meine.py); solche Aktien kommen in keine Auswahl
   const lkText = r => r?.lk==null ? "" : `${r.lk ? `Seit ${datum(r.lk)} gibt es keinen Kurs mehr` : "Es gibt keinen Kurs"}. Die Aktie wurde vermutlich übernommen, von der Börse genommen oder hat ein neues Kürzel.`;
+  // ue: belegte Übernahme (uebernahmen.json), fp: Kurs verhält sich wie bei einem festen Kaufangebot (meine.py)
+  const ueText = r => r?.ue ? r.ue.t : r?.fp ? `Der Kurs bewegt sich seit Wochen kaum noch (rund ${num(r.fp[0],1)} % am Tag)${r.fp[2]>=5?`, nach einem Sprung von +${num(r.fp[2],0)} % am ${datum(r.fp[1])}`:""}. Das ist typisch, wenn ein Übernahmepreis feststeht. Viel mehr als dieser Preis ist dann nicht drin.` : "";
+  const ueBox = r => ueText(r) ? `<p class="hin"><b>${r.ue?"Übernahme läuft.":"Übernahme möglich."}</b> ${esc(ueText(r))}${r.ue?` Der Kurs kann kaum über den Angebotspreis steigen, solange kein höheres Angebot kommt. ${/^https:\/\//.test(r.ue.url)?`<a href="${esc(r.ue.url)}" target="_blank" rel="noopener">${esc(r.ue.q)}, ${datum(r.ue.d)}</a>`:""}`:""}</p>` : "";
   const kStand = r => datum(r?.lk || r?.kt || kzStand);
   const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
   function lokal(){
@@ -2161,6 +2166,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const rang = r ? P().rank(r) : null, flags = [];
     if (!r) flags.push("Nicht mehr im Radar (Index gewechselt oder übernommen). Selbst prüfen.");
     if (r?.lk!=null) flags.push(lkText(r));
+    if (ueText(r)) flags.push(ueText(r));
     if (rang!=null && h.rang>0 && rang > h.rang) flags.push(`Rang ${rang} ist schlechter als deine Grenze ${h.rang}.`);
     if (rendite!=null && h.verlust>0 && rendite*100 <= -h.verlust) flags.push(`Verlust ${num(-rendite*100,0)} % über deiner Grenze ${h.verlust} %.`);
     if (h.pruefen && h.pruefen <= heute()) flags.push(`Prüftermin ${datum(h.pruefen)} ist erreicht.`);
@@ -2677,7 +2683,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const zehnLinie = z => `<span class="spk">${z.px ? sparkSvg(z.px.map((v,i) => [i,v]), true) : ""}</span>`;
   // Auffälligkeiten: nur Zahlenvergleiche, keine Meinung
   function zehnHinweise(z){
-    const o = [], g = ZEHN.studie.umsatz.find(u => z.umu*1e6>=u.von && (u.bis==null || z.umu*1e6<u.bis));
+    const o = [], ub = ueText(byId(z.k)?.ue || byId(z.k)?.fp ? byId(z.k) : z), g = ZEHN.studie.umsatz.find(u => z.umu*1e6>=u.von && (u.bis==null || z.umu*1e6<u.bis));
+    if (ub) o.push(`Übernahme ${(byId(z.k)?.ue||z.ue)?"läuft":"möglich"}: ${ub}`);
     if (z.om!=null && z.om<0) o.push(`Das laufende Geschäft macht Verlust (${num(z.om,1)} % vom Umsatz). Der Gewinn kommt aus anderen Posten.`);
     const mio = v => v>=1000 ? `${num(v/1000,2)} Mrd. $` : `${num(v,0)} Mio. $`;
     if (z.st>0.05*z.gw) o.push(z.st>=z.gw ? `Ohne eine Steuergutschrift von ${mio(z.st)} hätte die Firma keinen Gewinn gemacht (gemeldeter Gewinn: ${mio(z.gw)}).` : `Vom Gewinn (${mio(z.gw)}) stammen ${mio(z.st)} aus einer Steuergutschrift. Normalerweise verkleinern Steuern den Gewinn.`);
@@ -2706,7 +2713,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         <p class="note">Rückschau über ${num(S.regel.firmen+S.rest.firmen,0)} US-Firmen, Start 2010 bis 2015. Auch hier gilt: ${num(100-S.regel.quote,0)} von 100 haben es <b>nicht</b> geschafft.${S.anzahl?` Mit 10 zufällig gewählten Firmen wäre in ${S.anzahl.find(x => x.n===10).chance} von 100 Fällen mindestens ein Verzehnfacher dabei gewesen, mit einer einzigen in ${S.anzahl.find(x => x.n===1).chance}.`:""}</p></div>
       <div class="r-card"><h3>Die drei Merkmale</h3><ul class="kr"><li>${ic("ok")}<span>Macht Gewinn<small>im letzten Geschäftsjahr</small></span></li><li>${ic("ok")}<span>Steckt viel in Forschung<small>mindestens 8 % vom Umsatz</small></span></li><li>${ic("ok")}<span>Verdient viel mit wenig Vermögen<small>Bruttogewinn mindestens 30 % der Bilanzsumme</small></span></li></ul></div>
       <div class="filt"><select id="zf" aria-label="Auswahl">${Object.entries(ZFILT).map(([k,v]) => `<option value="${k}"${k===fi?" selected":""}>${v[0]} (${ZEHN.rows.filter(v[1]).length})</option>`).join("")}</select><select id="zs" aria-label="Sortieren">${Object.entries(ZSORT).map(([k,v]) => `<option value="${k}"${k===so?" selected":""}>${v[0]}</option>`).join("")}</select></div>
-      <p class="note">${num(ZEHN.geprueft,0)} Firmen geprüft am ${datum(ZEHN.datum)}: alle Aktien des Radars, dazu die US-Listen S&amp;P 400 und S&amp;P 600.${ZEHN.weg?` ${ZEHN.weg} passende Firmen fehlen, weil ihre Aktie nicht mehr gehandelt wird.`:""} Die Reihenfolge ist keine Bewertung.${ZEHN.rows.some(z => z.dos)?` Recherche gibt es zu den Firmen, die bei der Auswahl am 23.12.2026 über drei Jahre und im neuesten Quartal mindestens 15 % gewachsen waren und unter 20 Mrd. € wert sind.`:""}</p>
+      <p class="note">${num(ZEHN.geprueft,0)} Firmen geprüft am ${datum(ZEHN.datum)}: alle Aktien des Radars, dazu die US-Listen S&amp;P 400 und S&amp;P 600.${ZEHN.weg?` ${ZEHN.weg} passende Firmen fehlen, weil ihre Aktie nicht mehr gehandelt wird.`:""} Die Reihenfolge ist keine Bewertung.${ZEHN.rows.some(z => z.dos)?` Recherche gibt es zu den Firmen, die bei der Auswahl am 24.12.2026 über drei Jahre und im neuesten Quartal mindestens 10 % gewachsen waren und unter 20 Mrd. € wert sind.`:""}</p>
       <ul class="zl o">${l.map(z => { const w = zehnHinweise(z); return `<li><button type="button" class="ze o zw" data-zehn="${esc(z.k)}"><span><b>${esc(z.n)}${FAV[z.k]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(zSektor(z))}${zPasst(z)?` · <span class="drin">deine Regeln ✓</span>`:""}</small><small class="ku">Umsatz ${jp(z.w3)} pro Jahr</small><small class="ku">Forschung ${num(z.fe,0)} %</small></span>${zehnLinie(z)}<span class="nt zmc">${mrd(z.mc)}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Auffälligkeiten zeigen">⚠ ${w.length}</button><div class="wtext" hidden>${w.map(t => `<p>${esc(t)}</p>`).join("")}</div>`:""}</li>`; }).join("") || `<li class="note">Keine Firma passt zu dieser Auswahl.</li>`}</ul>
       ${S.anzahl ? `<div class="r-card"><h3>Eine allein ist ein Los</h3><p>Chance, dass <b>mindestens ein</b> Verzehnfacher dabei gewesen wäre, bei zufälliger Auswahl aus den Firmen mit diesen Merkmalen:</p>
         ${S.anzahl.filter(x => x.n!==5).map(x => zahlBalken(x.n===1 ? "1 Firma" : `${x.n} Firmen`, x.chance)).join("")}
@@ -2769,7 +2776,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const zl = (ok, t, soll, wert) => `<li>${ic(ok)}<span>${t}<small>${soll}</small></span><b>${wert}</b></li>`;
     box.innerHTML = `<button type="button" class="linkbtn" data-zehn="" style="justify-self:start">← Tenbagger</button>
       <div class="band"><h1>${esc(z.n)}</h1><p>${esc(zSektor(z))}${z.u?` · ${esc(z.u)}`:""} · ${esc(z.k.split(":")[1])}</p>
-        <div class="preis"><div><b>${a?.k!=null?`${num(a.k,2)} €`:"–"}</b><span>Kurs, Stand ${datum(a?.kt || kzStand)}</span></div><div><b>${mrd(z.mc)}</b><span>Börsenwert</span></div>${z.f10?`<div><b>×${num(z.f10,1)}</b><span>Kurs in 10 Jahren</span></div>`:""}</div></div>
+        <div class="preis"><div><b>${a?.k!=null?`${num(a.k,2)} €`:"–"}</b><span>Kurs, Stand ${datum(a?.kt || kzStand)}</span></div><div><b>${mrd(z.mc)}</b><span>Börsenwert</span></div>${z.f10?`<div><b>×${num(z.f10,1)}</b><span>Kurs in 10 Jahren</span></div>`:""}</div>${ueBox(r?.ue||r?.fp?r:z)}</div>
       ${z.px?`<div class="r-card"><div class="spk gross">${sparkSvg(z.px.map((v,i) => [i,v]))}</div><p class="note">Monatsschlusskurse seit ${esc(z.p0.split("-").reverse().join("/"))}, ohne Dividenden.${z.tief!=null?` Größter Absturz in dieser Zeit: <b>${num(z.tief,0)} %</b>.`:""}</p></div>`:""}
       <div class="akt2 band">${herz(z.k)}${r?`<button type="button" class="r-btn" data-aktie="${esc(z.k)}">Zur Aktienseite</button>`:""}</div>${zoneBox(z.k)}
       ${r?.d || z.d ? `<div><h3>Was macht die Firma?</h3><p>${esc(r?.d || z.d)}</p>${!r?.d && z.dq?`<p class="note">Quelle: <a href="${esc(z.dq)}" target="_blank" rel="noopener">${z.dq.includes("wikipedia")?"Wikipedia":"Firmenangaben"}</a></p>`:""}</div>`:""}
@@ -2949,7 +2956,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const a = auswahl(), x = krit(r), fw = fuerWider(r), platz = a.platz.get(id(r)), at = AKTAB.some(([k]) => k===st.at) ? st.at : "ueber";
     const zeilen = muss => x ? x.zeilen.filter(y => y.muss===muss).map(y => `<li>${ic(y.ok===null?"na":y.ok?"ok":muss?"bad":"warn")}<span>${esc(y.n)}<small>${esc(y.soll)}</small></span><b>${y.ok===null?"nicht prüfbar":esc(y.t)}</b></li>`).join("") : "";
     box.innerHTML = `<button type="button" class="linkbtn" data-zurueck style="justify-self:start">← Zurück</button>
-      <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.lk!=null?`<p class="hin">${esc(lkText(r))}</p>`:""}${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
+      <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.lk!=null?`<p class="hin">${esc(lkText(r))}</p>`:""}${ueBox(r)}${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
         <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs in Euro, Stand ${kStand(r)}</span></div>${platz?`<div><b>${platz}</b><span>Platz in den Top 10</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>nächste Zahlen${r.ee?" (geschätzt)":""}</span></div></div>
         </div></div>

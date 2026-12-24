@@ -32,6 +32,7 @@ log = logging.getLogger("aktien_radar")
 LINIE_TAGE = 200
 FREITAGE = 26           # so weit zurück gehen die Wochenwerte; mehr kann man auf der Seite nicht einstellen
 QUARTALE_EXPORT = 8
+STARR = 30              # Handelstage mit exakt demselben Kurs, ab denen eine Notiz als tot gilt
 KURS_ALT = 10           # Tage ohne Kurs, ab denen eine Aktie als nicht mehr gehandelt gilt
 NEU_NACH_TAGEN = 27     # Quartalszahlen erneut holen
 LEER_NACH_TAGEN = 6     # ohne Ergebnis schon im nächsten Lauf noch einmal (Yahoo drosselt zeitweise)
@@ -43,6 +44,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS kurs_signale (   -- je Aktie der neueste Stand: Freitagswerte und Zahlentermin
     ticker TEXT NOT NULL, market TEXT NOT NULL, datum TEXT NOT NULL,
     freitage TEXT, termin TEXT, termin_ca INTEGER, letzter TEXT,  -- letzter: letzter Tag mit echtem Kurs
+    fest TEXT,  -- fester Übernahmepreis: [Schwankung je Tag in %, Tag des Sprungs, Sprung in %]
     PRIMARY KEY (ticker, market)
 );
 CREATE TABLE IF NOT EXISTS quartal_umsatz ( -- über die Läufe gesammelt: {Quartalsende: Umsatz}
@@ -56,6 +58,41 @@ def _tabellen(conn) -> None:
     conn.executescript(SCHEMA)
     if "letzter" not in {r[1] for r in conn.execute("PRAGMA table_info(kurs_signale)")}:  # Datenbank von vor dem 24.12.2026
         conn.execute("ALTER TABLE kurs_signale ADD COLUMN letzter TEXT")
+    if "fest" not in {r[1] for r in conn.execute("PRAGMA table_info(kurs_signale)")}:
+        conn.execute("ALTER TABLE kurs_signale ADD COLUMN fest TEXT")
+
+
+# ------------------------------------------------------------------ Kurs steht still: kein Handel oder fester Übernahmepreis
+
+def letzter_kurstag(close: pd.Series) -> str | None:
+    """Letzter Tag mit echtem Kurs. Steht der Kurs seit STARR Handelstagen auf den Cent still, ist die Notiz tot:
+    dann zählt der erste Tag des Stillstands."""
+    c = close.dropna()
+    if not len(c):
+        return None
+    gleich = 0
+    for v in reversed(c.tolist()):
+        if v != c.iloc[-1]:
+            break
+        gleich += 1
+    return str(pd.Timestamp(c.index[-gleich if gleich >= STARR else -1]).date())
+
+
+def fester_preis(close: pd.Series) -> list | None:
+    """[Schwankung je Tag in %, Tag des Kurssprungs, Sprung in %], wenn sich der Kurs verhält wie bei einem festen Bar-Angebot:
+    fast keine Bewegung in den letzten 20 Handelstagen, oder ein großer Sprung und seitdem Ruhe. Sonst None.
+    Grenzen am 24.12.2026 an 1.564 Aktien geprüft: ruhige Versorger und Immobilienwerte liegen alle darüber."""
+    c = close.dropna().tail(260)
+    if len(c) < 150 or c.tail(STARR).nunique() == 1:
+        return None
+    r = c.pct_change().dropna()
+    s20, frueh = float(r.iloc[-20:].std()), r.iloc[-220:-15]
+    tag = frueh.idxmax()
+    i, sprung = r.index.get_loc(tag), float(frueh.max())
+    vor, nach = float(r.iloc[max(0, i - 60):i].std()) if i > 20 else None, float(r.iloc[i + 1:].std())
+    ruhig = s20 <= 0.0045 and (vor is None or vor >= 2 * s20)
+    danach = sprung >= 0.15 and nach <= 0.007 and vor is not None and nach <= 0.4 * vor
+    return [round(100 * s20, 2), str(pd.Timestamp(tag).date()), round(100 * sprung)] if ruhig or danach else None
 
 
 # ------------------------------------------------------------------ 200-Tage-Linie an Freitagen
@@ -99,16 +136,18 @@ def speichern(conn, metrics: pd.DataFrame, prices: pd.DataFrame, heute: date) ->
         t, m = r["ticker"], r["market"]
         sym = yahoo_symbol(t, m)
         werte = freitage(prices[sym], heute) if sym in prices else {}
-        kurse = prices[sym].dropna() if sym in prices else []
-        letzter = str(pd.Timestamp(kurse.index[-1]).date()) if len(kurse) else (alt[(t, m)]["letzter"] if (t, m) in alt else None)
+        letzter = letzter_kurstag(prices[sym]) if sym in prices else None
+        letzter = letzter or (alt[(t, m)]["letzter"] if (t, m) in alt else None)
+        fest = fester_preis(prices[sym]) if sym in prices else None
         termin, ca = r.get("termin"), r.get("termin_ca")
         if not isinstance(termin, str):
             vorher = alt.get((t, m))
             termin, ca = ((vorher["termin"], vorher["termin_ca"])
                           if vorher and (vorher["termin"] or "") >= heute.isoformat() else (None, 0))
-        conn.execute("INSERT OR REPLACE INTO kurs_signale (ticker, market, datum, freitage, termin, termin_ca, letzter) "
-                     "VALUES (?,?,?,?,?,?,?)",
-                     (t, m, heute.isoformat(), json.dumps(werte, separators=(",", ":")), termin, int(ca or 0), letzter))
+        conn.execute("INSERT OR REPLACE INTO kurs_signale (ticker, market, datum, freitage, termin, termin_ca, letzter, fest) "
+                     "VALUES (?,?,?,?,?,?,?,?)",
+                     (t, m, heute.isoformat(), json.dumps(werte, separators=(",", ":")), termin, int(ca or 0), letzter,
+                      json.dumps(fest) if fest else None))
 
 
 # ------------------------------------------------------------------ Quartalsumsätze
@@ -198,7 +237,7 @@ def run(heute: date | None = None) -> int:
 # ------------------------------------------------------------------ Seiten-Daten
 
 def laden(conn, datum: str) -> tuple[list[str], dict[tuple[str, str], dict]]:
-    """(Freitage, neuester zuerst; je Aktie die Zusatzfelder fr, et, ee, uy, lk für ranking.json).
+    """(Freitage, neuester zuerst; je Aktie die Zusatzfelder fr, et, ee, uy, lk, fp für ranking.json).
     lk nur bei Aktien, die seit über KURS_ALT Tagen keinen Kurs mehr haben: der letzte Kurstag oder "" (nie einer)."""
     _tabellen(conn)
     stand = date.fromisoformat(datum)
@@ -216,6 +255,8 @@ def laden(conn, datum: str) -> tuple[list[str], dict[tuple[str, str], dict]]:
         x = out.setdefault(k, {})
         if k in ohne:
             x["lk"] = ohne[k]
+        elif r["fest"] and r["datum"] == neu:
+            x["fp"] = json.loads(r["fest"])
         fr = [werte[k].get(t) for t in tage]
         while fr and fr[-1] is None:
             fr.pop()
