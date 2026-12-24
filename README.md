@@ -200,6 +200,12 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Datenstand** sagt, wie frisch und vollständig die Daten sind. `datenpruefung.py` vergleicht jeden Wochenlauf mit dem vorigen (Kurssprünge, Börsenwert passt nicht zum Kurs, plötzlich fehlende Werte) und schreibt `status.json`.
 - **Was sich geändert hat** (Top 10) nennt Zu- und Abgänge seit dem vorigen Wochenstand mit dem Grund.
 
+## Claude fragen
+
+- Auf der Aktienseite unter „Fakten“, für jede Aktie, nur auf Knopfdruck. Es zählt zum Claude-Kontingent dessen, der fragt (Fähigkeit `sample` der Seite, mit Websuche).
+- **Neueste Fakten suchen** speichert Sätze privat im Dokument `_ki`. Sätze ohne https-Quelle verwirft die Seite. Sie sind als „nicht nachgeprüft“ gekennzeichnet und stehen getrennt von den geprüften Fakten.
+- **Eigene Frage** bekommt die Zahlen der Seite mit. Käufe, Notizen, Kriterien und Regeln gehen nie hinaus; der Seitentest prüft das.
+
 ## Seitentest
 
 `node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
