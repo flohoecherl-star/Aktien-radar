@@ -206,6 +206,42 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Gezeigt auf der Aktienseite unter „Zahlen“, in der Suche als Filter, im Vergleich und im Depot als erwartete Summe im Jahr.
 - Sonderausschüttungen trennt Yahoo nicht ab; Zahlungen über dem Dreifachen der üblichen werden gekennzeichnet.
 
+## Wenn Yahoo sperrt
+
+- Vor der Abfrage aller Aktien fragt der Lauf drei zur Probe. Kommt nichts, wartet er bis zu drei Mal (2, 10 und 20 Minuten).
+- Bleibt die Sperre, nutzt er die Kennzahlen des letzten Laufs (höchstens 14 Tage alt). KGV und Börsenwert rechnet er auf den neuen Kurs um.
+- Fehlen sogar die Kurse, bricht er nach dem Warten ab. Die Seite vom letzten Mal bleibt stehen.
+- Die Seite zeigt bei diesen Aktien „Zahlen vom …“, und der Datenstand meldet es.
+
+## Regel-Check: laufen lassen
+
+- „Und wenn du laufen lässt?“ rechnet ein ganzes Depot mit den eigenen Kriterien, nach Steuer und Gebühren, nur im Browser.
+- Gegengerechnet mit `scripts/studie_halten.py`: gleiche Grenzen ergeben dieselben Werte.
+
+## Kauf-Check
+
+- Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, naher Zahlentermin, Depot-Regeln, Kaufzone.
+- Jeder verfehlte Punkt zählt einzeln. Der Seitentest rechnet die Zahl nach.
+
+## Depot ergänzen
+
+- „Was ergänzt dein Depot?“ zeigt die Top 10 neben den eigenen Aktien: Sektor-Regel, Schwankung mit und ohne die Aktie, naher Zahlentermin.
+- Gerechnet wird nur im Browser, aus den Wochenkursen der letzten drei Jahre. Die Reihenfolge der Top 10 ändert sich dadurch nicht.
+
+## Taugt die Note?
+
+- `scripts/studie_note.py` prüft, ob die zehn besten Noten früher besser liefen als andere gute Firmen (Feld `note` in `rueckschau.json`).
+- Ergebnis: nicht nachweisbar. Die Note ist deshalb nur eine Sortierung, die Pflicht-Kriterien sind der Filter.
+- Nach `rueckschau_regeln.py` neu starten, zusammen mit `studie_verkauf.py`.
+
+## Wann verkaufen?
+
+- `scripts/studie_verkauf.py` misst, wie bisher gute US-Firmen im Jahr nach sieben Warnzeichen liefen (Feld `verkauf` in `rueckschau.json`). Nach `rueckschau_regeln.py` neu starten, damit alle Teile zusammenpassen.
+- Ergebnis: Nur ein sinkender Umsatz hebt sich belegbar ab. Ein Kurssturz allein nicht.
+- `scripts/studie_linie.py` misst dasselbe für die 200-Tage-Linie und den Abstand zum Zweijahreshoch, mit den Wochenkursen des Radars (Feld `linie`). Ergebnis: ein schwaches Zeichen.
+- `scripts/studie_halten.py` rechnet ein ganzes Depot aus zwölf guten Firmen mit Steuer und Gebühren (Feld `halten`). Ergebnis: Die Verkaufsregel macht kaum einen Unterschied, die Auswahl einen großen.
+- Reihenfolge nach einem neuen `rueckschau_regeln.py`: `studie_verkauf.py`, `studie_note.py`, `studie_halten.py`, `studie_linie.py`.
+
 ## Ladezeit
 
 - `linien.json` enthält alle kleinen Kurslinien in einer Datei (rund 250 KB). Die großen Kursdateien lädt die Seite nur für die geöffnete Aktie.

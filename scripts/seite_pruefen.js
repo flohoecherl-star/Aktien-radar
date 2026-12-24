@@ -12,8 +12,11 @@ let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { con
 
 const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const zehn = (() => { try { return JSON.parse(lies("/tenbagger.json")).rows; } catch (e) { return []; } })();
-const S = mitKurs[11];  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
-const [A, B, C] = [mitKurs[3], mitKurs[Math.floor(mitKurs.length/2)], mitKurs[mitKurs.length-5]];
+// VERSATZ=5 wählt andere Testaktien: findet Fehler, die nur bei bestimmten Kursen oder Lücken auftreten
+const V = +process.env.VERSATZ || 0, nimm = i => mitKurs[(i+V*37)%mitKurs.length], S = nimm(11);  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
+const [A, B, C] = [nimm(3), nimm(Math.floor(mitKurs.length/2)), nimm(mitKurs.length-5)];
+// Erfunden: Ein paar Aktien gelten als nicht mehr gehandelt. Sie dürfen nirgends als Treffer zählen
+const WEG = new Set(mitKurs.filter((r, i) => i%12===5 && ![A, B, C, S].includes(r)).map(key)); rows.forEach(r => { if (WEG.has(key(r))) r.lk = tag(40); });
 const fakt = t => [{t, q:"Beispielquelle", url:"https://example.com/", d:tag(30), ok:1}];
 const SPEICHER = {  // erfunden
   _kriterien: {ug:4, ni3:1, mg:2, nd:4, kgv:45, mk:["DE","EU","NEB","US","INT"], hinweis:["tr"]}, _regeln: {verlust:33, sektor:4, ziel_von:7, max:15},
@@ -29,6 +32,7 @@ const SPEICHER = {  // erfunden
 const fehler = new Set(), hinweise = new Set(), melde = t => fehler.add(t);
 const kurz = process.argv[3]==="kurz", ZU_BREIT = 60;  // Pixel: darunter ein Schönheitsfehler (Hinweis), darüber ist die Ansicht kaputt
 const server = http.createServer((q, r) => { let x = lies(decodeURIComponent(q.url.split("?")[0]));
+  if (x && q.url.startsWith("/ranking.json")) x = JSON.stringify({...JSON.parse(x), rows});
   if (x && q.url.startsWith("/dividenden.json")) { const d = JSON.parse(x); d.sp = {...d.sp, [key(S)]:[[tag(10), 10]]}; x = JSON.stringify(d); } if (!x) { r.writeHead(404); return r.end(); }
   const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
 
@@ -49,6 +53,8 @@ async function fenster(browser, breite, farbe, speicher){
   await p.waitForTimeout(400);
   const pruefe = async wo => { const [quer, wort] = await p.evaluate(() => [document.documentElement.scrollWidth-innerWidth,
     (document.querySelector("main,body").innerText.match(/.{0,40}(\bundefined\b|\bNaN\b|\[object |\bInfinity\b|(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,30}/) || [])[0]]);
+    // Zweispaltenraster: Ein drittes Element rutscht in die falsche Spalte und lässt sie leer
+    const raster = await p.evaluate(() => [...document.querySelectorAll(".det,.hgrid")].filter(e => e.offsetParent && e.children.length!==2).length); if (raster) melde(`${name}, ${wo}: Spalten falsch belegt`);
     if (quer>0) (quer>ZU_BREIT ? fehler : hinweise).add(`${name}, ${wo}: Seite ist ${quer} Pixel zu breit`); if (wort) melde(`${name}, ${wo}: Text „${wort.trim()}“`); };
   const klick = async (n, v) => p.evaluate(([n,v]) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, [n,v]);
   return {p, c, name, pruefe, klick};
@@ -110,7 +116,24 @@ async function bedienung(browser){
     const erwartet = rows.filter(r => r.lk==null && r.kz?.mg>=30).length; soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), `Filter Marge ab 30: ${await p.innerText("#anz")}, erwartet ${erwartet}`);
     await p.click("[data-sfspeichern]"); await p.waitForTimeout(200); const fl = (await doc("_filter"))?.l; soll(fl?.length===1 && fl[0].f[0].k==="mg" && fl[0].f[0].v===30, "Suche nicht gemerkt"); await p.click("[data-sfleer]"); await p.click("[data-sfla]"); await p.waitForTimeout(120); soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), "gemerkte Suche liefert etwas anderes"); await pruefe("Suche mit Filter");
     await p.click("[data-sfdel]"); await p.waitForTimeout(150); soll(!(await doc("_filter"))?.l?.length, "gemerkte Suche lässt sich nicht löschen");
-    await klick("gehe", "rechner"); await p.waitForTimeout(150); for (const [k,v] of [["s",1000],["m",100],["j",10],["r",0],["i",0]]) await p.fill("#rk"+k, String(v)); soll(/13\.000 €/.test(await p.innerText("#rkerg")), "Rechner: 1.000 € und 100 € im Monat ergeben ohne Rendite nach 10 Jahren nicht 13.000 €"); await p.fill("#rkm", "0"); await p.fill("#rkr", "10"); soll(/2\.594 €/.test(await p.innerText("#rkerg")), "Rechner: Zinseszins falsch"); await p.fill("#rks", "10000000"); await p.fill("#rkj", "60"); await pruefe("Rechner mit großen Zahlen"); await p.fill("#rkj", ""); await pruefe("Rechner");
+    await klick("gehe", "ergaenzen"); await p.waitForFunction(() => !/wird gerechnet/.test(document.getElementById("v-ergaenzen").innerText), null, {timeout:9000}).catch(() => melde("Bedienung: „Was ergänzt dein Depot?“ rechnet nicht zu Ende"));
+    { const t = await p.innerText("#v-ergaenzen"); soll(!lies("/kurse/00.json") || /Schwankung \d+ % → \d+ %/.test(t), "„Was ergänzt dein Depot?“ zeigt keine Schwankung"); soll(!lies("/rueckschau.json") || await p.locator("#erganz .vkl li").count()>=5, "„Was ergänzt dein Depot?“: Zahl der Aktien fehlt"); soll(/Sektor|Du hast schon/.test(t), "„Was ergänzt dein Depot?“ zeigt keine Sektoren"); await pruefe("Ergänzen"); }
+    if (JSON.parse(lies("/rueckschau.json")||"{}").verkauf) { await klick("gehe", "verkauf"); await p.waitForTimeout(400); soll(await p.locator("#v-verkauf .vkl li").count()===14, "„Wann verkaufen?“ zeigt nicht zweimal sieben Zeichen"); }
+    // ETF-Kern: speichern, Prozent rechnen, die andere gespeicherte Summe behalten
+    { await klick("gehe", "mein"); await p.waitForTimeout(400); await p.fill('.kern [name="etf"]', "abc"); await p.click('.kern [type="submit"]'); await p.waitForTimeout(80); soll(/Bitte eine Zahl/.test(await p.innerText(".kern")), "ETF-Kern nimmt Buchstaben an");
+      await p.fill('.kern [name="etf"]', "1.234.567,50"); await p.click('.kern [type="submit"]'); await p.waitForTimeout(250); const d = await doc("_plan"); soll(d?.etf===1234567.5 && d?.summe===12345 && !("id" in d), "ETF-Kern falsch gespeichert: "+JSON.stringify(d)); soll(/ETFs\s*1\.234\.568 € · \d+ %/.test(await p.innerText(".kern")), "ETF-Kern zeigt keine Anteile: "+(await p.innerText(".kern")).slice(0,120)); await pruefe("ETF-Kern"); }
+    if ((JSON.parse(lies("/rueckschau.json")||"{}").spalten||[]).includes("u1")) { await klick("gehe", "check"); await p.waitForFunction(() => document.querySelectorAll("#rkdep tbody tr").length===4, null, {timeout:8000}).catch(() => melde("Regel-Check: „Und wenn du laufen lässt?“ fehlt")); }
+    if (JSON.parse(lies("/rueckschau.json")||"{}").note) { await klick("gehe", "note"); await p.waitForTimeout(400); soll(await p.locator("#v-note tbody tr").count()===6, "„Taugt die Note?“ zeigt nicht sechs Zeilen"); }
+    { await klick("gehe", "top"); await p.waitForTimeout(250); const t = ((await p.innerText("#v-top")).match(/([\d.]+) von [\d.]+ erfüllen deine Pflicht/)||[])[1]; await klick("gehe", "start"); await p.waitForTimeout(500); const u = ((await p.innerText("#kritcard")).match(/([\d.]+) von [\d.]+ Aktien erfüllen alle/)||[])[1]; soll(t && t===u, `Trefferzahl widerspricht sich: Top 10 ${t}, Marktüberblick ${u}`); }
+    // Fertige Suchen: jede liefert etwas, zweimal antippen nimmt sie zurück, eigene Änderung hebt sie auf
+    { await klick("gehe", "treffer"); await p.waitForTimeout(250); const zahl = async () => parseInt((await p.innerText("#anz")).replace(/\./g, "")), n = await p.locator("[data-fertig]").count(); soll(n>=5, `nur ${n} fertige Suchen`);
+      for (let i = 0; i<n; i++) { await p.click(`[data-fertig="${i}"]`); await p.waitForTimeout(150); const z = await zahl(); soll(z>0 && z<rows.length/2, `Fertige Suche ${i+1}: ${z} Aktien`); soll(await p.getAttribute(`[data-fertig="${i}"]`, "aria-pressed")==="true", `Fertige Suche ${i+1} ist nicht markiert`); }
+      await p.click(".sfd summary"); await p.fill('.sfd [data-sf="v"]', "1"); soll(await p.locator('[data-fertig][aria-pressed="true"]').count()===0, "Fertige Suche bleibt nach eigener Änderung markiert"); await klick("sfleer", ""); await p.click('[data-fertig="0"]'); await p.waitForTimeout(100); await p.click('[data-fertig="0"]'); await p.waitForTimeout(150); soll(await p.locator('.sfd [data-sf="v"]').count()===0, "Fertige Suche lässt Filter zurück"); }
+    // Kauf-Check: Jeder verfehlte Punkt zählt einzeln, und die Überschrift passt zur Liste
+    for (const r of [A, B, S, ...mitKurs.filter((_, i) => i%200===7)]) { await klick("aktie", key(r)); await p.waitForTimeout(120); const e = await p.$("#kcheck"); if (!e) { melde(`Kauf-Check fehlt bei ${key(r)}`); continue; }
+      const t = await e.innerText(), kopf = +(t.match(/(\d+) (?:Einwand|Einwände) nach/)||[0,0])[1], k = t.match(/Erfüllt (\d+) von (\d+)/), h = +(t.match(/(\d+) Hinweise?:/)||[0,0])[1], sonst = (await e.$$('[aria-label="Achtung"]')).length-(k?1:0)-(h?1:0);
+      soll(kopf===(k ? k[2]-k[1] : 0)+h+sonst, `Kauf-Check zählt falsch bei ${key(r)}: ${kopf}`); soll(!k || k[1]!==k[2], `Kauf-Check: ${key(r)} widerspricht sich`); }
+    await klick("gehe", "rechner"); await p.waitForTimeout(150); for (const [k,v] of [["s",1000],["m",100],["j",10],["r",0],["i",0]]) await p.fill("#rk"+k, String(v)); soll(/13\.000 €/.test(await p.innerText("#rkerg")), "Rechner: 1.000 € und 100 € im Monat ergeben ohne Rendite nach 10 Jahren nicht 13.000 €"); await p.fill("#rkm", "0"); await p.fill("#rkr", "10"); soll(/2\.594 €/.test(await p.innerText("#rkerg")), "Rechner: Zinseszins falsch"); for (const [k,v] of [["g",50],["r",7],["j",5],["k",0.5]]) await p.fill("#we"+k, String(v)); soll(/7,7 %/.test(await p.innerText("#weerg")) && /908 €/.test(await p.innerText("#weerg")), "Rechner: Wechsel nach Steuer falsch: "+(await p.innerText("#weerg")).slice(0,120)); await p.fill("#weg", "-30"); await pruefe("Rechner Wechsel mit Verlust"); await p.fill("#rks", "10000000"); await p.fill("#rkj", "60"); await pruefe("Rechner mit großen Zahlen"); await p.fill("#rkj", ""); await pruefe("Rechner");
     await klick("fav", key(B)); await p.waitForTimeout(200);  soll((await doc("_favoriten"))?.f?.[key(B)], "Favorit nicht gespeichert"); soll((await doc("_favoriten"))?.f?.[key(C)]?.z, "Kaufzone beim Merken verloren");
   } catch (e) { melde(`${name}, Bedienung: Abbruch: ${e.message.split("\n")[0]}`); }
   await c.close();

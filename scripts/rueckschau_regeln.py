@@ -24,7 +24,7 @@ from aktien_radar.tenbagger import erfuellt, us_firmen
 JAHRE = range(2011, 2025)
 MIN_WERT = 1e9
 SPRUNG = (0.25, 3.0)  # berechnete Kurse außerhalb davon sind meist Börsengang oder Eingabefehler: Beobachtung zählt nicht
-SPALTEN = ["j", "w", "ug", "mg", "ro", "nd", "kg", "ak", "g3", "fc", "tb", "f"]
+SPALTEN = ["j", "w", "ug", "mg", "ro", "nd", "kg", "ak", "g3", "fc", "tb", "f", "c", "u1"]  # c: laufende Nummer der Firma, u1: Umsatz zum Vorjahr in %
 D = date.fromisoformat
 
 
@@ -67,6 +67,7 @@ def main(ordner: str) -> int:
     ordner = Path(ordner)
     kuerzel = {**{u["cik"]: u["t"] for u in us_firmen()}, **NACHGEPRUEFT}
     kurse = pd.read_pickle(ordner / "kurse.pkl")
+    nummern: dict[int, int] = {}
     zeilen, zahl = [], {"echt": 0, "berechnet": 0, "weg": 0, "ohne": 0}
     for datei in sorted(ordner.glob("*.json")):
         cik = int(datei.stem)
@@ -102,13 +103,16 @@ def main(ordner: str) -> int:
                     zahl["ohne"] += 1
                     continue
                 zahl["berechnet"] += 1
-            z.update(j=jahr, w=round(p[tag] / 1e9, 1), f=round((f - 1) * 100))
+            u1 = sec.merkmale(g, tag, ganz=True).get("wachstum1")
+            z.update(j=jahr, w=round(p[tag] / 1e9, 1), f=round((f - 1) * 100), c=nummern.setdefault(cik, len(nummern)),
+                     u1=None if u1 is None else round(min(u1, 9.99) * 100, 1))
             zeilen.append([z[s] for s in SPALTEN])
     s = kurse["^GSPC"].dropna()
     index = {j: round(100 * (s[s.index == f"{j + 1}-06-01"].iloc[0] / s[s.index == f"{j}-06-01"].iloc[0] - 1), 1) for j in JAHRE}
     zeilen.sort(key=lambda z: (z[0], z[1]))
     ziel = Path(__file__).resolve().parents[1] / "src/aktien_radar/rueckschau.json"
-    ziel.write_text(json.dumps({"stand": date.today().isoformat(), "spalten": SPALTEN, "index": index, "zahl": zahl,
+    alt = json.loads(ziel.read_text(encoding="utf-8")) if ziel.exists() else {}  # Ergebnisse der anderen Studien bleiben
+    ziel.write_text(json.dumps({**alt, "stand": date.today().isoformat(), "spalten": SPALTEN, "index": index, "zahl": zahl,
                                 "zeilen": zeilen}, separators=(",", ":")), encoding="utf-8")
     print(len(zeilen), zahl, ziel.stat().st_size)
     return 0

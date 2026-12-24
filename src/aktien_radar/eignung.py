@@ -83,6 +83,8 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool 
     umsatz = ganzer_umsatz(umsatz, operativ, gewinn)
     out: dict = {"ug": wachstum_pro_jahr(umsatz), "gg": wachstum_pro_jahr(gewinn), "fg": wachstum_pro_jahr(fcf),
                  "mg": None, "nd": None, "gj": str(umsatz.index[-1].date()) if len(umsatz) else ""}
+    if not finanzfirma and len(umsatz) > 1 and 330 <= (umsatz.index[-1] - umsatz.index[-2]).days <= 400 and umsatz.iloc[-2] > 0:
+        out["u1"] = float(umsatz.iloc[-1] / umsatz.iloc[-2] - 1)  # letztes Geschäftsjahr; laut studie_verkauf.py das brauchbarste Warnzeichen
     # zweite Umsatz-Definition: Weicht das Wachstum deutlich ab, zeigt die Seite beide Werte statt eines beliebigen
     zweit = wachstum_pro_jahr(operativ)
     if out["ug"] is not None and zweit is not None and abs(zweit - out["ug"]) >= 0.01:
@@ -154,7 +156,7 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
     falsch = schaetzung_unplausibel(kgv_alt, kgv_lfd, kgv_neu)
     if falsch:
         kgv_neu = None
-    out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg")},
+    out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg", "u1")},
            "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
            "gp": a.get("gp"), "gpj": a.get("gpj"), "mgx": a.get("mgx"), "am": a.get("am"),
            "uq": _r(umsatz_quartal * 100, 1) if _ok(umsatz_quartal) else None,

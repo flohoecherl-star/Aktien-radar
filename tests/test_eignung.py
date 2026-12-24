@@ -129,3 +129,8 @@ def test_gewinnschaetzung_nach_split():
     assert not f(690.0, 518.0, 47.7) and not f(None, 881.0, 17.0) and not f(20.0, 18.0, 6.0)
     k = eignung.web(pd.DataFrame(), False, kgv_neu=2.1, kgv_lfd=22.6, kgv_alt=24.1)
     assert "kn" not in k and k["knx"] == 1 and k["ka"] == 24.1
+
+
+def test_umsatz_im_letzten_geschaeftsjahr():
+    assert eignung.web(_fin(revenue=[80.0, 100.0, 95.0], net=[5.0] * 3), False)["u1"] == -5.0
+    assert "u1" not in eignung.web(_fin(revenue=[80.0, 100.0, 95.0], net=[5.0] * 3), True)  # Bank oder Versicherer

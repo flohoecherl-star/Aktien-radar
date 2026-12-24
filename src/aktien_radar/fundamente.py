@@ -36,6 +36,7 @@ NEU_NACH_TAGEN = 90
 LEER_NACH_TAGEN = 6
 JE_LAUF = int(os.getenv("FUNDAMENTE_JE_LAUF") or 2000)
 ABRUF_THREADS = 4
+GENUG = 0.6  # so viele Aktien müssen angekommen sein, sonst bleibt der Stand des letzten Laufs
 BLOCK = 50
 VWAP_TAGE = 252            # gleitender VWAP über ein Börsenjahr
 VWAP_LUECKE = 0.10         # fehlt an mehr Tagen die Handelsmenge, gibt es keinen Wert
@@ -186,8 +187,8 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
             ergebnisse = list(pool.map(lambda u: abruf(yahoo_symbol(u["ticker"], u["market"])), block))
             with db.connect() as conn:
                 for u, d in zip(block, ergebnisse):
-                    if d is None:
-                        continue
+                    if d is None or (not d and stand.get((u["ticker"], u["market"]), ("", False))[1]):
+                        continue  # keine Antwort oder plötzlich leer (Sperre): vorhandene Zahlen bleiben
                     conn.execute("INSERT OR REPLACE INTO jahreswerte_cache VALUES (?,?,?,?)",
                                  (u["ticker"], u["market"], heute.isoformat(), json.dumps(d, separators=(",", ":"))))
                     mit += bool(d)
@@ -383,10 +384,13 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
                 out[f"{u['market']}:{u['ticker']}"] = x
                 if m := minilinie(x):
                     mini[f"{u['market']}:{u['ticker']}"] = m
-        if out or not symbole:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
+        voll = sum(bool(x["wc"]) for x in out.values())
+        if voll < GENUG * len(symbole):  # halbe Antwort oder Sperre: Die Datei vom letzten Lauf ist besser als eine mit Lücken
+            log.warning("Kursdatei %02d: nur %d von %d Aktien vollständig, alte Datei bleibt", nr, voll, len(symbole))
+        else:
             (ziel / f"{nr:02d}.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
         n += len(out)
-    if div:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
+    if len(div) + len(ohne) >= GENUG * len(universe):  # sonst bleibt die alte Datei stehen
         (ziel.parent / "dividenden.json").write_text(json.dumps({"stand": heute.isoformat(), "w": div, "ohne": ohne, "sp": geteilt}, separators=(",", ":")), encoding="utf-8")
     if len(mini) > 0.5 * len(universe):
         (ziel.parent / "linien.json").write_text(json.dumps(mini, separators=(",", ":")), encoding="utf-8")

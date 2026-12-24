@@ -202,3 +202,25 @@ def test_minilinie():
     assert len(m[0]) == 80 and m[0][0] == "A" and m[0][-1] == "_" and len(m[2]) == 40
     assert m[1] == 3390.0 and m[3] == 249.0 and m[4] == round((349 / 328 - 1) * 100, 1)
     assert f.minilinie({"dc": [1.0] * 5}) is None and f._linie([3.0, 3.0], 80) == "gg"
+
+
+def test_sperre_ueberschreibt_keine_vorhandenen_jahreswerte(tmp_path, monkeypatch):
+    orig = f.db.connect
+    monkeypatch.setattr(f.db, "connect", lambda: orig(tmp_path / "j.db"))
+    uni = [{"ticker": "A", "market": "US"}, {"ticker": "B", "market": "US"}]
+    f.holen(uni, date(2026, 1, 1), abruf=lambda s: {"2025-12-31": {"TotalRevenue": 5.0}} if s == "A" else {})
+    f.holen(uni, date(2026, 12, 1), abruf=lambda s: {})  # leer ohne Fehlermeldung
+    with f.db.connect() as conn:
+        assert f.laden(conn)[("A", "US")] == {"2025-12-31": {"TotalRevenue": 5.0}}
+
+
+def test_halbe_kursantwort_ersetzt_keine_gute_datei(tmp_path):
+    uni = [{"ticker": "AAA", "market": "US"}]
+    tage = pd.bdate_range("2025-01-01", periods=60)
+    voll = lambda symbole, **kw: pd.DataFrame({s: range(1, 61) for s in symbole}, index=tage, dtype=float)
+    taeglich = lambda symbole: {feld: voll(symbole) for feld in ("Close", "High", "Low", "Volume")}
+    f.kurse_schreiben(uni, tmp_path, date(2026, 1, 1), holen=voll, holen_tage=taeglich)
+    datei = tmp_path / f"{f.teil('US:AAA'):02d}.json"
+    vorher = datei.read_text()
+    f.kurse_schreiben(uni, tmp_path, date(2026, 1, 8), holen=lambda s, **kw: pd.DataFrame(), holen_tage=taeglich)  # zehn Jahre fehlen
+    assert datei.read_text() == vorher

@@ -63,6 +63,10 @@ def punkte(alt: dict, neu: dict) -> list[str]:
         va, vn = sum(map(fehlt, a.values())) / len(a), sum(map(fehlt, n.values())) / len(n)
         if vn - va > 0.02:
             out.append(f"{round(vn * len(n))} Aktien sind {text}, vorher waren es {round(va * len(a))}.")
+    alte = [y["kzv"] for y in n.values() if y.get("kzv") and y["kzv"] != "fehlt"]
+    if len(alte) > 0.05 * len(n):
+        out.append(f"{len(alte)} Aktien haben Kennzahlen aus einem früheren Lauf (ab {'.'.join(reversed(min(alte).split('-')))}), weil Yahoo nicht "
+                   "geantwortet hat. KGV und Börsenwert sind auf den neuen Kurs umgerechnet.")
     weg = [y for x, y in beide if y.get("lk") is not None and x.get("lk") is None]
     if weg:
         out.append(f"Neu ohne aktuellen Kurs: {_liste(weg)}.")
