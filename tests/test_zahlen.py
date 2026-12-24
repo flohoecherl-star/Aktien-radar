@@ -123,3 +123,11 @@ def test_aktienzahl_nur_wenn_sie_zum_boersenwert_passt():
         vor = dict(falsch)
         web.aktienzahl_auffrischen(falsch, neu, "2026-12-01")
         assert falsch == vor
+
+
+def test_quartalsgewinn_mit_vorjahr():
+    jahre = {"2024-12-31": {"u": 1e9, "g": 1e8, "f": None, "a": None}, "2025-12-31": {"u": 1e9, "g": 1e8, "f": None, "a": None}}
+    q = {"2025-06-28": 100e6, "2025-09-30": 100e6, "2026-06-30": 120e6}
+    z = zahlen.eintrag(jahre, "x", "USD", q, date(2026, 8, 1), None, {"2025-06-28": 10e6, "2026-06-30": -5e6, "2024-01-01": 1e6})
+    assert z["qu"][-1] == ["2026-06", 120.0, 20.0, -5.0, 10.0]
+    assert z["qu"][1] == ["2025-09", 100.0, None]  # kein Gewinn bekannt: Zeile bleibt kurz

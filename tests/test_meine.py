@@ -1,4 +1,5 @@
 """Werte für „Meine Aktien“ (meine.py) und die Datenkorrekturen der Seite."""
+import json
 
 from datetime import date, datetime, timezone
 
@@ -160,3 +161,27 @@ def test_schaetzung_der_besser_verfolgten_notierung():
     klasse = {"k": 90.0, "kz": {"kn": 14.0}}  # andere Aktiengattung mit anderem Kurs: bleibt
     meine.schaetzung_abgleichen([klasse, b])
     assert klasse["kz"]["kn"] == 14.0
+
+
+def test_nach_zahlentermin_wird_neu_geholt_und_der_gewinn_gespeichert(tmp_path, monkeypatch):
+    original = db.connect
+    monkeypatch.setattr(meine.db, "connect", lambda: original(tmp_path / "t.db"))
+    uni, abrufe = [{"ticker": "AAA", "market": "US"}], []
+    q = [{"ende": "2026-09-30", "umsatz": 2.0, "netto": -1.0}, {"ende": "2025-09-30", "umsatz": 1.0, "netto": 0.5}]
+    holen = lambda symbol: abrufe.append(symbol) or q
+    meine.quartale_holen(uni, date(2026, 11, 2), holen)
+    with original(tmp_path / "t.db") as conn:
+        assert json.loads(conn.execute("SELECT daten FROM quartal_gewinn").fetchone()[0]) == {"2026-09-30": -1.0, "2025-09-30": 0.5}
+        conn.execute("INSERT INTO kurs_signale (ticker, market, datum, freitage, termin, gemeldet) VALUES ('AAA','US','2026-11-09','{}','2027-02-01','2026-11-05')")
+    meine.quartale_holen(uni, date(2026, 11, 9), holen)   # Termin 5.11. seit dem Abruf verstrichen
+    meine.quartale_holen(uni, date(2026, 11, 16), holen)  # letzter Abruf nur vier Tage nach dem Termin: noch einmal
+    meine.quartale_holen(uni, date(2026, 11, 23), holen)  # elf Tage danach geholt: jetzt gilt es
+    assert len(abrufe) == 3
+
+
+def test_verstrichener_zahlentermin_wird_gemerkt(tmp_path):
+    with db.connect(tmp_path / "k.db") as conn:
+        for tag, termin in ((date(2026, 11, 2), "2026-11-05"), (date(2026, 11, 9), "2027-02-01"), (date(2026, 11, 16), "2027-02-01")):
+            meine.speichern(conn, pd.DataFrame([{"ticker": "AAA", "market": "US", "termin": termin, "termin_ca": 0}]), pd.DataFrame(), tag)
+        z = conn.execute("SELECT termin, gemeldet FROM kurs_signale").fetchone()
+    assert (z["termin"], z["gemeldet"]) == ("2027-02-01", "2026-11-05")

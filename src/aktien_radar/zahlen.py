@@ -22,7 +22,9 @@ from . import db, fundamente
 from . import secdaten as sec
 from .config import DATA_DIR
 from .factors import MINOR_UNITS
+from .meine import _tabellen as quartal_tabellen
 from .meine import ohne_jahreswerte, vorjahresvergleiche
+from .quartale import VORJAHR_SPIELRAUM
 from .sources import yahoo
 
 log = logging.getLogger("aktien_radar")
@@ -191,7 +193,14 @@ def kgv_verlauf(jahre: dict[str, dict], kurse: list[tuple[date, float]]) -> dict
     return {"j": round(letzter[1], 1), "u": round(u, 1), "m": round(m, 1), "o": round(o, 1), "v": werte[0][0].isoformat()[:7]}
 
 
-def eintrag(jahre: dict[str, dict], quelle: str, waehrung: str, quartale: dict[str, float], heute: date, kgv: dict | None) -> dict | None:
+def _vorjahr(werte: dict[str, float], ende: str) -> float | None:
+    """Wert des Quartals, das ein Jahr vorher endete (13-Wochen-Quartale verschieben sich um Tage)."""
+    tag = date.fromisoformat(ende)
+    return next((w for e, w in werte.items() if abs((tag - date.fromisoformat(e)).days - 365) <= VORJAHR_SPIELRAUM), None)
+
+
+def eintrag(jahre: dict[str, dict], quelle: str, waehrung: str, quartale: dict[str, float], heute: date, kgv: dict | None,
+            gewinne: dict[str, float] | None = None) -> dict | None:
     enden = sorted(jahre)[-JAHRE:]
     if len(enden) < 2:
         return None
@@ -199,7 +208,9 @@ def eintrag(jahre: dict[str, dict], quelle: str, waehrung: str, quartale: dict[s
          **{k: [_rund(jahre[e][k]) for e in enden] for k in ("u", "g", "f", "a")}}
     if quartale:
         vor = {e: w for e, w in vorjahresvergleiche(quartale, heute)}
-        z["qu"] = [[_monat(e), _rund(quartale[e]), vor.get(e)] for e in sorted(quartale)[-6:]]
+        g = {e: w for e, w in (gewinne or {}).items() if e in quartale}
+        # Quartal, Umsatz, Umsatz zum Vorjahr in %, Gewinn, Gewinn im Vorjahresquartal
+        z["qu"] = [[_monat(e), _rund(quartale[e]), vor.get(e), *([_rund(g[e]), _rund(_vorjahr(g, e))] if e in g else [])] for e in sorted(quartale)[-6:]]
     if kgv:
         z["k"] = kgv
     return z
@@ -220,8 +231,10 @@ def run(heute: date | None = None) -> int:
     ziel.mkdir(parents=True, exist_ok=True)
     with db.connect() as conn:
         conn.executescript(SCHEMA)
+        quartal_tabellen(conn)
         alle = fundamente.laden(conn)
         quartale = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_umsatz")}
+        gewinne = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_gewinn")}
         waehrung = {(r["ticker"], r["market"]): (r["fin_ccy"], r["trade_ccy"])
                     for r in conn.execute("SELECT ticker, market, fin_ccy, trade_ccy FROM bilanz_cache")}
         amtlich = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_jahre")}
@@ -269,7 +282,7 @@ def run(heute: date | None = None) -> int:
                 continue
             reihe = umrechnen(_tage(k), fin, handel or fin)
             kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
-            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartale.get(s, {}), alle.get(s, {})), heute, kgv)
+            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartale.get(s, {}), alle.get(s, {})), heute, kgv, gewinne.get(s))
             if z:
                 out[key] = z
                 n += 1

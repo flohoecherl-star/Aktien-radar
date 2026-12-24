@@ -222,6 +222,14 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - Fasst alle Rückschauen in acht Sätzen zusammen, mit „belegt“ oder „nicht belegt“. Die Sätze richten sich nach den Zahlen in `rueckschau.json` und `tenbagger.json`.
 
+## Plan, Ampel und Tagebuch
+
+- **Quartals-Ampel** auf „Heute“: neuestes Quartal gegen das Vorjahr, mit Umsatz, Gewinn und Marge. Nach einem Zahlentermin holt der Lauf die Quartale zehn Tage lang bei jedem Lauf neu.
+- **Kaufplan** unter „Was ergänzt dein Depot?“: Betrag, Rhythmus und Gebühr sind eigene Angaben (`_plan`), das Ziel kommt aus den Prüfregeln.
+- **ETF-Zielanteil** im Depot: zeigt die Abweichung und verteilt neues Geld ohne Verkauf.
+- **Umsatz im Geschäftsjahr** als Prüfregel (`umsatzjahr`), ausgeschaltet, bis man sie einschaltet.
+- **Tagebuch** (`_buch`): merkt auch geprüfte und nicht gekaufte Aktien und vergleicht beide Gruppen mit dem Welt-ETF.
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, naher Zahlentermin, Depot-Regeln, Kaufzone.

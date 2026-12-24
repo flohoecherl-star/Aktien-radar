@@ -35,7 +35,8 @@ FREITAGE = 26           # so weit zurück gehen die Wochenwerte; mehr kann man a
 QUARTALE_EXPORT = 8
 STARR = 30              # Handelstage mit exakt demselben Kurs, ab denen eine Notiz als tot gilt
 KURS_ALT = 10           # Tage ohne Kurs, ab denen eine Aktie als nicht mehr gehandelt gilt
-NEU_NACH_TAGEN = 27     # Quartalszahlen erneut holen
+NEU_NACH_TAGEN = 27     # Quartalszahlen erneut holen, auch ohne bekannten Termin
+NACHSCHAU = 10          # so viele Tage nach einem Zahlentermin wird bei jedem Lauf neu geholt
 LEER_NACH_TAGEN = 6     # ohne Ergebnis schon im nächsten Lauf noch einmal (Yahoo drosselt zeitweise)
 ABRUF_THREADS = 4
 BLOCK = 50
@@ -52,6 +53,10 @@ CREATE TABLE IF NOT EXISTS quartal_umsatz ( -- über die Läufe gesammelt: {Quar
     ticker TEXT NOT NULL, market TEXT NOT NULL, abgerufen TEXT NOT NULL, daten TEXT NOT NULL,
     PRIMARY KEY (ticker, market)
 );
+CREATE TABLE IF NOT EXISTS quartal_gewinn ( -- genauso: {Quartalsende: Nettogewinn}, für die Ampel nach Quartalszahlen
+    ticker TEXT NOT NULL, market TEXT NOT NULL, abgerufen TEXT NOT NULL, daten TEXT NOT NULL,
+    PRIMARY KEY (ticker, market)
+);
 """
 
 
@@ -61,6 +66,8 @@ def _tabellen(conn) -> None:
         conn.execute("ALTER TABLE kurs_signale ADD COLUMN letzter TEXT")
     if "fest" not in {r[1] for r in conn.execute("PRAGMA table_info(kurs_signale)")}:
         conn.execute("ALTER TABLE kurs_signale ADD COLUMN fest TEXT")
+    if "gemeldet" not in {r[1] for r in conn.execute("PRAGMA table_info(kurs_signale)")}:  # letzter verstrichener Zahlentermin
+        conn.execute("ALTER TABLE kurs_signale ADD COLUMN gemeldet TEXT")
 
 
 # ------------------------------------------------------------------ Kurs steht still: kein Handel oder fester Übernahmepreis
@@ -145,17 +152,19 @@ def speichern(conn, metrics: pd.DataFrame, prices: pd.DataFrame, heute: date) ->
             vorher = alt.get((t, m))
             termin, ca = ((vorher["termin"], vorher["termin_ca"])
                           if vorher and (vorher["termin"] or "") >= heute.isoformat() else (None, 0))
-        conn.execute("INSERT OR REPLACE INTO kurs_signale (ticker, market, datum, freitage, termin, termin_ca, letzter, fest) "
-                     "VALUES (?,?,?,?,?,?,?,?)",
+        frueher = alt.get((t, m))
+        gemeldet = frueher and (frueher["termin"] if "" < (frueher["termin"] or "") < heute.isoformat() else frueher["gemeldet"])
+        conn.execute("INSERT OR REPLACE INTO kurs_signale (ticker, market, datum, freitage, termin, termin_ca, letzter, fest, gemeldet) "
+                     "VALUES (?,?,?,?,?,?,?,?,?)",
                      (t, m, heute.isoformat(), json.dumps(werte, separators=(",", ":")), termin, int(ca or 0), letzter,
-                      json.dumps(fest) if fest else None))
+                      json.dumps(fest) if fest else None, gemeldet))
 
 
 # ------------------------------------------------------------------ Quartalsumsätze
 
-def zusammenfuehren(alt: dict[str, float], neu: list[dict]) -> dict[str, float]:
+def zusammenfuehren(alt: dict[str, float], neu: list[dict], feld: str = "umsatz") -> dict[str, float]:
     """Neue Quartale ergänzen die gesammelten. Ein neuer Wert ersetzt den alten desselben Quartals."""
-    frisch = {q["ende"]: q["umsatz"] for q in neu if q.get("umsatz") is not None}
+    frisch = {q["ende"]: q[feld] for q in neu if q.get(feld) is not None}
     daten = [date.fromisoformat(e) for e in frisch]
     out = {e: v for e, v in alt.items()
            if not any(abs((date.fromisoformat(e) - d).days) <= quartale.VORJAHR_SPIELRAUM for d in daten)}
@@ -204,7 +213,12 @@ def vorjahresvergleiche(umsatz: dict[str, float], stand: date) -> list[list]:
     return out
 
 
-def _faellig(universe: list[dict], stand: dict, heute: date, max_neu: int) -> list[dict]:
+def _nach_termin(abgerufen: str, gemeldet: str | None) -> bool:
+    """Seit dem letzten Abruf wurden Zahlen gemeldet (oder er lag weniger als NACHSCHAU Tage danach, Yahoo braucht oft etwas)."""
+    return bool(gemeldet) and date.fromisoformat(abgerufen) < date.fromisoformat(gemeldet) + timedelta(days=NACHSCHAU)
+
+
+def _faellig(universe: list[dict], stand: dict, heute: date, max_neu: int, gemeldet: dict | None = None, gewinn: set | None = None) -> list[dict]:
     def alter(u):
         eintrag = stand.get((u["ticker"], u["market"]))
         if eintrag is None:
@@ -214,7 +228,10 @@ def _faellig(universe: list[dict], stand: dict, heute: date, max_neu: int) -> li
     offen = []
     for u in universe:
         a = alter(u)
-        if a is None or a[0] >= (NEU_NACH_TAGEN if a[1] else LEER_NACH_TAGEN):
+        k = (u["ticker"], u["market"])
+        neu_gemeldet = a is not None and a[0] > 0 and _nach_termin(stand[k][0], (gemeldet or {}).get(k))
+        ohne_gewinn = gewinn is not None and k not in gewinn  # Umsatz schon da, Gewinn noch nie geholt
+        if a is None or neu_gemeldet or ohne_gewinn or a[0] >= (NEU_NACH_TAGEN if a[1] else LEER_NACH_TAGEN):
             offen.append((-1 if a is None else 0, -(a[0] if a else 0), len(offen), u))
     return [x[-1] for x in sorted(offen, key=lambda x: x[:3])][:max_neu]
 
@@ -228,7 +245,9 @@ def quartale_holen(universe: list[dict], heute: date | None = None, holen=None, 
         _tabellen(conn)
         stand = {(r["ticker"], r["market"]): (r["abgerufen"], json.loads(r["daten"]))
                  for r in conn.execute("SELECT * FROM quartal_umsatz")}
-    picked = _faellig(universe, stand, heute, max_neu)
+        gewinn = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_gewinn")}
+        gemeldet = {(r["ticker"], r["market"]): r["gemeldet"] for r in conn.execute("SELECT ticker, market, gemeldet FROM kurs_signale")}
+    picked = _faellig(universe, stand, heute, max_neu, gemeldet, set(gewinn))
     ergebnisse: list = []
     with ThreadPoolExecutor(max_workers=threads) as pool:
         for i in range(0, len(picked), BLOCK):
@@ -246,6 +265,8 @@ def quartale_holen(universe: list[dict], heute: date | None = None, holen=None, 
             daten = zusammenfuehren(stand.get(k, ("", {}))[1], q)
             conn.execute("INSERT OR REPLACE INTO quartal_umsatz VALUES (?,?,?,?)",
                          (*k, heute.isoformat(), json.dumps(daten, separators=(",", ":"))))
+            conn.execute("INSERT OR REPLACE INTO quartal_gewinn VALUES (?,?,?,?)",
+                         (*k, heute.isoformat(), json.dumps(zusammenfuehren(gewinn.get(k, {}), q, "netto"), separators=(",", ":"))))
             mit += bool(q)
     log.info("Quartalsumsätze: %d fällig, %d mit Zahlen", len(picked), mit)
     return mit
