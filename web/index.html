@@ -2123,7 +2123,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (regel(n, ["wachstum","quartale"])) {
       const v = (r.uy||[]).slice(0, R.quartale), grenze = `${num(R.wachstum,1)} %`;
       const werte = v.map(q => `bis ${datum(q[0])}: ${num(q[1],1)} %`).join(", ");
+      const zweit = r.kz?.uq;  // zweite Quelle: Yahoos eigene Kennzahl. Widerspricht sie an der Grenze der Regel, gibt es keinen Alarm (Cintas: -15,6 statt +9,5 %)
       if (!v.length) add(n, "np", "keine vergleichbaren Quartalszahlen (z. B. nur Halbjahresberichte)");
+      else if (v[0][1] < R.wachstum && zweit!=null && zweit >= R.wachstum && zweit-v[0][1] > 5) add(n, "beob", `Zwei Angaben widersprechen sich: ${num(v[0][1],1)} % aus der Quartalsreihe (bis ${datum(v[0][0])}), ${num(zweit,1)} % laut Kennzahl. Bitte im Quartalsbericht nachsehen.`);
       else if (v.length >= R.quartale && v.every(q => q[1]<R.wachstum)) add(n, "pruefen", `Umsatzwachstum in ${R.quartale} Quartalen in Folge unter ${grenze} zum Vorjahresquartal (${werte}).`);
       else if (v[0][1] < R.wachstum) add(n, "beob", `Umsatzwachstum im letzten Quartal unter ${grenze} (bis ${datum(v[0][0])}: ${num(v[0][1],1)} %).`);
       else add(n, "ok", `letztes Quartal mindestens ${grenze} (${num(v[0][1],1)} %)`);
@@ -3528,7 +3530,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     return l ? {v:l, t:"dem geschätzten Gewinn des laufenden Geschäftsjahres"+(a ? `. Der gemeldete Gewinn der letzten 12 Monate weicht stark ab (KGV ${num(a,0)} statt ${num(l,0)}), meist wegen Sondereffekten` : ""), s:1} : null;
   }
   // Dividenden: Rendite in %, 0 = zahlt nichts, null = unbekannt
-  let DIV = null; const divRendite = r => { const k = id(r); return !DIV || r.lk!=null ? null : DIV.w[k] ? DIV.w[k].y : DIV.ohne.has(k) ? 0 : null; };
+  // War eine Zahlung ungewöhnlich hoch (e), zählt für Suche, Vergleich und Depot die übliche Dividende: mittlerer Wert der letzten drei vollen Jahre
+  const divUeblich = d => { if (!d.e || !(d.y>0) || !(d.s>0)) return d.y; const j = d.j.filter(([y,x]) => y<new Date().getFullYear() && x>0).slice(-3).map(x => x[1]).sort((a,b) => a-b); return j.length ? Math.min(d.y, d.y*j[Math.floor((j.length-1)/2)]/d.s) : d.y; };
+  let DIV = null; const divRendite = r => { const k = id(r); return !DIV || r.lk!=null ? null : DIV.w[k] ? divUeblich(DIV.w[k]) : DIV.ohne.has(k) ? 0 : null; };
   // Quellensteuer auf Dividenden je Land: [Name, einbehalten %, davon in Deutschland anrechenbar %, Hinweis]. Sätze: Bundeszentralamt für Steuern,
   // Rechtsstand 1. Januar 2026 (Spalte C und nationaler Satz); USA, Kanada und Frankreich: tatsächlicher Abzug laut ING. Jährlich prüfen.
   const QST = {US:["USA",15,15], CA:["Kanada",25,15], GB:["Großbritannien",0,0], FR:["Frankreich",25,12.8], NL:["die Niederlande",15,15], NO:["Norwegen",25,0],
@@ -3560,7 +3564,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (!d) return DIV.ohne.has(k) ? `<div class="r-card"><h3>Dividende</h3><p>Zahlt keine Dividende, in den letzten zehn Jahren nie.</p><p class="note">Der Gewinn bleibt in der Firma oder fließt in Aktienrückkäufe.</p></div>` : "";
     const w = waehrung(r).replace(" (GBp)",""), f = v => `${num(v, v<1?3:2)} ${w}`, kb = kgvBasis(r), voll = d.j.filter(x => x[0]<new Date().getFullYear()), anteil = d.y>0 && kb ? d.y*kb.v : null;
     const satz = [d.y==null ? "Die Rendite ist nicht berechenbar, eine Zahlung war außergewöhnlich hoch." : d.y===0 ? "Seit mehr als einem Jahr kam keine Zahlung mehr." : `${num(d.y,1)} % vom Kurs.`,
-      d.e && d.y>0 ? "Eine Zahlung war ungewöhnlich hoch und kommt so kaum wieder." : "", voll.length>2 ? d.k ? `Seit ${voll[0][0]} in ${d.k} ${d.k===1?"Jahr":"Jahren"} gekürzt.` : `Seit ${voll[0][0]} nie gekürzt.` : "",
+      d.e && d.y>0 ? `Eine Zahlung war ungewöhnlich hoch und kommt so kaum wieder.${divUeblich(d)<d.y*.95 ? ` Üblich wären rund ${num(divUeblich(d),1)} %.` : ""}` : "", voll.length>2 ? d.k ? `Seit ${voll[0][0]} in ${d.k} ${d.k===1?"Jahr":"Jahren"} gekürzt.` : `Seit ${voll[0][0]} nie gekürzt.` : "",
       anteil!=null ? anteil>100 ? `Mehr als der ${kb.s?"geschätzte ":""}Gewinn: Das geht nicht auf Dauer.` : `Kostet ${num(anteil,0)} von 100 Teilen des ${kb.s?"geschätzten ":""}Gewinns.` : ""].filter(Boolean).join(" ");
     return saeulen("Dividende je Aktie", d.j.map(x => `${x[0]}-12`), d.j.map(x => x[1]), f, `${satz} Das laufende Jahr ist noch nicht voll.`) || `<div class="r-card"><h3>Dividende</h3><p>${satz}</p></div>`;
   }
@@ -3676,7 +3680,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     else wert = `<div class="r-card"><h3>Teuer oder günstig für diese Aktie?</h3><p class="note">Nicht berechenbar: zu wenige Jahre mit Gewinn, Gewinn zuletzt fast bei 0 oder mehrere Aktiengattungen.</p></div>`;
     const qw = (z.qu||[]).map(q => q[1]).filter(x => x!=null), qm = [...qw].sort((x,y) => x-y)[Math.floor(qw.length/2)], aus = qw.length>3 && qm>0 ? z.qu.find(q => q[1]>2.5*qm) : null;
     const schief = aus ? ` ${aus[0].slice(5).replace(/^0/,"")}/${aus[0].slice(2,4)} fällt aus dem Rahmen: Einmaleffekt oder Datenfehler bei Yahoo.` : "";
-    const qu = z.qu?.length>1 ? saeulen("Umsatz je Quartal", z.qu.map(q => q[0]), z.qu.map(q => q[1]), geld, (z.qu[z.qu.length-1][2]!=null ? `Neuestes Quartal: ${pctS(z.qu[z.qu.length-1][2]/100,0)} zum Vorjahr.` : "Kein Vergleich zum Vorjahresquartal möglich.") + schief).replace(/data-jahr>[^<]*/, `data-jahr>${quartal(z.qu[z.qu.length-1][0])}`).replace(/data-j="([^"]*)"/g, (_, x) => `data-j="${x}"`) : "";
+    const qu = z.qu?.length>1 ? saeulen("Umsatz je Quartal", z.qu.map(q => q[0]), z.qu.map(q => q[1]), geld, (z.qu[z.qu.length-1][2]!=null ? `Neuestes Quartal: ${pctS(z.qu[z.qu.length-1][2]/100,0)} zum Vorjahr.${r.kz?.uq!=null && z.qu[z.qu.length-1][2]<0 && r.kz.uq-z.qu[z.qu.length-1][2]>10 && r.kz.uq>=0 ? ` Yahoos eigene Kennzahl sagt dagegen ${num(r.kz.uq,1)} %. Eine der beiden stimmt nicht, sieh im Quartalsbericht nach.` : ""}` : "Kein Vergleich zum Vorjahresquartal möglich.") + schief).replace(/data-jahr>[^<]*/, `data-jahr>${quartal(z.qu[z.qu.length-1][0])}`).replace(/data-j="([^"]*)"/g, (_, x) => `data-j="${x}"`) : "";
     box.innerHTML = `<div class="zg2">
       ${saeulen("Umsatz", z.e, z.u, geld, wachs(z.u)+(bank?". Bei Banken und Versicherern wenig aussagekräftig.":""))}${saeulen("Gewinn", z.e, z.g, geld, wachs(z.g))}${saeulen("Freies Geld", z.e, z.f, geld, `${wachs(z.f)}. Was nach Investitionen übrig bleibt.`)}
       ${bank?"":saeulen("Gewinn je 100 Umsatz", z.e, marge, v => `${num(v,1)} %`, ma>=0 && mb>ma ? `Von ${num(marge[ma],0)} auf ${num(marge[mb],0)} % seit ${gjahr(z.e[ma])}` : "")}${saeulen("Anzahl Aktien", z.e, z.a, v => v>=1000?`${num(v/1000,2)} Mrd.`:`${num(v,v<10?2:1)} Mio.`, aa>=0 && ab>aa ? `${pctS(z.a[ab]/z.a[aa]-1,0).replace(/class="[a-z]+"/,"")} seit ${gjahr(z.e[aa])}. ${z.a[ab]/z.a[aa]>1.05?"Mehr Aktien: Dein Anteil wird kleiner.":z.a[ab]/z.a[aa]<.95?"Weniger Aktien: Dein Anteil wird größer.":"Kaum verändert."}` : "")}${qu}${divBox(r)}</div>

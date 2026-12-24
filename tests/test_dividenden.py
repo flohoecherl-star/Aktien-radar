@@ -52,3 +52,18 @@ def test_eingestellt_unplausibel_und_nie():
 def test_splits_ohne_abspaltungen():
     s = pd.Series([0.0, 10.0, 0.0, 1.281, 0.75, 1.0], index=pd.date_range("2026-01-05", periods=6, freq="B"))
     assert splits(s) == [["2026-01-06", 10.0], ["2026-01-09", 0.75]] and splits(None) == []
+
+
+def test_jahr_nach_sonderzahlung_ist_keine_kuerzung():
+    p = [(f"{j}-{m:02d}-15", 0.5) for j in range(2017, 2026) for m in (2, 5, 8, 11)]
+    d = auswerten(_reihe(p + [("2020-12-14", 10.0), ("2026-02-15", 0.5)]), 100.0, HEUTE, AB)
+    assert d["k"] == 0 and [2020, 12.0] in d["j"]  # die Balken zeigen weiter, was wirklich gezahlt wurde
+    einmal = [(f"{j}-05-12", 5.0 if j == 2021 else 1.0) for j in range(2017, 2026)]  # nur eine Zahlung im Jahr
+    assert auswerten(_reihe(einmal), 50.0, HEUTE, AB)["k"] == 0
+    assert auswerten(_reihe(p[:20] + [(t, 0.3) for t, _ in p[20:]]), 50.0, HEUTE, AB)["k"] == 1  # echte Kürzung bleibt eine
+
+
+def test_dauerhafte_erhoehung_ist_keine_sonderzahlung():
+    p = [(f"{j}-{m:02d}-15", 0.01 if (j, m) < (2025, 8) else 0.25) for j in range(2017, 2027) for m in (2, 5, 8, 11) if (j, m) <= (2026, 5)]
+    d = auswerten(_reihe(p), 100.0, HEUTE, AB)
+    assert "e" not in d and d["s"] == 1.0 and d["k"] == 0
