@@ -31,6 +31,8 @@ def aktien(favoriten: dict, kaeufe: list[dict]) -> dict[str, dict]:
     """{Schlüssel "Markt:Kürzel": {name, rolle}}; Depot und Favoriten zusammen, ohne Doppelte."""
     out: dict[str, dict] = {}
     for k in kaeufe:
+        if k.get("stk") and sum(v.get("stk", 0) for v in k.get("vk") or []) >= k["stk"] - 1e-9:
+            continue  # ganz verkauft
         if k.get("k"):
             out[k["k"]] = {"name": k.get("name") or k["k"], "rolle": "Depot"}
     for k, f in favoriten.items():

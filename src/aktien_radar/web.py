@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from functools import lru_cache
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -15,7 +15,7 @@ import pandas as pd
 from . import db, dossier, eignung, fundamente, isin, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
-from .factors import PROFILES
+from .factors import MINOR_UNITS, PROFILES
 from .config import DATA_DIR, MARKETS
 from .sources import yahoo
 
@@ -58,6 +58,19 @@ def welt_export() -> None:
     WEB_DIR.mkdir(parents=True, exist_ok=True)
     (WEB_DIR / "welt.json").write_text(json.dumps(
         {"label": WELT["label"], "d": [str(t.date()) for t in s.index], "k": [round(float(v), 2) for v in s]},
+        separators=(",", ":")), encoding="utf-8")
+
+
+def fx_export() -> None:
+    """Wechselkurse (Einheiten je Euro) der letzten zwei Jahre für den Wertverlauf des eigenen Depots (data/web/fx.json)."""
+    rows = json.loads((WEB_DIR / "ranking.json").read_text(encoding="utf-8"))["rows"]
+    codes = sorted({MINOR_UNITS.get(r["cur"], r["cur"]) for r in rows if r.get("cur")} - {"EUR"})
+    fx = yahoo.fetch_fx_history(codes, date.today() - timedelta(days=740)).sort_index().ffill()
+    if len(fx) < 100:
+        log.warning("Wechselkurse nicht verfügbar, fx.json bleibt unverändert")
+        return
+    (WEB_DIR / "fx.json").write_text(json.dumps(
+        {"d": [str(t.date()) for t in fx.index], **{c: [None if pd.isna(v) else float(f"{v:.5g}") for v in fx[c]] for c in fx}},
         separators=(",", ":")), encoding="utf-8")
 
 
@@ -112,17 +125,29 @@ def strategie_tags(conn, datum: str) -> dict[tuple[str, str], list[str]]:
     return out
 
 
-@lru_cache
-def uebernahmen() -> dict[str, dict]:
-    """{Aktie: {t: Satz, q, url, d, p: Angebotspreis, w: Währung}} aus uebernahmen.json; nur Firmen, die gekauft werden."""
-    p = Path(__file__).with_name("uebernahmen.json")
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+UE_TAGE = 270  # älter ist ein von Hand belegter Stand zur Übernahme überholt; dann zählt wieder nur das Kurssignal
+
+
+def uebernahmen(heute: date | None = None) -> dict[str, dict]:
+    """{Aktie: {a: „fest“ (Barpreis), „aktien“ (Tausch) oder „beendet“, t: Satz, q, url, d, p: Barpreis, w: Währung}}
+    aus uebernahmen.json: nur Firmen, die gekauft werden, jede Angabe mit Quelle recherchiert."""
+    p, ab = Path(__file__).with_name("uebernahmen.json"), ((heute or date.today()) - timedelta(days=UE_TAGE)).isoformat()
+    return {k: u for k, u in json.loads(p.read_text(encoding="utf-8")).items() if u["d"] >= ab}
+
+
+def mit_abstand(ue: dict, kurs, waehrung: str | None) -> dict:
+    """Ergänzt ab: so viel % liegt der Barpreis über dem Kurs. Nur in derselben Währung."""
+    teiler = 100 if waehrung in MINOR_UNITS else 1
+    if ue.get("p") and kurs and pd.notna(kurs) and MINOR_UNITS.get(waehrung, waehrung) == ue["w"]:
+        return {**ue, "ab": round((ue["p"] / (float(kurs) / teiler) - 1) * 100, 1)}
+    return ue
 
 
 def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     themes = pd.read_sql_query(
         "SELECT ticker, market, thema, staerke, begruendung FROM company_themes ORDER BY staerke DESC", conn)
+    ue = uebernahmen()
     # Begründung nur für wichtige Themen (ab Stärke 5), damit die Datei klein bleibt
     th = {k: [[t, int(s), _txt(b) if s >= 5 else ""] for t, s, b in g[["thema", "staerke", "begruendung"]].values]
           for k, g in themes.groupby(["ticker", "market"], sort=False)}
@@ -188,6 +213,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             rows[-1]["kzv"] = r.kennzahlen_vom  # Datum der übernommenen Kennzahlen oder „fehlt“
         rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
         rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
+        if f"{r.market}:{r.ticker}" in ue:
+            rows[-1]["ue"] = mit_abstand(ue[f"{r.market}:{r.ticker}"], getattr(r, "kurs", None), getattr(r, "waehrung", None))
         rows[-1].update(signale.get(k, {}))  # Freitagswerte, Zahlentermin, Quartalsumsätze (meine.py)
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
@@ -196,10 +223,6 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         if k in dos:  # Pro und Contra nur für die Spitzenwerte
             rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
                              "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}
-    for r in rows:  # belegte Übernahmen (von Hand geprüft, mit Quelle)
-        ue = uebernahmen().get(f"{r['m']}:{r['t']}")
-        if ue:
-            r["ue"] = ue
     meine.doppelnotierungen(rows)
     return rows
 
@@ -238,6 +261,10 @@ def run() -> int:
         welt_export()
     except Exception as e:
         log.warning("Welt-ETF-Export fehlgeschlagen: %s", e)
+    try:
+        fx_export()
+    except Exception as e:
+        log.warning("Export der Wechselkurse fehlgeschlagen: %s", e)
     return 0
 
 

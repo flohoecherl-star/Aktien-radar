@@ -27,7 +27,7 @@ from .config import DATA_DIR
 from .meine import fester_preis
 from .sources import yahoo
 from .universe import USER_AGENT
-from .web import uebernahmen
+from .web import mit_abstand, uebernahmen
 
 log = logging.getLogger("aktien_radar")
 FORSCHUNG_AB, BRUTTO_AB = 0.08, 0.30
@@ -280,7 +280,8 @@ def run(heute: date | None = None) -> int:
         if k in dossiers:
             liste[-1]["dos"] = dossiers[k]
         if k in uebernahme:
-            liste[-1]["ue"] = uebernahme[k]
+            tag = tage[sym].dropna() if sym in tage else []
+            liste[-1]["ue"] = mit_abstand(uebernahme[k], tag.iloc[-1] if len(tag) else None, (r or {}).get("cur") or w)
         elif sym in tage and (fest := fester_preis(tage[sym])):
             liste[-1]["fp"] = fest  # Kurs steht still wie bei einem festen Kaufangebot
         if not r and k in texte:

@@ -533,7 +533,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .menge{margin-top:20px}.menge:not([open]){padding-block:14px}.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
 .akk.oben{align-items:start}.zz{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ziehen svg{touch-action:none;cursor:crosshair}.akt2.band{margin-bottom:4px}
 .ze small.seit{white-space:normal}.drin,.zone p.drin{color:var(--good);font-weight:600}
-.zone{margin-top:20px;display:grid;gap:10px;text-align:left}.zone h3,.zone p{margin:0}.zone div{display:flex;flex-wrap:wrap;gap:10px}
+.hdet{display:grid;gap:12px;padding-top:10px}.vkz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0}.vkz small{grid-column:1/-1;color:var(--muted);font-size:14px}.vkz .linkbtn{justify-self:start;min-height:0;padding:4px 0;font-size:14px}.zone textarea,#stext,#szurueck{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;resize:vertical}#stext{font-size:13px;color:var(--muted)}.zone.buch{border-top:1px solid var(--line);padding-top:14px}.zone.buch label{color:var(--muted)}.zone{margin-top:20px;display:grid;gap:10px;text-align:left}.zone h3,.zone p{margin:0}.zone div{display:flex;flex-wrap:wrap;gap:10px}
 .zone label{flex:1 1 120px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.zone input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;width:100%}.hz,.herz[aria-pressed="true"]{color:var(--bad)}
 .zl li.weg{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}.zl li.weg small{display:block;color:var(--muted)}
 .held .hw{color:var(--warn);font-size:13px;line-height:1.35}
@@ -931,7 +931,10 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     <p class="warnbox" id="holdwarn" hidden></p>
     <div class="stack" id="holdpf"></div>
     <div class="kpis" id="holdkpi"></div>
+    <div class="sec" id="dverlauf" hidden></div>
     <div class="holds" id="holds"></div>
+    <div id="verkauft"></div>
+    <div id="aufteilung"></div>
     <div class="sec" id="holdsek" hidden></div>
     <div class="zuall">
     <details class="card zu" id="kaufbox">
@@ -984,6 +987,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <form class="form kform" id="kform" autocomplete="off"><div id="kfelder" style="display:contents"></div>
         <button type="submit" class="primary" id="ksave">Kriterien speichern</button></form>
       <p class="note" id="kmsg" role="status"></p>
+    </details>
+    <details class="card zu" id="sicherbox">
+      <summary><h2>Daten sichern</h2></summary>
+      <p class="note">Käufe, Regeln, Kriterien, Favoriten und Notizen als Text. Bewahre ihn wie einen Kontoauszug auf: Er enthält dein Depot.</p>
+      <div class="toolbar"><button type="button" class="btn" id="skopie">Alles kopieren</button><button type="button" class="btn" id="sdatei">Als Datei speichern</button></div>
+      <label class="wide" style="display:grid;gap:4px;font-size:14px">Sicherung<textarea id="stext" rows="5" readonly spellcheck="false" aria-label="Sicherung als Text"></textarea></label>
+      <label class="wide" style="display:grid;gap:4px;font-size:14px">Fehlendes zurückholen: gesicherten Text hier einfügen<textarea id="szurueck" rows="3" spellcheck="false"></textarea></label>
+      <div class="toolbar"><button type="button" class="btn" id="spruef">Prüfen</button><button type="button" class="primary" id="sholen" hidden>Fehlendes ergänzen</button></div>
+      <p class="note" id="smsg" role="status">Es wird nur ergänzt, was hier fehlt. Vorhandenes bleibt immer, wie es ist.</p>
     </details>
     </div>
   </section>
@@ -1111,7 +1123,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const m = zeilen.filter(x => x.muss), fehlt = m.filter(x => x.ok===false), offen = m.filter(x => x.ok===null && !x.darf);  // Verwässern und F-Score dürfen fehlen
     const hin = zeilen.filter(x => !x.muss && x.ok!==true && !(x.ok===null && x.darf));  // fehlende Gewinnspitze ist kein Hinweis  // auch „nicht prüfbar“ zählt als Hinweis
     if (altAbschluss(r.kz)) hin.push({n:"Jahresabschluss", t:`vom ${datum(r.kz.gj)}, älter als 15 Monate`});
-    if (r.ue || r.fp) hin.push({k:"ueb", n:"Übernahme", t:r.ue ? "läuft" : "möglich, Kurs steht still"});
+    if (r.ue || r.fp) hin.push({k:"ueb", n:"Übernahme", t:r.ue ? (r.ue.a==="beendet" ? "abgeschlossen" : "läuft") : "möglich, Kurs steht still"});
     const x = {zeilen, n:m.length, gut:m.length-fehlt.length-offen.length, fehlt, offen, hin, alle:m.length>0 && !fehlt.length && !offen.length};
     kCache.set(key, x); return x;
   }
@@ -1192,7 +1204,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Warnhinweise in fester Rangfolge; in der Liste steht nur der erste
   function warnings(r){
     const w = [], ax = r.x ? r.x[P().x] : "";
-    if (r.ue || r.fp) w.push({t:r.ue ? "Übernahme läuft" : "Übernahme möglich, Kurs steht still", bad:true});
+    if (r.ue || r.fp) w.push({t:ueTitel(r), bad:true});
     if (r.kz && r.kz.eg) w.push({t:"Billig nur durch Einmalgewinn?", bad:true});
     if (r.tr!=null && r.tr<0) w.push({t:`${num(-r.tr,0)} % unter der 200-Tage-Linie`, bad:false});
     if (r.fe) w.push({t:"Datenwert gestrichen", bad:false});
@@ -1905,16 +1917,20 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 
   // ---------- Meine Aktien ----------
   // Speicher: privater Bereich der Artifact-Datenbank; ohne ihn nur dieser Browser
+  // ROH: Käufe, wie sie gespeichert sind, mit vk (Verkäufe) und dv (Dividenden). HOLDS: was davon noch im Depot liegt
+  let ROH = [], NOTIZ = {}, haktion = null, vweg = null;
+  const zahl6 = v => +(+v).toFixed(6), offeneStk = h => Math.max(0, zahl6(h.stk - (h.vk||[]).reduce((a,v) => a+v.stk, 0)));
+  const setzeKaeufe = l => { ROH = l; HOLDS = l.map(h => ({...h, stk0:h.stk, stk:offeneStk(h)})).filter(h => h.stk>0); };
   let HOLDS = null, hcol = null, hlokal = false, hedit = null, welt = null, hdel = null;
   const LKEY = "ar-kaeufe";
   // Regelwerte: nur im privaten Speicher (Dokument _regeln), bewusst ohne Vorgaben im Code
   const RDOC = "_regeln", RKEY = "ar-regeln";
   let REGELN = null, FREITAGE = [], MREG = {};
-  const rOffen = new Set();
+  const rOffen = new Set(), hOffen = new Set();
   const terminText = r => r && r.et && r.et >= heute() ? `${datum(r.et)}${r.ee?" (geschätzt)":""}` : "noch nicht bekannt";
   // Favoriten: ein Dokument {f: {Aktie: {d: Tag des Merkens, k: Kurs in Euro damals, n: Name}}} im selben Speicher
   const FDOC = "_favoriten", FKEY = "ar-favoriten";
-  let FAV = {}, VERL = {}, PLAN = {}, TAG = null, DOS = {};
+  let ALLES = [], FAV = {}, VERL = {}, PLAN = {}, TAG = null, DOS = {};
   // Tagesstand (Dokument „_tag“) über die Wochenkurse legen: r.k = neuester Kurs, r.kw = Kurs des Wochenlaufs
   function tagLegen(){
     D.forEach(r => { if (r.kw===undefined) r.kw = r.k; r.k = r.kw; r.kt = null; });
@@ -1923,12 +1939,16 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // lk: seit über 10 Tagen kein Kurs mehr (meine.py); solche Aktien kommen in keine Auswahl
   const lkText = r => r?.lk==null ? "" : `${r.lk ? `Seit ${datum(r.lk)} gibt es keinen Kurs mehr` : "Es gibt keinen Kurs"}. Die Aktie wurde vermutlich übernommen, von der Börse genommen oder hat ein neues Kürzel.`;
   // ue: belegte Übernahme (uebernahmen.json), fp: Kurs verhält sich wie bei einem festen Kaufangebot (meine.py)
+  const ueTitel = r => r?.ue ? {fest:"Übernahme läuft", aktien:"Übernahme läuft", beendet:"Übernahmeangebot abgeschlossen"}[r.ue.a] : r?.fp ? "Übernahme möglich" : "";
   const ueText = r => r?.ue ? r.ue.t : r?.fp ? `Der Kurs bewegt sich seit Wochen kaum noch (rund ${num(r.fp[0],1)} % am Tag)${r.fp[2]>=5?`, nach einem Sprung von +${num(r.fp[2],0)} % am ${datum(r.fp[1])}`:""}. Das ist typisch, wenn ein Übernahmepreis feststeht. Viel mehr als dieser Preis ist dann nicht drin.` : "";
-  const ueBox = r => ueText(r) ? `<p class="hin"><b>${r.ue?"Übernahme läuft.":"Übernahme möglich."}</b> ${esc(ueText(r))}${r.ue?` Der Kurs kann kaum über den Angebotspreis steigen, solange kein höheres Angebot kommt. ${/^https:\/\//.test(r.ue.url)?`<a href="${esc(r.ue.url)}" target="_blank" rel="noopener">${esc(r.ue.q)}, ${datum(r.ue.d)}</a>`:""}`:""}</p>` : "";
+  const ueFolge = u => u.a==="fest" ? (u.ab!=null ? `Bis zum Angebotspreis sind es ${u.ab>=0?`noch ${num(u.ab,1)} %`:`${num(-u.ab,1)} % weniger als der Kurs`}. Mehr ist nur mit einem höheren Angebot drin. Platzt die Übernahme, fällt der Kurs oft deutlich.` : "Viel mehr als der Angebotspreis ist nur mit einem höheren Angebot drin. Platzt die Übernahme, fällt der Kurs oft deutlich.")
+    : u.a==="aktien" ? "Der Kurs hängt jetzt vor allem am Käufer, weil du dessen Aktien bekommst." : "Die Aktie wird kaum noch frei gehandelt. Eigene Kursgründe spielen kaum eine Rolle.";
+  const ueBox = r => ueText(r) ? `<p class="hin"><b>${ueTitel(r)}.</b> ${esc(ueText(r))}${r.ue?` ${ueFolge(r.ue)}${/^https:\/\//.test(r.ue.url)?` <a href="${esc(r.ue.url)}" target="_blank" rel="noopener">${esc(r.ue.q)}, ${datum(r.ue.d)}</a>`:""}`:""}</p>` : "";
   const kStand = r => datum(r?.lk || r?.kt || kzStand);
   const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
   function lokal(){
-    hlokal = true; HOLDS = lokalLesen();
+    hlokal = true; setzeKaeufe(lokalLesen());
+    try { NOTIZ = JSON.parse(localStorage.getItem("ar-notizen")||"null")?.n || {}; } catch(e) { NOTIZ = {}; }
     try { REGELN = JSON.parse(localStorage.getItem(RKEY)||"null"); } catch(e) { REGELN = null; }
     try { KRIT = JSON.parse(localStorage.getItem(KKEY)||"null"); } catch(e) { KRIT = null; }
     try { FAV = JSON.parse(localStorage.getItem(FKEY)||"null")?.f || {}; } catch(e) { FAV = {}; }
@@ -1944,7 +1964,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       hcol = db.collection("data/users/"+uid);
       hcol.onSnapshot(snap => {
           const alle = snap.docs.map(d => ({...d.data(), id:d.id}));
-          HOLDS = alle.filter(d => !d.id.startsWith("_"));
+          setzeKaeufe(alle.filter(d => !d.id.startsWith("_"))); ALLES = alle;
+          NOTIZ = alle.find(d => d.id==="_notizen")?.n || {};
           VERL = Object.fromEntries(alle.filter(d => d.id.startsWith("_verlauf-")).map(d => [d.id.slice(9), d]));
           PLAN = alle.find(d => d.id==="_plan") || {};
           TAG = alle.find(d => d.id==="_tag") || null;
@@ -1963,7 +1984,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (hcol) { const {id:hid, ...body} = doc; if (hid) await hcol.doc(hid).set(body); else await hcol.add(body); return; }
     const l = lokalLesen(), hid = doc.id || "k"+Date.now().toString(36);
     const i = l.findIndex(x => x.id===hid); if (i<0) l.push({...doc, id:hid}); else l[i] = {...doc, id:hid};
-    localStorage.setItem(LKEY, JSON.stringify(l)); HOLDS = l;
+    localStorage.setItem(LKEY, JSON.stringify(l)); setzeKaeufe(l);
   }
   async function favToggle(k){
     if (HOLDS===null) return;  // erst wenn der Speicher gelesen ist, sonst gingen ältere Favoriten verloren
@@ -1995,7 +2016,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   async function holdDelete(hid){
     if (hcol) return hcol.doc(hid).delete();
-    HOLDS = lokalLesen().filter(x => x.id!==hid); localStorage.setItem(LKEY, JSON.stringify(HOLDS));
+    const l = lokalLesen().filter(x => x.id!==hid); localStorage.setItem(LKEY, JSON.stringify(l)); setzeKaeufe(l);
   }
   function weltSeit(datumStr){
     if (!welt) return null;
@@ -2178,6 +2199,111 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const beob = regeln.filter(c => c.s==="beob").map(c => c.t);
     return {r, kurs, rendite, wert, einsatz, gewinn, rang, flags, beob, steuer, regeln, welt: weltSeit(h.datum)};
   }
+  const stkT = v => num(v, Number.isInteger(+v) ? 0 : Math.min(4, String(+v).split(".")[1]?.length||0)), divSumme = h => (h.dv||[]).reduce((a,x) => a+x.b, 0);
+  // Verkauf oder Dividende zu einem Kauf eintragen
+  function buchForm(h, x){
+    if (haktion?.id!==h.id) return "";
+    const vk = haktion.art==="vk", kurs = x.kurs!=null ? String(Math.round(x.kurs*100)/100).replace(".", ",") : "";
+    return `<form class="zone buch" data-bid="${esc(h.id)}" data-art="${haktion.art}" autocomplete="off"><h3>${vk?"Verkauf eintragen":"Dividende eintragen"}</h3>
+      <div><label>Datum<input name="d" type="date" required max="${heute()}" min="${esc(h.datum||"")}" value="${heute()}"></label>${vk?`<label>Verkaufskurs je Aktie in €<input name="kurs" inputmode="decimal" required value="${kurs}"></label><label>Stück (höchstens ${stkT(h.stk)})<input name="stk" inputmode="decimal" required value="${String(h.stk).replace(".", ",")}"></label>`
+        :`<label>Gutgeschriebener Betrag in € (nach Steuer)<input name="b" inputmode="decimal" required></label>`}</div>
+      ${vk?`<label>Warum verkauft? (freiwillig)<input name="g" maxlength="300"></label>`:""}
+      <div><button type="submit" class="r-btn p">Speichern</button><button type="button" class="r-btn" data-hakt="" data-hid="">Abbrechen</button></div><p class="note" role="status"></p></form>`;
+  }
+  const dezimal = t => { t = String(t).trim(); return Number(t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g,"").replace(",", ".") : t); };  // „1.200“ ist eintausendzweihundert
+  document.addEventListener("submit", async e => {
+    const f = e.target.closest("form.buch"); if (!f) return; e.preventDefault();
+    const h = ROH.find(x => x.id===f.dataset.bid), meld = f.querySelector('[role="status"]'), d = f.elements.d.value; if (!h) return;
+    if (!d || d>heute() || (h.datum && d<h.datum)) { meld.textContent = "Das Datum muss zwischen Kauf und heute liegen."; return; }
+    const neu = {...h};
+    if (f.dataset.art==="vk") {
+      const kurs = dezimal(f.elements.kurs.value), stk = dezimal(f.elements.stk.value), rest = offeneStk(h);
+      if (!(kurs>0)) { meld.textContent = "Bitte einen Kurs über 0 eintragen."; return; }
+      if (!(stk>0) || stk>rest+1e-9) { meld.textContent = `Bitte eine Stückzahl bis ${stkT(rest)} eintragen.`; return; }
+      neu.vk = [...(h.vk||[]), {d, kurs, stk:zahl6(stk), ...(f.elements.g.value.trim() ? {g:f.elements.g.value.trim()} : {})}];
+    } else { const b = dezimal(f.elements.b.value); if (!(b>0)) { meld.textContent = "Bitte einen Betrag über 0 eintragen."; return; } neu.dv = [...(h.dv||[]), {d, b:Math.round(b*100)/100}]; }
+    f.querySelector('[type="submit"]').disabled = true;
+    try { await holdSave(neu); haktion = null; neuRechnen(); } catch(x) { meld.textContent = "Nicht gespeichert. Bitte noch einmal."; f.querySelector('[type="submit"]').disabled = false; }
+  });
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-hakt],[data-vkweg]"); if (!b) return;
+    if (b.dataset.hakt!=null) { haktion = b.dataset.hakt ? {id:b.dataset.hid, art:b.dataset.hakt} : null; renderMein(); if (haktion) document.querySelector("form.buch input[inputmode]")?.focus(); return; }
+    if (vweg!==b.dataset.vkweg) { vweg = b.dataset.vkweg; return renderMein(); }
+    const [hid, art, i] = b.dataset.vkweg.split("|"), h = ROH.find(x => x.id===hid); vweg = null; if (!h) return;
+    const neu = {...h, [art]:h[art].filter((_, n) => n!==+i)}; if (!neu[art].length) delete neu[art];
+    try { await holdSave(neu); neuRechnen(); } catch(x) { $("holdwarn").hidden = false; $("holdwarn").textContent = "Das hat nicht geklappt. Bitte noch einmal."; }
+  });
+  function weltZwischen(a, b){
+    if (!welt || !a || a<welt.d[0]) return null; const i = welt.d.findIndex(d => d>=a); let j = welt.d.length-1; while (j>0 && welt.d[j]>b) j--;
+    return i<0 || j<=i ? null : welt.k[j]/welt.k[i]-1;
+  }
+  function verkauftBox(){
+    const v = ROH.flatMap(h => (h.vk||[]).map((x,i) => ({h, x, i}))).sort((a,b) => b.x.d.localeCompare(a.x.d)), dv = ROH.flatMap(h => (h.dv||[]).map((x,i) => ({h, x, i}))).sort((a,b) => b.x.d.localeCompare(a.x.d));
+    if (!v.length && !dv.length) return "";
+    const g = v.reduce((a,{h,x}) => a+(x.kurs-h.kurs)*x.stk, 0), ein = v.reduce((a,{h,x}) => a+h.kurs*x.stk, 0), d = dv.reduce((a,{x}) => a+x.b, 0), weg = (h, art, i) => { const s = `${h.id}|${art}|${i}`; return `<button type="button" class="linkbtn" data-vkweg="${esc(s)}">${vweg===s?"Wirklich entfernen?":"Entfernen"}</button>`; };
+    return `<div class="sec"><h2>Verkauft und eingenommen</h2><div class="kpis">${v.length?`<div class="kpi"><span class="k">Gewinn aus Verkäufen</span><span class="v">${pctS(g/ein,1)}</span><span class="s">${g<0?"-":"+"}${num(Math.abs(g),0)} € vor Steuern</span></div>`:""}${dv.length?`<div class="kpi"><span class="k">Dividenden</span><span class="v">${num(d,2)} €</span><span class="s">${dv.length} ${dv.length===1?"Zahlung":"Zahlungen"}</span></div>`:""}</div>
+      ${v.length?`<ul class="heu">${v.map(({h,x,i}) => { const r = byId(h.k), w = weltZwischen(h.datum, x.d), seit = r?.k!=null && !r.lk ? r.k/x.kurs-1 : null; return `<li class="vkz"><b>${esc(r?.n||h.name)}</b><span>${pctS(x.kurs/h.kurs-1,1)}</span><small>${stkT(x.stk)} Stück, ${h.datum?datum(h.datum)+" bis ":""}${datum(x.d)}, ${num(h.kurs,2)} € → ${num(x.kurs,2)} €${w!=null?`. Welt-ETF in derselben Zeit ${pctS(w,1)}`:""}${seit!=null?`. Seit dem Verkauf ${pctS(seit,1)}`:""}.${x.g?` Grund: ${esc(x.g)}`:""}</small>${weg(h,"vk",i)}</li>`; }).join("")}</ul>`:""}
+      ${dv.length?`<details class="plain"><summary>Dividenden einzeln</summary><ul class="heu">${dv.map(({h,x,i}) => `<li class="vkz"><b>${esc(byId(h.k)?.n||h.name)}</b><span>${num(x.b,2)} €</span><small>${datum(x.d)}</small>${weg(h,"dv",i)}</li>`).join("")}</ul></details>`:""}</div>`;
+  }
+  // Wie verteilt sich das Geld? Nach heutigem Wert
+  function aufteilungBox(){
+    const l = (HOLDS||[]).map(h => ({r:byId(h.k), h})).filter(x => x.r?.k!=null).map(x => ({...x, w:x.r.k*x.h.stk})), sum = l.reduce((a,x) => a+x.w, 0);
+    if (new Set(l.map(x => firma(x.r))).size<2 || !(sum>0)) return "";
+    const WN = {USD:"US-Dollar", EUR:"Euro", GBP:"Pfund", CHF:"Franken", NOK:"Norwegische Krone", SEK:"Schwedische Krone", DKK:"Dänische Krone", PLN:"Zloty", CAD:"Kanadischer Dollar", AUD:"Australischer Dollar", HKD:"Hongkong-Dollar"};
+    const teil = (titel, f) => { const je = {}; l.forEach(x => { const n = f(x); je[n] = (je[n]||0)+x.w; }); return `<div class="r-card"><h3>${titel}</h3>${Object.entries(je).sort((a,b) => b[1]-a[1]).map(([n,w]) => `<div class="wb"><span>${esc(n)}</span><b>${num(w/sum*100,0)} %</b><i style="--w:${(w/sum*100).toFixed(1)}%"></i></div>`).join("")}</div>`; };
+    return `<div class="sec"><h2>So verteilt sich dein Geld</h2><div class="zg2 breit">${teil("Aktien", x => x.r.n)}${teil("Sektoren", x => sname(sektorVon(x.r)||"Unbekannt"))}${teil("Märkte", x => MARKT[x.r.m])}${teil("Handelswährung", x => { const c = x.r.cur==="GBp" ? "GBP" : x.r.cur; return WN[c]||c||"unbekannt"; })}</div><p class="note">Nach heutigem Wert. Die Handelswährung sagt nicht, wo die Firma ihr Geld verdient.</p></div>`;
+  }
+  // Wertverlauf: jeder Tag mit Stückzahl, Schlusskurs und Wechselkurs von damals (fx.json); dieselben Beträge in den Welt-ETF
+  let FXD, verlaufNr = 0;
+  async function depotVerlauf(){
+    const box = $("dverlauf"), nr = ++verlaufNr, erste = ROH.map(h => h.datum).filter(Boolean).sort()[0], ks = [...new Set(ROH.map(h => h.k))];
+    if (!erste || !welt || ROH.some(h => !h.datum || !byId(h.k)) || (Date.now()-new Date(erste))/864e5<16) { box.hidden = true; return; }
+    FXD ??= fetch("fx.json").then(x => x.ok ? x.json() : null).catch(() => null);
+    const [fx, ...K] = await Promise.all([FXD, ...ks.map(k => kursVon(byId(k)))]); if (nr!==verlaufNr || st.view!=="mein") return;
+    const tage = welt.d.filter(d => d>=erste), tagNr = d => Math.round(new Date(d+"T00:00:00Z")/864e5);
+    if (!fx || K.some(k => !k) || tage.length<10 || tage[0]<fx.d[0]) { box.hidden = true; return; }
+    const letzte = (x, y, t) => { let lo = 0, hi = x.length-1, w = null; while (lo<=hi) { const m = (lo+hi)>>1; if (x[m]<=t) { if (y[m]!=null) w = y[m]; lo = m+1; } else hi = m-1; } return w; };
+    const preis = ks.map((k,i) => { const r = byId(k), z = K[i], c = r.cur==="GBp" ? "GBP" : r.cur, teiler = r.cur==="GBp" ? 100 : 1, ws = (z.wc||[]).map((_,j) => z.w0+j*7);
+      return d => { const t = tagNr(d), p = t>=z.d[0] ? letzte(z.d, z.dc, t) : letzte(ws, z.wc||[], t), f = c==="EUR" ? 1 : fx[c] ? letzte(fx.d, fx[c], d) : null; return p==null || !f ? null : p/teiler/f; }; });
+    const a = [], b = []; let etf = 0, fehlt = false;
+    tage.forEach((d, n) => { const ek = welt.k[welt.d.indexOf(d)], neu = x => x>(n ? tage[n-1] : "") && x<=d;
+      ROH.forEach(h => { if (neu(h.datum)) etf += h.kurs*h.stk/ek; (h.vk||[]).forEach(v => { if (neu(v.d)) etf = Math.max(0, etf-v.kurs*v.stk/ek); }); });
+      let w = 0; ROH.forEach(h => { if (h.datum>d) return; const stk = h.stk-(h.vk||[]).filter(v => v.d<=d).reduce((s,v) => s+v.stk, 0); if (stk<=1e-9) return; const p = preis[ks.indexOf(h.k)](d); if (p==null) fehlt = true; else w += p*stk; });
+      a.push([tagNr(d), w]); b.push([tagNr(d), etf*ek]); });
+    if (fehlt) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<div class="r-kopf"><div><h2>Wertverlauf</h2><span class="note">Deine Aktien und dieselben Beträge im Welt-ETF, in Euro. Käufe und Verkäufe ändern beide Linien.</span></div></div><div class="leg"><span><i class="pkt" style="background:var(--c1)"></i>Deine Aktien <b>${eur(a[a.length-1][1])}</b></span><span><i class="pkt" style="background:var(--c2)"></i>Welt-ETF <b>${eur(b[b.length-1][1])}</b></span></div>${cbox("Wertverlauf deines Depots gegen den Welt-ETF")}<p class="note">Aktien ohne Dividenden, der ETF mit. Vor Steuern und Gebühren.</p>`;
+    chart2(box.querySelector(".r-chart"), [{n:"Deine Aktien", c:"var(--c1)", p:a}, {n:"Welt-ETF", c:"var(--c2)", p:b}], {w:v => eur(v)});
+  }
+  // Sicherung: nur eigene Angaben, keine Recherchen und Tageskurse. Zurückholen ergänzt nur, was fehlt
+  const SOHNE = ["_dossiers","_tag"], LOKAL = {_favoriten:FKEY, _plan:"ar-plan", _notizen:"ar-notizen", _kriterien:KKEY, _regeln:RKEY};
+  function sicherungDaten(){
+    const l = hlokal ? [...lokalLesen(), ...Object.entries(LOKAL).flatMap(([id,k]) => { try { const v = JSON.parse(localStorage.getItem(k)||"null"); return v ? [{...v, id}] : []; } catch(e) { return []; } })] : ALLES;
+    return Object.fromEntries(l.filter(d => !SOHNE.includes(d.id)).map(({id:x, ...d}) => [x, d]).sort((a,b) => a[0].localeCompare(b[0])));
+  }
+  const sicherungFuellen = () => { if ($("sicherbox").open) $("stext").value = JSON.stringify({aktienradar:1, stand:heute(), daten:sicherungDaten()}); };
+  $("sicherbox").addEventListener("toggle", sicherungFuellen);
+  $("skopie").onclick = async e => { sicherungFuellen(); const b = e.target, ok = t => { b.textContent = t; setTimeout(() => b.textContent = "Alles kopieren", 2000); };
+    try { await navigator.clipboard.writeText($("stext").value); ok("Kopiert"); } catch(x) { $("stext").select(); let g = false; try { g = document.execCommand("copy"); } catch(y) {} ok(g?"Kopiert":"Text ist markiert"); } };
+  $("sdatei").onclick = () => { sicherungFuellen(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("stext").value], {type:"application/json"})); a.download = `aktien-radar-${heute()}.json`; document.body.appendChild(a); a.click(); a.remove(); $("smsg").textContent = "Falls keine Datei erscheint, erlaubt die App das Speichern nicht. Dann bitte „Alles kopieren“ nehmen."; };
+  let sfehlt = null;
+  $("spruef").onclick = () => { sfehlt = null; $("sholen").hidden = true;
+    let x; try { x = JSON.parse($("szurueck").value); } catch(e) {} if (x?.aktienradar!==1 || typeof x.daten!=="object" || !x.daten) { $("smsg").textContent = "Das ist keine Sicherung dieser Seite."; return; }
+    const da = sicherungDaten(), f = Object.entries(x.daten).filter(([k,v]) => v && typeof v==="object" && !(k in da) && !SOHNE.includes(k) && (k.startsWith("_") || (v.k && v.stk>0 && v.kurs>0)));
+    $("smsg").textContent = f.length ? `Es fehlen hier ${f.length} Einträge: ${f.map(([k,v]) => v.name || ({_kriterien:"Kriterien", _regeln:"Prüfregeln", _favoriten:"Favoriten", _plan:"Summe für Aktien", _notizen:"Notizen"})[k] || (k.startsWith("_verlauf") ? "Messung" : k)).join(", ")}.` : "Es fehlt nichts. Alles aus der Sicherung ist schon da.";
+    if (f.length) { sfehlt = f; $("sholen").hidden = false; } };
+  $("sholen").onclick = async () => { const f = sfehlt||[]; let n = 0; $("sholen").hidden = true; sfehlt = null;
+    try { for (const [k,v] of f) { if (hcol) await hcol.doc(k).set(v); else if (LOKAL[k]) localStorage.setItem(LOKAL[k], JSON.stringify(v)); else if (!k.startsWith("_")) await holdSave({...v, id:k}); else continue; n++; }
+      $("smsg").textContent = `${n} Einträge ergänzt.`; $("szurueck").value = ""; if (hlokal) lokal(); } catch(e) { $("smsg").textContent = `${n} von ${f.length} Einträgen ergänzt, dann kam ein Fehler. Bitte noch einmal prüfen.`; } };
+  // Eigene Notiz je Aktie (Dokument „_notizen“: {n: {Aktie: {t: Text, d: Tag}}})
+  const notizBox = k => `<form class="zone notiz" data-nk="${esc(k)}"><h3>Meine Notiz</h3><textarea name="t" rows="3" maxlength="3000" aria-label="Notiz" placeholder="Was findest du gut, was stört dich, worauf wartest du?"${HOLDS===null?" disabled":""}>${esc(NOTIZ[k]?.t||"")}</textarea><div><button type="submit" class="r-btn"${HOLDS===null?" disabled":""}>Notiz speichern</button></div><p class="note" role="status">${NOTIZ[k]?`Zuletzt geändert am ${datum(NOTIZ[k].d)}.`:"Nur für dich, im privaten Speicher."}</p></form>`;
+  document.addEventListener("submit", async e => {
+    const f = e.target.closest("form.notiz"); if (!f) return; e.preventDefault();
+    const k = f.dataset.nk, t = f.elements.t.value.trim(), alt = NOTIZ, neu = {...NOTIZ}, meld = f.querySelector('[role="status"]'); if (t) neu[k] = {t, d:heute()}; else delete neu[k];
+    NOTIZ = neu;
+    try { if (hcol) await hcol.doc("_notizen").set({n:neu}); else localStorage.setItem("ar-notizen", JSON.stringify({n:neu})); const m = document.querySelector('form.notiz [role="status"]') || meld; m.textContent = t ? "Gespeichert." : "Notiz entfernt."; }
+    catch(x) { NOTIZ = alt; meld.textContent = "Nicht gespeichert. Bitte noch einmal."; }
+  });
   function renderMein(){
     $("hliste").innerHTML = D.map(r => `<option value="${esc(r.n)} (${esc(r.t)}, ${esc(MARKT[r.m])})"></option>`).join("");
     $("holdstore").textContent = HOLDS==null ? "Speicher wird geladen …" : hlokal ? "Gespeichert nur in diesem Browser auf diesem Gerät." : "Gespeichert im privaten Bereich dieser Seite. Die Daten stehen nicht auf GitHub.";
@@ -2200,17 +2326,18 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         <div><span>Welt-ETF</span><b>${x.welt==null?"–":pctS(x.welt,1)}</b></div>
         <div><span>Rang ${esc(P().label)}</span><b>${x.rang ?? "–"}</b></div></div>
       ${x.r ? spk(x.r, 1) : ""}
-      ${x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}${x.beob.map(t => `<div class="flag beob">Beobachten: ${esc(t)}</div>`).join("")}${regelBlock(h, x)}
+      ${x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}${x.beob.map(t => `<div class="flag beob">Beobachten: ${esc(t)}</div>`).join("")}
+      <details class="plain" data-hoffen="${esc(h.id)}"${hOffen.has(h.id)?" open":""}><summary>Einzelheiten</summary><div class="hdet">${regelBlock(h, x)}
       ${neinText(x)}
-      ${x.r ? broker(x.r) : ""}
+      ${x.r?.isin ? broker(x.r) : ""}
       <p class="note">Nächste Quartalszahlen: ${esc(terminText(x.r))}.</p>
       ${x.r && krit(x.r) ? `<div>${kritChip(x.r)} <span class="note">deiner Kriterien heute${h.krit?`, beim Kauf ${h.krit.gut} von ${h.krit.n}`:""}</span></div>` : ""}
       <p>${esc(h.these)}</p>
-      <p class="note">${x.wert==null ? "" : `Wert ${eur(x.wert)}. Verkauf heute kostet rund ${eur(x.steuer+1)} (Steuer auf den Gewinn ohne Sparerpauschbetrag, 1 € Order). `}Regel: Rang über ${h.rang||"–"}${h.verlust?`, Verlust über ${h.verlust} %`:""}.</p>
-      <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
-        <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div></article>`).join("")
+      <p class="note">${h.stk<h.stk0?`Noch ${stkT(h.stk)} von ${stkT(h.stk0)} Stück. `:""}${h.dv?.length?`Dividenden bisher ${num(divSumme(h),2)} €. `:""}${x.wert==null ? "" : `Wert ${eur(x.wert)}. Verkauf heute kostet rund ${eur(x.steuer+1)} (Steuer auf den Gewinn ohne Sparerpauschbetrag, 1 € Order). `}Regel: Rang über ${h.rang||"–"}${h.verlust?`, Verlust über ${h.verlust} %`:""}.</p></div></details>
+      <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="btn" data-hakt="vk" data-hid="${esc(h.id)}">Verkauf eintragen</button><button type="button" class="linkbtn" data-hakt="dv" data-hid="${esc(h.id)}">Dividende</button><button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
+        <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div>${buchForm(h, x)}</article>`).join("")
       || (HOLDS ? `<p class="note">Noch kein Kauf eingetragen.</p>` : "");
-    sparks($("holds")); holdSektoren();
+    sparks($("holds")); holdSektoren(); $("verkauft").innerHTML = verkauftBox(); $("aufteilung").innerHTML = aufteilungBox(); depotVerlauf(); sicherungFuellen();
     // Kursverläufe der gehaltenen Aktien für die Höchstkurs-Regel nachladen
     const fehlen = (HOLDS||[]).map(h => byId(h.k)).filter(r => r && r.kf!=null && !kurseDa.has(r.kf));
     if (fehlen.length) Promise.all(fehlen.map(kursTeil)).then(() => { if (st.view==="mein") renderMein(); });
@@ -2240,7 +2367,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     return `${kopf}<details class="plain" data-regeln="${esc(h.id)}" ${rOffen.has(h.id)?"open":""}><summary>Alle Prüfregeln: ${ok} in Ordnung, ${np} nicht prüfbar, ${aus} aus</summary>
       <table class="mini"><tbody>${x.regeln.map(c => `<tr><th scope="row">${esc(c.n)}</th><td><b>${zeichen[c.s]}</b> ${esc(c.t)}</td></tr>`).join("")}</tbody></table></details>`;
   }
-  $("holds").addEventListener("toggle", e => { const d = e.target.dataset?.regeln; if (d) rOffen[e.target.open?"add":"delete"](d); }, true);
+  $("holds").addEventListener("toggle", e => { const o = e.target.dataset?.hoffen; if (o) hOffen[e.target.open?"add":"delete"](o); const d = e.target.dataset?.regeln; if (d) rOffen[e.target.open?"add":"delete"](d); }, true);
   const holdAktie = () => { const e = $("hname").value.trim();
     return D.find(x => e===`${x.n} (${x.t}, ${MARKT[x.m]})`) || D.find(x => x.t.toLowerCase()===e.toLowerCase()); };
   // Vor dem Speichern sichtbar: Passt die Aktie zu den eigenen Kriterien? Verfehlt sie welche, ist ein Häkchen nötig.
@@ -2266,12 +2393,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     e.preventDefault();
     const eingabe = $("hname").value.trim();
     const r = holdAktie();
-    const alt = (HOLDS||[]).find(x => x.id===hedit);
+    const alt = ROH.find(x => x.id===hedit);
     const k = r ? id(r) : alt && eingabe.startsWith(alt.name) ? alt.k : "";
     if (!k) { $("hname").setCustomValidity("Bitte eine Aktie aus der Liste wählen."); $("hname").reportValidity(); return; }
     const doc = {k, name: r ? r.n : alt.name, datum:$("hdatum").value, kurs:+$("hkurs").value, stk:+$("hstk").value,
       rang:+$("hrang").value||0, verlust:+$("hverlust").value||0, pruefen:$("hpruefen").value, these:$("hthese").value.trim()};
-    if (hedit) { doc.id = hedit; if (alt && alt.krit) doc.krit = alt.krit; }
+    if (hedit) { doc.id = hedit; for (const f of ["krit","vk","dv"]) if (alt?.[f]) doc[f] = alt[f];
+      if (alt?.vk && offeneStk({...doc, vk:[]}) < alt.vk.reduce((a,v) => a+v.stk, 0)) { $("hstk").setCustomValidity("Du hast davon schon mehr verkauft."); $("hstk").reportValidity(); return; } }
     else { const x = krit(r); if (x) doc.krit = {d:heute(), gut:x.gut, n:x.n, fehlt:[...x.fehlt, ...x.offen].map(y => y.n), verfehlt:x.zeilen.filter(y => y.ok===false).map(y => y.k)}; }  // Stand beim Kauf festhalten
     $("hsave").disabled = true;
     try { await holdSave(doc); holdForm(null); $("holdwarn").hidden = true; }
@@ -2279,11 +2407,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     $("hsave").disabled = false; renderMein();
   });
   $("hname").addEventListener("input", () => { $("hname").setCustomValidity(""); holdCheck(); });
-  $("hkurs").addEventListener("input", holdCheck); $("hstk").addEventListener("input", holdCheck);
+  $("hkurs").addEventListener("input", holdCheck); $("hstk").addEventListener("input", () => { $("hstk").setCustomValidity(""); holdCheck(); });
   $("holds").addEventListener("click", async e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.zeig) return openDetail(b.dataset.zeig, (HOLDS||[]).map(h => h.k).filter(byId));
-    if (b.dataset.edit) { holdForm((HOLDS||[]).find(h => h.id===b.dataset.edit)); $("holdform").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+    if (b.dataset.edit) { holdForm(ROH.find(h => h.id===b.dataset.edit)); $("holdform").scrollIntoView({behavior:"smooth", block:"start"}); return; }
     if (b.dataset.del) {
       if (hdel!==b.dataset.del) { hdel = b.dataset.del; return renderMein(); }
       hdel = null;
@@ -2684,7 +2812,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Auffälligkeiten: nur Zahlenvergleiche, keine Meinung
   function zehnHinweise(z){
     const o = [], ub = ueText(byId(z.k)?.ue || byId(z.k)?.fp ? byId(z.k) : z), g = ZEHN.studie.umsatz.find(u => z.umu*1e6>=u.von && (u.bis==null || z.umu*1e6<u.bis));
-    if (ub) o.push(`Übernahme ${(byId(z.k)?.ue||z.ue)?"läuft":"möglich"}: ${ub}`);
+    if (ub) o.push(`${ueTitel(byId(z.k)?.ue || byId(z.k)?.fp ? byId(z.k) : z)}: ${ub}`);
     if (z.om!=null && z.om<0) o.push(`Das laufende Geschäft macht Verlust (${num(z.om,1)} % vom Umsatz). Der Gewinn kommt aus anderen Posten.`);
     const mio = v => v>=1000 ? `${num(v/1000,2)} Mrd. $` : `${num(v,0)} Mio. $`;
     if (z.st>0.05*z.gw) o.push(z.st>=z.gw ? `Ohne eine Steuergutschrift von ${mio(z.st)} hätte die Firma keinen Gewinn gemacht (gemeldeter Gewinn: ${mio(z.gw)}).` : `Vom Gewinn (${mio(z.gw)}) stammen ${mio(z.st)} aus einer Steuergutschrift. Normalerweise verkleinern Steuern den Gewinn.`);
@@ -2975,7 +3103,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="det"><div>${x&&x.alle&&note(r)!=null?noteBox(r):x?`<p class="hin">Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, deshalb keine Note. <button type="button" class="linkbtn inl" data-at="krit">Kriterien ansehen</button></p>`:""}
         <div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
         <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
-        <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${zoneBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
+        <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${zoneBox(id(r))}${notizBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
     const lauf = ++aktLauf;
     if (at==="zahlen") { zahlenVon(r).then(z => { if (lauf===aktLauf && $("akzahlen")) renderZahlen($("akzahlen"), r, z); }); return; }
     if (at!=="ueber") return;
@@ -3057,7 +3185,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     catch(x) { PLAN = alt; render(); }
   });
   document.addEventListener("submit", async e => {
-    const form = e.target.closest("form.zone"); if (!form) return; e.preventDefault();
+    const form = e.target.closest("form.zone[data-zk]"); if (!form) return; e.preventDefault();
     const lies = n => { const t = form.elements[n].value.trim(); if (t==="") return null; // deutsch: „1.200“ ist eintausendzweihundert, „90,5“ neunzig Komma fünf
       return Number(t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g,"").replace(",", ".") : t); };
     const u = lies("u"), o = lies("o"), meld = form.querySelector('[role="status"]');

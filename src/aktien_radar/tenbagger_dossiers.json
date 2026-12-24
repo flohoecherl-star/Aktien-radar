@@ -2163,7 +2163,7 @@
   ],
   "ausblick": [
    {
-    "t": "DoorDash will Instacart für 65 $ je Aktie übernehmen (rund 17 Mrd. $, mindestens 75 % bar). Abschluss laut Firma Ende 2027 oder Anfang 2028. Aktionäre und Kartellbehörden müssen zustimmen.",
+    "t": "DoorDash will Instacart für 65 $ je Aktie übernehmen (rund 17 Mrd. $, mindestens 75 % bar). Abschluss laut Firma Ende 2027 oder im 1. Halbjahr 2028. Aktionäre und Kartellbehörden müssen zustimmen.",
     "q": "DoorDash und Instacart, Pressemitteilung zur Übernahme (SEC 8-K)",
     "url": "https://www.sec.gov/Archives/edgar/data/0001579091/000119312526437075/d171568dex991.htm",
     "d": "2026-10-29",
@@ -2345,7 +2345,7 @@
     "d": "2025-05-22"
    },
    {
-    "t": "Wandelanleihen über 900 Mio. $ werden 2030 fällig. Der Grundbetrag wird bar gezahlt. Aktien gibt es nur für Kursgewinne über rund 237 $ je Aktie, das würde die Aktionäre verwässern.",
+    "t": "Wandelanleihen über 900 Mio. $ werden 2030 fällig. Ab rund 237 $ je Aktie können neue Aktien dazukommen und verwässern. Gegengeschäfte gleichen das bis rund 358 $ aus.",
     "q": "Commvault, Jahresbericht 10-K zum 31.03.2026 (SEC)",
     "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000017/cvlt-20260331.htm",
     "d": "2026-05-11",
@@ -2529,7 +2529,7 @@
    },
    {
     "t": "Das US-Patent auf den Wirkstoff selbst lief am 14. August 2026 aus. Weitere US-Patente auf Cabometyx enden zwischen 2030 und 2033.",
-    "q": "Exelixis, Jahresbericht 10-K 2025 (SEC)",
+    "q": "Exelixis, Jahresbericht 10-K 2025 (SEC); Ablauftag: 10-Q 3. Quartal 2026",
     "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000021/exel-20260102.htm",
     "d": "2026-02-10",
     "ok": 1
@@ -2839,7 +2839,7 @@
    },
    {
     "t": "Im Mai 2026 kündigte die Firma den Abbau von rund 500 Stellen an, etwa 11 % der Belegschaft. Ende September war er abgeschlossen. Sie will mehr KI und Automatisierung einsetzen.",
-    "q": "Freshworks, SEC-Meldung 8-K zum Stellenabbau",
+    "q": "Freshworks, SEC-Meldung 8-K zum Stellenabbau; Abschluss: 10-Q 3. Quartal 2026",
     "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000088/frsh-20260505.htm",
     "d": "2026-05-05",
     "ok": 1
@@ -2889,7 +2889,7 @@
    },
    {
     "t": "Die Firma erwartet für 2026/27 mit dem Zukauf 80 bis 100 Mio. $ Betriebsgewinn. Ohne ihn waren es 155 bis 175 Mio. $. Bereinigt um Kosten wie Aktien für Mitarbeiter sind es 390 bis 410 Mio. $.",
-    "q": "Guidewire, Pressemitteilung zum Abschluss des Kaufs von hyperexponential (SEC 8-K)",
+    "q": "Guidewire, Pressemitteilung zum Abschluss des Kaufs von hyperexponential (SEC 8-K); Wert ohne Zukauf: Mitteilung vom 03.12.2026",
     "url": "https://www.sec.gov/Archives/edgar/data/0001528396/000152839626000086/hxclosingannouncement-1226.htm",
     "d": "2026-12-16",
     "ok": 1
@@ -3131,7 +3131,7 @@
   ],
   "abhaengigkeit": [
    {
-    "t": "Die Plattform Manhattan Active läuft auf der Serverseite ausschließlich bei Google Cloud. Das ältere Programm SCALE läuft bei Microsoft Azure.",
+    "t": "Die Plattform Manhattan Active läuft auf der Serverseite ausschließlich bei Google Cloud. Das Programm SCALE läuft als Cloud-Version bei Microsoft Azure, Kunden können es auch selbst betreiben.",
     "q": "Manhattan Associates, Jahresbericht 10-K 2025",
     "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
     "d": "2026-02-04",
@@ -3662,7 +3662,7 @@
     "ok": 1
    },
    {
-    "t": "2025 verlor Q2 durch Kündigungen und kleinere Verträge 5,2 % der wiederkehrenden Erlöse (2024: 4,4 %, 2023: 6,1 %). Mit Zukäufen der verbliebenen Kunden stiegen deren Erlöse um 13 %.",
+    "t": "2025 verlor Q2 durch Kündigungen und kleinere Verträge 5,2 % der wiederkehrenden Erlöse (2024: 4,4 %, 2023: 6,1 %). Mit allen Kunden von Ende 2024 stieg der Umsatz trotzdem um 13 %.",
     "q": "Q2 Holdings, Jahresbericht 10-K 2025",
     "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
     "d": "2026-02-11",

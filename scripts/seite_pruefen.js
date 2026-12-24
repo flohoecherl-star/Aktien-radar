@@ -17,8 +17,9 @@ const SPEICHER = {  // erfunden
   _kriterien: {ug:4, ni3:1, mg:2, nd:4, kgv:45, mk:["DE","EU","NEB","US","INT"], hinweis:["tr"]}, _regeln: {verlust:33, sektor:4, ziel_von:7, max:15},
   _favoriten: {f:{[key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
   _tag: {d:tag(0), k:{[key(A)]:{p:A.k*1.01, t:tag(0), v:A.k}}, ohne:[B.n], m:[{k:key(A), n:A.n, t:"Erfundene Meldung für den Test.", q:"Beispiel", url:"https://example.com/", d:tag(1)}]},
-  _plan: {summe:12345}, _dossiers: {f:{[key(A)]:{k:key(A), stand:tag(10), wachstum:fakt("Erfundener Satz."), ausblick:[], abhaengigkeit:[], konkurrenz:[], risiken:fakt("Noch ein Satz.")}}},
-  k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund."},
+  _plan: {summe:12345}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
+  k3: {k:key(C), name:C.n, stk:2, kurs:C.k*.8, datum:tag(300), rang:0, verlust:0, pruefen:"", these:"Dritter.", vk:[{d:tag(100), kurs:C.k*.7, stk:2}]}, _dossiers: {f:{[key(A)]:{k:key(A), stand:tag(10), wachstum:fakt("Erfundener Satz."), ausblick:[], abhaengigkeit:[], konkurrenz:[], risiken:fakt("Noch ein Satz.")}}},
+  k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund.", vk:[{d:tag(20), kurs:A.k*1.1, stk:2, g:"Erfunden"}], dv:[{d:tag(60), b:4.2}]},
   k2: {k:key(B), name:B.n, stk:3, kurs:B.k*1.6, datum:tag(90), rang:20, verlust:15, pruefen:tag(3), these:"Zweiter Grund."}};
 
 const fehler = new Set(), melde = t => fehler.add(t);
@@ -31,8 +32,8 @@ async function fenster(browser, breite, farbe, speicher){
   p.on("pageerror", e => melde(`${name}: Skriptfehler: ${e.message}`));
   p.on("console", m => { if (m.type()==="error" && !/Failed to load resource/.test(m.text())) melde(`${name}: Konsole: ${m.text().slice(0,160)}`); });
   await p.route(u => !u.href.startsWith(`http://localhost:${server.address().port}/`), r => r.fulfill({body:""}));
-  await p.addInitScript(st => { let cb; window.__schreibt = []; const snap = () => cb && cb({docs:Object.entries(st).map(([id,d]) => ({id, data:() => JSON.parse(JSON.stringify(d))}))});
-    const col = {onSnapshot:f => { cb = f; setTimeout(snap, 40); return () => {}; }, doc:id => ({set:async v => { window.__schreibt.push(id); st[id] = v; setTimeout(snap, 20); }, delete:async () => { window.__schreibt.push("-"+id); delete st[id]; setTimeout(snap, 20); }}), add:async v => { window.__schreibt.push("+"); st["n"+Date.now()] = v; setTimeout(snap, 20); }};
+  await p.addInitScript(st => { const cbs = []; window.__schreibt = []; window.__st = st; const snap = () => cbs.forEach(cb => cb({docs:Object.entries(st).map(([id,d]) => ({id, data:() => JSON.parse(JSON.stringify(d))}))}));
+    const col = {onSnapshot:f => { cbs.push(f); setTimeout(snap, 40); return () => {}; }, doc:id => ({set:async v => { window.__schreibt.push(id); st[id] = v; setTimeout(snap, 20); }, delete:async () => { window.__schreibt.push("-"+id); delete st[id]; setTimeout(snap, 20); }}), add:async v => { window.__schreibt.push("+"); st["n"+Date.now()] = v; setTimeout(snap, 20); }};
     window.claude = {use:async n => n==="db" ? {collection:() => col} : {id:async () => "test"}}; }, speicher);
   await p.goto(`http://localhost:${server.address().port}/`);
   await p.waitForFunction(() => document.getElementById("v-heute")?.innerText.length > 120, null, {timeout:20000}).catch(() => melde(`${name}: Startseite bleibt leer`));
@@ -61,11 +62,40 @@ async function rundgang(browser, breite, farbe, speicher, aktien, firmen){
   await c.close();
 }
 
+// Eintragen, ändern, sichern: prüft, was wirklich in den (erfundenen) Speicher geschrieben wird
+async function bedienung(browser){
+  const {p, c, pruefe, klick, name} = await fenster(browser, 390, "light", JSON.parse(JSON.stringify(SPEICHER)));
+  const soll = (ok, t) => { if (!ok) melde("Bedienung: "+t); }, doc = id => p.evaluate(id => window.__st[id] ?? null, id);
+  try {
+    await klick("gehe", "mein"); await p.waitForTimeout(500);
+    soll(/Verkauft und eingenommen/.test(await p.innerText("#v-mein")), "Abschnitt „Verkauft“ fehlt");
+    soll(!(await p.innerText("#holds")).includes(C.n+"\n"), "ganz verkaufte Aktie steht noch im Bestand");
+    await p.waitForTimeout(500); if (lies("/fx.json")) soll(await p.locator("#dverlauf svg path, #dverlauf svg polyline").count()>0, "Wertverlauf fehlt");
+    await p.click('#holds [data-hakt="vk"][data-hid="k2"]'); await p.waitForTimeout(100); await p.fill('form.buch [name="stk"]', "99"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(80);
+    soll(/bis 3/.test(await p.innerText("form.buch")), "zu viele Stücke werden nicht abgelehnt");
+    await p.fill('form.buch [name="stk"]', "1,5"); await p.fill('form.buch [name="kurs"]', "1.234,50"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(250);
+    const h = await doc("k2"); soll(h?.vk?.length===1 && h.vk[0].stk===1.5 && h.vk[0].kurs===1234.5 && h.stk===3 && !("stk0" in h) && h.these==="Zweiter Grund.", "Verkauf falsch gespeichert: "+JSON.stringify(h)); await pruefe("nach Verkauf");
+    await klick("gehe", "mein"); await p.waitForTimeout(150); await p.click('#holds [data-hakt="dv"][data-hid="k2"]'); await p.fill('form.buch [name="b"]', "7,35"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(250); soll((await doc("k2"))?.dv?.[0]?.b===7.35, "Dividende falsch gespeichert");
+    await p.click('#holds [data-edit="k2"]'); await p.fill("#hstk", "1"); await p.click("#hsave"); await p.waitForTimeout(150); soll((await doc("k2"))?.stk===3, "Stückzahl unter die schon verkauften gesenkt"); await p.fill("#hstk", "4"); if (await p.isVisible("#htrotz")) await p.check("#htrotz"); await p.click("#hsave"); await p.waitForTimeout(250);
+    const g = await doc("k2"); soll(g?.stk===4 && g.vk?.length===1 && g.dv?.length===1, "beim Ändern gehen Verkäufe oder Dividenden verloren: "+JSON.stringify(g));
+    for (let i = 0; i<2; i++) { await p.click('#verkauft [data-vkweg^="k2|vk"]'); await p.waitForTimeout(200); } soll(!(await doc("k2"))?.vk, "Verkauf lässt sich nicht entfernen");
+    await p.evaluate(() => document.getElementById("sicherbox").open = true); await p.waitForTimeout(150); const text = await p.inputValue("#stext"), alles = JSON.parse(text);
+    soll(alles.daten.k1 && alles.daten._regeln && alles.daten._notizen && !alles.daten._dossiers, "Sicherung unvollständig");
+    delete alles.daten.k1.these; alles.daten.k1.stk = 999; alles.daten.neu1 = {k:key(B), name:"Zurückgeholt", stk:1, kurs:5, datum:tag(9)};
+    await p.fill("#szurueck", JSON.stringify(alles)); await p.click("#spruef"); await p.click("#sholen"); await p.waitForTimeout(300);
+    soll((await doc("neu1"))?.name==="Zurückgeholt", "Zurückholen ergänzt nichts"); soll((await doc("k1"))?.stk===7, "Zurückholen hat Vorhandenes überschrieben");
+    await klick("aktie", key(B)); await p.waitForTimeout(250); await p.fill('form.notiz textarea', "Neue Notiz"); await p.click('form.notiz [type="submit"]'); await p.waitForTimeout(200);
+    const n = (await doc("_notizen"))?.n; soll(n?.[key(B)]?.t==="Neue Notiz" && n?.[key(A)]?.t==="Erfundene Notiz.", "Notiz falsch gespeichert"); await pruefe("nach Notiz");
+    await klick("fav", key(B)); await p.waitForTimeout(200); soll((await doc("_favoriten"))?.f?.[key(B)], "Favorit nicht gespeichert"); soll((await doc("_favoriten"))?.f?.[key(C)]?.z, "Kaufzone beim Merken verloren");
+  } catch (e) { melde(`${name}, Bedienung: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close();
+}
+
 server.listen(0, async () => {
   let browser; try { browser = await chromium.launch(); } catch (e) { try { browser = await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); } catch (e2) { console.log("Nicht geprüft: Browser startet nicht."); process.exit(2); } }
   const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
-  await Promise.all([rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 30)], jede(firmen, 30)),
+  await Promise.all([bedienung(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 30)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3))]);  // ganz ohne private Daten

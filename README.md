@@ -178,6 +178,20 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Das KGV im Verlauf ist Kurs durch Gewinn des letzten damals veröffentlichten Geschäftsjahres. Passt Kurs × Aktienzahl nicht zum Börsenwert (mehrere Aktiengattungen), gibt es keinen Verlauf.
 - „Was im Kurs schon steckt“ rechnet aus, wie stark der Gewinn 10 Jahre lang wachsen müsste, und vergleicht das mit der Häufigkeit aus der eigenen Rückschau. Rendite und KGV am Ende sind einstellbare Annahmen.
 
+## Übernahmen
+
+- Der Wochenlauf erkennt am Kurs, wenn ein fester Kaufpreis wahrscheinlich ist: kaum Bewegung seit 20 Handelstagen, meist nach einem Sprung (`meine.fester_preis`, Feld `fp`). Am 24.12.2026 traf das 13 von 1.564 Aktien, zu allen fand die Recherche ein Übernahmeangebot.
+- Belegte Fälle stehen mit Quelle, Datum und Angebotspreis in `uebernahmen.json` (Feld `ue`, mit Abstand des Kurses zum Angebot). Nach 270 Tagen ohne Pflege gilt ein Eintrag als überholt.
+- Beides ist eine Warnung: Solche Aktien kommen nur mit „Auch Aktien mit Warnung zeigen“ in die Top 10. Rang und Punkte ändern sich nicht.
+- Eine Notiz mit 30 Handelstagen exakt demselben Kurs gilt als tot (`lk`).
+
+## Depot: Verkäufe, Dividenden, Verlauf, Sicherung
+
+- Verkäufe (`vk`) und Dividenden (`dv`) hängen am gespeicherten Kauf; der Bestand ist Kauf minus Verkäufe. Ganz verkaufte Aktien fallen aus Regeln, Tagesstand und Aufteilung.
+- „Wertverlauf“ rechnet jeden Tag mit Stückzahl, Schlusskurs und Wechselkurs von damals (`fx.json`, zwei Jahre) und legt dieselben Beträge in den Welt-ETF. Er erscheint ab zehn Handelstagen.
+- „Daten sichern“ gibt alle eigenen Angaben als Text aus. „Zurückholen“ ergänzt nur, was fehlt, und überschreibt nie etwas.
+- Notizen je Aktie liegen privat im Dokument `_notizen`.
+
 ## Seitentest
 
 `node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.

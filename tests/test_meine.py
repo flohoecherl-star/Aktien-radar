@@ -132,3 +132,12 @@ def test_eingefrorener_kurs_und_fester_uebernahmepreis():
     assert meine.fester_preis(ruhig) is None
     tot = pd.Series([50.0 + i for i in range(100)] + [6.42] * 160, index=tage)
     assert meine.letzter_kurstag(tot) == str(tage[100].date()) and meine.fester_preis(tot) is None
+
+
+def test_uebernahmen_mit_quelle_und_abstand():
+    alle = web.uebernahmen(date(2026, 12, 24))
+    assert alle and all(u["a"] in ("fest", "aktien", "beendet") and u["url"].startswith("https://") and u["t"].endswith(".") for u in alle.values())
+    assert all(("p" in u) == ("w" in u) for u in alle.values()) and all("p" in u for u in alle.values() if u["a"] == "fest")
+    assert web.uebernahmen(date(2028, 1, 1)) == {}  # veraltet: dann zählt nur noch das Kurssignal
+    assert web.mit_abstand({"p": 11.0, "w": "GBP"}, 1000.0, "GBp")["ab"] == 10.0
+    assert "ab" not in web.mit_abstand({"p": 11.0, "w": "USD"}, 1000.0, "GBp") and "ab" not in web.mit_abstand({"p": 11.0, "w": "USD"}, None, "USD")
