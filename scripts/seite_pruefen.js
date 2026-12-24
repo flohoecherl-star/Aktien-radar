@@ -80,6 +80,7 @@ async function bedienung(browser){
     soll(/bis 3/.test(await p.innerText("form.buch")), "zu viele Stücke werden nicht abgelehnt");
     await p.fill('form.buch [name="stk"]', "1,5"); await p.fill('form.buch [name="kurs"]', "1.234,50"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(250);
     const h = await doc("k2"); soll(h?.vk?.length===1 && h.vk[0].stk===1.5 && h.vk[0].kurs===1234.5 && h.stk===3 && !("stk0" in h) && h.these==="Zweiter Grund.", "Verkauf falsch gespeichert: "+JSON.stringify(h)); await pruefe("nach Verkauf");
+    soll(/Steuerfrei in/.test(await p.innerText("#verkauft")), "Freibetrag fehlt");
     await klick("gehe", "mein"); await p.waitForTimeout(150); await p.click('#holds [data-hakt="dv"][data-hid="k2"]'); await p.fill('form.buch [name="b"]', "7,35"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(250); soll((await doc("k2"))?.dv?.[0]?.b===7.35, "Dividende falsch gespeichert");
     await p.click('#holds [data-edit="k2"]'); await p.fill("#hstk", "1"); await p.click("#hsave"); await p.waitForTimeout(150); soll((await doc("k2"))?.stk===3, "Stückzahl unter die schon verkauften gesenkt"); await p.fill("#hstk", "4"); if (await p.isVisible("#htrotz")) await p.check("#htrotz"); await p.click("#hsave"); await p.waitForTimeout(250);
     const g = await doc("k2"); soll(g?.stk===4 && g.vk?.length===1 && g.dv?.length===1, "beim Ändern gehen Verkäufe oder Dividenden verloren: "+JSON.stringify(g));
@@ -102,7 +103,7 @@ async function bedienung(browser){
     const erwartet = rows.filter(r => r.lk==null && r.kz?.mg>=30).length; soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), `Filter Marge ab 30: ${await p.innerText("#anz")}, erwartet ${erwartet}`);
     await p.click("[data-sfspeichern]"); await p.waitForTimeout(200); const fl = (await doc("_filter"))?.l; soll(fl?.length===1 && fl[0].f[0].k==="mg" && fl[0].f[0].v===30, "Suche nicht gemerkt"); await p.click("[data-sfleer]"); await p.click("[data-sfla]"); await p.waitForTimeout(120); soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), "gemerkte Suche liefert etwas anderes"); await pruefe("Suche mit Filter");
     await p.click("[data-sfdel]"); await p.waitForTimeout(150); soll(!(await doc("_filter"))?.l?.length, "gemerkte Suche lässt sich nicht löschen");
-    await klick("fav", key(B)); await p.waitForTimeout(200); soll((await doc("_favoriten"))?.f?.[key(B)], "Favorit nicht gespeichert"); soll((await doc("_favoriten"))?.f?.[key(C)]?.z, "Kaufzone beim Merken verloren");
+    await klick("fav", key(B)); await p.waitForTimeout(200);  soll((await doc("_favoriten"))?.f?.[key(B)], "Favorit nicht gespeichert"); soll((await doc("_favoriten"))?.f?.[key(C)]?.z, "Kaufzone beim Merken verloren");
   } catch (e) { melde(`${name}, Bedienung: Abbruch: ${e.message.split("\n")[0]}`); }
   await c.close();
 }
