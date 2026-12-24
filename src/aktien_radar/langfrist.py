@@ -22,13 +22,22 @@ log = logging.getLogger(__name__)
 
 SPALTEN = ["rendite_10j", "rendite_10j_perz", "rendite_1j", "abstand_ath", "ath_jahr"]
 MIN_MONATE_10J = 120
+BRUCH = 80.0   # Faktor von Monat zu Monat: So etwas sind Datenfehler (Yahoo rechnet bei italienischen Aktien Lira-Dividenden gegen
+               # Euro-Kurse), keine Kursbewegungen. Der härteste echte Fall im Radar, eine griechische Bank 2015, war Faktor 53.
+
+
+def ohne_bruch(s: pd.Series) -> pd.Series:
+    """Nur die Kurse nach dem letzten unmöglichen Sprung; sonst stünde bei UniCredit ein Hoch von 124.791 €."""
+    q = (s / s.shift(1)).to_numpy()
+    stellen = np.flatnonzero((q > BRUCH) | (q < 1 / BRUCH))
+    return s.iloc[stellen[-1]:] if len(stellen) else s
 
 
 def kennzahlen(monat: pd.Series, tag: pd.Series | None = None) -> dict:
     """Kennzahlen einer Aktie aus Monatsschlusskursen (Index = Monatsanfang, letzte Zeile = laufender Monat)
     und optional Tageskursen für die 1-Jahres-Rendite."""
     s = monat.dropna()
-    s = s[s > 0]
+    s = ohne_bruch(s[s > 0])
     out = {"rendite_10j": np.nan, "rendite_1j": np.nan, "abstand_ath": np.nan, "ath_jahr": np.nan}
     if s.empty:
         return out
