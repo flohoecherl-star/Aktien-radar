@@ -93,7 +93,8 @@ def _fenster(neu: list[dict]) -> dict | None:
 
 
 def isins(conn, universe: list[dict]) -> dict[tuple[str, str], str]:
-    """Amtliche ISINs deutscher Aktien: nur bei genau gleichem Firmennamen und nur einer ISIN in den Meldungen."""
+    """Mögliche ISINs deutscher Aktien: genau gleicher Firmenname und nur eine ISIN in den Meldungen. Nicht ungeprüft verwenden:
+    Es kann die Vorzugsaktie oder eine Sonderlinie sein (isin.aus_bafin prüft das)."""
     try:
         je: dict[str, set] = {}
         for r in conn.execute("SELECT DISTINCT isin, firma FROM bafin_geschaefte"):
