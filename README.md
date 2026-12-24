@@ -234,6 +234,13 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Fällt eine Quelle mitten im Lauf aus, bleibt der letzte gute Stand: Test-Depot, Charts, Bewertungsgeschichte, Insiderkäufe, Kurse der besonderen Lagen.
 - Insiderkäufe prüft der Lauf jetzt bei allen US-Aktien des Radars statt nur bei den Spitzenwerten. Das dauert rund zehn Minuten länger.
 
+## Quellensteuer auf Dividenden
+
+- Die Aktienseite (Zahlen) und das Depot (Planung) zeigen, was von ausländischen Dividenden bleibt. Tabelle `QST` in `web/index.html`.
+- Quelle: Bundeszentralamt für Steuern, „Anrechenbare ausländische Quellensteuer“, Rechtsstand 1. Januar 2026. Für USA, Kanada und Frankreich gilt der tatsächliche Abzug laut ING. **Einmal im Jahr prüfen** und `QSTAND` anpassen.
+- Rechnung für 100 € über dem Freibetrag: 100 − Abzug − (25 − anrechenbar) × 1,055.
+- Land: aus der ISIN, sonst nach dem Börsenplatz. Fehlt ein Land in der amtlichen Tabelle, steht keine Zahl da.
+
 ## Steuerplan
 
 - Im Depot: welche Gewinne sich bis zum Freibetrag steuerfrei mitnehmen lassen, älteste Stücke zuerst, nach Abzug der Gebühren.
