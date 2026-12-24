@@ -230,6 +230,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - `insider_de.py` holt die Eigengeschäfte von Führungskräften deutscher Firmen aus der Datenbank der BaFin, ein Abruf je Lauf. Umschichtungen (gekauft und zugleich verkauft) zählen nicht.
 - Dafür muss die Umgebung `extapps2.oge.gov` und `portal.mvp.bafin.de` erlauben.
 - Was solche Lagen früher brachten, messen `scripts/studie_sonderlagen.py` und `scripts/studie_rueckkauf.py` (Felder `sonder` und `rueckkauf`).
+- `scripts/studie_dividende.py` vergleicht Aktien mit und ohne Dividende, die Dividende eingerechnet (Feld `dividende`).
 - `scripts/studie_warten.py` prüft, ob Warten auf einen Rücksetzer oder Raten etwas bringen (Feld `warten`, Ansicht „Wann kaufen?“).
 - `scripts/studie_stutzen.py` vergleicht, ob man große Gewinner laufen lassen oder stutzen sollte (Feld `stutzen`).
 - `scripts/studie_praesident.py` und `scripts/studie_insider_de.py` prüfen, ob Folgen sich gelohnt hätte (Felder `praesident` und `insider_de`). Beides: kein Vorteil belegt.
