@@ -2325,6 +2325,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (!KURSE.has(n)) KURSE.set(n, fetch(`kurse/${String(n).padStart(2,"0")}.json`).then(x => x.ok ? x.json() : null).catch(() => null).then(j => { kurseDa.set(n, j); return j; }));
     return KURSE.get(n); };
   const kursVon = async r => (await kursTeil(r))?.[id(r)] || null;
+  const ZAHLEN = new Map(), zahlenVon = async r => { const n = r.kf; if (n==null) return null;
+    if (!ZAHLEN.has(n)) ZAHLEN.set(n, fetch(`zahlen/${String(n).padStart(2,"0")}.json`).then(x => x.ok ? x.json() : null).catch(() => null));
+    return (await ZAHLEN.get(n))?.[id(r)] || null; };
   const tagD = d => new Date(d*864e5);
   const tagText = (d, o={day:"2-digit",month:"short",year:"numeric"}) => tagD(d).toLocaleDateString("de-DE", {...o, timeZone:"UTC"});
   // [Tag, Kurs, 200-Tage-Linie] für die letzten j Jahre
@@ -2886,7 +2889,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
 
   const AKTAB = [["ueber","Überblick"],["zahlen","Zahlen"],["fakten","Fakten"],["krit","Kriterien"]];
-  // Reiter „Zahlen“: Jahresverlauf, Bewertung gegen die eigene Vergangenheit, was im Kurs steckt (Daten: Feld z der Kursdatei, zahlen.py)
+  // Reiter „Zahlen“: Jahresverlauf, Bewertung gegen die eigene Vergangenheit, was im Kurs steckt (Daten: zahlen/NN.json aus zahlen.py)
   const WZ = {USD:"$", EUR:"€", GBP:"£"}, wz = w => WZ[w] || w, mioT = (v, w) => v==null ? "–" : Math.abs(v)>=1000 ? `${num(v/1000, Math.abs(v)>=1e5?0:Math.abs(v)>=1e4?1:2)} Mrd. ${wz(w)}` : `${num(v, Math.abs(v)<10?1:0)} Mio. ${wz(w)}`;
   const gjahr = e => { const [j, m] = e.split("-"); return m==="12" ? j : `${+m}/${j.slice(2)}`; };  // Geschäftsjahr endet nicht im Dezember: Monat/Jahr
   const prozJahr = (a, b, n) => a>0 && b>0 && n>0 ? (b/a)**(1/n)-1 : null;
@@ -2911,8 +2914,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${q ? `<p>In der Rückschau schafften das ${q.rund!=null?`rund ${num(q.rund,0)} von 100`:q.ueber!=null?`mindestens ${num(q.ueber,0)} von 100`:`weniger als ${num(Math.max(1,q.unter),0)} von 100`} US-Firmen.</p>` : ""}${bisher!=null?`<p>Bei dieser Firma waren es bisher ${pctS(bisher,0)} im Jahr.</p>`:""}
       <p class="note">Rechnung ohne Dividenden und Steuern, mit dem Gewinn der letzten 12 Monate.${q?` Rückschau: ${num(t.n,0)} US-Firmen mit Gewinn, Start 2010 bis 2015, jeweils 10 Jahre. ${t.weg} von 100 gaben danach keinen Jahresbericht mehr ab und zählen als nicht geschafft.`:""}</p>`;
   }
-  function renderZahlen(box, r, k){
-    const z = k?.z; if (!z) { box.innerHTML = `<p class="hin">Zu dieser Aktie gibt es keine Jahreszahlen, oder sie kommen mit dem nächsten Wochenlauf.</p>`; return; }
+  function renderZahlen(box, r, z){
+    if (!z) { box.innerHTML = `<p class="hin">Zu dieser Aktie gibt es keine Jahreszahlen, oder sie kommen mit dem nächsten Wochenlauf.</p>`; return; }
     const n = z.e.length, geld = v => mioT(v, z.w), abst = (i,j) => { const [a,b] = [z.e[i], z.e[j]].map(e => +e.slice(0,4)+(+e.slice(5))/12); return Math.round(b-a); };
     const erster = v => v.findIndex(x => x!=null), letzter = v => { let i = v.length-1; while (i>=0 && v[i]==null) i--; return i; };
     const wachs = v => { const a = erster(v), b = letzter(v); if (a<0 || b<=a) return "Zu wenige Jahre für einen Vergleich."; const w = prozJahr(v[a], v[b], abst(a,b));
@@ -2967,7 +2970,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
         <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${zoneBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
     const lauf = ++aktLauf;
-    if (at==="zahlen") { kursVon(r).then(k => { if (lauf===aktLauf && $("akzahlen")) renderZahlen($("akzahlen"), r, k); }); return; }
+    if (at==="zahlen") { zahlenVon(r).then(z => { if (lauf===aktLauf && $("akzahlen")) renderZahlen($("akzahlen"), r, z); }); return; }
     if (at!=="ueber") return;
     kursVon(r).then(k => {
       if (lauf!==aktLauf || !$("akchart")) return;

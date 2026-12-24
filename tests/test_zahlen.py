@@ -37,7 +37,7 @@ def test_kgv_nimmt_nur_bekannte_gewinne():
     assert zahlen.kgv_verlauf({**jahre, "2022-12-31": {"g": 5e6, "a": 10e6}}, spaeter) is None
 
 
-def test_lauf_schreibt_in_die_kursdateien(tmp_path, monkeypatch):
+def test_lauf_schreibt_eigene_dateien(tmp_path, monkeypatch):
     ordner = tmp_path / "web" / "kurse"
     ordner.mkdir(parents=True)
     heute, null = date(2026, 6, 30), date(1970, 1, 1)
@@ -63,11 +63,11 @@ def test_lauf_schreibt_in_die_kursdateien(tmp_path, monkeypatch):
             conn.execute("INSERT INTO bilanz_cache (ticker, market, updated, fin_ccy, trade_ccy, daten) VALUES (?,?,?,?,?,?)",
                          (t, m, "2026-06-01", "GBP" if h == "GBp" else h, h, "{}"))
     assert zahlen.run(heute) == 3
-    d = json.loads((ordner / "00.json").read_text())
-    a = d["US:AAA"]["z"]
+    d = json.loads((tmp_path / "web" / "zahlen" / "00.json").read_text())
+    a = d["US:AAA"]
     assert a["e"] == ["2022-12", "2023-12", "2024-12", "2025-12"] and a["u"][0] == 100 and a["f"] == [5, 5, 5, 5]
     assert a["k"]["j"] == 20 and a["k"]["m"] == 20  # 4 $ × 50 Mio. Aktien / 10 Mio. $ Gewinn
     assert a["qu"][-1] == ["2026-03", 30, 20.0]
-    assert "k" not in d["US:BBB"]["z"]  # Börsenwert passt nicht zur Aktienzahl
-    assert d["EU:PEN.L"]["z"]["k"]["j"] == 20  # Kurs in Pence
-    assert "z" not in d["US:OHNE"]
+    assert "k" not in d["US:BBB"]  # Börsenwert passt nicht zur Aktienzahl
+    assert d["EU:PEN.L"]["k"]["j"] == 20  # Kurs in Pence
+    assert "US:OHNE" not in d

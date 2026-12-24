@@ -43,6 +43,8 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json", "messlabor.json": "data/web/messlabor.json", "welt.json": "data/web/welt.json", "tenbagger.json": "data/web/tenbagger.json", "rueckschau.json": "src/aktien_radar/rueckschau.json"}`
    Dazu die Kursverläufe: `"kurse/00.json": "data/web/kurse/00.json"` und so weiter bis `kurse/47.json` (alle vorhandenen
    Dateien aus `data/web/kurse/`; fehlt eine, ohne sie veröffentlichen und im Briefing erwähnen).
+   Genauso die Jahreszahlen: `"zahlen/00.json": "data/web/zahlen/00.json"` bis `zahlen/47.json`. Sind es zu viele Dateien für einen
+   Aufruf, in zwei Schritten: zuerst `index.html` mit den Datendateien und `kurse/`, danach `zahlen/`.
    (mit publish_files: dieselben Dateien unter diesen Namen).
    Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json`, `depot.json`, `strategien.json`,
    `labor.json`, `messlabor.json`, `welt.json` oder `tenbagger.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main

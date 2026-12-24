@@ -1,9 +1,9 @@
 """Jahreszahlen, Quartalsumsätze und Bewertungsgeschichte je Aktie für den Reiter „Zahlen“ der Aktienseite.
 
-Ergänzt die Kursdateien data/web/kurse/NN.json je Aktie um das Feld „z“, damit die Seite nichts Zusätzliches laden muss:
-{w: Währung der Abschlüsse, q: Quelle, e: [Geschäftsjahresende „JJJJ-MM“], u/g/f: Umsatz, Gewinn, freies Geld in Mio.,
+Schreibt data/web/zahlen/NN.json, aufgeteilt wie die Kursdateien (fundamente.teil), geladen erst beim Öffnen des Reiters:
+{Aktie: {w: Währung der Abschlüsse, q: Quelle, e: [Geschäftsjahresende „JJJJ-MM“], u/g/f: Umsatz, Gewinn, freies Geld in Mio.,
  a: Aktienzahl in Mio. (um Splits bereinigt), qu: [[Quartalsende, Umsatz in Mio., Änderung zum Vorjahr in %]],
- k: {j: KGV heute, u/m/o: unteres Viertel, Mitte, oberes Viertel, v: Beginn „JJJJ-MM“}}
+ k: {j: KGV heute, u/m/o: unteres Viertel, Mitte, oberes Viertel, v: Beginn „JJJJ-MM“}}}
 Quellen: Jahresabschlüsse und Quartalsumsätze aus Yahoo (4 bis 5 Jahre), bei US-Firmen davor die Jahresberichte der SEC.
 Reine Anzeige: ändert weder Score noch Rang noch die Messwerte der Kriterien.
 """
@@ -160,7 +160,8 @@ def _tage(k: dict) -> list[tuple[date, float]]:
 
 def run(heute: date | None = None) -> int:
     heute = heute or date.today()
-    ordner = DATA_DIR / "web" / "kurse"
+    ordner, ziel = DATA_DIR / "web" / "kurse", DATA_DIR / "web" / "zahlen"
+    ziel.mkdir(parents=True, exist_ok=True)
     with db.connect() as conn:
         conn.executescript(SCHEMA)
         alle = fundamente.laden(conn)
@@ -202,22 +203,21 @@ def run(heute: date | None = None) -> int:
 
     n = mit_kgv = 0
     for datei in sorted(ordner.glob("*.json")):
-        teil = json.loads(datei.read_text(encoding="utf-8"))
-        for key, k in teil.items():
+        out = {}
+        for key, k in json.loads(datei.read_text(encoding="utf-8")).items():
             markt, ticker = key.split(":", 1)
             s = (ticker, markt)
             jahre, quelle = zusammen(jahre_yahoo(alle.get(s, {})), amtlich.get(ticker, {}) if markt == "US" else {})
             fin, handel = waehrung.get(s, (None, None))
             if not jahre or not fin:
-                k.pop("z", None)
                 continue
             reihe = umrechnen(_tage(k), fin, handel or fin)
             kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
             z = eintrag(jahre, quelle, fin, quartale.get(s, {}), heute, kgv)
             if z:
-                k["z"] = z
+                out[key] = z
                 n += 1
                 mit_kgv += "k" in z
-        datei.write_text(json.dumps(teil, separators=(",", ":")), encoding="utf-8")
+        (ziel / datei.name).write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
     log.info("Zahlen für die Aktienseite: %d Aktien, %d mit Bewertungsgeschichte", n, mit_kgv)
     return n
