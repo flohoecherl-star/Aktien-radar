@@ -232,6 +232,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - `scripts/studie_note.py` prüft, ob die zehn besten Noten früher besser liefen als andere gute Firmen (Feld `note` in `rueckschau.json`).
 - Ergebnis: nicht nachweisbar. Die Note ist deshalb nur eine Sortierung, die Pflicht-Kriterien sind der Filter.
+- `scripts/studie_warnung.py` prüft vier Warnhinweise (Feld `warnung`). Ergebnis: Sie zeigen mehr Absturzgefahr, aber keine schlechtere mittlere Rendite.
 - Nach `rueckschau_regeln.py` neu starten, zusammen mit `studie_verkauf.py`.
 
 ## Wann verkaufen?
@@ -240,7 +241,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Ergebnis: Nur ein sinkender Umsatz hebt sich belegbar ab. Ein Kurssturz allein nicht.
 - `scripts/studie_linie.py` misst dasselbe für die 200-Tage-Linie und den Abstand zum Zweijahreshoch, mit den Wochenkursen des Radars (Feld `linie`). Ergebnis: ein schwaches Zeichen.
 - `scripts/studie_halten.py` rechnet ein ganzes Depot aus zwölf guten Firmen mit Steuer und Gebühren (Feld `halten`). Ergebnis: Die Verkaufsregel macht kaum einen Unterschied, die Auswahl einen großen.
-- Reihenfolge nach einem neuen `rueckschau_regeln.py`: `studie_verkauf.py`, `studie_note.py`, `studie_halten.py`, `studie_linie.py`.
+- Reihenfolge nach einem neuen `rueckschau_regeln.py`: `studie_verkauf.py`, `studie_note.py`, `studie_halten.py`, `studie_warnung.py`, `studie_linie.py`.
 
 ## Ladezeit
 
