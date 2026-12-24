@@ -25,8 +25,8 @@ def test_rueckschlaege_der_verzehnfacher():
 
 
 def test_halbierte_aktien_mit_verschwundenen():
-    j = [f"{x}-06-30" for x in range(2012, 2021)]
-    tage = pd.date_range("2012-06-01", "2020-06-01", freq="MS")
+    j = [f"{x}-06-30" for x in range(2012, 2025)]  # bis fünf Jahre nach dem letzten Startjahr 2019
+    tage = pd.date_range("2012-06-01", "2024-06-01", freq="MS")
     def reihe(vor, nach, ende):
         return pd.Series([vor if t < pd.Timestamp("2013-06-01") else ende if t >= pd.Timestamp("2018-06-01") else nach for t in tage], index=tage)
     daten = {1: _firma({t: 1e9 for t in j}), 2: _firma({t: 1e9 for t in j}), 3: _firma({t: 1e9 for t in j[:3]}), 4: _firma({t: 1e9 for t in j})}

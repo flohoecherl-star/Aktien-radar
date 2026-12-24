@@ -2691,14 +2691,14 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Rückschläge unterwegs und was aus halbierten Aktien wurde (scripts/studie_tenbagger.py)
   function zehnWeg(S){
     const w = S.weg, h = S.halbierung; if (!w || !h) return "";
-    const bal = (n, v, t="") => `<div class="wb"><span>${n}</span><i style="--w:${v}%"></i><b>${num(v,0)} von 100</b>${t?`<small>${t}</small>`:""}</div>`;
+    const bal = (n, v, t="") => `<div class="wb"><span>${n}</span><b>${num(v,0)} von 100</b><i style="--w:${v}%"></i>${t?`<small>${t}</small>`:""}</div>`;
     return `<details class="r-card zd"><summary>So holprig war der Weg</summary>
       <p>${num(w.n,0)} Verzehnfacher mit echten Kursen, jeweils die 10 Jahre ab dem Starttag. So viele fielen unterwegs mindestens einmal so tief unter ihr bisheriges Hoch:</p>
       ${bal("um 30 %",w.tief["30"])}${bal("um 50 %",w.tief["50"])}${bal("um 70 %",w.tief["70"])}
       <p>Beim mittleren Verzehnfacher ging es einmal um <b>${num(w.median,0)} %</b> nach unten. Die längste Wartezeit auf ein neues Hoch dauerte <b>${num(w.monate,0)} Monate</b>.</p>
       <h3>Mit Stopp verkauft</h3><p>Wer immer verkauft, sobald der Kurs so weit unter dem Hoch seit dem Kauf steht, wäre bei so vielen dieser Aktien <b>vor</b> dem Zehnfachen ausgestiegen:</p>
-      <table class="r-tab"><thead><tr><th>Stopp</th><th>zu früh raus</th><th>Faktor beim Verkauf</th></tr></thead><tbody>${w.stopp.map(x => `<tr><td>${x.ab} % unter Hoch</td><td><b>${x.raus} von 100</b></td><td>×${num(x.faktor,1)}</td></tr>`).join("")}</tbody></table>
-      <p class="note">Das beweist nicht, dass Stopps schaden: Hier zählen nur Gewinner. Vor Verlierern schützt ein Stopp. Was überwiegt, lässt sich nicht belegen, weil für verschwundene Firmen die Kurse fehlen.</p>
+      <table class="r-tab"><thead><tr><th>Stopp</th><th>zu früh raus</th><th>Verkauf bei</th></tr></thead><tbody>${w.stopp.map(x => `<tr><td>${x.ab} %</td><td><b>${x.raus} von 100</b></td><td>×${num(x.faktor,1)}</td></tr>`).join("")}</tbody></table>
+      <p class="note">„Verkauf bei ×1,3“ heißt: mittlerer Verkaufskurs beim 1,3-Fachen des Kaufkurses. Das beweist nicht, dass Stopps schaden: Hier zählen nur Gewinner. Vor Verlierern schützt ein Stopp. Was überwiegt, lässt sich nicht belegen, weil für verschwundene Firmen die Kurse fehlen.</p>
       <h3>Die Gegenseite: halbierte Aktien</h3><p>${num(h.halb.n,0)} Fälle bei allen geprüften Firmen, 2010 bis 2019: Der Wert je Aktie hatte sich gegenüber den drei Jahren davor mindestens halbiert. Fünf Jahre später:</p>
       ${bal("wieder beim alten Wert",h.halb.zurueck)}${bal("verdoppelt",h.halb.verdoppelt,`bei nicht halbierten Aktien ${num(h.rest.verdoppelt,0)} von 100`)}${bal("nicht mehr an der Börse",h.halb.weg,`bei nicht halbierten Aktien ${num(h.rest.weg,0)} von 100`)}
       <p>Gute Zahlen beim Absturz (Umsatz gewachsen und Gewinn im letzten Jahresbericht) halfen nicht belegbar: Mit guten Zahlen kamen ${num(h.gut.zurueck,0)} von 100 zurück, ohne ${num(h.schlecht.zurueck,0)} von 100.</p>
