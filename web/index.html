@@ -2779,15 +2779,19 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const ic = (a, t) => `<span class="ic ${a}" role="img" aria-label="${t || {ok:"erfüllt",warn:"Hinweis",bad:"nicht erfüllt",na:"nicht prüfbar",info:"Info"}[a]}">${{ok:"✓",warn:"!",bad:"✕",na:"?",info:"–"}[a]}</span>`;
   const fwLi = (a, t) => `<li>${ic(a, a==="ok"?"Dafür":"Dagegen")}<span>${esc(t)}</span></li>`;
   // Für und Wider nur aus den Radar-Daten; Schwellen ausschließlich über die eigenen Kriterien
+  const hdt = v => Math.min(99, round(v));  // „besser als 100 %“ gibt es nicht
   function fuerWider(r){
     const x = krit(r), z = r.kz || {}, f = [], w = [], ok = k => x?.zeilen.find(y => y.k===k)?.ok===true;
     if (z.u1<0) w.push(`Umsatz im letzten Geschäftsjahr gesunken: ${pz(z.u1)}${z.uq!=null?`, im neuesten Quartal ${pz(z.uq)}`:""}`);  // laut Rückschau das brauchbarste Warnzeichen
+    if (z.eg) w.push(`Wirkt nur günstig: KGV ${num(z.ka,1)} auf den letzten Gewinn, aber ${num(z.kn,0)} auf den erwarteten (Einmalgewinn oder Gewinneinbruch)`);
     if (x) x.fehlt.forEach(y => w.push(`${y.n}: ${y.t}, deine Schwelle: ${y.soll}`));
     if (x) x.hin.forEach(y => w.push(`${y.n}: ${y.t}`));
-    if (r.q>=70) f.push(`Qualität besser als bei ${round(r.q)} % der Branche`); else if (r.q!=null && r.q<=30) w.push(`Qualität nur besser als bei ${round(r.q)} % der Branche`);
-    if (r.b>=70) f.push(`Günstiger als ${round(r.b)} % der Branche`); else if (r.b!=null && r.b<=30) w.push(`Teuer: nur günstiger als ${round(r.b)} % der Branche`);
-    if (r.mo>=70) f.push(`Kurstrend stärker als bei ${round(r.mo)} %`); else if (r.mo!=null && r.mo<=30) w.push(`Kurstrend schwächer als bei ${round(100-r.mo)} %`);
-    if (ok("mg")) f.push(`Von 100 € Umsatz bleiben ${num(z.mg,0)} € Gewinn`);
+    if (r.q>=70) f.push(`Qualität besser als bei ${hdt(r.q)} % der Branche`); else if (r.q!=null && r.q<=30) w.push(`Qualität nur besser als bei ${hdt(r.q)} % der Branche`);
+    if (r.b>=70) { if (!z.eg) f.push(`Günstiger als ${hdt(r.b)} % der Branche`); } else if (r.b!=null && r.b<=30) w.push(`Teuer: nur günstiger als ${hdt(r.b)} % der Branche`);
+    if (r.mo>=70) f.push(`Kurstrend stärker als bei ${hdt(r.mo)} %`); else if (r.mo!=null && r.mo<=30) w.push(`Kurstrend schwächer als bei ${hdt(100-r.mo)} %`);
+    const eigen = z.om!=null && !z.fin && z.mg>z.om+3;  // Gewinn stammt spürbar aus anderen Posten als dem laufenden Geschäft
+    if (eigen && z.om<=0) w.push("Gewinn nur dank anderer Posten: Das laufende Geschäft macht keinen");
+    else if (ok("mg")) f.push(`Von 100 € Umsatz bleiben ${num(z.mg,0)} € Gewinn${eigen?`, aus dem laufenden Geschäft ${num(z.om,0)} €`:""}`);
     if (rueckkauf(r)) f.push(`Kauft eigene Aktien zurück: ${num(-r.ak,1)} % weniger als vor einem Jahr`);
     if (ok("ug")) f.push(`Wächst: ${pz(z.ug)} Umsatz pro Jahr`);
     if (r.ri>=70 && r.v!=null) f.push(`Eher ruhig: schwankt rund ${num(r.v*100,0)} % im Jahr`);
@@ -4121,6 +4125,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   // Was ist neu? Neueste Gruppe zuerst: [Datum, [[Titel, was es bringt, Ziel wie in FUNDE]…]]. „Heute“ weist einmal darauf hin
   const NEUES = [["2026-12-24", [
     ["Ehrlichere Kapitalrendite","Nur noch das laufende Geschäft zählt. Einmalgewinne, etwa aus Firmenverkäufen, stehen getrennt dabei.","treffer"],
+    ["Falsche Schnäppchen erkannt","Wirkt eine Aktie nur wegen eines Einmalgewinns billig, steht das jetzt unter „Spricht dagegen“.","treffer"],
     ["Aktuelle Aktienzahl","Rückkäufe und neue Aktien kommen bei US-Firmen jetzt aus dem neuesten Quartalsbericht.","treffer"],
     ["Suche über die ganze Seite","Unter „Mehr“ findest du Seiten, Aktien und Begriffe, auch mit Wörtern wie „Steuer“.","mehr"],
     ["Depot in drei Reitern","Käufe, Planung und Eintragen sind getrennt. Die Seite ist am Handy viel kürzer.","mein:k"],
