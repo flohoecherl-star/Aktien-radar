@@ -206,6 +206,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Gezeigt auf der Aktienseite unter „Zahlen“, in der Suche als Filter, im Vergleich und im Depot als erwartete Summe im Jahr.
 - Sonderausschüttungen trennt Yahoo nicht ab; Zahlungen über dem Dreifachen der üblichen werden gekennzeichnet.
 
+## Aktiensplits
+
+- Der Wochenlauf schreibt Splits der letzten zwei Jahre in `dividenden.json` (Feld `sp`). Die Seite rechnet Stückzahl, Kaufkurs und Verkäufe von Käufen vor dem Split um und sagt es dort. Abspaltungen mit krummem Verhältnis zählen nicht.
+- Gespeichert wird die umgerechnete Fassung erst beim nächsten Ändern, mit dem Tag des letzten Splits (`spb`), damit nichts doppelt zählt.
+
 ## Claude fragen
 
 - Auf der Aktienseite unter „Fakten“, für jede Aktie, nur auf Knopfdruck. Es zählt zum Claude-Kontingent dessen, der fragt (Fähigkeit `sample` der Seite, mit Websuche).

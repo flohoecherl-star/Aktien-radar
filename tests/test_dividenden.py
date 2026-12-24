@@ -3,7 +3,7 @@ from datetime import date
 
 import pandas as pd
 
-from aktien_radar.dividenden import auswerten
+from aktien_radar.dividenden import auswerten, splits
 
 
 def _reihe(paare):
@@ -47,3 +47,8 @@ def test_eingestellt_unplausibel_und_nie():
     x = auswerten(_reihe([("2026-05-10", 40.0)]), 50.0, HEUTE, AB)
     assert x["y"] is None and x["s"] is None
     assert auswerten(_reihe([]), 50.0, HEUTE, AB) is None and auswerten(None, 50.0, HEUTE) is None
+
+
+def test_splits_ohne_abspaltungen():
+    s = pd.Series([0.0, 10.0, 0.0, 1.281, 0.75, 1.0], index=pd.date_range("2026-01-05", periods=6, freq="B"))
+    assert splits(s) == [["2026-01-06", 10.0], ["2026-01-09", 0.75]] and splits(None) == []

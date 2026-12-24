@@ -12,6 +12,7 @@ let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { con
 
 const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const zehn = (() => { try { return JSON.parse(lies("/tenbagger.json")).rows; } catch (e) { return []; } })();
+const S = mitKurs[11];  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
 const [A, B, C] = [mitKurs[3], mitKurs[Math.floor(mitKurs.length/2)], mitKurs[mitKurs.length-5]];
 const fakt = t => [{t, q:"Beispielquelle", url:"https://example.com/", d:tag(30), ok:1}];
 const SPEICHER = {  // erfunden
@@ -22,11 +23,13 @@ const SPEICHER = {  // erfunden
   _plan: {summe:12345}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
   k3: {k:key(C), name:C.n, stk:2, kurs:C.k*.8, datum:tag(300), rang:0, verlust:0, pruefen:"", these:"Dritter.", vk:[{d:tag(100), kurs:C.k*.7, stk:2}]}, _dossiers: {f:{[key(A)]:{k:key(A), stand:tag(10), wachstum:fakt("Erfundener Satz."), ausblick:[], abhaengigkeit:[], konkurrenz:[], risiken:fakt("Noch ein Satz.")}}},
   k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund.", vk:[{d:tag(20), kurs:A.k*1.1, stk:2, g:"Erfunden"}], dv:[{d:tag(60), b:4.2}]},
+  k4: {k:key(S), name:S.n, stk:2, kurs:S.k*10, datum:tag(50), rang:0, verlust:25, pruefen:"", these:"Vor dem Split.", vk:[{d:tag(30), kurs:S.k*11, stk:0.5}]},
   k2: {k:key(B), name:B.n, stk:3, kurs:B.k*1.6, datum:tag(90), rang:20, verlust:15, pruefen:tag(3), these:"Zweiter Grund."}};
 
 const fehler = new Set(), hinweise = new Set(), melde = t => fehler.add(t);
 const kurz = process.argv[3]==="kurz", ZU_BREIT = 60;  // Pixel: darunter ein Schönheitsfehler (Hinweis), darüber ist die Ansicht kaputt
-const server = http.createServer((q, r) => { const x = lies(decodeURIComponent(q.url.split("?")[0])); if (!x) { r.writeHead(404); return r.end(); }
+const server = http.createServer((q, r) => { let x = lies(decodeURIComponent(q.url.split("?")[0]));
+  if (x && q.url.startsWith("/dividenden.json")) { const d = JSON.parse(x); d.sp = {...d.sp, [key(S)]:[[tag(10), 10]]}; x = JSON.stringify(d); } if (!x) { r.writeHead(404); return r.end(); }
   const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
 
 async function fenster(browser, breite, farbe, speicher){
@@ -75,6 +78,7 @@ async function bedienung(browser){
   const soll = (ok, t) => { if (!ok) melde("Bedienung: "+t); }, doc = id => p.evaluate(id => window.__st[id] ?? null, id);
   try {
     await klick("gehe", "mein"); await p.waitForTimeout(500);
+    if (lies("/dividenden.json")) { const t = (await p.$$eval("#holds article", l => l.map(x => x.textContent))).find(t => t.includes("Vor dem Split.")) || ""; soll(/Aktiensplit am .*wurden 10/.test(t) && /Noch 15 von 20 Stück/.test(t) && /Seit Kauf[+-]?0,0 %/.test(t), "Aktiensplit falsch umgerechnet: "+t.slice(0,300)); }
     soll(/Verkauft und eingenommen/.test(await p.innerText("#v-mein")), "Abschnitt „Verkauft“ fehlt");
     soll(!(await p.innerText("#holds")).includes(C.n+"\n"), "ganz verkaufte Aktie steht noch im Bestand");
     await p.waitForTimeout(500); if (lies("/fx.json")) soll(await p.locator("#dverlauf svg path, #dverlauf svg polyline").count()>0, "Wertverlauf fehlt");

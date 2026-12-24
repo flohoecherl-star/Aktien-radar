@@ -86,6 +86,9 @@ def fetch_prices(symbols: list[str], period: str = "14mo", start=None, interval:
     return out.get("Close", pd.DataFrame())
 
 
+EREIGNISSE = {"Dividends", "Stock Splits"}  # Spalten, die Yahoo nur auf Wunsch und nicht immer liefert
+
+
 def fetch_felder(symbols: list[str], felder: tuple[str, ...], period: str = "14mo", start=None, interval: str = "1d",
                  bereinigt: bool = True) -> dict[str, pd.DataFrame]:
     """Wie fetch_prices, aber mehrere Kursfelder (Close, High, Low, Volume) aus demselben Abruf."""
@@ -97,9 +100,9 @@ def fetch_felder(symbols: list[str], felder: tuple[str, ...], period: str = "14m
         try:
             zeit = {"start": str(start)} if start is not None else {"period": period}
             data = yf.download(chunk, **zeit, interval=interval, auto_adjust=bereinigt, progress=False, threads=True,
-                               **({"actions": True} if "Dividends" in felder else {}))
+                               **({"actions": True} if EREIGNISSE & set(felder) else {}))
             viele = isinstance(data.columns, pd.MultiIndex)
-            da = [f for f in felder if f != "Dividends" or f in (data.columns.get_level_values(0) if viele else data.columns)]
+            da = [f for f in felder if f not in EREIGNISSE or f in (data.columns.get_level_values(0) if viele else data.columns)]
             teile = {f: data[f] if viele else data[[f]].rename(columns={f: chunk[0]}) for f in da}
             for f in da:
                 frames[f].append(teile[f])
