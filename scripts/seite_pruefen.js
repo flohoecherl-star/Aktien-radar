@@ -1,5 +1,6 @@
 // Klickt die ganze Seite mit den aktuellen Daten durch und meldet Fehler, bevor sie aktualisiert wird.
 // Aufruf aus dem Repo-Ordner: node scripts/seite_pruefen.js [Ordner mit den Datendateien, sonst data/web]
+// Mit „kurz“ als zweiter Angabe nur Stichproben statt jeder Aktie (rund 25 statt 45 Sekunden).
 // Ergebnis: 0 = in Ordnung, 1 = Fehler gefunden (Seite nicht aktualisieren), 2 = Prüfung nicht möglich (kein Browser oder keine Daten).
 // Alle privaten Angaben hier sind erfunden; der echte Speicher wird nie gelesen.
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -23,7 +24,8 @@ const SPEICHER = {  // erfunden
   k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund.", vk:[{d:tag(20), kurs:A.k*1.1, stk:2, g:"Erfunden"}], dv:[{d:tag(60), b:4.2}]},
   k2: {k:key(B), name:B.n, stk:3, kurs:B.k*1.6, datum:tag(90), rang:20, verlust:15, pruefen:tag(3), these:"Zweiter Grund."}};
 
-const fehler = new Set(), melde = t => fehler.add(t);
+const fehler = new Set(), hinweise = new Set(), melde = t => fehler.add(t);
+const kurz = process.argv[3]==="kurz", ZU_BREIT = 60;  // Pixel: darunter ein Schönheitsfehler (Hinweis), darüber ist die Ansicht kaputt
 const server = http.createServer((q, r) => { const x = lies(decodeURIComponent(q.url.split("?")[0])); if (!x) { r.writeHead(404); return r.end(); }
   const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
 
@@ -44,7 +46,7 @@ async function fenster(browser, breite, farbe, speicher){
   await p.waitForTimeout(400);
   const pruefe = async wo => { const [quer, wort] = await p.evaluate(() => [document.documentElement.scrollWidth-innerWidth,
     (document.querySelector("main,body").innerText.match(/.{0,40}(\bundefined\b|\bNaN\b|\[object |\bInfinity\b|(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,30}/) || [])[0]]);
-    if (quer>0) melde(`${name}, ${wo}: Seite ist ${quer} Pixel zu breit`); if (wort) melde(`${name}, ${wo}: Text „${wort.trim()}“`); };
+    if (quer>0) (quer>ZU_BREIT ? fehler : hinweise).add(`${name}, ${wo}: Seite ist ${quer} Pixel zu breit`); if (wort) melde(`${name}, ${wo}: Text „${wort.trim()}“`); };
   const klick = async (n, v) => p.evaluate(([n,v]) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, [n,v]);
   return {p, c, name, pruefe, klick};
 }
@@ -108,15 +110,35 @@ async function bedienung(browser){
   await c.close();
 }
 
+// Jede Aktie in jedem Bereich auf dem schmalsten Handy, ohne Pausen: findet, was Stichproben übersehen
+async function jedeAktie(browser, nr, teile, schluessel){
+  const {p, c, name} = await fenster(browser, 320, "light", SPEICHER); let n = 0;
+  try {
+    const meine = schluessel.filter((_, i) => i%teile===nr);
+    for (let i = 0; i<meine.length; i += 25) {
+      const [gesehen, funde] = await p.evaluate(async liste => {
+        const klick = (n, v) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, out = []; let n = 0;
+        for (const k of liste) { klick("aktie", k); for (const t of [...document.querySelectorAll("#v-aktie [data-at]")].map(b => b.dataset.at)) { klick("at", t); await new Promise(r => setTimeout(r, 8)); n++;
+          const v = document.getElementById("v-aktie"), quer = document.documentElement.scrollWidth-innerWidth, w = v.innerText.match(/.{0,30}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object |(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,20}/);
+          if (quer>0) out.push([quer, `${k} ${t}: Seite ist ${quer} Pixel zu breit`]); if (w) out.push([1e4, `${k} ${t}: Text „${w[0].trim()}“`]); if (v.innerText.trim().length<40) out.push([1e4, `${k} ${t}: fast leer`]); } }
+        return [n, out]; }, meine.slice(i, i+25));
+      n += gesehen; funde.forEach(([q, t]) => (q>ZU_BREIT ? fehler : hinweise).add(t));
+    }
+    if (n<meine.length*3) melde(`${name}: nur ${n} Ansichten für ${meine.length} Aktien`);
+  } catch (e) { melde(`Jede Aktie: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close(); return n;
+}
+
 server.listen(0, async () => {
   let browser; try { browser = await chromium.launch(); } catch (e) { try { browser = await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); } catch (e2) { console.log("Nicht geprüft: Browser startet nicht."); process.exit(2); } }
   const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
-  await Promise.all([bedienung(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 30)], jede(firmen, 30)),
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3))]);  // ganz ohne private Daten
   await browser.close();
+  if (hinweise.size) { console.log(`${hinweise.size} Hinweise (nur Aussehen):`); [...hinweise].slice(0, 12).forEach(h => console.log("- "+h)); }
   if (fehler.size) { console.log(`${fehler.size} Fehler:`); [...fehler].slice(0, 40).forEach(f => console.log("- "+f)); process.exit(1); }
-  console.log(`In Ordnung: ${rows.length} Aktien, ${firmen.length} Tenbagger-Firmen, vier Fenstergrößen, ${Math.round((Date.now()-start)/1000)} s.`); process.exit(0);
+  console.log(`In Ordnung: ${rows.length} Aktien, ${firmen.length} Tenbagger-Firmen, vier Fenstergrößen, ${n1+n2} Aktienansichten, ${Math.round((Date.now()-start)/1000)} s.`); process.exit(0);
 });

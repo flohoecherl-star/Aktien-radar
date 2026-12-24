@@ -214,7 +214,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Seitentest
 
-`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Mit `kurz` als zweiter Angabe nur Stichproben. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
 
 ## Tenbagger-Bereich
 

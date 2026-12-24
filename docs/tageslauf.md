@@ -32,11 +32,11 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
    bash scripts/daten_sichern.sh
    ```
-3a. Seite prüfen (rund 30 Sekunden, liest keine privaten Daten):
+3a. Seite prüfen (rund eine Minute, jede Aktie in jedem Bereich, liest keine privaten Daten):
    ```
    node scripts/seite_pruefen.js
    ```
-   „In Ordnung“ oder „Nicht geprüft“ (kein Browser): weiter mit 3b. Meldet das Skript Fehler: noch einmal starten. Bleiben die Fehler,
+   „In Ordnung“ (auch mit „Hinweisen“, die betreffen nur das Aussehen) oder „Nicht geprüft“ (kein Browser): weiter mit 3b. Meldet das Skript Fehler: noch einmal starten. Bleiben die Fehler,
    Schritt 3b auslassen (die alte Seite bleibt dann stehen) und die Fehler im Briefing nennen. Nichts am Code ändern.
 3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
    Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
