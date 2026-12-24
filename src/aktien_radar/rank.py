@@ -153,6 +153,18 @@ def _termin(info: dict, heute: date) -> dict:
     return {"termin": tag, "termin_ca": geschaetzt}
 
 
+def kgv_in_einer_waehrung(kgv: float, kurs: float | None, erwartet: float | None) -> float | None:
+    """Yahoo teilt beim laufenden Jahr den Kurs in Handelswährung durch den Gewinn in Berichtswährung (Hexagon: Kronen durch Euro,
+    338 statt 30). kurs: Wert einer Einheit Handelswährung in Berichtswährung. Bei wenigen Firmen stimmt die Zahl schon; liegen die
+    Währungen weit auseinander, zeigt das der Abstand zum KGV auf das nächste Jahr, das Yahoo richtig rechnet."""
+    if not kurs:
+        return None
+    neu = kgv * kurs
+    if not 0.5 < kurs < 2 and erwartet and erwartet > 0 and kgv > 0:
+        return min((kgv, neu), key=lambda v: abs(math.log(v / erwartet)))
+    return neu
+
+
 def _kgv(info: dict) -> dict:
     """Kurs-Gewinn-Verhältnisse für den Kriterien-Check: auf das nächste, das laufende Geschäftsjahr und die
     letzten zwölf Monate. Nur Anzeige und Prüfung, sie gehen nicht in den Score."""
@@ -162,7 +174,10 @@ def _kgv(info: dict) -> dict:
     laufend = zahl("priceEpsCurrentYear")
     if laufend is not None and info.get("currency") in MINOR_UNITS:
         laufend /= 100  # hier teilt Yahoo den Kurs in Pence durch den Gewinn in Pfund (Rolls-Royce: 3.316 statt 33)
-    return {"kgv_erwartet": zahl("forwardPE"), "kgv_laufend": laufend, "kgv_letzte12": zahl("trailingPE")}
+    erwartet, (bericht, handel) = zahl("forwardPE"), currencies(info)
+    if laufend is not None and MINOR_UNITS.get(bericht, bericht) != handel:
+        laufend = kgv_in_einer_waehrung(laufend, yahoo.fx_rate(handel, bericht), erwartet)
+    return {"kgv_erwartet": erwartet, "kgv_laufend": laufend, "kgv_letzte12": zahl("trailingPE")}
 
 
 def _fundamentals(info: dict) -> dict:

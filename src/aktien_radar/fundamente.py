@@ -316,11 +316,34 @@ def reihe(woche: pd.Series, tag: pd.Series, heute: date, hoch: pd.Series | None 
             "dv": [None if dv is None else r(dv[t]) for t in ein_jahr.index]}
 
 
+ZIFFERN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"  # 64 Höhenstufen, ein Zeichen je Punkt
+
+
+def _linie(werte: list[float], punkte: int) -> str:
+    """Kurslinie als Zeichenkette: höchstens so viele gleichmäßig verteilte Punkte, Tief = A, Hoch = _."""
+    if len(werte) > punkte:
+        werte = [werte[round(i * (len(werte) - 1) / (punkte - 1))] for i in range(punkte)]
+    tief, hoch = min(werte), max(werte)
+    return "".join(ZIFFERN[round(63 * (v - tief) / (hoch - tief)) if hoch > tief else 32] for v in werte)
+
+
+def minilinie(x: dict) -> list | None:
+    """[Linie 5 Jahre, Änderung in %, Linie 1 Jahr, Änderung in %, Änderung in 4 Wochen in %] aus einem Eintrag der Kursdateien.
+    So braucht die Startseite für die kleinen Kurslinien eine Datei mit rund 250 KB statt vieler großer."""
+    tag = [v for v in x.get("dc") or [] if v]
+    if len(tag) < 22:
+        return None
+    lang = [v for v in (x.get("wc") or [])[-260:] if v] + [tag[-1]]
+    prozent = lambda a, b: round((b / a - 1) * 100, 1)
+    return [_linie(lang, 80) if len(lang) > 4 else "", prozent(lang[0], lang[-1]) if len(lang) > 4 else None,
+            _linie(tag, 40), prozent(tag[0], tag[-1]), prozent(tag[-22], tag[-1])]
+
+
 def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None, holen=None, holen_tage=None) -> int:
     """data/web/kurse/NN.json für alle Aktien (ohne Auswahl, damit sie keine Schwellen verrät)."""
     heute = heute or date.today()
     holen = holen or (lambda s, **kw: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close", "Dividends"), bereinigt=False, **kw))
-    holen_tage = holen_tage or (lambda s: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close", "Volume"),
+    holen_tage = holen_tage or (lambda s: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close", "Volume", "Stock Splits"),
                                                              period="2y",
                                                              bereinigt=False))
     ziel.mkdir(parents=True, exist_ok=True)
@@ -328,7 +351,7 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
     for u in universe:
         gruppen[teil(f"{u['market']}:{u['ticker']}")].append(u)
     start = time.time()
-    n, div, ohne = 0, {}, []
+    n, div, ohne, geteilt, mini = 0, {}, [], {}, {}
     for nr, gruppe in enumerate(gruppen):
         symbole = [yahoo_symbol(u["ticker"], u["market"]) for u in gruppe]
         woche = holen(symbole, period="10y", interval="1wk") if symbole else pd.DataFrame()
@@ -342,6 +365,8 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
         for u, s in zip(gruppe, symbole):
             if s not in tag:
                 continue
+            if sp := dividenden.splits(tage.get("Stock Splits", {}).get(s)):
+                geteilt[f"{u['market']}:{u['ticker']}"] = sp
             wochen = (pd.DataFrame({f: df[s] for f, df in woche.items() if s in df and f != "Dividends"}) if s in schluss else None)
             if s in woche.get("Dividends", ()) and s in schluss and len(schluss[s].dropna()) and len(tag[s].dropna()):
                 y = dividenden.auswerten(woche["Dividends"][s], float(tag[s].dropna().iloc[-1]), heute, schluss[s].dropna().index[0].date())
@@ -356,11 +381,15 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
                       spalte("High", s), spalte("Low", s), spalte("Volume", s), spalte("Open", s), wochen)
             if x:
                 out[f"{u['market']}:{u['ticker']}"] = x
+                if m := minilinie(x):
+                    mini[f"{u['market']}:{u['ticker']}"] = m
         if out or not symbole:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
             (ziel / f"{nr:02d}.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
         n += len(out)
     if div:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
-        (ziel.parent / "dividenden.json").write_text(json.dumps({"stand": heute.isoformat(), "w": div, "ohne": ohne}, separators=(",", ":")), encoding="utf-8")
+        (ziel.parent / "dividenden.json").write_text(json.dumps({"stand": heute.isoformat(), "w": div, "ohne": ohne, "sp": geteilt}, separators=(",", ":")), encoding="utf-8")
+    if len(mini) > 0.5 * len(universe):
+        (ziel.parent / "linien.json").write_text(json.dumps(mini, separators=(",", ":")), encoding="utf-8")
     log.info("Kursverläufe: %d von %d Aktien, %.0f s", n, len(universe), time.time() - start)
     return n
 

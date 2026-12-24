@@ -22,7 +22,7 @@ from . import db, fundamente
 from . import secdaten as sec
 from .config import DATA_DIR
 from .factors import MINOR_UNITS
-from .meine import vorjahresvergleiche
+from .meine import ohne_jahreswerte, vorjahresvergleiche
 from .sources import yahoo
 
 log = logging.getLogger("aktien_radar")
@@ -33,9 +33,14 @@ KGV_MAX = 150         # darüber ist der Gewinn fast null: das KGV sagt nichts
 MC_SPIEL = 0.35       # so weit darf Kurs × Aktienzahl vom Börsenwert abweichen (mehrere Aktiengattungen fallen damit auf)
 PASST = 0.03          # so weit dürfen SEC und Yahoo im gemeinsamen Jahr auseinanderliegen
 
+DECKBLATT_ALT = 200  # Tage, danach ist die Aktienzahl des Quartalsberichts nicht mehr aktuell
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sec_jahre (   -- US-Firmen: {Geschäftsjahresende: {u, g, f, x: Aktienzahl im Verhältnis zum letzten Jahr}}
     ticker TEXT PRIMARY KEY, abgerufen TEXT NOT NULL, daten TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sec_deckblatt (   -- US-Firmen: Aktienzahl auf dem Deckblatt des neuesten Berichts und ihr Wachstum in einem Jahr
+    ticker TEXT PRIMARY KEY, tag TEXT NOT NULL, anzahl REAL NOT NULL, wachstum REAL NOT NULL
 );
 """
 
@@ -67,10 +72,37 @@ def sec_jahre(g: dict) -> dict[str, dict]:
     return out
 
 
+def deckblatt(dei: dict, splits: list[list], heute: date) -> tuple[str, float, float] | None:
+    """(Tag, Aktienzahl, Wachstum in %) vom Deckblatt des neuesten Quartalsberichts gegenüber dem ein Jahr davor, Aktiensplits
+    herausgerechnet. Zeigt neue Aktien Monate vor dem nächsten Jahresabschluss."""
+    zeilen = sorted(dei.get("EntityCommonStockSharesOutstanding", {}).get("shares", []), key=lambda z: z[3])
+    je = {z[1]: z[2] for z in zeilen if z[2]}  # die zuletzt eingereichte Zahl je Stichtag
+    if not je or (heute - date.fromisoformat(max(je))).days > DECKBLATT_ALT:
+        return None
+    neu = max(je)
+    tag = date.fromisoformat(neu)
+    alt = min((e for e in je if 330 <= (tag - date.fromisoformat(e)).days <= 400),
+              key=lambda e: abs((tag - date.fromisoformat(e)).days - 365), default=None)
+    if alt is None:
+        return None
+    teiler = 1.0
+    for t, f in splits:
+        if alt < t <= neu:
+            teiler *= f
+    return neu, float(je[neu]), round((je[neu] / je[alt] / teiler - 1) * 100, 1)
+
+
 def sec_ablegen(conn, daten: dict[str, dict], heute: date) -> None:
     """daten: {Kürzel: SEC-Daten aus secdaten.laden}. Aufruf im Tenbagger-Schritt, der diese Berichte ohnehin lädt."""
     conn.executescript(SCHEMA)
+    try:
+        splits = json.loads((DATA_DIR / "web" / "dividenden.json").read_text(encoding="utf-8")).get("sp")
+    except (OSError, ValueError):
+        splits = None
     for t, d in daten.items():
+        b = deckblatt(d.get("dei", {}), splits.get(f"US:{t}", []), heute) if splits is not None else None
+        if b:  # ohne Kenntnis der Splits sähe jeder wie eine riesige Kapitalerhöhung aus
+            conn.execute("INSERT OR REPLACE INTO sec_deckblatt VALUES (?,?,?,?)", (t, *b))
         j = sec_jahre(d["g"])
         if j:
             conn.execute("INSERT OR REPLACE INTO sec_jahre VALUES (?,?,?)", (t, heute.isoformat(), json.dumps(j, separators=(",", ":"))))
@@ -237,7 +269,7 @@ def run(heute: date | None = None) -> int:
                 continue
             reihe = umrechnen(_tage(k), fin, handel or fin)
             kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
-            z = eintrag(jahre, quelle, fin, quartale.get(s, {}), heute, kgv)
+            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartale.get(s, {}), alle.get(s, {})), heute, kgv)
             if z:
                 out[key] = z
                 n += 1

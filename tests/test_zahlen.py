@@ -103,3 +103,23 @@ def test_engerer_umsatzposten_wenn_yahoo_ihn_meint():
     yh = {"2020-12-31": {"u": 100.0, "g": 1.0, "f": 1.0, "a": 10.0}, "2021-12-31": {"u": 110.0, "g": 1.0, "f": 1.0, "a": 10.0}}
     out, _ = zahlen.zusammen(yh, {"2019-12-31": j(120.0, 90.0), "2020-12-31": j(130.0, 100.0)})
     assert out["2019-12-31"]["u"] == 90.0
+
+
+def test_deckblatt_rechnet_splits_heraus():
+    z = lambda ende, n, form="10-Q": [None, ende, n, ende, form, "a"]
+    dei = {"EntityCommonStockSharesOutstanding": {"shares": [z("2025-10-20", 100.0), z("2026-01-20", 101.0), z("2026-10-22", 220.0)]}}
+    assert zahlen.deckblatt(dei, [["2026-05-04", 2.0]], date(2026, 12, 1)) == ("2026-10-22", 220.0, 10.0)
+    assert zahlen.deckblatt(dei, [["2025-05-04", 2.0]], date(2026, 12, 1))[2] == 120.0  # Split lag vor dem Vergleich
+    assert zahlen.deckblatt(dei, [], date(2027, 12, 1)) is None and zahlen.deckblatt({}, [], date(2026, 12, 1)) is None
+
+
+def test_aktienzahl_nur_wenn_sie_zum_boersenwert_passt():
+    from aktien_radar import web
+    neu = {"tag": "2026-10-22", "anzahl": 1.0e9, "wachstum": 80.0}
+    r = {"k": 40.0, "ak": -4.5, "kz": {"mc": 40.0}}
+    web.aktienzahl_auffrischen(r, neu, "2026-12-01")
+    assert r["ak"] == 80.0 and r["akq"] == "2026-10-22"
+    for falsch in ({"k": 40.0, "ak": 1.0, "kz": {"mc": 90.0}}, {"k": 40.0, "ak": 79.0, "kz": {"mc": 40.0}}, {"k": None, "ak": 1.0, "kz": {}}):
+        vor = dict(falsch)
+        web.aktienzahl_auffrischen(falsch, neu, "2026-12-01")
+        assert falsch == vor

@@ -17,6 +17,7 @@ import json
 import logging
 import math
 import os
+import statistics
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -162,6 +163,29 @@ def zusammenfuehren(alt: dict[str, float], neu: list[dict]) -> dict[str, float]:
     return dict(sorted(out.items(), reverse=True)[:QUARTALE_EXPORT + 4])
 
 
+def ohne_jahreswerte(quartal: dict[str, float], jahre: dict[str, dict]) -> dict[str, float]:
+    """Yahoo setzt bei manchen Firmen im letzten Quartal des Geschäftsjahres den Umsatz des ganzen Jahres ein (Cewe, Bouygues).
+    Sind die drei Quartale davor bekannt, gilt Jahr minus diese drei, sonst fällt das Quartal weg."""
+    out = dict(quartal)
+    for ende, j in jahre.items():
+        tag = date.fromisoformat(ende)
+        q = next((e for e in quartal if abs((date.fromisoformat(e) - tag).days) <= 10), None)
+        andere = [v for e, v in quartal.items() if e != q and v is not None and v > 0]
+        ganze = [j.get(f) for f in ("TotalRevenue", "OperatingRevenue") if (j.get(f) or 0) > 0]
+        if q is None or not quartal[q] or not andere or statistics.median(andere) > 0.6 * quartal[q]:
+            continue
+        ganz = next((g for g in ganze if abs(quartal[q] / g - 1) <= 0.06), None)
+        if ganz is None:
+            continue
+        davor = [v for e, v in quartal.items() if v and 60 <= (tag - date.fromisoformat(e)).days <= 300]
+        rest = quartal[q] - sum(davor)
+        if len(davor) == 3 and 0.4 <= rest / statistics.median(davor) <= 2.5:
+            out[q] = rest
+        else:
+            del out[q]
+    return out
+
+
 def vorjahresvergleiche(umsatz: dict[str, float], stand: date) -> list[list]:
     """[[Quartalsende, Veränderung zum Vorjahresquartal in %], …], neuestes zuerst, ohne Lücke in der Reihe.
     Leer, wenn das neueste Quartal zu alt ist oder kein Vergleich möglich ist."""
@@ -266,8 +290,11 @@ def laden(conn, datum: str) -> tuple[list[str], dict[tuple[str, str], dict]]:
             x["et"] = r["termin"]
             if r["termin_ca"]:
                 x["ee"] = 1
-    for r in conn.execute("SELECT * FROM quartal_umsatz"):
-        uy = vorjahresvergleiche(json.loads(r["daten"]), stand)
+    from . import fundamente
+
+    jahre = fundamente.laden(conn)
+    for r in conn.execute("SELECT * FROM quartal_umsatz").fetchall():
+        uy = vorjahresvergleiche(ohne_jahreswerte(json.loads(r["daten"]), jahre.get((r["ticker"], r["market"]), {})), stand)
         if uy:
             out.setdefault((r["ticker"], r["market"]), {})["uy"] = uy
     return tage, out

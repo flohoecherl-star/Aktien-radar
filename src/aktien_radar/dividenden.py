@@ -7,6 +7,7 @@ Sonderausschüttungen sind nicht getrennt ausgewiesen und zählen mit.
 from __future__ import annotations
 
 from datetime import date, timedelta
+from fractions import Fraction
 
 import pandas as pd
 
@@ -17,6 +18,20 @@ SONDER = 3.0         # eine Zahlung über dem Dreifachen der üblichen gilt als 
 STILL = 400          # so lange nach der letzten Zahlung gilt die Dividende als ausgefallen
 RENDITE_MAX = 25.0   # darüber ist es fast immer ein Datenfehler oder eine einmalige Ausschüttung
 KUERZUNG = 0.95      # unter 95 % des Vorjahres zählt als Kürzung
+
+
+def splits(s: pd.Series | None) -> list[list]:
+    """[[Tag, Faktor], …] der Aktiensplits; 10 = aus einer Aktie werden zehn. Krumme Verhältnisse sind Abspaltungen, bei denen sich
+    die Stückzahl nicht ändert; sie bleiben weg."""
+    if s is None:
+        return []
+    out = []
+    for t, f in s.dropna().items():
+        if f > 0 and not 0.9 < f < 1.1:
+            b = Fraction(float(f)).limit_denominator(100)
+            if min(b.numerator, b.denominator) <= 10 and abs(float(b) - f) < 1e-3 * f:
+                out.append([t.date().isoformat(), round(float(f), 6)])
+    return out
 
 
 def auswerten(div: pd.Series | None, kurs: float | None, heute: date, ab: date | None = None) -> dict | None:

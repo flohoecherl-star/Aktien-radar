@@ -12,21 +12,24 @@ let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { con
 
 const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const zehn = (() => { try { return JSON.parse(lies("/tenbagger.json")).rows; } catch (e) { return []; } })();
+const S = mitKurs[11];  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
 const [A, B, C] = [mitKurs[3], mitKurs[Math.floor(mitKurs.length/2)], mitKurs[mitKurs.length-5]];
 const fakt = t => [{t, q:"Beispielquelle", url:"https://example.com/", d:tag(30), ok:1}];
 const SPEICHER = {  // erfunden
   _kriterien: {ug:4, ni3:1, mg:2, nd:4, kgv:45, mk:["DE","EU","NEB","US","INT"], hinweis:["tr"]}, _regeln: {verlust:33, sektor:4, ziel_von:7, max:15},
-  _favoriten: {f:{[key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
+  _favoriten: {f:{[key(S)]:{n:S.n, d:tag(60), k:S.k*9, z:{u:S.k*8, o:S.k*9, d:tag(20)}}, [key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
   _tag: {d:tag(0), k:{[key(A)]:{p:A.k*1.01, t:tag(0), v:A.k}}, ohne:[B.n], m:[{k:key(A), n:A.n, t:"Erfundene Meldung für den Test.", q:"Beispiel", url:"https://example.com/", d:tag(1)}]},
   "_verlauf-2026-01-05": {t:[A,B,C].map(r => ({k:key(r), p:r.k*.9})).concat([{k:"US:GIBTSNICHT", p:5}]), v:{}, h:{}},
   _plan: {summe:12345}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
   k3: {k:key(C), name:C.n, stk:2, kurs:C.k*.8, datum:tag(300), rang:0, verlust:0, pruefen:"", these:"Dritter.", vk:[{d:tag(100), kurs:C.k*.7, stk:2}]}, _dossiers: {f:{[key(A)]:{k:key(A), stand:tag(10), wachstum:fakt("Erfundener Satz."), ausblick:[], abhaengigkeit:[], konkurrenz:[], risiken:fakt("Noch ein Satz.")}}},
   k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund.", vk:[{d:tag(20), kurs:A.k*1.1, stk:2, g:"Erfunden"}], dv:[{d:tag(60), b:4.2}]},
+  k4: {k:key(S), name:S.n, stk:2, kurs:S.k*10, datum:tag(50), rang:0, verlust:25, pruefen:"", these:"Vor dem Split.", vk:[{d:tag(30), kurs:S.k*11, stk:0.5}]},
   k2: {k:key(B), name:B.n, stk:3, kurs:B.k*1.6, datum:tag(90), rang:20, verlust:15, pruefen:tag(3), these:"Zweiter Grund."}};
 
 const fehler = new Set(), hinweise = new Set(), melde = t => fehler.add(t);
 const kurz = process.argv[3]==="kurz", ZU_BREIT = 60;  // Pixel: darunter ein Schönheitsfehler (Hinweis), darüber ist die Ansicht kaputt
-const server = http.createServer((q, r) => { const x = lies(decodeURIComponent(q.url.split("?")[0])); if (!x) { r.writeHead(404); return r.end(); }
+const server = http.createServer((q, r) => { let x = lies(decodeURIComponent(q.url.split("?")[0]));
+  if (x && q.url.startsWith("/dividenden.json")) { const d = JSON.parse(x); d.sp = {...d.sp, [key(S)]:[[tag(10), 10]]}; x = JSON.stringify(d); } if (!x) { r.writeHead(404); return r.end(); }
   const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
 
 async function fenster(browser, breite, farbe, speicher){
@@ -75,6 +78,8 @@ async function bedienung(browser){
   const soll = (ok, t) => { if (!ok) melde("Bedienung: "+t); }, doc = id => p.evaluate(id => window.__st[id] ?? null, id);
   try {
     await klick("gehe", "mein"); await p.waitForTimeout(500);
+    if (lies("/dividenden.json")) { const t = (await p.$$eval("#holds article", l => l.map(x => x.textContent))).find(t => t.includes("Vor dem Split.")) || ""; soll(/Aktiensplit am .*wurden 10/.test(t) && /Noch 15 von 20 Stück/.test(t) && /Seit Kauf[+-]?0,0 %/.test(t), "Aktiensplit falsch umgerechnet: "+t.slice(0,300)); }
+    if (lies("/dividenden.json")) { await p.click('#views [data-v="fav"]'); await p.waitForTimeout(200); const z = v => v.toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}), t = await p.innerText("#v-fav"); soll(t.includes(`${z(Math.round(S.k*80)/100)} bis ${z(Math.round(S.k*90)/100)} €`), `Kaufzone nach Split falsch (${S.n}, Kurs ${S.k}): ${(t.match(/Kaufzone[^\n]*/g)||[]).join(" | ")}`); await klick("gehe", "mein"); await p.waitForTimeout(400); }
     soll(/Verkauft und eingenommen/.test(await p.innerText("#v-mein")), "Abschnitt „Verkauft“ fehlt");
     soll(!(await p.innerText("#holds")).includes(C.n+"\n"), "ganz verkaufte Aktie steht noch im Bestand");
     await p.waitForTimeout(500); if (lies("/fx.json")) soll(await p.locator("#dverlauf svg path, #dverlauf svg polyline").count()>0, "Wertverlauf fehlt");
@@ -105,6 +110,7 @@ async function bedienung(browser){
     const erwartet = rows.filter(r => r.lk==null && r.kz?.mg>=30).length; soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), `Filter Marge ab 30: ${await p.innerText("#anz")}, erwartet ${erwartet}`);
     await p.click("[data-sfspeichern]"); await p.waitForTimeout(200); const fl = (await doc("_filter"))?.l; soll(fl?.length===1 && fl[0].f[0].k==="mg" && fl[0].f[0].v===30, "Suche nicht gemerkt"); await p.click("[data-sfleer]"); await p.click("[data-sfla]"); await p.waitForTimeout(120); soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), "gemerkte Suche liefert etwas anderes"); await pruefe("Suche mit Filter");
     await p.click("[data-sfdel]"); await p.waitForTimeout(150); soll(!(await doc("_filter"))?.l?.length, "gemerkte Suche lässt sich nicht löschen");
+    await klick("gehe", "rechner"); await p.waitForTimeout(150); for (const [k,v] of [["s",1000],["m",100],["j",10],["r",0],["i",0]]) await p.fill("#rk"+k, String(v)); soll(/13\.000 €/.test(await p.innerText("#rkerg")), "Rechner: 1.000 € und 100 € im Monat ergeben ohne Rendite nach 10 Jahren nicht 13.000 €"); await p.fill("#rkm", "0"); await p.fill("#rkr", "10"); soll(/2\.594 €/.test(await p.innerText("#rkerg")), "Rechner: Zinseszins falsch"); await p.fill("#rks", "10000000"); await p.fill("#rkj", "60"); await pruefe("Rechner mit großen Zahlen"); await p.fill("#rkj", ""); await pruefe("Rechner");
     await klick("fav", key(B)); await p.waitForTimeout(200);  soll((await doc("_favoriten"))?.f?.[key(B)], "Favorit nicht gespeichert"); soll((await doc("_favoriten"))?.f?.[key(C)]?.z, "Kaufzone beim Merken verloren");
   } catch (e) { melde(`${name}, Bedienung: Abbruch: ${e.message.split("\n")[0]}`); }
   await c.close();

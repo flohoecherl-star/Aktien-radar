@@ -129,6 +129,7 @@ def run() -> int:
 
     try:  # Jahreszahlen und Bewertungsgeschichte in die Kursdateien der Seite; nutzt die SEC-Zahlen des Schritts davor
         zahlen.run()
+        web.export(datum)  # mit den Aktienzahlen aus den neuesten SEC-Quartalsberichten
     except Exception as e:
         log.error("Zahlen für die Aktienseite fehlgeschlagen: %s", e)
 
