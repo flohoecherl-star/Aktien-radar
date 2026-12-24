@@ -200,6 +200,12 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Datenstand** sagt, wie frisch und vollständig die Daten sind. `datenpruefung.py` vergleicht jeden Wochenlauf mit dem vorigen (Kurssprünge, Börsenwert passt nicht zum Kurs, plötzlich fehlende Werte) und schreibt `status.json`.
 - **Was sich geändert hat** (Top 10) nennt Zu- und Abgänge seit dem vorigen Wochenstand mit dem Grund.
 
+## Dividenden
+
+- `dividenden.py` rechnet aus dem ohnehin geholten Wochenkurs-Abruf Rendite, Jahressummen und Kürzungen (`dividenden.json`). Kein eigener Abruf.
+- Gezeigt auf der Aktienseite unter „Zahlen“, in der Suche als Filter, im Vergleich und im Depot als erwartete Summe im Jahr.
+- Sonderausschüttungen trennt Yahoo nicht ab; Zahlungen über dem Dreifachen der üblichen werden gekennzeichnet.
+
 ## Claude fragen
 
 - Auf der Aktienseite unter „Fakten“, für jede Aktie, nur auf Knopfdruck. Es zählt zum Claude-Kontingent dessen, der fragt (Fähigkeit `sample` der Seite, mit Websuche).

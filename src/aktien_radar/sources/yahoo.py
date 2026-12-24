@@ -96,10 +96,12 @@ def fetch_felder(symbols: list[str], felder: tuple[str, ...], period: str = "14m
         chunk = symbols[i : i + 100]
         try:
             zeit = {"start": str(start)} if start is not None else {"period": period}
-            data = yf.download(chunk, **zeit, interval=interval, auto_adjust=bereinigt, progress=False, threads=True)
-            teile = {f: data[f] if isinstance(data.columns, pd.MultiIndex) else data[[f]].rename(columns={f: chunk[0]})
-                     for f in felder}
-            for f in felder:
+            data = yf.download(chunk, **zeit, interval=interval, auto_adjust=bereinigt, progress=False, threads=True,
+                               **({"actions": True} if "Dividends" in felder else {}))
+            viele = isinstance(data.columns, pd.MultiIndex)
+            da = [f for f in felder if f != "Dividends" or f in (data.columns.get_level_values(0) if viele else data.columns)]
+            teile = {f: data[f] if viele else data[[f]].rename(columns={f: chunk[0]}) for f in da}
+            for f in da:
                 frames[f].append(teile[f])
         except Exception as e:
             log.error("Kursabruf Block %d fehlgeschlagen: %s", i // 100, e)

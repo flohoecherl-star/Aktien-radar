@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db
+from . import db, dividenden
 from .sources import yahoo
 from .sources.yahoo import yahoo_symbol
 
@@ -301,7 +301,7 @@ def reihe(woche: pd.Series, tag: pd.Series, heute: date, hoch: pd.Series | None 
 def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None, holen=None, holen_tage=None) -> int:
     """data/web/kurse/NN.json für alle Aktien (ohne Auswahl, damit sie keine Schwellen verrät)."""
     heute = heute or date.today()
-    holen = holen or (lambda s, **kw: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close"), bereinigt=False, **kw))
+    holen = holen or (lambda s, **kw: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close", "Dividends"), bereinigt=False, **kw))
     holen_tage = holen_tage or (lambda s: yahoo.fetch_felder(s, ("Open", "High", "Low", "Close", "Volume"),
                                                              period="2y",
                                                              bereinigt=False))
@@ -310,7 +310,7 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
     for u in universe:
         gruppen[teil(f"{u['market']}:{u['ticker']}")].append(u)
     start = time.time()
-    n = 0
+    n, div, ohne = 0, {}, []
     for nr, gruppe in enumerate(gruppen):
         symbole = [yahoo_symbol(u["ticker"], u["market"]) for u in gruppe]
         woche = holen(symbole, period="10y", interval="1wk") if symbole else pd.DataFrame()
@@ -324,7 +324,13 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
         for u, s in zip(gruppe, symbole):
             if s not in tag:
                 continue
-            wochen = (pd.DataFrame({f: df[s] for f, df in woche.items() if s in df}) if s in schluss else None)
+            wochen = (pd.DataFrame({f: df[s] for f, df in woche.items() if s in df and f != "Dividends"}) if s in schluss else None)
+            if s in woche.get("Dividends", ()) and s in schluss and len(schluss[s].dropna()) and len(tag[s].dropna()):
+                y = dividenden.auswerten(woche["Dividends"][s], float(tag[s].dropna().iloc[-1]), heute, schluss[s].dropna().index[0].date())
+                if y:
+                    div[f"{u['market']}:{u['ticker']}"] = y
+                else:
+                    ohne.append(f"{u['market']}:{u['ticker']}")
             if wochen is not None:
                 wochen = wochen[[t.date() < heute for t in wochen.index]] if len(wochen) else wochen
                 wochen = wochen if {"Open", "High", "Low", "Close"} <= set(wochen.columns) else None
@@ -335,6 +341,8 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
         if out or not symbole:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
             (ziel / f"{nr:02d}.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
         n += len(out)
+    if div:  # bei einer Yahoo-Sperre bleibt die alte Datei stehen
+        (ziel.parent / "dividenden.json").write_text(json.dumps({"stand": heute.isoformat(), "w": div, "ohne": ohne}, separators=(",", ":")), encoding="utf-8")
     log.info("Kursverläufe: %d von %d Aktien, %.0f s", n, len(universe), time.time() - start)
     return n
 

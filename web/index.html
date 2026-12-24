@@ -2323,11 +2323,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const mit = list.filter(z => z.x.wert!=null && z.x.welt!=null);
     const einsatz = mit.reduce((a,z) => a+z.x.einsatz, 0), wert = mit.reduce((a,z) => a+z.x.wert, 0);
     const alsEtf = mit.reduce((a,z) => a+z.x.einsatz*(1+z.x.welt), 0);
+    const jahrDiv = list.reduce((a,z) => a+(z.x.wert!=null && z.x.r ? z.x.wert*(divRendite(z.x.r)||0)/100 : 0), 0);
     $("holdkpi").innerHTML = mit.length ? [
       ["Deine Aktien", pctS(wert/einsatz-1, 1), `${eur(wert)} aus ${eur(einsatz)}`],
       ["Gleiches Geld im Welt-ETF", pctS(alsEtf/einsatz-1, 1), eur(alsEtf)],
       ["Unterschied", pctS((wert-alsEtf)/einsatz, 1), "Aktien ohne Dividenden, ETF mit"],
       ["Zu prüfen", String(list.filter(z => z.x.flags.length).length), `von ${list.length} Käufen`],
+      ...(jahrDiv>0 ? [["Dividenden im Jahr", `rund ${eur(jahrDiv)}`, "wenn sie so bleiben, vor Steuern"]] : []),
     ].map(([k,v,s]) => `<div class="kpi"><span class="k">${esc(k)}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("") : "";
     $("holds").innerHTML = list.map(({h,x}) => `<article class="card hold">
       <div class="cardhead"><h3>${esc(x.r ? x.r.n : h.name)}</h3><span class="chip">${esc(h.k.split(":")[1])} · ${h.datum?datum(h.datum):"ohne Kaufdatum"}</span></div>
@@ -2996,7 +2998,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ["Kapitalrendite (ROIC)", r=>r.kz?.ro, v=>v>100?"über 100 %":`${num(v,1)} %`, 1],["Freies Geld je 100 € Gewinn", r=>r.kz?.cc, v=>`${num(v,0)} €`, 0],["Bilanz-Check (F-Score, von 9)", r=>r.kz?.fs, v=>num(v,0), 1],
       ["Schulden in Jahresgewinnen (EBITDA)", r=>r.kz?.nd, v=>v<0?"keine, Bargeld überwiegt":num(v,1), -1],["KGV auf erwarteten Gewinn", r=>r.kz?.kn, v=>v<=0?"Verlust erwartet":num(v,1), 0],
       ["Gewinnschätzung in 90 Tagen", r=>r.rv, proz, 1],["Abstand zur 200-Tage-Linie", r=>r.tr, proz, 0],["Schwankung im Jahr", r=>r.v, v=>`${num(v*100,0)} %`, -1],
-      ["Kurs in einem Jahr", r=>r.l1, proz, 0],["Börsenwert", r=>r.kz?.mc, v=>`${num(v,v<10?1:0)} Mrd. €`, 0]];
+      ["Kurs in einem Jahr", r=>r.l1, proz, 0],["Dividendenrendite", divRendite, v=>v?`${num(v,1)} %`:"zahlt keine", 0],["Börsenwert", r=>r.kz?.mc, v=>`${num(v,v<10?1:0)} Mrd. €`, 0]];
     box.innerHTML = h + `<div class="band"><h2>${esc(titel)}</h2>${tx.map(t => `<p>${esc(t)}</p>`).join("")}</div>
       <div class="sp" style="--n:${X.length}">${X.map(r => { const fw = fuerWider(r); return `<div class="r-card"><div class="r-zeile"><div class="leg"><i class="pkt" style="background:${FARBEN[vwahl.indexOf(id(r))]}"></i><div>${link(r)}${unter(r)}</div></div>${note(r)!=null?wertungHtml(r):""}</div>
         <h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul><h3>Spricht dagegen</h3><ul class="fw">${wLi(fw)}</ul></div>`; }).join("")}</div>
@@ -3005,7 +3007,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="sec"><h2>Zahlen nebeneinander</h2><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Wert</th>${X.map(r => `<th>${esc(r.n)}</th>`).join("")}</tr></thead><tbody>${Z.map(([n,get,f,richtung]) => {
         const w = X.map(get).filter(x => x!=null), best = richtung && w.length>1 && new Set(w).size>1 ? (richtung>0 ? Math.max(...w) : Math.min(...w)) : null;
         return `<tr><th scope="row">${n}</th>${X.map(r => `<td${best!=null && get(r)===best?' class="sieg"':""}>${get(r)==null?"nicht prüfbar":f(get(r))}</td>`).join("")}</tr>`; }).join("")}
-        <tr><th scope="row">Nächste Zahlen</th>${X.map(r => `<td>${esc(terminText(r))}</td>`).join("")}</tr></tbody></table></div><p class="note">✓ steht beim besseren Wert.</p></div>`;
+        <tr><th scope="row">Nächste Zahlen</th>${X.map(r => `<td>${esc(terminText(r))}</td>`).join("")}</tr></tbody><tbody id="vglj"></tbody></table></div><p class="note">✓ steht beim besseren Wert.</p></div>`;
+    Promise.all(X.map(zahlenVon)).then(zs => {  // lange Sicht aus den Jahreszahlen, jede Firma in ihrer Abschlusswährung
+      const el = $("vglj"); if (!el || !zs.some(Boolean)) return;
+      const lang = (z, f) => { if (!z) return "–"; const v = z[f], a = v.findIndex(x => x!=null); let b = v.length-1; while (b>=0 && v[b]==null) b--; if (a<0 || b-a<3) return "–"; const jj = (+z.e[b].slice(0,4)+(+z.e[b].slice(5))/12)-(+z.e[a].slice(0,4)+(+z.e[a].slice(5))/12), w = prozJahr(v[a], v[b], jj); return w==null ? (v[b]<=0 ? "zuletzt Verlust" : "früher Verlust") : `${w>0?"+":""}${num(w*100,0)} % seit ${gjahr(z.e[a])}`; };
+      const gut = z => { const v = z?.g?.filter(x => x!=null); return v?.length ? `${v.filter(x => x>0).length} von ${v.length}` : "–"; };
+      el.innerHTML = [["Umsatz im Jahr, lange Sicht", z => lang(z,"u")],["Gewinn im Jahr, lange Sicht", z => lang(z,"g")],["Freies Geld im Jahr, lange Sicht", z => lang(z,"f")],["Jahre mit Gewinn", gut],["KGV heute und übliche Spanne", z => z?.k ? `${num(z.k.j,0)}, üblich ${num(z.k.u,0)} bis ${num(z.k.o,0)}` : "–"]].map(([n,f]) => `<tr><th scope="row">${n}</th>${zs.map(z => `<td>${esc(f(z))}</td>`).join("")}</tr>`).join("");
+    });
     Promise.all(X.map(kursVon)).then(ks => {
       const el = $("vglchart"); if (!el) return;
       if (ks.some(k => !k)) { el.innerHTML = `<p class="hin">Für mindestens eine Aktie gibt es noch keinen Kursverlauf. Er kommt mit dem nächsten Wochenlauf.</p>`; return; }
@@ -3027,8 +3035,19 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     ["mg","Marge (%)",r => r.kz?.mg,v => `${num(v,1)} %`,1,1],["ro","Kapitalrendite ROIC (%)",r => r.kz?.ro,v => v>=999?"über 100 %":`${num(v,1)} %`,1,1],["nd","Schulden (Jahre EBITDA)",r => r.kz?.nd,v => num(v,1),-1,.5],["fs","Bilanz-Check (0 bis 9)",r => r.kz?.fs,v => `${v} von 9`,1,1],
     ["kn","KGV auf erwarteten Gewinn",r => r.kz?.kn>0?r.kz.kn:null,v => num(v,1),-1,1],["kl","KGV letzte 12 Monate",r => r.kz?.kl>0?r.kz.kl:null,v => num(v,1),-1,1],["mc","Börsenwert (Mrd. €)",r => r.kz?.mc,v => `${num(v,v<10?1:0)} Mrd. €`,1,1],
     ["tr","Abstand zur 200-Tage-Linie (%)",r => r.tr,pz1,1,1],["l1","Kurs in einem Jahr (%)",r => r.l1,pz1,1,5],["l10p","Kurs in 10 Jahren, pro Jahr (%)",r => r.l10p,pz1,1,1],["ah","Abstand zum Allzeithoch (%)",r => r.ah,pz1,-1,5],["v","Schwankung im Jahr (%)",r => r.v!=null?r.v*100:null,v => `${num(v,0)} %`,-1,5],
-    ["rv","Gewinnschätzungen in 90 Tagen (%)",r => r.rv,pz1,1,1],["ak","Aktienzahl zum Vorjahr (%)",r => r.ak,pz1,-1,1],["q","Qualität (0 bis 100)",r => r.q,v => num(v,0),1,5],["mo","Kurstrend (0 bis 100)",r => r.mo,v => num(v,0),1,5],["b","Preis (0 bis 100, hoch = günstig)",r => r.b,v => num(v,0),1,5]], sfeld = k => SFELD.find(f => f[0]===k);
-  const SKURZ = {ug:"Wachstum", uq:"Quartal", gg:"Gewinn", ro:"ROIC", nd:"Schulden", fs:"Bilanz", kn:"KGV", kl:"KGV 12 Mon.", mc:"Wert", tr:"200 Tage", l1:"1 Jahr", l10p:"10 Jahre", ah:"vom Hoch", v:"Schwankung", rv:"Schätzungen", ak:"Aktienzahl", mo:"Trend"};
+    ["dy","Dividendenrendite (%)",r => divRendite(r),v => `${num(v,1)} %`,1,.5],["rv","Gewinnschätzungen in 90 Tagen (%)",r => r.rv,pz1,1,1],["ak","Aktienzahl zum Vorjahr (%)",r => r.ak,pz1,-1,1],["q","Qualität (0 bis 100)",r => r.q,v => num(v,0),1,5],["mo","Kurstrend (0 bis 100)",r => r.mo,v => num(v,0),1,5],["b","Preis (0 bis 100, hoch = günstig)",r => r.b,v => num(v,0),1,5]], sfeld = k => SFELD.find(f => f[0]===k);
+  // Dividenden: Rendite in %, 0 = zahlt nichts, null = unbekannt
+  let DIV = null; const divRendite = r => { const k = id(r); return !DIV || r.lk!=null ? null : DIV.w[k] ? DIV.w[k].y : DIV.ohne.has(k) ? 0 : null; };
+  function divBox(r){
+    const k = id(r), d = DIV?.w[k]; if (!DIV) return "";
+    if (!d) return DIV.ohne.has(k) ? `<div class="r-card"><h3>Dividende</h3><p>Zahlt keine Dividende, in den letzten zehn Jahren nie.</p><p class="note">Der Gewinn bleibt in der Firma oder fließt in Aktienrückkäufe.</p></div>` : "";
+    const w = waehrung(r).replace(" (GBp)",""), f = v => `${num(v, v<1?3:2)} ${w}`, kl = r.kz?.kl, voll = d.j.filter(x => x[0]<new Date().getFullYear()), anteil = d.y>0 && kl>0 && kl<150 && !r.kz?.fin ? d.y*kl : null;
+    const satz = [d.y==null ? "Die Rendite ist nicht berechenbar, eine Zahlung war außergewöhnlich hoch." : d.y===0 ? "Seit mehr als einem Jahr kam keine Zahlung mehr." : `${num(d.y,1)} % vom Kurs.`,
+      d.e && d.y>0 ? "Eine Zahlung war ungewöhnlich hoch und kommt so kaum wieder." : "", voll.length>2 ? d.k ? `Seit ${voll[0][0]} in ${d.k} ${d.k===1?"Jahr":"Jahren"} gekürzt.` : `Seit ${voll[0][0]} nie gekürzt.` : "",
+      anteil!=null ? anteil>100 ? `Mehr als der Gewinn: Das geht nicht auf Dauer.` : `Kostet ${num(anteil,0)} von 100 Teilen des Gewinns.` : ""].filter(Boolean).join(" ");
+    return saeulen("Dividende je Aktie", d.j.map(x => `${x[0]}-12`), d.j.map(x => x[1]), f, `${satz} Das laufende Jahr ist noch nicht voll.`) || `<div class="r-card"><h3>Dividende</h3><p>${satz}</p></div>`;
+  }
+  const SKURZ = {dy:"Dividende", ug:"Wachstum", uq:"Quartal", gg:"Gewinn", ro:"ROIC", nd:"Schulden", fs:"Bilanz", kn:"KGV", kl:"KGV 12 Mon.", mc:"Wert", tr:"200 Tage", l1:"1 Jahr", l10p:"10 Jahre", ah:"vom Hoch", v:"Schwankung", rv:"Schätzungen", ak:"Aktienzahl", mo:"Trend"};
   let FILTER = [];  // gespeicherte Suchen (Dokument „_filter“)
   const filterAn = () => fil.f.filter(x => x.v!=="" && x.v!=null && sfeld(x.k));
   const filterText = f => f.map(x => `${sfeld(x.k)[1].replace(/ \(.*/,"")} ${x.op>0?"ab":"bis"} ${num(+x.v, Number.isInteger(+x.v)?0:1)}`).join(", ");
@@ -3105,8 +3124,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${q ? `<p>In der Rückschau schafften das ${q.rund!=null?`rund ${num(q.rund,0)} von 100`:q.ueber!=null?`mindestens ${num(q.ueber,0)} von 100`:`weniger als ${num(Math.max(1,q.unter),0)} von 100`} US-Firmen.</p>` : ""}${bisher!=null?`<p>Bei dieser Firma waren es bisher ${pctS(bisher,0)} im Jahr.</p>`:""}
       <p class="note">Rechnung ohne Dividenden und Steuern, mit dem Gewinn der letzten 12 Monate.${q?` Rückschau: ${num(t.n,0)} US-Firmen mit Gewinn, Start 2010 bis 2015, jeweils 10 Jahre. ${t.weg} von 100 gaben danach keinen Jahresbericht mehr ab und zählen als nicht geschafft.`:""}</p>`;
   }
+  const saeulenTippen = box => box.querySelectorAll("[data-saeulen]").forEach(c => { const b = c.querySelector(".zb"), zeig = ev => { const i = ev.target.closest(".zb i"); if (!i) return; b.querySelectorAll("i.an").forEach(x => x.classList.remove("an")); i.classList.add("an"); c.querySelector("[data-wert]").textContent = i.dataset.w; c.querySelector("[data-jahr]").textContent = i.dataset.j; }; b.addEventListener("pointerover", zeig); b.addEventListener("pointerdown", zeig); });
   function renderZahlen(box, r, z){
-    if (!z) { box.innerHTML = `<p class="hin">Zu dieser Aktie gibt es keine Jahreszahlen, oder sie kommen mit dem nächsten Wochenlauf.</p>`; return; }
+    if (!z) { box.innerHTML = `<p class="hin">Zu dieser Aktie gibt es keine Jahreszahlen, oder sie kommen mit dem nächsten Wochenlauf.</p><div class="zg2">${divBox(r)}</div>`; saeulenTippen(box); return; }
     const n = z.e.length, geld = v => mioT(v, z.w), abst = (i,j) => { const [a,b] = [z.e[i], z.e[j]].map(e => +e.slice(0,4)+(+e.slice(5))/12); return Math.round(b-a); };
     const erster = v => v.findIndex(x => x!=null), letzter = v => { let i = v.length-1; while (i>=0 && v[i]==null) i--; return i; };
     const wachs = v => { const a = erster(v), b = letzter(v); if (a<0 || b<=a) return "Zu wenige Jahre für einen Vergleich."; const w = prozJahr(v[a], v[b], abst(a,b));
@@ -3123,13 +3143,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const qu = z.qu?.length>1 ? saeulen("Umsatz je Quartal", z.qu.map(q => q[0]), z.qu.map(q => q[1]), geld, z.qu[z.qu.length-1][2]!=null ? `Neuestes Quartal: ${pctS(z.qu[z.qu.length-1][2]/100,0)} zum Vorjahr` : "Kein Vergleich zum Vorjahresquartal möglich.").replace(/data-jahr>[^<]*/, `data-jahr>${quartal(z.qu[z.qu.length-1][0])}`).replace(/data-j="([^"]*)"/g, (_, x) => `data-j="${x}"`) : "";
     box.innerHTML = `<div class="zg2">
       ${saeulen("Umsatz", z.e, z.u, geld, wachs(z.u)+(bank?". Bei Banken und Versicherern wenig aussagekräftig.":""))}${saeulen("Gewinn", z.e, z.g, geld, wachs(z.g))}${saeulen("Freies Geld", z.e, z.f, geld, `${wachs(z.f)}. Was nach Investitionen übrig bleibt.`)}
-      ${bank?"":saeulen("Gewinn je 100 Umsatz", z.e, marge, v => `${num(v,1)} %`, ma>=0 && mb>ma ? `Von ${num(marge[ma],0)} auf ${num(marge[mb],0)} % seit ${gjahr(z.e[ma])}` : "")}${saeulen("Anzahl Aktien", z.e, z.a, v => v>=1000?`${num(v/1000,2)} Mrd.`:`${num(v,v<10?2:1)} Mio.`, aa>=0 && ab>aa ? `${pctS(z.a[ab]/z.a[aa]-1,0).replace(/class="[a-z]+"/,"")} seit ${gjahr(z.e[aa])}. ${z.a[ab]/z.a[aa]>1.05?"Mehr Aktien: Dein Anteil wird kleiner.":z.a[ab]/z.a[aa]<.95?"Weniger Aktien: Dein Anteil wird größer.":"Kaum verändert."}` : "")}${qu}</div>
+      ${bank?"":saeulen("Gewinn je 100 Umsatz", z.e, marge, v => `${num(v,1)} %`, ma>=0 && mb>ma ? `Von ${num(marge[ma],0)} auf ${num(marge[mb],0)} % seit ${gjahr(z.e[ma])}` : "")}${saeulen("Anzahl Aktien", z.e, z.a, v => v>=1000?`${num(v/1000,2)} Mrd.`:`${num(v,v<10?2:1)} Mio.`, aa>=0 && ab>aa ? `${pctS(z.a[ab]/z.a[aa]-1,0).replace(/class="[a-z]+"/,"")} seit ${gjahr(z.e[aa])}. ${z.a[ab]/z.a[aa]>1.05?"Mehr Aktien: Dein Anteil wird kleiner.":z.a[ab]/z.a[aa]<.95?"Weniger Aktien: Dein Anteil wird größer.":"Kaum verändert."}` : "")}${qu}${divBox(r)}</div>
       <div class="zg2 breit">${wert}
         <div class="r-card"><h3>Was im Kurs schon steckt</h3><div id="preis">${kgv ? preisSatz(kgv, bisher) : `<p class="note">Nicht berechenbar: kein nennenswerter Gewinn in den letzten 12 Monaten.</p>`}</div>
           ${kgv?`<div class="pin"><label for="ppr">Gewünschte Rendite<span><input type="number" id="ppr" min="1" max="30" step="1" value="${+st.pr||8}" inputmode="numeric"> % im Jahr</span></label><label for="ppm">KGV in 10 Jahren<span><input type="number" id="ppm" min="5" max="60" step="1" value="${+st.pm||18}" inputmode="numeric"></span></label></div>`:""}</div></div>
       <details class="r-card zd"><summary>Alle Jahre als Tabelle</summary><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Jahr</th><th>Umsatz</th><th>Gewinn</th><th>Freies Geld</th><th>Aktien</th></tr></thead><tbody>${z.e.map((e,i) => `<tr><td>${gjahr(e)}</td><td>${geld(z.u[i])}</td><td>${geld(z.g[i])}</td><td>${geld(z.f[i])}</td><td>${z.a[i]==null?"–":`${num(z.a[i],0)} Mio.`}</td></tr>`).reverse().join("")}</tbody></table></div></details>
       <p class="note">Quelle: ${z.q==="Yahoo"?"Jahresabschlüsse über Yahoo Finance":"Yahoo Finance, ältere Jahre aus den Jahresberichten bei der US-Börsenaufsicht SEC"}. Währung der Abschlüsse: ${esc(z.w)}. Aktienzahl um Aktiensplits bereinigt. ${n} Geschäftsjahre.</p>`;
-    box.querySelectorAll("[data-saeulen]").forEach(c => { const b = c.querySelector(".zb"), zeig = ev => { const i = ev.target.closest(".zb i"); if (!i) return; b.querySelectorAll("i.an").forEach(x => x.classList.remove("an")); i.classList.add("an"); c.querySelector("[data-wert]").textContent = i.dataset.w; c.querySelector("[data-jahr]").textContent = i.dataset.j; }; b.addEventListener("pointerover", zeig); b.addEventListener("pointerdown", zeig); });
+    saeulenTippen(box);
     ["ppr","ppm"].forEach(x => $(x)?.addEventListener("input", e => { const v = +e.target.value, [lo,hi] = x==="ppr" ? [1,30] : [5,60]; if (!(v>=lo && v<=hi)) return; st[x==="ppr"?"pr":"pm"] = v; save(); $("preis").innerHTML = preisSatz(kgv, bisher); }));
   }
   let aktLauf = 0;  // schnelle Wechsel: nur der letzte Aufbau darf nachladen
@@ -3203,7 +3223,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
         <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs vom ${kStand(r)}</span></div>${platz?`<div><b>${platz}</b><span>Top-10-Platz</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>Zahlen${r.ee?" (geschätzt)":" am"}</span></div></div>
         </div></div>
-        <div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}" aria-label="Als Kauf eintragen"><span class="lang">Als </span>Kauf<span class="lang"> eintragen</span></button></div>
+        <div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}" aria-label="Als Kauf eintragen"><span><span class="lang">Als </span>Kauf<span class="lang"> eintragen</span></span></button></div>
         <div class="seg voll akt-tabs" role="group" aria-label="Bereich">${AKTAB.map(([k,n]) => `<button type="button" data-at="${k}" aria-pressed="${k===at}">${n}</button>`).join("")}</div>
       ${at==="zahlen" ? `<div id="akzahlen"><p class="note">Zahlen werden geladen …</p></div>`
       : at==="fakten" ? (dosBox(dosVon(id(r))) || (KI[id(r)] ? "" : `<div class="hin"><b>Noch keine geprüfte Recherche zu dieser Firma.</b> Doppelt geprüfte Fakten gibt es zu deinen Aktien und zu ausgewählten Tenbagger-Kandidaten.</div>`)) + kiBox(r) + dosBox(KI[id(r)]) + `${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}<button type="button" class="r-btn" data-details="${esc(id(r))}" style="justify-self:start">Alle Einzelheiten</button>`
@@ -3773,6 +3793,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="start") renderStart(); if (st.view==="sek") renderSek(); if (st.view==="dep") renderDep(); }, 150); });
   $("sekchart").addEventListener("mouseleave", () => { const t = $("sekchart").querySelector(".tip"), xh = $("sekchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
   const zehnDaten = fetch("tenbagger.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  fetch("dividenden.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (!j?.w) return; DIV = {w:j.w, ohne:new Set(j.ohne||[]), stand:j.stand}; if (st.view==="mein" && D.length) renderMein(); else if (st.view==="treffer" && D.length) trefferListe(); });
   let STATUS = null; fetch("status.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { STATUS = j; if (st.view==="stand") renderStand(); });
   const messDaten = fetch("messlabor.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const weltDaten = fetch("welt.json").then(r => r.ok ? r.json() : null).catch(() => null);
