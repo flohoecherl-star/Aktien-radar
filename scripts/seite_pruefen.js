@@ -14,6 +14,8 @@ const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null
 const zehn = (() => { try { return JSON.parse(lies("/tenbagger.json")).rows; } catch (e) { return []; } })();
 const S = mitKurs[11];  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
 const [A, B, C] = [mitKurs[3], mitKurs[Math.floor(mitKurs.length/2)], mitKurs[mitKurs.length-5]];
+// Erfunden: Ein paar Aktien gelten als nicht mehr gehandelt. Sie dürfen nirgends als Treffer zählen
+const WEG = new Set(mitKurs.filter((r, i) => i%12===5 && ![A, B, C, S].includes(r)).map(key)); rows.forEach(r => { if (WEG.has(key(r))) r.lk = tag(40); });
 const fakt = t => [{t, q:"Beispielquelle", url:"https://example.com/", d:tag(30), ok:1}];
 const SPEICHER = {  // erfunden
   _kriterien: {ug:4, ni3:1, mg:2, nd:4, kgv:45, mk:["DE","EU","NEB","US","INT"], hinweis:["tr"]}, _regeln: {verlust:33, sektor:4, ziel_von:7, max:15},
@@ -29,6 +31,7 @@ const SPEICHER = {  // erfunden
 const fehler = new Set(), hinweise = new Set(), melde = t => fehler.add(t);
 const kurz = process.argv[3]==="kurz", ZU_BREIT = 60;  // Pixel: darunter ein Schönheitsfehler (Hinweis), darüber ist die Ansicht kaputt
 const server = http.createServer((q, r) => { let x = lies(decodeURIComponent(q.url.split("?")[0]));
+  if (x && q.url.startsWith("/ranking.json")) x = JSON.stringify({...JSON.parse(x), rows});
   if (x && q.url.startsWith("/dividenden.json")) { const d = JSON.parse(x); d.sp = {...d.sp, [key(S)]:[[tag(10), 10]]}; x = JSON.stringify(d); } if (!x) { r.writeHead(404); return r.end(); }
   const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
 
