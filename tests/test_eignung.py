@@ -42,6 +42,25 @@ def test_zwei_umsatz_definitionen_und_fehlender_neuester_gewinn():
     assert a["mg"] == pytest.approx(0.2)  # letztes Jahr, für das Umsatz UND Gewinn vorliegen
 
 
+def test_fehlt_der_gesamtumsatz_zuletzt_zaehlt_der_operative():
+    nan = float("nan")
+    a = eignung.aus_abschluss(_fin(umsatz_gesamt=[100.0, 110.0, nan, nan], umsatz_operativ=[90.0, 100.0, 110.0, 121.0], net=[9.0, -50.0, 11.0, 12.1]))
+    assert a["mg"] == pytest.approx(0.1) and a["gj"] == "2025-12-31"  # nicht die alte Marge des vorletzten gemeinsamen Jahres
+    assert a["ug"] == pytest.approx((121 / 90) ** (1 / 3) - 1, abs=1e-3)
+
+
+def test_unsinniger_gesamtumsatz():
+    a = eignung.aus_abschluss(_fin(umsatz_gesamt=[16.0, 18.0, 23.0], umsatz_operativ=[16000.0, 18000.0, 23000.0], net=[300.0, 600.0, -400.0]))
+    assert a["mg"] == pytest.approx(-400 / 23000)
+    # kleiner Umsatz und großer Verlust in beiden Feldern: echt, bleibt stehen
+    assert eignung.aus_abschluss(_fin(umsatz_gesamt=[5.0, 5.0, 5.0], umsatz_operativ=[5.0, 5.0, 5.0], net=[-50.0] * 3))["mg"] == pytest.approx(-10)
+
+
+def test_umsatzsprung_einer_versicherung_ist_kein_wachstum():
+    fin = _fin(umsatz_gesamt=[3.0, 36.0, 34.0, 38.0], net=[1.0] * 4)
+    assert eignung.aus_abschluss(fin, finanzfirma=True)["ug"] is None and eignung.aus_abschluss(fin)["ug"] > 1
+
+
 def test_gewinn_und_cashflow_drei_jahre_positiv():
     gut = _fin(revenue=[1.0] * 4, net=[-1.0, 2.0, 3.0, 4.0], fcf=[1.0, 1.0, 1.0, 1.0])
     assert eignung.aus_abschluss(gut)["gp"] == 1  # der Verlust liegt vor den letzten drei Jahren

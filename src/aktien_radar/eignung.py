@@ -22,6 +22,7 @@ log = logging.getLogger("aktien_radar")
 
 JAHRE = 3                 # Wachstum über drei Geschäftsjahre = vier Abschlüsse
 MIN_JAHRE = 1.8           # weniger als zwei Jahre Abstand ist kein Mehrjahres-Wachstum
+FIN_SPRUNG = 1.6          # ab diesem Sprung von Jahr zu Jahr sagt der Umsatz einer Bank oder Versicherung nichts über Wachstum
 EINMAL_FAKTOR = 2.0       # letzter Gewinn mindestens doppelt so hoch wie der erwartete: Einmalgewinn oder Einbruch
 
 
@@ -45,15 +46,32 @@ def wachstum_pro_jahr(s: pd.Series) -> float | None:
     return float((s.iloc[-1] / s.iloc[0]) ** (1 / jahre) - 1)
 
 
+def ganzer_umsatz(gesamt: pd.Series, operativ: pd.Series, gewinn: pd.Series) -> pd.Series:
+    """Yahoos Gesamtumsatz je Jahr. In wenigen Jahren steht dort Unsinn (negativ oder ein Tausendstel); passt dann der operative
+    Umsatz zum Gewinn, gilt der. Sonst hätte eine Firma mit 23 Mrd. Umsatz eine Marge von minus 1.800 %."""
+    out = gesamt.copy()
+    for t, v in gesamt.items():
+        o, g = operativ.get(t), gewinn.get(t)
+        if o is None or not o > 0 or 0.4 <= v / o <= 2.5:
+            continue
+        if v <= 0 or (g is not None and abs(g) > v and abs(g) <= o):
+            out[t] = o
+    return out
+
+
 def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool = False) -> dict:
     """fin: eine Zeile je Geschäftsjahr, älteste zuerst (strategien.tidy)."""
     umsatz, gewinn, fcf = _reihe(fin, "umsatz_gesamt"), _reihe(fin, "net"), _reihe(fin, "fcf")
     if not len(umsatz):  # älterer Zwischenspeicher oder Yahoo ohne „Total Revenue“
         umsatz = _reihe(fin, "revenue")
+    operativ = _reihe(fin, "umsatz_operativ")
+    if len(operativ) and (not len(umsatz) or operativ.index[-1] > umsatz.index[-1]):
+        umsatz = operativ  # Yahoo führt den Gesamtumsatz nicht bis zum neuesten Jahr: sonst wäre die Marge Jahre alt
+    umsatz = ganzer_umsatz(umsatz, operativ, gewinn)
     out: dict = {"ug": wachstum_pro_jahr(umsatz), "gg": wachstum_pro_jahr(gewinn), "fg": wachstum_pro_jahr(fcf),
                  "mg": None, "nd": None, "gj": str(umsatz.index[-1].date()) if len(umsatz) else ""}
     # zweite Umsatz-Definition: Weicht das Wachstum deutlich ab, zeigt die Seite beide Werte statt eines beliebigen
-    zweit = wachstum_pro_jahr(_reihe(fin, "umsatz_operativ"))
+    zweit = wachstum_pro_jahr(operativ)
     if out["ug"] is not None and zweit is not None and abs(zweit - out["ug"]) >= 0.01:
         out["ug2"] = zweit
     gemeinsam = umsatz.index.intersection(gewinn.index)  # Yahoo hat vom neuesten Jahr manchmal erst den Umsatz
@@ -68,6 +86,9 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool 
         if len(k) == JAHRE:  # Gewinn UND freier Cashflow in jedem der letzten drei Jahre positiv?
             schlecht = [str(i.year) for i, z in k.iterrows() if z["net"] <= 0 or z["fcf"] <= 0]
             out["gp"], out["gpj"] = int(not schlecht), ", ".join(schlecht)
+    if finanzfirma and any(a <= 0 or not 1 / FIN_SPRUNG <= b / a <= FIN_SPRUNG for a, b in zip(umsatz, umsatz.iloc[1:])):
+        out["ug"] = None  # Versicherer: Kapitalerträge und neue Bilanzregeln lassen den Umsatz springen, das ist kein Wachstum
+        out.pop("ug2", None)
     if finanzfirma:
         out["fin"] = 1  # Schulden gehören bei Banken und Versicherern zum Geschäft: nicht prüfbar
         return out
