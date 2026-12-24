@@ -78,7 +78,11 @@ YAHOO_SUFFIX = {
 }
 SKIP_COUNTRIES = {"Germany"}
 # Einzelfälle, in denen Land und Börse nicht zusammenpassen (geprüft gegen Yahoo-Kurse)
-SYMBOL_FIX = {"MT.PA": "MT.AS"}  # ArcelorMittal: Hauptnotiz Amsterdam
+SYMBOL_FIX = {"MT.PA": "MT.AS",     # ArcelorMittal: Hauptnotiz Amsterdam
+              "AF.AS": "AF.PA",     # Air France-KLM: Kurse nur in Paris
+              "WDP.AS": "WDP.BR",   # Warehouses De Pauw: Brüssel
+              "GLPG.AS": "LKFT.AS",  # Galapagos heißt seit Mai 2026 Lakefront Biotherapeutics
+              "BIP-UN.TO": "BIP.TO"}  # Brookfield Infrastructure: neues Kürzel seit Dezember 2026
 
 LOOKUP_PATH = ROOT / "config" / "ticker_lookup.csv"
 SYMBOL_COL = re.compile(r"^(symbol|ticker|ticker symbol|kürzel)$", re.I)
@@ -164,6 +168,7 @@ def merge(per_index: dict[str, list[dict]]) -> list[dict]:
     merged: dict[tuple[str, str], dict] = {}
     for index, rows in sorted(per_index.items(), key=lambda kv: any(r["market"] == "NEB" for r in kv[1])):
         for r in rows:
+            r = {**r, "ticker": SYMBOL_FIX.get(r["ticker"], r["ticker"])}
             key = (r["market"], r["ticker"])
             if r["market"] == "NEB" and ("EU", r["ticker"]) in merged:  # nicht doppelt führen
                 key = ("EU", r["ticker"])
@@ -183,7 +188,15 @@ def load_universe() -> list[dict]:
     if not UNIVERSE_PATH.exists():
         return []
     with open(UNIVERSE_PATH, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    gibt = {(r["market"], r["ticker"]) for r in rows}
+    out = []
+    for r in rows:  # neue Kürzel gelten sofort, nicht erst mit der nächsten Listenaktualisierung
+        neu = SYMBOL_FIX.get(r["ticker"], r["ticker"])
+        if neu != r["ticker"] and {(m, neu) for m in (r["market"], "EU")} & gibt:
+            continue
+        out.append({**r, "ticker": neu})
+    return out
 
 
 def save_universe(rows: list[dict]) -> None:

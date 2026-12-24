@@ -1914,7 +1914,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     Object.entries(TAG?.k||{}).forEach(([k,x]) => { const r = byId(k); if (r && x.p>0 && x.t>=kzStand) { r.k = x.p; r.kt = x.t; } });
   }
   // lk: seit über 10 Tagen kein Kurs mehr (meine.py); solche Aktien kommen in keine Auswahl
-  const lkText = r => r?.lk==null ? "" : `${r.lk ? `Seit ${datum(r.lk)} gibt es keinen Kurs mehr` : "Es gibt keinen Kurs"}. Die Aktie wurde vermutlich übernommen oder von der Börse genommen.`;
+  const lkText = r => r?.lk==null ? "" : `${r.lk ? `Seit ${datum(r.lk)} gibt es keinen Kurs mehr` : "Es gibt keinen Kurs"}. Die Aktie wurde vermutlich übernommen, von der Börse genommen oder hat ein neues Kürzel.`;
   const kStand = r => datum(r?.lk || r?.kt || kzStand);
   const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
   function lokal(){
