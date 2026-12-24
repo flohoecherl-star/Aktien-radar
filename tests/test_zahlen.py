@@ -141,3 +141,17 @@ def test_neuester_quartalsbericht_gilt_auch_bei_rueckkaeufen():
         z = zeile(vorher)
         web.aktienzahl_auffrischen(z, neu(gemeldet), "2026-12-24")
         assert z["ak"] == soll  # kleine Unterschiede und Halbierungen (Zusammenlegung) zählen nicht
+
+
+def test_verschwundene_firmen_ohne_kurs(tmp_path):
+    import sqlite3
+
+    from aktien_radar import web
+    c = sqlite3.connect(tmp_path / "k.db")
+    c.execute("CREATE TABLE rankings (datum, ticker, market, kurs)")
+    laeufe = {"2026-12-01": (None, None, None), "2026-12-21": (5.0, None, 7.0), "2026-12-22": (None, None, None), "2026-12-23": (None, None, 8.0)}
+    for tag, (a, b, x) in laeufe.items():
+        c.executemany("INSERT INTO rankings VALUES (?,?,'NEB',?)", [(tag, "AAA", a), (tag, "WEG", b), (tag, "CCC", x)])
+    assert web.ohne_kurs(c, "2026-12-23") == set()  # erst zwei Läufe mit Kursen: zu früh
+    c.executemany("INSERT INTO rankings VALUES ('2026-12-28',?,'NEB',?)", [("AAA", None), ("WEG", None), ("CCC", 9.0), ("NEU", None)])
+    assert web.ohne_kurs(c, "2026-12-28") == {("WEG", "NEB")}

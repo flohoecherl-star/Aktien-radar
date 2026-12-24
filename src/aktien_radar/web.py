@@ -143,6 +143,7 @@ def strategie_tags(conn, datum: str) -> dict[tuple[str, str], list[str]]:
     return out
 
 
+OHNE_KURS_LAEUFE = 3
 AKTIEN_MINUS = -20  # Prozent in einem Jahr
 CHART_ALT = 14  # Tage, die ein alter Chart einspringen darf
 UE_TAGE = 270  # älter ist ein von Hand belegter Stand zur Übernahme überholt; dann zählt wieder nur das Kurssignal
@@ -179,6 +180,18 @@ def aktienzahl_auffrischen(zeile: dict, neu, datum: str) -> None:
         zeile["ak"], zeile["akq"] = neu["wachstum"], neu["tag"]
 
 
+def ohne_kurs(conn, datum: str) -> set[tuple[str, str]]:
+    """Aktien, die in mindestens OHNE_KURS_LAEUFE Läufen nie einen Kurs hatten: von der Börse verschwunden (GrandVision, Encavis),
+    stehen aber noch in den Indexlisten. Ein einzelner Abruffehler reicht dafür nicht."""
+    try:
+        zeilen = conn.execute(
+            """SELECT ticker, market FROM rankings WHERE datum <= ? AND datum IN (SELECT datum FROM rankings WHERE kurs IS NOT NULL)
+               GROUP BY ticker, market HAVING COUNT(kurs) = 0 AND COUNT(DISTINCT datum) >= ?""", (datum, OHNE_KURS_LAEUFE)).fetchall()
+    except sqlite3.Error:  # sehr alte Datenbank ohne Kursspalte
+        return set()
+    return {(r[0], r[1]) for r in zeilen}
+
+
 def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     themes = pd.read_sql_query(
@@ -211,9 +224,13 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
         neueste = {}
     isins = isin.sichere()
-    rows = []
+    rows, weg = [], ohne_kurs(conn, datum)
+    if weg:
+        log.info("Ohne Kurs seit %d Läufen, nicht auf der Seite: %s", OHNE_KURS_LAEUFE, ", ".join(sorted(names.get(k, k[0]) for k in weg)))
     for r in today.itertuples():
         k = (r.ticker, r.market)
+        if k in weg:
+            continue
         rows.append({
             "t": r.ticker, "n": names.get(k, r.ticker), "m": r.market, "i": indices.get(k, ""),
             # Liefert Yahoo heute keinen Sektor, zählt der zuletzt bekannte (nur Anzeige, der Score bleibt)

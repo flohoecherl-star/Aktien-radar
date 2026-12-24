@@ -3528,7 +3528,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     return l ? {v:l, t:"dem geschätzten Gewinn des laufenden Geschäftsjahres"+(a ? `. Der gemeldete Gewinn der letzten 12 Monate weicht stark ab (KGV ${num(a,0)} statt ${num(l,0)}), meist wegen Sondereffekten` : ""), s:1} : null;
   }
   // Dividenden: Rendite in %, 0 = zahlt nichts, null = unbekannt
-  let DIV = null; const divRendite = r => { const k = id(r); return !DIV || r.lk!=null ? null : DIV.w[k] ? DIV.w[k].y : DIV.ohne.has(k) ? 0 : null; };
+  // War eine Zahlung ungewöhnlich hoch (e), zählt für Suche, Vergleich und Depot die übliche Dividende: mittlerer Wert der letzten drei vollen Jahre
+  const divUeblich = d => { if (!d.e || !(d.y>0) || !(d.s>0)) return d.y; const j = d.j.filter(([y,x]) => y<new Date().getFullYear() && x>0).slice(-3).map(x => x[1]).sort((a,b) => a-b); return j.length ? Math.min(d.y, d.y*j[Math.floor((j.length-1)/2)]/d.s) : d.y; };
+  let DIV = null; const divRendite = r => { const k = id(r); return !DIV || r.lk!=null ? null : DIV.w[k] ? divUeblich(DIV.w[k]) : DIV.ohne.has(k) ? 0 : null; };
   // Quellensteuer auf Dividenden je Land: [Name, einbehalten %, davon in Deutschland anrechenbar %, Hinweis]. Sätze: Bundeszentralamt für Steuern,
   // Rechtsstand 1. Januar 2026 (Spalte C und nationaler Satz); USA, Kanada und Frankreich: tatsächlicher Abzug laut ING. Jährlich prüfen.
   const QST = {US:["USA",15,15], CA:["Kanada",25,15], GB:["Großbritannien",0,0], FR:["Frankreich",25,12.8], NL:["die Niederlande",15,15], NO:["Norwegen",25,0],
@@ -3560,7 +3562,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (!d) return DIV.ohne.has(k) ? `<div class="r-card"><h3>Dividende</h3><p>Zahlt keine Dividende, in den letzten zehn Jahren nie.</p><p class="note">Der Gewinn bleibt in der Firma oder fließt in Aktienrückkäufe.</p></div>` : "";
     const w = waehrung(r).replace(" (GBp)",""), f = v => `${num(v, v<1?3:2)} ${w}`, kb = kgvBasis(r), voll = d.j.filter(x => x[0]<new Date().getFullYear()), anteil = d.y>0 && kb ? d.y*kb.v : null;
     const satz = [d.y==null ? "Die Rendite ist nicht berechenbar, eine Zahlung war außergewöhnlich hoch." : d.y===0 ? "Seit mehr als einem Jahr kam keine Zahlung mehr." : `${num(d.y,1)} % vom Kurs.`,
-      d.e && d.y>0 ? "Eine Zahlung war ungewöhnlich hoch und kommt so kaum wieder." : "", voll.length>2 ? d.k ? `Seit ${voll[0][0]} in ${d.k} ${d.k===1?"Jahr":"Jahren"} gekürzt.` : `Seit ${voll[0][0]} nie gekürzt.` : "",
+      d.e && d.y>0 ? `Eine Zahlung war ungewöhnlich hoch und kommt so kaum wieder.${divUeblich(d)<d.y*.95 ? ` Üblich wären rund ${num(divUeblich(d),1)} %.` : ""}` : "", voll.length>2 ? d.k ? `Seit ${voll[0][0]} in ${d.k} ${d.k===1?"Jahr":"Jahren"} gekürzt.` : `Seit ${voll[0][0]} nie gekürzt.` : "",
       anteil!=null ? anteil>100 ? `Mehr als der ${kb.s?"geschätzte ":""}Gewinn: Das geht nicht auf Dauer.` : `Kostet ${num(anteil,0)} von 100 Teilen des ${kb.s?"geschätzten ":""}Gewinns.` : ""].filter(Boolean).join(" ");
     return saeulen("Dividende je Aktie", d.j.map(x => `${x[0]}-12`), d.j.map(x => x[1]), f, `${satz} Das laufende Jahr ist noch nicht voll.`) || `<div class="r-card"><h3>Dividende</h3><p>${satz}</p></div>`;
   }
