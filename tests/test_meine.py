@@ -141,3 +141,13 @@ def test_uebernahmen_mit_quelle_und_abstand():
     assert web.uebernahmen(date(2028, 1, 1)) == {}  # veraltet: dann zählt nur noch das Kurssignal
     assert web.mit_abstand({"p": 11.0, "w": "GBP"}, 1000.0, "GBp")["ab"] == 10.0
     assert "ab" not in web.mit_abstand({"p": 11.0, "w": "USD"}, 1000.0, "GBp") and "ab" not in web.mit_abstand({"p": 11.0, "w": "USD"}, None, "USD")
+
+
+def test_jahresumsatz_im_letzten_quartal():
+    q = {"2025-03-31": 100.0, "2025-06-30": 110.0, "2025-09-30": 120.0, "2025-12-31": 500.0, "2026-03-31": 105.0}
+    j = {"2025-12-31": {"TotalRevenue": 500.0}}
+    assert meine.ohne_jahreswerte(q, j)["2025-12-31"] == 170.0
+    ohne = meine.ohne_jahreswerte({k: v for k, v in q.items() if k != "2025-03-31"}, j)
+    assert "2025-12-31" not in ohne and len(ohne) == 3
+    echt = {**q, "2025-12-31": 300.0}  # starkes Weihnachtsquartal, aber nicht das ganze Jahr
+    assert meine.ohne_jahreswerte(echt, {"2025-12-31": {"TotalRevenue": 630.0}}) == echt and meine.ohne_jahreswerte(q, {}) == q

@@ -22,7 +22,7 @@ from . import db, fundamente
 from . import secdaten as sec
 from .config import DATA_DIR
 from .factors import MINOR_UNITS
-from .meine import vorjahresvergleiche
+from .meine import ohne_jahreswerte, vorjahresvergleiche
 from .sources import yahoo
 
 log = logging.getLogger("aktien_radar")
@@ -237,7 +237,7 @@ def run(heute: date | None = None) -> int:
                 continue
             reihe = umrechnen(_tage(k), fin, handel or fin)
             kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
-            z = eintrag(jahre, quelle, fin, quartale.get(s, {}), heute, kgv)
+            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartale.get(s, {}), alle.get(s, {})), heute, kgv)
             if z:
                 out[key] = z
                 n += 1
