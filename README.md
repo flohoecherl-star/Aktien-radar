@@ -172,6 +172,16 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Aktienseite:** Kurs zuerst, Kaufzone als grünes Band (mit dem Finger ziehbar), Kaufkurs als Linie, beides zum heutigen Wechselkurs.
 - **Wie viel kaufen?** aus der privat gespeicherten Summe und den eigenen Regeln.
 
+## Aktienseite: Überblick, Zahlen, Fakten, Kriterien
+
+- **Zahlen** zeigt je Aktie bis zu 10 Geschäftsjahre (Umsatz, Gewinn, freies Geld, Marge, Aktienzahl), die letzten Quartalsumsätze und die Bewertung im Vergleich zur eigenen Vergangenheit. `zahlen.py` schreibt das im Wochenlauf in die Kursdateien (Feld `z`), ohne neuen Abruf außer Wechselkursen: 4 bis 5 Jahre aus Yahoo, bei US-Firmen ältere Jahre aus den SEC-Berichten des Tenbagger-Schritts, aber nur, wenn Umsatz und Gewinn im gemeinsamen Jahr übereinstimmen.
+- Das KGV im Verlauf ist Kurs durch Gewinn des letzten damals veröffentlichten Geschäftsjahres. Passt Kurs × Aktienzahl nicht zum Börsenwert (mehrere Aktiengattungen), gibt es keinen Verlauf.
+- „Was im Kurs schon steckt“ rechnet aus, wie stark der Gewinn 10 Jahre lang wachsen müsste, und vergleicht das mit der Häufigkeit aus der eigenen Rückschau. Rendite und KGV am Ende sind einstellbare Annahmen.
+
+## Seitentest
+
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+
 ## Tenbagger-Bereich
 
 - Zeigt Firmen, die heute drei Merkmale früherer Verzehnfacher haben: Gewinn, Forschung ab 8 % vom Umsatz, Bruttogewinn ab 30 % der Bilanzsumme (`tenbagger.py`, läuft im Wochenlauf, Ergebnis `data/web/tenbagger.json`). Ändert keinen Score und keinen Rang.

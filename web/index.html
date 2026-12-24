@@ -138,7 +138,7 @@ select.msel{display:none}
 .listhead>div:first-child{min-width:0}
 /* Rangliste als Tabelle (breit) und als Liste (schmal) */
 .tablebox.rank{overflow:visible}
-@media (max-width:1100px){.tablebox.rank{overflow-x:auto}}
+@media (max-width:1400px){.tablebox.rank{overflow-x:auto}}
 table.rt th{z-index:1}
 table.rt td{vertical-align:middle}
 table.rt td.name{white-space:normal;min-width:13rem}
@@ -228,7 +228,7 @@ table.krit .note{display:block;font-size:13px}
 .beleg{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted);white-space:nowrap;margin-left:4px}
 .beleg.ki{border-style:dashed}
 .src{font-size:13px;color:var(--muted)}
-table.mini{font-size:13px}
+table.mini{font-size:13px}details.plain{overflow-x:auto}
 table.mini th,table.mini td{padding:6px 8px 6px 0;white-space:normal;vertical-align:top;position:static;background:none;text-transform:none;letter-spacing:0;font-size:inherit;cursor:default}
 table.mini th{color:var(--muted);font-weight:400}
 table.mini thead th{font-size:13px}
@@ -521,9 +521,13 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .ze small.ku{font-variant-numeric:tabular-nums;white-space:normal}
 .mess .nums,.menge .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0}.mess .nums>div>span,.menge .nums>div>span{display:block;font-size:13px;color:var(--muted)}.mess .nums b,.menge .nums b{display:block;font-size:20px}
 .zl li{position:relative}.wchip{font:600 13px/1 var(--f-body,inherit);color:var(--warn);background:var(--soft);border:0;border-radius:99px;padding:7px 11px;min-height:32px;margin:-4px 0 10px var(--ein,34px);cursor:pointer}.wtext{margin:0 0 12px var(--ein,34px);font-size:13px;color:var(--warn)}
-.heu{list-style:none;margin:0;padding:0}.heu li+li{border-top:1px solid var(--line)}.hz-z{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:11px 0;min-height:56px;cursor:pointer}a.hz-z{display:block;text-decoration:none;box-sizing:border-box}.hk{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:right;padding:11px 0;min-height:56px;cursor:pointer;display:flex;gap:14px;align-items:center}.hk .nm{flex:1;min-width:0;text-align:left}.hk b{display:block;font-weight:500}.hk small{display:block;font-size:13px;color:var(--muted)}.hk>span:not(.nm){flex:none;min-width:58px;font-variant-numeric:tabular-nums}.hz-z b{display:block}.hz-z small{display:block;font-size:14px;color:var(--muted)}.hz-z small.h{color:var(--warn)}.hz-z small.drin{color:var(--good)}
+.heu{list-style:none;margin:0;padding:0}.heu li+li{border-top:1px solid var(--line)}.hz-z{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:left;padding:11px 0;min-height:56px;cursor:pointer}a.hz-z{display:block;text-decoration:none;box-sizing:border-box}.dpz{font:inherit;color:inherit;background:none;border:0;width:100%;text-align:right;padding:11px 0;min-height:56px;cursor:pointer;display:flex;gap:14px;align-items:center}.dpz .nm{flex:1;min-width:0;text-align:left}.dpz b{display:block;font-weight:500}.dpz small{display:block;font-size:13px;color:var(--muted)}.dpz>span:not(.nm){flex:none;min-width:58px;font-variant-numeric:tabular-nums}.hz-z b{display:block}.hz-z small{display:block;font-size:14px;color:var(--muted)}.hz-z small.h{color:var(--warn)}.hz-z small.drin{color:var(--good)}
 .zz2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.zz2 b{display:block;font:300 30px/1.1 var(--f-display);letter-spacing:-.02em}.zz2 div:first-child b{color:var(--accent)}.zq .zz2 b{font-size:26px;white-space:nowrap}.zz2 div>span{font-size:13px;color:var(--muted)}
-.wb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:12px 0;font-size:15px}.wb i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--w),var(--line) var(--w))}.wb small{grid-column:1/-1;color:var(--muted)}.ze.zw{grid-template-columns:minmax(0,1fr) 56px 78px}@media (min-width:380px){#v-zehn .r-tab th,#v-zehn .r-tab td+td{white-space:nowrap}#v-zehn .r-tab td+td small{white-space:normal}}#v-zehn .r-tab{table-layout:auto}#v-zehn .note a,#v-zehn p a,.dos li a{color:var(--accent)}.ze .nt.zmc{font-size:14px;line-height:1.25;white-space:normal}.wtext p{margin:0 0 6px}.spk.gross{height:120px}.zd summary{cursor:pointer;font-weight:600;min-height:32px}.zg{padding-left:18px;margin:0;display:grid;gap:8px}.r-tab small{color:var(--muted)}.v-zehn .filt select{min-width:0}
+.wb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:12px 0;font-size:15px}.wb i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--w),var(--line) var(--w))}.wb small{grid-column:1/-1;color:var(--muted)}.akt-tabs{margin:4px 0}.zg2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}@media(max-width:760px){.zg2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.zg2 .zsk{padding:16px 14px}.zsk .zw b{font-size:21px}}@media(max-width:350px){.zg2{grid-template-columns:minmax(0,1fr)}}.zg2.breit{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.zsk{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}.zsk h3,.zsk p{margin:0}.zw b{font:300 26px/1.1 var(--f-display);letter-spacing:-.02em;white-space:nowrap}.zw span{color:var(--muted);font-size:13px;white-space:nowrap}
+.zb{display:flex;gap:2px;height:96px;touch-action:pan-y}.zb i{flex:1;position:relative;cursor:pointer}.zb u{position:absolute;left:0;right:0;background:var(--accent);opacity:.42;border-radius:4px 4px 0 0;min-height:2px}.zb i.an u,.zb i:hover u{opacity:1}.zb u.minus{background:var(--bad);border-radius:0 0 4px 4px}.zx{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.zr{position:relative;height:28px;margin:18px 6px 8px}.zr::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}.zr i{position:absolute}.zr .b{top:9px;height:10px;border-radius:5px;background:var(--accent);opacity:.42}.zr .m{top:5px;width:2px;height:18px;margin-left:-1px;background:var(--ink)}.zr .p{top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--panel)}
+.zl2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-bottom:10px}.zl2 span{display:inline-flex;align-items:center;gap:6px}.zl2 .q.b{width:16px;height:8px;border-radius:4px;background:var(--accent);opacity:.42}.zl2 .q.m{width:2px;height:12px;background:var(--ink)}.zl2 .q.p{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.pin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.pin label{display:grid;gap:4px;font-size:14px;color:var(--muted)}.pin span{display:flex;align-items:center;gap:6px;white-space:nowrap}.pin input{width:72px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}.ze.zw{grid-template-columns:minmax(0,1fr) 56px 78px}@media (min-width:380px){#v-zehn .r-tab th,#v-zehn .r-tab td+td{white-space:nowrap}#v-zehn .r-tab td+td small{white-space:normal}}#v-zehn .r-tab{table-layout:auto}#v-zehn .note a,#v-zehn p a,.dos li a{color:var(--accent)}.ze .nt.zmc{font-size:14px;line-height:1.25;white-space:normal}.wtext p{margin:0 0 6px}.spk.gross{height:120px}.zd summary{cursor:pointer;font-weight:600;min-height:32px}.zg{padding-left:18px;margin:0;display:grid;gap:8px}.r-tab small{color:var(--muted)}.v-zehn .filt select{min-width:0}
 .dos h4{margin:14px 0 6px;font-size:15px}.dos li a{font-size:13px;white-space:normal}.linkbtn.inl{padding:0;min-height:0;display:inline;font:inherit;text-decoration:underline}.uv td,.uv th{padding-right:8px}.uv td{vertical-align:middle}.uv .bk{width:40%;min-width:24px}@media (max-width:360px){.uv{font-size:13px}.uv td,.uv th{padding-right:5px}}.uv .bk i{display:block;height:10px;border-radius:3px;background:var(--accent)}.uv td:nth-child(3),.uv td:nth-child(4),.uv th:nth-child(4){text-align:right;white-space:nowrap}.drei3{grid-template-columns:repeat(3,minmax(0,1fr))}.drei3 b{font-size:clamp(20px,6.4vw,30px)}#rkform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}#rkform .akt2{grid-column:1/-1;margin-top:4px}#rkform label{display:grid;gap:4px;font-size:13px;color:var(--muted);align-content:end}#rkform input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;box-sizing:border-box}
 .ruhe h3{color:var(--good)}.mess svg{width:100%;height:90px;display:block}
 .menge{margin-top:20px}.menge:not([open]){padding-block:14px}.menge summary{cursor:pointer;font-weight:600;min-height:32px}.plan{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px}.plan label{flex:1 1 180px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.plan input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
@@ -1011,7 +1015,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", NEB:"Nebenwerte", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
-    view:"top", tm:"top", warn:false, rng:"5", vwap:true, cht:"linie", vgl:[], ak:"", von:"top", vony:0, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
+    view:"top", tm:"top", warn:false, rng:"5", vwap:true, cht:"linie", at:"ueber", pr:8, pm:18, vgl:[], ak:"", von:"top", vony:0, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   st.view = "heute"; st.zk = ""; if (st.tm==="fav") st.tm = "top";  // beim Öffnen immer „Heute“
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
@@ -2518,7 +2522,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const je = new Map(), tagV = (k, r) => { const t = TAG?.k?.[k]; return t && t.v>0 && r?.k===t.p && (r.kt===t.t || r.nurZehn) ? t.p/t.v-1 : null; };
     (HOLDS||[]).forEach(h => { const x = holdRechnen(h), a = je.get(h.k) || {k:h.k, r:x.r, n:x.r?.n||h.name, wert:0, einsatz:0, ok:true}; a.ok = a.ok && x.wert!=null && x.einsatz>0; a.wert += x.wert||0; a.einsatz += x.einsatz||0; je.set(h.k, a); });
     const spalte = (v, t) => `<span><b>${v==null ? "–" : pctS(v, 1)}</b><small>${t}</small></span>`;
-    const zeile = (k, r, n, l) => `<li><button type="button" class="hk" data-${r?.nurZehn?"zehn":"aktie"}="${esc(k)}"${r?"":" disabled"}><span class="nm"><b>${esc(n)}</b><small>${r?.k!=null?`${num(r.k,2)} €`:"kein Kurs"}</small></span>${l}</button></li>`;
+    const zeile = (k, r, n, l) => `<li><button type="button" class="dpz" data-${r?.nurZehn?"zehn":"aktie"}="${esc(k)}"${r?"":" disabled"}><span class="nm"><b>${esc(n)}</b><small>${r?.k!=null?`${num(r.k,2)} €`:"kein Kurs"}</small></span>${l}</button></li>`;
     const dep = [...je.values()], voll = dep.filter(a => a.ok), wert = voll.reduce((s,a) => s+a.wert,0), einsatz = voll.reduce((s,a) => s+a.einsatz,0);
     const mitV = voll.filter(a => tagV(a.k, a.r)!=null), davor = mitV.reduce((s,a) => s+a.wert/(1+tagV(a.k, a.r)),0), heuteV = mitV.length===voll.length && davor>0 ? wert/davor-1 : null;
     const fav = Object.keys(FAV).filter(k => !je.has(k)).map(k => ({k, r:aktie(k)})).filter(x => x.r);
@@ -2881,36 +2885,92 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (fokus) $("fq").focus();
   }
 
+  const AKTAB = [["ueber","Überblick"],["zahlen","Zahlen"],["fakten","Fakten"],["krit","Kriterien"]];
+  // Reiter „Zahlen“: Jahresverlauf, Bewertung gegen die eigene Vergangenheit, was im Kurs steckt (Daten: Feld z der Kursdatei, zahlen.py)
+  const WZ = {USD:"$", EUR:"€", GBP:"£"}, wz = w => WZ[w] || w, mioT = (v, w) => v==null ? "–" : Math.abs(v)>=1000 ? `${num(v/1000, Math.abs(v)>=1e5?0:Math.abs(v)>=1e4?1:2)} Mrd. ${wz(w)}` : `${num(v, Math.abs(v)<10?1:0)} Mio. ${wz(w)}`;
+  const gjahr = e => { const [j, m] = e.split("-"); return m==="12" ? j : `${+m}/${j.slice(2)}`; };  // Geschäftsjahr endet nicht im Dezember: Monat/Jahr
+  const prozJahr = (a, b, n) => a>0 && b>0 && n>0 ? (b/a)**(1/n)-1 : null;
+  function saeulen(titel, e, v, f, satz){
+    const da = v.map((x,i) => x==null ? null : i).filter(i => i!=null); if (da.length<2) return "";
+    const max = Math.max(0, ...da.map(i => v[i])), min = Math.min(0, ...da.map(i => v[i])), sp = max-min || 1, l = da[da.length-1];
+    return `<div class="r-card zsk" data-saeulen><h3>${titel}</h3><p class="zw"><b data-wert>${f(v[l])}</b><br><span data-jahr>${gjahr(e[l])}</span></p>
+      <div class="zb" role="img" aria-label="${esc(titel)}: ${esc(da.map(i => `${gjahr(e[i])} ${f(v[i])}`).join(", "))}">${v.map((x,i) => `<i data-w="${esc(x==null?"keine Angabe":f(x))}" data-j="${esc(gjahr(e[i]))}"${i===l?' class="an"':""}><u style="${x==null ? "" : `height:${Math.max(1.5, Math.abs(x)/sp*100).toFixed(1)}%;bottom:${((x>=0 ? -min : x-min)/sp*100).toFixed(1)}%`}"${x<0?' class="minus"':""}></u></i>`).join("")}</div>
+      <div class="zx"><span>${gjahr(e[0])}</span><span>${gjahr(e[e.length-1])}</span></div><p class="note">${satz}</p></div>`;
+  }
+  // Nötiges Gewinnwachstum über 10 Jahre, damit der Kurs die gewünschte Rendite bringt und am Ende das angenommene KGV gilt
+  const noetig = (kgv, rendite, ende) => (1+rendite/100)*(kgv/ende)**0.1-1;
+  function geschafft(g){  // Anteil der Firmen aus der Rückschau mit mindestens so viel Gewinnwachstum, zwischen den Stufen geschätzt
+    const t = ZEHN?.studie?.gewinn; if (!t) return null;
+    const s = Object.entries(t.ab).map(([k,v]) => [+k,v]).sort((a,b) => a[0]-b[0]), x = g*100;
+    if (x<=s[0][0]) return {ueber:s[0][1]}; if (x>=s[s.length-1][0]) return {unter:s[s.length-1][1]};
+    const i = s.findIndex(a => a[0]>=x), [a,b] = [s[i-1], s[i]]; return {rund:a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
+  }
+  function preisSatz(kgv, bisher){
+    const r = +st.pr||8, m = +st.pm||18, g = noetig(kgv, r, m), q = geschafft(g), t = ZEHN?.studie?.gewinn;
+    return `<p>Beim heutigen Kurs muss der Gewinn 10 Jahre lang um <b>${num(g*100,0)} % im Jahr</b> ${g<0?"steigen (also darf er sogar sinken)":"wachsen"}, damit du ${num(r,0)} % im Jahr verdienst.</p>
+      ${q ? `<p>In der Rückschau schafften das ${q.rund!=null?`rund ${num(q.rund,0)} von 100`:q.ueber!=null?`mindestens ${num(q.ueber,0)} von 100`:`weniger als ${num(Math.max(1,q.unter),0)} von 100`} US-Firmen.</p>` : ""}${bisher!=null?`<p>Bei dieser Firma waren es bisher ${pctS(bisher,0)} im Jahr.</p>`:""}
+      <p class="note">Rechnung ohne Dividenden und Steuern, mit dem Gewinn der letzten 12 Monate.${q?` Rückschau: ${num(t.n,0)} US-Firmen mit Gewinn, Start 2010 bis 2015, jeweils 10 Jahre. ${t.weg} von 100 gaben danach keinen Jahresbericht mehr ab und zählen als nicht geschafft.`:""}</p>`;
+  }
+  function renderZahlen(box, r, k){
+    const z = k?.z; if (!z) { box.innerHTML = `<p class="hin">Zu dieser Aktie gibt es keine Jahreszahlen, oder sie kommen mit dem nächsten Wochenlauf.</p>`; return; }
+    const n = z.e.length, geld = v => mioT(v, z.w), abst = (i,j) => { const [a,b] = [z.e[i], z.e[j]].map(e => +e.slice(0,4)+(+e.slice(5))/12); return Math.round(b-a); };
+    const erster = v => v.findIndex(x => x!=null), letzter = v => { let i = v.length-1; while (i>=0 && v[i]==null) i--; return i; };
+    const wachs = v => { const a = erster(v), b = letzter(v); if (a<0 || b<=a) return "Zu wenige Jahre für einen Vergleich."; const w = prozJahr(v[a], v[b], abst(a,b));
+      return w!=null ? `${pctS(w,0)} im Jahr seit ${gjahr(z.e[a])}` : v[a]<=0 && v[b]>0 ? `${gjahr(z.e[a])} noch im Minus` : v[b]<=0 ? "Zuletzt im Minus" : ""; };
+    const marge = z.u.map((u,i) => u>0 && z.g[i]!=null ? z.g[i]/u*100 : null), ma = erster(marge), mb = letzter(marge), aa = erster(z.a), ab = letzter(z.a), bank = r.kz?.fin;
+    const kgv = r.kz?.kl>0 && r.kz.kl<150 ? r.kz.kl : null, ga = erster(z.g), gb = letzter(z.g), bisher = ga>=0 && gb-ga>=3 ? prozJahr(z.g[ga], z.g[gb], abst(ga,gb)) : null;
+    let wert = "";
+    if (z.k) { const {j,u,m,o,v} = z.k, lo = Math.min(u,j)*.85, hi = Math.max(o,j)*1.08, X = w => ((w-lo)/(hi-lo)*100).toFixed(1), jahre = Math.max(1, Math.round((Date.now()-new Date(v+"-15"))/3.156e10)), lage = j>o ? "teurer als meistens" : j<u ? "günstiger als meistens" : "im üblichen Bereich";
+      wert = `<div class="r-card"><h3>Teuer oder günstig für diese Aktie?</h3><p>KGV heute <b>${num(j,0)}</b>, das ist <b>${lage}</b>. In den letzten ${jahre} Jahren lag es die halbe Zeit zwischen ${num(u,0)} und ${num(o,0)}, in der Mitte bei ${num(m,0)}.</p>
+        <div class="zr" role="img" aria-label="KGV heute ${num(j,0)}, üblicher Bereich ${num(u,0)} bis ${num(o,0)}, Mitte ${num(m,0)}"><i class="b" style="left:${X(u)}%;width:${(X(o)-X(u)).toFixed(1)}%"></i><i class="m" style="left:${X(m)}%"></i><i class="p" style="left:${X(j)}%"></i></div>
+        <div class="zl2"><span><i class="q b"></i>üblicher Bereich</span><span><i class="q m"></i>Mitte</span><span><i class="q p"></i>heute</span></div>
+        <p class="note">KGV: Kurs geteilt durch den Gewinn je Aktie, hier aus dem letzten abgeschlossenen Geschäftsjahr. Günstiger als früher kann auch heißen, dass es der Firma schlechter geht. Einmalige Gewinne oder Verluste verzerren den Wert.</p></div>`; }
+    else wert = `<div class="r-card"><h3>Teuer oder günstig für diese Aktie?</h3><p class="note">Nicht berechenbar: zu wenige Jahre mit Gewinn, Gewinn zuletzt fast bei 0 oder mehrere Aktiengattungen.</p></div>`;
+    const qu = z.qu?.length>1 ? saeulen("Umsatz je Quartal", z.qu.map(q => q[0]), z.qu.map(q => q[1]), geld, z.qu[z.qu.length-1][2]!=null ? `Neuestes Quartal: ${pctS(z.qu[z.qu.length-1][2]/100,0)} zum Vorjahr` : "Kein Vergleich zum Vorjahresquartal möglich.").replace(/data-jahr>[^<]*/, `data-jahr>${quartal(z.qu[z.qu.length-1][0])}`).replace(/data-j="([^"]*)"/g, (_, x) => `data-j="${x}"`) : "";
+    box.innerHTML = `<div class="zg2">
+      ${saeulen("Umsatz", z.e, z.u, geld, wachs(z.u)+(bank?". Bei Banken und Versicherern wenig aussagekräftig.":""))}${saeulen("Gewinn", z.e, z.g, geld, wachs(z.g))}${saeulen("Freies Geld", z.e, z.f, geld, `${wachs(z.f)}. Was nach Investitionen übrig bleibt.`)}
+      ${bank?"":saeulen("Gewinn je 100 Umsatz", z.e, marge, v => `${num(v,1)} %`, ma>=0 && mb>ma ? `Von ${num(marge[ma],0)} auf ${num(marge[mb],0)} % seit ${gjahr(z.e[ma])}` : "")}${saeulen("Anzahl Aktien", z.e, z.a, v => v>=1000?`${num(v/1000,2)} Mrd.`:`${num(v,v<10?2:1)} Mio.`, aa>=0 && ab>aa ? `${pctS(z.a[ab]/z.a[aa]-1,0).replace(/class="[a-z]+"/,"")} seit ${gjahr(z.e[aa])}. ${z.a[ab]/z.a[aa]>1.05?"Mehr Aktien: Dein Anteil wird kleiner.":z.a[ab]/z.a[aa]<.95?"Weniger Aktien: Dein Anteil wird größer.":"Kaum verändert."}` : "")}${qu}</div>
+      <div class="zg2 breit">${wert}
+        <div class="r-card"><h3>Was im Kurs schon steckt</h3><div id="preis">${kgv ? preisSatz(kgv, bisher) : `<p class="note">Nicht berechenbar: kein nennenswerter Gewinn in den letzten 12 Monaten.</p>`}</div>
+          ${kgv?`<div class="pin"><label for="ppr">Gewünschte Rendite<span><input type="number" id="ppr" min="1" max="30" step="1" value="${+st.pr||8}" inputmode="numeric"> % im Jahr</span></label><label for="ppm">KGV in 10 Jahren<span><input type="number" id="ppm" min="5" max="60" step="1" value="${+st.pm||18}" inputmode="numeric"></span></label></div>`:""}</div></div>
+      <details class="r-card zd"><summary>Alle Jahre als Tabelle</summary><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Jahr</th><th>Umsatz</th><th>Gewinn</th><th>Freies Geld</th><th>Aktien</th></tr></thead><tbody>${z.e.map((e,i) => `<tr><td>${gjahr(e)}</td><td>${geld(z.u[i])}</td><td>${geld(z.g[i])}</td><td>${geld(z.f[i])}</td><td>${z.a[i]==null?"–":`${num(z.a[i],0)} Mio.`}</td></tr>`).reverse().join("")}</tbody></table></div></details>
+      <p class="note">Quelle: ${z.q==="Yahoo"?"Jahresabschlüsse über Yahoo Finance":"Yahoo Finance, ältere Jahre aus den Jahresberichten bei der US-Börsenaufsicht SEC"}. Währung der Abschlüsse: ${esc(z.w)}. Aktienzahl um Aktiensplits bereinigt. ${n} Geschäftsjahre.</p>`;
+    box.querySelectorAll("[data-saeulen]").forEach(c => { const b = c.querySelector(".zb"), zeig = ev => { const i = ev.target.closest(".zb i"); if (!i) return; b.querySelectorAll("i.an").forEach(x => x.classList.remove("an")); i.classList.add("an"); c.querySelector("[data-wert]").textContent = i.dataset.w; c.querySelector("[data-jahr]").textContent = i.dataset.j; }; b.addEventListener("pointerover", zeig); b.addEventListener("pointerdown", zeig); });
+    ["ppr","ppm"].forEach(x => $(x)?.addEventListener("input", e => { const v = +e.target.value, [lo,hi] = x==="ppr" ? [1,30] : [5,60]; if (!(v>=lo && v<=hi)) return; st[x==="ppr"?"pr":"pm"] = v; save(); $("preis").innerHTML = preisSatz(kgv, bisher); }));
+  }
+  let aktLauf = 0;  // schnelle Wechsel: nur der letzte Aufbau darf nachladen
+  const quartal = e => { const [j,m] = e.split("-"); return `Quartal bis ${+m}/${j.slice(2)}`; };
   function renderAktie(){
     const r = byId(st.ak), box = $("v-aktie");
     if (!r) { box.innerHTML = `<p class="hin">Diese Aktie ist nicht mehr im Radar.</p>`; return; }
-    const a = auswahl(), x = krit(r), fw = fuerWider(r), platz = a.platz.get(id(r));
+    const a = auswahl(), x = krit(r), fw = fuerWider(r), platz = a.platz.get(id(r)), at = AKTAB.some(([k]) => k===st.at) ? st.at : "ueber";
     const zeilen = muss => x ? x.zeilen.filter(y => y.muss===muss).map(y => `<li>${ic(y.ok===null?"na":y.ok?"ok":muss?"bad":"warn")}<span>${esc(y.n)}<small>${esc(y.soll)}</small></span><b>${y.ok===null?"nicht prüfbar":esc(y.t)}</b></li>`).join("") : "";
     box.innerHTML = `<button type="button" class="linkbtn" data-zurueck style="justify-self:start">← Zurück</button>
       <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.lk!=null?`<p class="hin">${esc(lkText(r))}</p>`:""}${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
         <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs in Euro, Stand ${kStand(r)}</span></div>${platz?`<div><b>${platz}</b><span>Platz in den Top 10</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>nächste Zahlen${r.ee?" (geschätzt)":""}</span></div></div>
         </div></div>
-        <div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div>
+        <div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>
+        <div class="seg voll akt-tabs" role="group" aria-label="Bereich">${AKTAB.map(([k,n]) => `<button type="button" data-at="${k}" aria-pressed="${k===at}">${n}</button>`).join("")}</div>
+      ${at==="zahlen" ? `<div id="akzahlen"><p class="note">Zahlen werden geladen …</p></div>`
+      : at==="fakten" ? (dosBox(dosVon(id(r))) || `<div class="hin"><b>Noch keine Recherche zu dieser Firma.</b> Recherchierte Fakten mit Quelle gibt es zu deinen Aktien und zu ausgewählten Tenbagger-Kandidaten.</div>`) + `${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}<button type="button" class="r-btn" data-details="${esc(id(r))}" style="justify-self:start">Alle Einzelheiten</button>`
+      : at==="krit" ? `<div class="det"><div>${x ? `<div><h2>${x.alle?"Alle Pflicht-Kriterien erfüllt":"Nicht alle Pflicht-Kriterien erfüllt"}</h2><ul class="kr">${zeilen(true)}</ul></div>` : ohneKriterien()}</div><div>${x?`<div><h3>Hinweise: Läuft es gerade gut?</h3><ul class="kr">${zeilen(false)}</ul></div>`:""}
+        <div><h3>Stärken von 0 bis 100</h3><div>${BER.map(b => `<div class="bz" style="cursor:default"><span>${b[1]}</span><span class="balk"><i style="width:${r[b[0]]??0}%"></i></span><b>${round(r[b[0]])}</b></div>`).join("")}</div><p class="note">90 heißt: besser als 90 % der verglichenen Aktien.</p>${platz?`<p class="note">Stabil: blieb in ${a.stabil.get(id(r))} von ${GEWICHTE.length} Tests in den Top 10, wenn die Gewichte der Note anders waren.</p>`:""}</div></div></div>`
+      : `<div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div>
           <div class="cht"><div class="seg" role="group" aria-label="Darstellung">${[["linie","Linie"],["kerzen","Kerzen"]].map(([k,n]) => `<button type="button" data-cht="${k}" aria-pressed="${(st.cht==="kerzen")===(k==="kerzen")}">${n}</button>`).join("")}</div><span class="note" id="kinfo"></span></div>
           <div id="akchart">${cbox("Kursverlauf "+r.n)}</div>
           <div class="zz"><button type="button" class="r-btn" data-ziehen aria-pressed="false">Kaufzone ziehen</button><span class="note" id="zhin" hidden>Mit dem Finger im Diagramm von oben nach unten ziehen.</span></div>
           <div class="leg"><span id="kleg"><i class="pkt" style="background:var(--ink);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
           <p class="note" id="hotext" hidden></p><p class="note" id="vwtext" hidden></p></div>
-      <div class="akk"><div><div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}">Als Kauf eintragen</button></div>${zoneBox(id(r))}${mengeBox(r)}</div>${x&&x.alle&&note(r)!=null?`<div>${noteBox(r)}</div>`:""}</div>
-      <div class="det"><div>
-        ${dosBox(dosVon(id(r)))}
-        ${broker(r)}
-        <div class="sp"><div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
-          <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
-        ${r.d?`<div><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}
-        <button type="button" class="r-btn" data-details="${esc(id(r))}" style="justify-self:start">Alle Einzelheiten</button>
-      </div><div>
-        ${x ? `<div><h2>${x.alle?"Alle Pflicht-Kriterien erfüllt":"Nicht alle Pflicht-Kriterien erfüllt"}</h2><ul class="kr">${zeilen(true)}</ul></div><div><h3>Hinweise: Läuft es gerade gut?</h3><ul class="kr">${zeilen(false)}</ul></div>` : ohneKriterien()}
-        <div><h3>Stärken von 0 bis 100</h3><div>${BER.map(b => `<div class="bz" style="cursor:default"><span>${b[1]}</span><span class="balk"><i style="width:${r[b[0]]??0}%"></i></span><b>${round(r[b[0]])}</b></div>`).join("")}</div><p class="note">90 heißt: besser als 90 % der verglichenen Aktien.</p>${platz?`<p class="note">Stabil: blieb in ${a.stabil.get(id(r))} von ${GEWICHTE.length} Tests in den Top 10, wenn die Gewichte der Note anders waren.</p>`:""}</div>
-      </div></div>`;
+      <div class="det"><div>${x&&x.alle&&note(r)!=null?noteBox(r):x?`<p class="hin">Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, deshalb keine Note. <button type="button" class="linkbtn inl" data-at="krit">Kriterien ansehen</button></p>`:""}
+        <div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
+        <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
+        <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${zoneBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
+    const lauf = ++aktLauf;
+    if (at==="zahlen") { kursVon(r).then(k => { if (lauf===aktLauf && $("akzahlen")) renderZahlen($("akzahlen"), r, k); }); return; }
+    if (at!=="ueber") return;
     kursVon(r).then(k => {
-      if (st.ak!==id(r) || !$("akchart")) return;
+      if (lauf!==aktLauf || !$("akchart")) return;
       if (!k) { $("akchart").innerHTML = `<p class="hin">Der Kursverlauf kommt mit dem nächsten Wochenlauf.</p>`; return; }
       const teiler = r.cur==="GBp" ? 100 : 1, teile = v => v==null ? null : v/teiler;
       const j = +zeitraum(), p = reihe2(k, j).map(a => [a[0], ...a.slice(1).map(teile)]), cur = r.cur==="GBp" ? "GBP" : r.cur || "", geld = v => `${num(v,2)} ${cur}`;
@@ -2976,7 +3036,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     $("tt").textContent = X.length===1 ? `${X[0].n}: noch eine wählen` : X.map(r => r.n).join(", ");
   }
   function setWahl(l){ vwahl = l; st.vgl = l; save(); }
-  function zurAktie(k){ const von = st.view==="aktie" ? st.von : st.view; set({view:"aktie", ak:k, von, vony: st.view==="aktie" ? st.vony : scrollY}); scrollTo(0,0); }
+  function zurAktie(k){ const von = st.view==="aktie" ? st.von : st.view; set({view:"aktie", at:"ueber", ak:k, von, vony: st.view==="aktie" ? st.vony : scrollY}); scrollTo(0,0); }
   document.addEventListener("submit", async e => {
     const plan = e.target.closest("form.plan"); if (!plan) return; e.preventDefault();
     const t = plan.elements.summe.value.trim(), n = Number(t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g,"").replace(",", ".") : t);
@@ -3013,6 +3073,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (d.tm) return set({view:"top", tm:d.tm});
     if (d.rng) return set({rng:d.rng});
     if (d.cht) return set({cht:d.cht});
+    if (d.at) { const y = scrollY, tab = document.querySelector(".akt-tabs"), oben = tab ? tab.getBoundingClientRect().top+scrollY-70 : 0; set({at:d.at}); scrollTo(0, Math.min(y, Math.max(0, oben))); return; }
     if ("vwap" in d) return set({vwap: st.vwap===false});
     if (d.satz) { setWahl(d.satz.split("|")); return render(); }
     if (d.details) return openDetail(d.details, [d.details]);

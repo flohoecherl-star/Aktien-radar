@@ -22,7 +22,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from . import db, fundamente, secdaten as sec
+from . import db, fundamente, secdaten as sec, zahlen
 from .config import DATA_DIR
 from .sources import yahoo
 from .universe import USER_AGENT
@@ -208,6 +208,7 @@ def run(heute: date | None = None) -> int:
     log.info("Tenbagger: %d US-Firmen, lade Jahresberichte der SEC", len(us))
     daten = sec.laden([u["cik"] for u in us])
     with db.connect() as conn:
+        zahlen.sec_ablegen(conn, {u["t"]: daten[u["cik"]] for u in us if u["cik"] in daten}, heute)
         jahre = fundamente.laden(conn)
         try:
             rd = {(r["ticker"], r["market"]): r["rd_intensity"] for r in conn.execute("SELECT * FROM rd_cache")}

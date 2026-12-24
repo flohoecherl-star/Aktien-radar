@@ -12,6 +12,7 @@
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
 6b. Jahreswerte und Kursverläufe für alle Aktien (ohne KI, ändert keinen Rang; fundamente.py)
 6c. Tenbagger-Bereich: Firmen mit den Merkmalen früherer Verzehnfacher (ohne KI, ändert keinen Rang; tenbagger.py)
+6d. Jahreszahlen und Bewertungsgeschichte für die Aktienseite (reine Anzeige; zahlen.py)
 7. KI-Texte: Standard ist ein Auftrag in data/ki/, den die Wochenaufgabe selbst bearbeitet (ki.py, keine
    API-Kosten). Nur bei KI_MODUS=api: Dossiers über die bezahlte Schnittstelle, danach Seiten-Daten
 8. Briefing-Datengrundlage schreiben
@@ -28,7 +29,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 from . import (briefing, collect, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k,
-               strategien_lauf, tenbagger, themes, universe, web)
+               strategien_lauf, tenbagger, themes, universe, web, zahlen)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -125,6 +126,11 @@ def run() -> int:
         tenbagger.run()
     except Exception as e:
         log.error("Tenbagger-Bereich fehlgeschlagen: %s", e)
+
+    try:  # Jahreszahlen und Bewertungsgeschichte in die Kursdateien der Seite; nutzt die SEC-Zahlen des Schritts davor
+        zahlen.run()
+    except Exception as e:
+        log.error("Zahlen für die Aktienseite fehlgeschlagen: %s", e)
 
     try:  # ISINs nur für Neues, Unsicheres und Altes; nach allen Kursabrufen, damit eine Yahoo-Sperre nichts trifft
         from .universe import load_universe
