@@ -207,8 +207,10 @@ def laden(conn, datum: str) -> tuple[list[str], dict[tuple[str, str], dict]]:
     tage = sorted({t for w in werte.values() for t in w if t < datum}, reverse=True)[:FREITAGE]
     out: dict[tuple[str, str], dict] = {}
     grenze = (stand - timedelta(days=KURS_ALT)).isoformat()
-    ohne = {k: r["letzter"] or "" for k, r in signale.items() if (r["letzter"] or "") < grenze}
-    if len(ohne) > 0.05 * len(signale):  # so viele auf einmal: Yahoo-Ausfall, nicht der Abschied von der Börse
+    neu = max((r["datum"] for r in signale.values()), default="")  # nur Aktien des letzten Laufs, nicht längst entfallene
+    aktuell = {k: r["letzter"] or "" for k, r in signale.items() if r["datum"] == neu}
+    ohne = {k: v for k, v in aktuell.items() if v < grenze}
+    if len(ohne) > 0.05 * len(aktuell):  # so viele auf einmal: Yahoo-Ausfall, nicht der Abschied von der Börse
         ohne = {}
     for k, r in signale.items():
         x = out.setdefault(k, {})

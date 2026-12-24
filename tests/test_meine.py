@@ -113,3 +113,7 @@ def test_letzter_kurstag_meldet_verschwundene_aktien(tmp_path):
         meine.speichern(conn, metrics, pd.DataFrame(), date(2026, 12, 24))  # Yahoo-Ausfall: letzter Kurstag bleibt
         _, signale = meine.laden(conn, "2026-12-24")
         assert sum("lk" in s for s in signale.values()) == 2
+        conn.executemany("INSERT INTO kurs_signale (ticker, market, datum) VALUES (?, 'US', '2025-01-06')",
+                         [(f"ALT{i}",) for i in range(30)])  # früher aus dem Index gefallen: zählt nicht mit
+        _, signale = meine.laden(conn, "2026-12-24")
+        assert {k[0] for k, s in signale.items() if "lk" in s} == {"X0", "NIE"}
