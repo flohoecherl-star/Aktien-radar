@@ -673,6 +673,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   <section class="stack" id="v-stand" hidden aria-label="Datenstand"></section>
   <p class="note" id="laden" role="status" hidden>Wird geladen …</p>
   <section class="stack" id="v-lexikon" hidden aria-label="Lexikon"></section>
+  <section class="stack" id="v-note" hidden aria-label="Taugt die Note?"></section>
   <section class="stack" id="v-ergaenzen" hidden aria-label="Was ergänzt dein Depot?"></section>
   <section class="stack" id="v-verkauf" hidden aria-label="Wann verkaufen?"></section>
   <section class="stack" id="v-rechner" hidden aria-label="Rechner"></section>
@@ -2754,7 +2755,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const tage = Object.keys(VERL).sort(); if (!tage.length) return "";
     const {out, fehlt} = messReihe();
     const kopf = `<div class="r-card mess"><h3>Taugt deine Top 10?</h3>`;
-    if (out.length<2) return kopf+`<p>Die Messung läuft seit ${datum(tage[0])}. Die erste Zahl gibt es, sobald du die Seite mit neuen Wochendaten öffnest.</p></div>`;
+    if (out.length<2) return kopf+`<p>Die Messung läuft seit ${datum(tage[0])}. Die erste Zahl gibt es, sobald du die Seite mit neuen Wochendaten öffnest.</p><button type="button" class="linkbtn inl" data-gehe="note">Rückschau ansehen</button></div>`;
     const z = out[out.length-1], alle = out.flatMap(p => [p.a, p.w]), lo = Math.min(...alle), hi = Math.max(...alle);
     const pfad = k => out.map((p,i) => `${(i/(out.length-1)*300).toFixed(1)},${(76-(p[k]-lo)/(hi-lo||1)*72).toFixed(1)}`).join(" ");
     return kopf+`<div class="nums"><div><span>Deine Top 10</span><b>${pctS(z.a-1,1)}</b></div><div><span>Welt-ETF</span><b>${pctS(z.w-1,1)}</b></div><div><span>Stände</span><b>${out.length}</b></div></div>
@@ -2879,11 +2880,32 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     return df.length>2 ? 1.77*Math.sqrt(df.reduce((x,y) => x+(y-dm)**2,0)/(df.length-1)/df.length) : null;
   }
   const pj = v => v==null ? "–" : `${num(v,1)} %`;
+  // Daten der Rückschau einmal laden, dann die offene Ansicht neu zeichnen
+  function ruckDa(box, kopf, ansicht, zeichne){
+    if (RUECK) return true;
+    box.innerHTML = kopf+`<p class="note">Daten werden geladen …</p>`;
+    fetch("rueckschau.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (j) { RUECK = j; if (st.view===ansicht) zeichne(); } else box.innerHTML = kopf+`<p class="hin">Die Daten für diese Rückschau fehlen noch.</p>`; });
+    return false;
+  }
+  // Taugt die Note? Ergebnis von scripts/studie_note.py (Feld „note“ in rueckschau.json)
+  function renderNote(){
+    const box = $("v-note"), kopf = `<div class="kopf"><h1 class="gt">Taugt die Note?</h1><p>Was die Reihenfolge früher gebracht hätte</p></div>`; if (!ruckDa(box, kopf, "note", renderNote)) return;
+    const v = RUECK.note; if (!v) { box.innerHTML = kopf+`<p class="hin">Die Daten fehlen noch.</p>`; return; }
+    const p1 = w => `${w>0?"+":w<0?"−":""}${num(Math.abs(w),1)}`, T = v.teile, fest = x => Math.abs(x.t)>=2.2;
+    const satz = fest(T.note) ? (T.note.u>0 ? "Die zehn besten Noten liefen belegbar besser als der Schnitt der guten Firmen." : "Die zehn besten Noten liefen belegbar schlechter als der Schnitt der guten Firmen.") : "Die Note hat gute Firmen früher <b>nicht nachweisbar</b> richtig sortiert.";
+    box.innerHTML = kopf+`<div class="r-card"><div class="zz2"><div><b>${p1(T.note.u)} Punkte</b><span>die zehn besten Noten im Jahr</span></div><div><b>${p1(v.zufall[0])} bis ${p1(v.zufall[1])}</b><span>zehn zufällig gezogene</span></div></div>
+        <p>${satz} ${v.zufall[0]<=T.note.u && T.note.u<=v.zufall[1] ? "Das Ergebnis liegt in dem Bereich, den auch reiner Zufall liefert." : "Das Ergebnis liegt außerhalb dessen, was Zufall meist liefert."}</p><p class="note">In Prozentpunkten gegenüber allen guten Firmen desselben Jahres, Schnitt aus ${T.note.jahre} Jahren.</p></div>
+      <div class="r-card"><h3>Was das für dich heißt</h3><ul class="zg"><li><b>Deine Pflicht-Kriterien sind der Filter, die Note ist nur eine Sortierung.</b> Ob eine Aktie auf Platz 1 oder 8 steht, sagt nichts Belegbares über den Gewinn.</li><li>Lies bei jeder Aktie die Gründe dafür und dagegen, statt dem Platz zu folgen.</li><li>Zehn Aktien sind wenig: Zehn zufällig gezogene gute Firmen lagen in einem einzelnen Jahr meist zwischen ${p1(v.zufall1[0])} und ${p1(v.zufall1[1])} Punkten neben dem Schnitt.</li></ul></div>
+      <div class="r-card"><h3>Die Teile der Note</h3><table class="r-tab"><thead><tr><th>Zehn beste nach</th><th>Punkte</th><th>Jahre besser</th></tr></thead><tbody>${[["Note",T.note],["Qualität",T.q],["Kurstrend",T.mo],["Preis",T.b],["Note, nur ab 5 Mrd. $",v.gross],["Note, 50 statt 10",v.top50]].map(([n,x]) => `<tr><td>${n}</td><td><b>${p1(x.u)}</b></td><td>${x.besser} von ${x.jahre}</td></tr>`).join("")}</tbody></table><p class="note">${[...Object.values(T), v.gross, v.top50].some(fest) ? "Nur Werte mit sehr klarem Abstand sind belegt." : "Keiner dieser Werte ist belegt. Auch der Kurstrend nicht: Er schwankte von Jahr zu Jahr zu stark."}</p></div>
+      <details class="r-card zd"><summary>So wurde gerechnet und was es nicht zeigt</summary><ul class="zg"><li>${num(v.faelle,0)} Fälle von ${num(v.firmen,0)} US-Firmen ab 0,5 Mrd. $, ${v.von} bis ${v.bis}. Verschwundene Firmen zählen mit.</li><li>„Gut“ heißt hier: drei Jahre Gewinn, Umsatz über drei Jahre nicht gesunken, Kapitalrendite ab 8 %. Das sind runde Grenzen, nicht deine.</li>
+        <li>Die Note ist nachgebaut, nicht gleich: Beim Preis zählt der letzte statt des erwarteten Gewinns, und verglichen wird über alle Branchen. Die echte Note kann besser oder schlechter sein.</li><li>Ein fehlender Beleg heißt nicht, dass die Note schadet. ${T.note.jahre} Jahre sind für einen Nachweis kurz.</li><li>Ohne Dividenden, Steuern und Kosten. Nur US-Firmen, ohne Banken und Versicherer.</li></ul></details>
+      <p class="note">Wie sich deine echte Top 10 ab jetzt schlägt, misst die Seite jede Woche selbst. <button type="button" class="linkbtn inl" data-gehe="top">Zu den Top 10</button></p>`;
+  }
   // Wann verkaufen? Ergebnis von scripts/studie_verkauf.py (Feld „verkauf“ in rueckschau.json)
   const VKZ = [["umsatz","Umsatz gesunken"],["umsatz5","Umsatz um mehr als 5 % gesunken"],["marge","Marge um ein Drittel gefallen"],["rendite","Kapitalrendite unter 5 %"],["verlust","Verlust im Jahr"],["kurs","Kurs um mehr als 25 % gefallen"],["kursgut","Kurs so stark gefallen, Zahlen gut"]];
   function renderVerkauf(){
     const box = $("v-verkauf"), kopf = `<div class="kopf"><h1 class="gt">Wann verkaufen?</h1><p>Was früher nach Warnzeichen passiert ist</p></div>`;
-    if (!RUECK) { box.innerHTML = kopf+`<p class="note">Daten werden geladen …</p>`; fetch("rueckschau.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (j) { RUECK = j; if (st.view==="verkauf") renderVerkauf(); } else box.innerHTML = kopf+`<p class="hin">Die Daten fehlen noch.</p>`; }); return; }
+    if (!ruckDa(box, kopf, "verkauf", renderVerkauf)) return;
     const v = RUECK.verkauf; if (!v) { box.innerHTML = kopf+`<p class="hin">Die Daten fehlen noch.</p>`; return; }
     const Z = v.zeichen, lo = Math.min(...Object.values(Z).map(z => z.von)), hi = Math.max(...Object.values(Z).map(z => z.bis)), X = w => ((w-lo)/(hi-lo)*100).toFixed(1), p1 = w => `${w>0?"+":w<0?"−":""}${num(Math.abs(w),1)}`, U = Z.umsatz, K = Z.kurs;
     box.innerHTML = kopf+`<div class="r-card"><div class="zz2"><div><b>${p1(U.u)} Punkte</b><span>im Jahr nach einem Umsatzrückgang</span></div><div><b>${p1(K.u)} Punkte</b><span>im Jahr nach einem Kurssturz</span></div></div>
@@ -2897,8 +2919,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   function renderCheck(){
     const box = $("v-check"), kopf = `<div class="kopf"><h1 class="gt">Regel-Check</h1><p>Was deine Pflicht-Kriterien früher gebracht hätten</p></div>`;
-    if (!RUECK) { box.innerHTML = kopf+`<p class="note">Daten werden geladen …</p>`;
-      fetch("rueckschau.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (j) { RUECK = j; if (st.view==="check") renderCheck(); } else box.innerHTML = kopf+`<p class="hin">Die Daten für den Regel-Check fehlen noch.</p>`; }); return; }
+    if (!ruckDa(box, kopf, "check", renderCheck)) return;
     const meine = rkMeine();
     if (!Object.keys(meine).length) { box.innerHTML = kopf+ohneKriterien(); return; }
     const K = RKEIN || meine, l = rkLauf(K), voll = l.filter(y => y.n), mitte = 2018, a = l.filter(y => y.j<mitte), b = l.filter(y => y.j>=mitte), alle = rkLauf({mc:K.mc});
@@ -3084,7 +3105,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${topSeg(sek ? "sek" : "top")}
       ${a.an?`<label class="ch"><input type="checkbox" id="twarn"${st.warn?" checked":""}>Auch Aktien mit Warnung zeigen</label>`:""}
       ${k}
-      ${a.an?`<p class="note">Note 0 bis 100: Qualität, Kurstrend und Preis zählen gleich viel.${!sek&&cap!=null?` Höchstens ${cap} Aktien je Sektor.`:""} Die Reihenfolge zeigt, was deine Kriterien am besten erfüllt. Sie sagt keinen Gewinn voraus.</p>`:""}${a.an&&!sek?wechselBox():""}${a.an?messBox():""}`;
+      ${a.an?`<p class="note">Note 0 bis 100: Qualität, Kurstrend und Preis zählen gleich viel.${!sek&&cap!=null?` Höchstens ${cap} Aktien je Sektor.`:""} Die Reihenfolge zeigt, was deine Kriterien am besten erfüllt. Sie sagt keinen Gewinn voraus. <button type="button" class="linkbtn inl" data-gehe="note">Was sie früher gebracht hätte</button></p>`:""}${a.an&&!sek?wechselBox():""}${a.an?messBox():""}`;
     $("twarn")?.addEventListener("change", e => set({warn:e.target.checked}));
     sparks($("v-top"));
   }
@@ -3709,7 +3730,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   }
 
   // Alles unter „Mehr“: [Ansicht, Titel, ein Satz]; die Gruppen sagen, wofür es taugt
-  const MEHRG = [["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Was aus regelmäßigem Sparen wird"]]],
+  const MEHRG = [["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["note","Taugt die Note?","Ob die Reihenfolge früher etwas gebracht hätte"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Was aus regelmäßigem Sparen wird"]]],
     ["Markt",[["markt","Marktlage","Wie viele Aktien gerade im Aufwärtstrend sind"],["sek","Sektoren","Welche Branchen laufen, welche nicht"],["start","Marktüberblick","Alle Aktien als Karte, Wärmebild der Branchen"]]],
     ["Listen nach festen Regeln",[["rang","Rangliste","Punkte und Plätze je Markt, drei Profile"],["strat","Strategien","Sechs feste Regeln aus der Forschung"]]],
     ["Wird das je etwas?",[["dep","Test-Depot","Was die ersten fünf der Rangliste bringen würden"],["lab","Messlabor","Ob hohe Plätze später besser liefen"]]],
@@ -3807,7 +3828,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     tagLegen(); merke();
     if (EXTRA.includes(st.view) && !extraDa) { $("laden").hidden = false; extraLaden().then(() => { $("laden").hidden = true; sync(); render(); }); return; }
     if (st.view==="heute") { renderHeute(); return; }
-    const neuV = {mehr:renderMehr, markt:renderMarkt, termine:renderTermine, stand:renderStand, lexikon:renderLexikon, rechner:renderRechner, verkauf:renderVerkauf, ergaenzen:renderErgaenzen}[st.view]; if (neuV) { neuV(); return; }
+    const neuV = {mehr:renderMehr, markt:renderMarkt, termine:renderTermine, stand:renderStand, lexikon:renderLexikon, rechner:renderRechner, verkauf:renderVerkauf, ergaenzen:renderErgaenzen, note:renderNote}[st.view]; if (neuV) { neuV(); return; }
     if (st.view==="fav") { renderFavoriten(); return; }
     if (st.view==="zehn") { renderZehn(); return; }
     if (st.view==="check") { renderCheck(); return; }
@@ -3843,7 +3864,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const hier = st.view==="aktie" ? st.von : st.view, gruppe = hier==="mehr" || MEHR.includes(hier) ? "mehr" : hier==="zehn" ? "top" : hier;
     document.querySelectorAll("#views button").forEach(b => b.dataset.v===gruppe ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
     $("mehrnav").hidden = !MEHR.includes(st.view);
-    ["mehr","markt","termine","stand","lexikon","rechner","verkauf","ergaenzen","heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
+    ["mehr","markt","termine","stand","lexikon","rechner","verkauf","ergaenzen","note","heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));

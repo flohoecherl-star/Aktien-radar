@@ -211,6 +211,12 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - „Was ergänzt dein Depot?“ zeigt die Top 10 neben den eigenen Aktien: Sektor-Regel, Schwankung mit und ohne die Aktie, naher Zahlentermin.
 - Gerechnet wird nur im Browser, aus den Wochenkursen der letzten drei Jahre. Die Reihenfolge der Top 10 ändert sich dadurch nicht.
 
+## Taugt die Note?
+
+- `scripts/studie_note.py` prüft, ob die zehn besten Noten früher besser liefen als andere gute Firmen (Feld `note` in `rueckschau.json`).
+- Ergebnis: nicht nachweisbar. Die Note ist deshalb nur eine Sortierung, die Pflicht-Kriterien sind der Filter.
+- Nach `rueckschau_regeln.py` neu starten, zusammen mit `studie_verkauf.py`.
+
 ## Wann verkaufen?
 
 - `scripts/studie_verkauf.py` misst, wie bisher gute US-Firmen im Jahr nach sieben Warnzeichen liefen (Feld `verkauf` in `rueckschau.json`). Nach `rueckschau_regeln.py` neu starten, denn das schreibt die Datei ohne dieses Feld.

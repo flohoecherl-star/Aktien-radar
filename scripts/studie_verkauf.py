@@ -59,6 +59,7 @@ def firma(auftrag) -> list[dict]:
             f = p[ende] / p[tag] / a if a else None
             f = f if f and SPRUNG[0] <= f <= SPRUNG[1] else None
         out.append({"cik": cik, "j": jahr, "ende": m["ende"], "ug": z["ug"], "ro": z["ro"], "mg": z["mg"], "g3": z["g3"],
+                    "nd": z["nd"], "kg": z["kg"], "w": p[tag] / 1e9,
                     "w1": None if m.get("wachstum1") is None else m["wachstum1"] * 100, "f": f})
     return out
 
@@ -77,7 +78,8 @@ def vergleich(b: pd.DataFrame, zeichen: pd.Series) -> dict:
             "index": round(float(b[zeichen].x.mean()) * 100, 1)}
 
 
-def main(ordner: str) -> int:
+def firmenjahre(ordner: str) -> tuple[pd.DataFrame, dict, dict]:
+    """Alle Firmenjahre mit den Werten des Vorjahres (v_…), dazu rueckschau.json und die Rendite des S&P 500 je Jahr."""
     ordner = Path(ordner)
     kuerzel = {**{u["cik"]: u["t"] for u in us_firmen()}, **NACHGEPRUEFT}
     kurse = pd.read_pickle(ordner / "kurse.pkl")
@@ -87,7 +89,11 @@ def main(ordner: str) -> int:
     rueckschau = json.loads(ZIEL.read_text())
     index = {int(k): v / 100 for k, v in rueckschau["index"].items()}
     vor = d.groupby("cik")[["j", "ende", "ug", "ro", "mg", "g3", "f"]].shift(1).add_prefix("v_")
-    d = pd.concat([d, vor], axis=1)
+    return pd.concat([d, vor], axis=1), rueckschau, index
+
+
+def main(ordner: str) -> int:
+    d, rueckschau, index = firmenjahre(ordner)
     b = d[(d.v_j == d.j - 1) & (d.ende != d.v_ende) & (d.v_g3 == 1) & (d.v_ug >= 0) & (d.v_ro >= 8) & d.w1.notna() & d.f.notna()].copy()
     b["x"] = b.f.clip(upper=DECKEL) - 1 - b.j.map(index)
     zeichen = {"umsatz": b.w1 < 0, "umsatz5": b.w1 < -5, "marge": b.mg < b.v_mg * 0.67, "rendite": b.ro < 5, "verlust": b.mg < 0,
