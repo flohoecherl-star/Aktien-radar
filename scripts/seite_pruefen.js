@@ -49,6 +49,8 @@ async function fenster(browser, breite, farbe, speicher){
   await p.waitForTimeout(400);
   const pruefe = async wo => { const [quer, wort] = await p.evaluate(() => [document.documentElement.scrollWidth-innerWidth,
     (document.querySelector("main,body").innerText.match(/.{0,40}(\bundefined\b|\bNaN\b|\[object |\bInfinity\b|(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,30}/) || [])[0]]);
+    // Zweispaltenraster: Ein drittes Element rutscht in die falsche Spalte und lässt sie leer
+    const raster = await p.evaluate(() => [...document.querySelectorAll(".det,.hgrid")].filter(e => e.offsetParent && e.children.length!==2).length); if (raster) melde(`${name}, ${wo}: Spalten falsch belegt`);
     if (quer>0) (quer>ZU_BREIT ? fehler : hinweise).add(`${name}, ${wo}: Seite ist ${quer} Pixel zu breit`); if (wort) melde(`${name}, ${wo}: Text „${wort.trim()}“`); };
   const klick = async (n, v) => p.evaluate(([n,v]) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, [n,v]);
   return {p, c, name, pruefe, klick};

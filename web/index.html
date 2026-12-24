@@ -2643,7 +2643,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (r.ri>=70 && r.v!=null) f.push(`Eher ruhig: schwankt rund ${num(r.v*100,0)} % im Jahr`);
     return {f:f.slice(0,5), w:w.slice(0,6)};
   }
-  const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li>${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
+  const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li class="nix">${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
   // Eine Aktie als Zeile: Platz, Name, Kurslinie, Note. o: ohne Platz
   const warnListe = r => { const x = krit(r); return [lkText(r), kzHerkunft(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
   const zeile = (r, o={}) => { const w = o.hin ? warnListe(r) : [];
@@ -3324,8 +3324,8 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
           <p class="note" id="hotext" hidden></p><p class="note" id="vwtext" hidden></p></div>
       <div class="det"><div>${x&&x.alle&&note(r)!=null?noteBox(r):x?`<p class="hin">Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, deshalb keine Note. <button type="button" class="linkbtn inl" data-at="krit">Kriterien ansehen</button></p>`:""}
         <div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
-        <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>${depotAktien().some(x => firma(x)!==firma(r)) && !(HOLDS||[]).some(h => h.k===id(r)) ? `<details class="r-card zd" id="akgleich"><summary>Passt sie zu deinem Depot?</summary><p class="note">Wird gerechnet …</p></details>` : ""}
-        <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${zoneBox(id(r))}${notizBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
+        <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
+        <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${depotAktien().some(x => firma(x)!==firma(r)) && !(HOLDS||[]).some(h => h.k===id(r)) ? `<details class="r-card zd" id="akgleich"><summary>Passt sie zu deinem Depot?</summary><p class="note">Wird gerechnet …</p></details>` : ""}${zoneBox(id(r))}${notizBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
     const lauf = ++aktLauf;
     $("akgleich")?.addEventListener("toggle", e => { if (e.target.open) gleichlaufAktie(r); }, {once:true});  // erst beim Aufklappen: braucht die großen Kursdateien
     if (at==="fakten" && kiFrei===undefined) kiHolen().then(kiNeu);
@@ -3340,7 +3340,8 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
       $("akch").innerHTML = `Kurs ${pctS(p[p.length-1][1]/p[0][1]-1, 0)}`;
       $("aksub").textContent = `${kurz?`seit ${tagText(p[0][0],{month:"long",year:"numeric"})}`:`in ${j} ${j===1?"Jahr":"Jahren"}`}, ohne Dividenden${cur?`, in ${cur}`:""}`;
       const zehn = reihe2(k, 10); let hoch = 0, fall = 0; zehn.forEach(y => { hoch = Math.max(hoch, y[1]); fall = Math.min(fall, y[1]/hoch-1); });
-      $("akw").insertAdjacentHTML("beforeend", fwLi("warn", `Größter Absturz im gezeigten Zeitraum (bis 10 Jahre): ${num(fall*100,0)} %`));
+      $("akw").querySelector("li.nix")?.remove();
+      $("akw").insertAdjacentHTML("beforeend", fwLi("warn", `Größter Absturz in den letzten ${num(Math.max(1, (k.d[k.d.length-1]-zehn[0][0])/365.25),0)} Jahren: ${num(fall*100,0)} %`));
       // Zone und Kaufkurs stehen in Euro, das Diagramm in Heimatwährung: heutiger Wechselkurs
       const fx = r.kw>0 ? k.dc[k.dc.length-1]/teiler/r.kw : null, z = FAV[id(r)]?.z, kauf = (HOLDS||[]).find(h => h.k===id(r));
       const opt = {linie:true, vwap: st.vwap!==false && j===1, w:geld,
