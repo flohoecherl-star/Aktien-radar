@@ -14,7 +14,7 @@ def test_kurse_luecken_und_alte_meldungen():
     kurse = {"US:A": [(GESTERN, 10.0), (HEUTE, 11.0)], "US:B": [(HEUTE, 5.0)], "US:C": [(date(2026, 6, 1), 7.0)]}
     alt = {"m": [{"k": "US:A", "d": "2026-06-28"}, {"k": "US:A", "d": "2026-06-01"}, {"k": "US:WEG", "d": "2026-06-29"}]}
     out = k.tagesstand(liste, kurse, {"US:A": 10.5, "US:B": 50.0}, alt, HEUTE)
-    assert out["k"] == {"US:A": {"p": 11.0, "t": "2026-06-30"}}
+    assert out["k"] == {"US:A": {"p": 11.0, "t": "2026-06-30", "v": 10.0}}
     assert out["ohne"] == ["B", "C", "D"]  # Sprung wie bei einem Split, zu alt, gar kein Kurs
     assert out["m"] == [{"k": "US:A", "d": "2026-06-28"}]
 

@@ -3,7 +3,7 @@
 Aufruf: python -m aktien_radar.tagesstand /tmp/privat/speicher.json /tmp/privat/ranking.json
 speicher.json ist {Dokumentname: Daten} aus dem privaten Speicher der Seite und liegt außerhalb des Repos.
 Schreibt daneben tag.json, das die Aufgabe als Dokument `_tag` in den privaten Speicher legt:
-{d: Tag, k: {Aktie: {p: Kurs in Euro, t: Kurstag}}, ohne: [Namen], m: [{k, n, t: Satz, q: Quelle, url, d: Tag}]}
+{d: Tag, k: {Aktie: {p: Kurs in Euro, t: Kurstag, v: Schlusskurs davor}}, ohne: [Namen], m: [{k, n, t: Satz, q: Quelle, url, d: Tag}]}
 Ob ein Kurs in einer Kaufzone liegt, entscheidet die Seite. Kurse ohne Dividendenbereinigung, wie auf der Seite.
 """
 
@@ -60,6 +60,8 @@ def tagesstand(liste: dict[str, dict], kurse: dict[str, list[tuple[date, float]]
             ohne.append(a["name"])
             continue
         k[s] = {"p": round(reihe[-1][1], 4), "t": reihe[-1][0].isoformat()}
+        if len(reihe) > 1 and (reihe[-1][0] - reihe[-2][0]).days <= ALT_TAGE and 0.5 < reihe[-1][1] / reihe[-2][1] < 2:
+            k[s]["v"] = round(reihe[-2][1], 4)  # für die Tagesänderung; über lange Lücken wäre sie irreführend
     ab = (heute - timedelta(days=MELDUNG_TAGE)).isoformat()
     return {"d": heute.isoformat(), "k": k, "ohne": ohne,
             "m": [m for m in alt.get("m", []) if m.get("d", "") >= ab and m.get("k") in liste]}

@@ -163,7 +163,7 @@ Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?
 
 Bei jeder Aktie merkt „♡ Merken“ sie vor; unter Top 10 gibt es dafür den Reiter „Favoriten“ mit Note, Warnungen und der Kursänderung seit dem Merken. Gespeichert im privaten Speicher der Seite (Dokument `_favoriten`), nicht im Repository.
 
-Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe holt werktags abends die Schlusskurse und wichtige Meldungen zu Favoriten und Depot (`docs/tagespruefung.md`, `aktien_radar.tagesstand`) und legt sie privat im Dokument `_tag` ab. Noten, Top 10 und alle anderen Kurse bleiben wöchentlich.
+Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe holt werktags abends die Schlusskurse und wichtige Meldungen zu Favoriten und Depot (`docs/tagespruefung.md`, `aktien_radar.tagesstand`) und legt sie privat im Dokument `_tag` ab. Noten, Top 10 und alle anderen Kurse bleiben wöchentlich. Mit dem Schlusskurs davor (`v`) zeigt „Heute“ für Depot und Favoriten auch die Änderung zum Vortag.
 
 ## Heute, Messung, Kaufmenge
 
