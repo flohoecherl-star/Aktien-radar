@@ -1936,6 +1936,10 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const ab = tag => l.reduce((f,[d,x]) => d>tag ? f*x : f, 1), f = ab(h.datum);
     return {...h, stk:zahl6(h.stk*f), kurs:h.kurs/f, spb:l[l.length-1][0], spl:l, ...(h.vk ? {vk:h.vk.map(v => ({...v, stk:zahl6(v.stk*ab(v.d)), kurs:v.kurs/ab(v.d)}))} : {})};
   }
+  // Favoriten genauso: Kurs beim Merken und Kaufzone. Umgerechnet wird jedes für sich ab seinem Tag
+  const favNachSplit = F => Object.fromEntries(Object.entries(F).map(([k,f]) => { const l = SPLITS[k]; if (!l || !f) return [k, f];
+    const ab = tag => l.reduce((x,[d,y]) => tag && d>tag && d>(f.spb||"") ? x*y : x, 1), a = ab(f.d), z = f.z ? ab(f.z.d||f.d) : 1; if (a===1 && z===1) return [k, f];
+    return [k, {...f, spb:l[l.length-1][0], ...(f.k!=null ? {k:f.k/a} : {}), ...(f.z ? {z:{...f.z, ...(f.z.u!=null ? {u:Math.round(f.z.u/z*100)/100} : {}), ...(f.z.o!=null ? {o:Math.round(f.z.o/z*100)/100} : {})}} : {})}]; }));
   const setzeKaeufe = l => { GESPEICHERT = l; ROH = l.map(nachSplit); HOLDS = ROH.map(h => ({...h, stk0:h.stk, stk:offeneStk(h)})).filter(h => h.stk>0); };
   let HOLDS = null, hcol = null, hlokal = false, hedit = null, welt = null, hdel = null;
   const LKEY = "ar-kaeufe";
@@ -1969,7 +1973,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     try { KI = JSON.parse(localStorage.getItem("ar-ki")||"null")?.f || {}; } catch(e) { KI = {}; }
     try { REGELN = JSON.parse(localStorage.getItem(RKEY)||"null"); } catch(e) { REGELN = null; }
     try { KRIT = JSON.parse(localStorage.getItem(KKEY)||"null"); } catch(e) { KRIT = null; }
-    try { FAV = JSON.parse(localStorage.getItem(FKEY)||"null")?.f || {}; } catch(e) { FAV = {}; }
+    try { FAV = favNachSplit(JSON.parse(localStorage.getItem(FKEY)||"null")?.f || {}); } catch(e) { FAV = {}; }
     try { VERL = JSON.parse(localStorage.getItem("ar-verlauf")||"{}"); PLAN = JSON.parse(localStorage.getItem("ar-plan")||"{}"); } catch(e) { VERL = {}; PLAN = {}; }
     regelFuellen(); kritFuellen(); neuRechnen();
   }
@@ -1988,7 +1992,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
           PLAN = alle.find(d => d.id==="_plan") || {};
           TAG = alle.find(d => d.id==="_tag") || null;
           DOS = alle.find(d => d.id==="_dossiers")?.f || {};
-          FAV = alle.find(d => d.id===FDOC)?.f || {};
+          FAV = favNachSplit(alle.find(d => d.id===FDOC)?.f || {});
           const neuR = alle.find(d => d.id===RDOC) || null;
           if (JSON.stringify(neuR)!==JSON.stringify(REGELN)) { REGELN = neuR; regelFuellen(); }
           const neuK = alle.find(d => d.id===KDOC) || null;
@@ -3827,7 +3831,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (st.view==="start") renderStart(); if (st.view==="sek") renderSek(); if (st.view==="dep") renderDep(); }, 150); });
   $("sekchart").addEventListener("mouseleave", () => { const t = $("sekchart").querySelector(".tip"), xh = $("sekchart").querySelector(".xh"); if (t) t.style.display="none"; if (xh) xh.style.display="none"; });
   const zehnDaten = fetch("tenbagger.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  fetch("dividenden.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (!j?.w) return; DIV = {w:j.w, ohne:new Set(j.ohne||[]), stand:j.stand}; SPLITS = j.sp||{}; if (HOLDS!==null && Object.keys(SPLITS).length) setzeKaeufe(GESPEICHERT); if (st.view==="mein" && D.length) renderMein(); else if (st.view==="treffer" && D.length) trefferListe(); });
+  fetch("dividenden.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (!j?.w) return; DIV = {w:j.w, ohne:new Set(j.ohne||[]), stand:j.stand}; SPLITS = j.sp||{}; if (HOLDS!==null && Object.keys(SPLITS).length) { setzeKaeufe(GESPEICHERT); FAV = favNachSplit(FAV); } if (st.view==="mein" && D.length) renderMein(); else if (st.view==="treffer" && D.length) trefferListe(); });
   let STATUS = null; fetch("status.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { STATUS = j; if (st.view==="stand") renderStand(); });
   const messDaten = fetch("messlabor.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const weltDaten = fetch("welt.json").then(r => r.ok ? r.json() : null).catch(() => null);

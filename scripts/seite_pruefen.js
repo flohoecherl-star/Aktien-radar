@@ -17,7 +17,7 @@ const [A, B, C] = [mitKurs[3], mitKurs[Math.floor(mitKurs.length/2)], mitKurs[mi
 const fakt = t => [{t, q:"Beispielquelle", url:"https://example.com/", d:tag(30), ok:1}];
 const SPEICHER = {  // erfunden
   _kriterien: {ug:4, ni3:1, mg:2, nd:4, kgv:45, mk:["DE","EU","NEB","US","INT"], hinweis:["tr"]}, _regeln: {verlust:33, sektor:4, ziel_von:7, max:15},
-  _favoriten: {f:{[key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
+  _favoriten: {f:{[key(S)]:{n:S.n, d:tag(60), k:S.k*9, z:{u:S.k*8, o:S.k*9, d:tag(20)}}, [key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
   _tag: {d:tag(0), k:{[key(A)]:{p:A.k*1.01, t:tag(0), v:A.k}}, ohne:[B.n], m:[{k:key(A), n:A.n, t:"Erfundene Meldung für den Test.", q:"Beispiel", url:"https://example.com/", d:tag(1)}]},
   "_verlauf-2026-01-05": {t:[A,B,C].map(r => ({k:key(r), p:r.k*.9})).concat([{k:"US:GIBTSNICHT", p:5}]), v:{}, h:{}},
   _plan: {summe:12345}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
@@ -79,6 +79,7 @@ async function bedienung(browser){
   try {
     await klick("gehe", "mein"); await p.waitForTimeout(500);
     if (lies("/dividenden.json")) { const t = (await p.$$eval("#holds article", l => l.map(x => x.textContent))).find(t => t.includes("Vor dem Split.")) || ""; soll(/Aktiensplit am .*wurden 10/.test(t) && /Noch 15 von 20 Stück/.test(t) && /Seit Kauf[+-]?0,0 %/.test(t), "Aktiensplit falsch umgerechnet: "+t.slice(0,300)); }
+    if (lies("/dividenden.json")) { await p.click('#views [data-v="fav"]'); await p.waitForTimeout(200); const z = v => v.toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2}), t = await p.innerText("#v-fav"); soll(t.includes(`${z(Math.round(S.k*80)/100)} bis ${z(Math.round(S.k*90)/100)} €`), `Kaufzone nach Split falsch (${S.n}, Kurs ${S.k}): ${(t.match(/Kaufzone[^\n]*/g)||[]).join(" | ")}`); await klick("gehe", "mein"); await p.waitForTimeout(400); }
     soll(/Verkauft und eingenommen/.test(await p.innerText("#v-mein")), "Abschnitt „Verkauft“ fehlt");
     soll(!(await p.innerText("#holds")).includes(C.n+"\n"), "ganz verkaufte Aktie steht noch im Bestand");
     await p.waitForTimeout(500); if (lies("/fx.json")) soll(await p.locator("#dverlauf svg path, #dverlauf svg polyline").count()>0, "Wertverlauf fehlt");
