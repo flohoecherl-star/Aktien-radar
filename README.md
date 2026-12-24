@@ -233,6 +233,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - `scripts/studie_dividende.py` vergleicht Aktien mit und ohne Dividende, die Dividende eingerechnet (Feld `dividende`).
 - `scripts/studie_warten.py` prüft, ob Warten auf einen Rücksetzer oder Raten etwas bringen (Feld `warten`, Ansicht „Wann kaufen?“).
 - `scripts/studie_einmal.py` prüft, ob Aktien, die nur durch einen Einmalgewinn günstig aussehen, schlechter laufen (Feld `einmal`).
+- `scripts/studie_sturz.py` zählt sechs Risikomerkmale und wie oft sich solche Firmen binnen eines Jahres halbierten (Feld `sturz`, auf der Seite „Absturz-Check“).
 - `scripts/studie_waehrung.py` misst, was Wechselkurse für Anleger mit Euro ausmachen (Feld `waehrung`).
 - `scripts/studie_stutzen.py` vergleicht, ob man große Gewinner laufen lassen oder stutzen sollte (Feld `stutzen`).
 - `scripts/studie_praesident.py` und `scripts/studie_insider_de.py` prüfen, ob Folgen sich gelohnt hätte (Felder `praesident` und `insider_de`). Beides: kein Vorteil belegt.
