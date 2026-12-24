@@ -2839,7 +2839,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (z.eg) w.push(`Wirkt nur günstig: KGV ${num(z.ka,1)} auf den letzten Gewinn, aber ${num(z.kn,0)} auf den erwarteten (Einmalgewinn oder Gewinneinbruch)`);
     if (x) x.fehlt.forEach(y => w.push(`${y.n}: ${y.t}, deine Schwelle: ${y.soll}`));
     if (x) x.hin.forEach(y => w.push(`${y.n}: ${y.t}`));
-    if (r.q>=70) f.push(`Qualität besser als bei ${hdt(r.q)} % der Branche`); else if (r.q!=null && r.q<=30) w.push(`Qualität nur besser als bei ${hdt(r.q)} % der Branche`);
+    if (r.q>=70) f.push(`Qualität besser als bei ${hdt(r.q)} % der Branche${z.mg<0 ? ", obwohl die Firma zuletzt Verlust machte: Es zählen Bruttomarge, Rendite und wenig Schulden" : ""}`); else if (r.q!=null && r.q<=30) w.push(`Qualität nur besser als bei ${hdt(r.q)} % der Branche`);
     if (r.b>=70) { if (!z.eg) f.push(`Günstiger als ${hdt(r.b)} % der Branche`); } else if (r.b!=null && r.b<=30) w.push(`Teuer: nur günstiger als ${hdt(r.b)} % der Branche`);
     if (r.mo>=70) f.push(`Kurstrend stärker als bei ${hdt(r.mo)} %`); else if (r.mo!=null && r.mo<=30) w.push(`Kurstrend schwächer als bei ${hdt(100-r.mo)} %`);
     const eigen = z.om!=null && !z.fin && z.mg>z.om+3;  // Gewinn stammt spürbar aus anderen Posten als dem laufenden Geschäft
@@ -3552,7 +3552,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (HOLDS?.length && REGELN?.sektor!=null) { const je = depotRegeln(HOLDS).je; [...new Set(sk)].filter(s => je[s]).forEach(s => tx.push(`${sname(s)} hast du schon ${je[s]} Mal im Depot, dein Höchstwert ist ${REGELN.sektor}.`)); }
     const proz = v => v==null ? null : `${v>0?"+":""}${num(v,1)} %`;
     const Z = [["Umsatzwachstum pro Jahr", r=>r.kz?.ug, proz, 1],["Umsatz letztes Geschäftsjahr", r=>r.kz?.u1, proz, 1],["Umsatz letztes Quartal", r=>r.kz?.uq, proz, 1],["Marge", r=>r.kz?.mg, v=>`${num(v,1)} %`, 1],
-      ["Kapitalrendite (ROIC)", r=>r.kz?.ro, v=>v>100?"über 100 %":`${num(v,1)} %`, 1],["Freies Geld je 100 € Gewinn", r=>r.kz?.cc, v=>`${num(v,0)} €`, 0],["Bilanz-Check (F-Score, von 9)", r=>r.kz?.fs, v=>num(v,0), 1],
+      ["Kapitalrendite (ROIC)", r=>r.kz?.ro, v=>v>100?"über 100 %":`${num(v,1)} %`, 1],["Freies Geld je 100 € Gewinn", r=>r.kz?.cc, v=>`${num(v,0)} €`, 0],["Bilanz-Check (F-Score, von 9)", r=>r.kz?.fs, v=>num(v,0), 1],["Risikomerkmale (von 6)", r=>sturzMerkmale(r)?.n, v=>num(v,0), -1],
       ["Schulden in Jahresgewinnen (EBITDA)", r=>r.kz?.nd, v=>v<0?"keine, Bargeld überwiegt":num(v,1), -1],["KGV auf erwarteten Gewinn", r=>r.kz?.kn, v=>v<=0?"Verlust erwartet":num(v,1), 0],
       ["Gewinnschätzung in 90 Tagen", r=>r.rv, proz, 1],["Abstand zur 200-Tage-Linie", r=>r.tr, proz, 0],["Schwankung im Jahr", r=>r.v, v=>`${num(v*100,0)} %`, -1],
       ["Rendite in einem Jahr, mit Dividenden", r=>r.l1, proz, 0],["Rendite in 10 Jahren, pro Jahr", r=>r.l10!=null && r.l10>-100 ? ((1+r.l10/100)**.1-1)*100 : null, proz, 0],["Dividendenrendite", divRendite, v=>v?`${num(v,1)} %`:"zahlt keine", 0],["Börsenwert", r=>r.kz?.mc, v=>`${num(v,v<10?1:0)} Mrd. €`, 0]];
