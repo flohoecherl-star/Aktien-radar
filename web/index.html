@@ -2300,10 +2300,19 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   // Sparerpauschbetrag (Deutschland, 1.000 € je Person seit 2023): Aktienverluste mindern nur Aktiengewinne, nie Dividenden
   const FREI = 1000;
-  function freibetragBox(){
-    if (!ROH.length) return ""; const jahr = heute().slice(0,4), von = d => d?.slice(0,4)===jahr;
+  function freibetragStand(){
+    const jahr = heute().slice(0,4), von = d => d?.slice(0,4)===jahr;
     const g = ROH.reduce((a,h) => a+(h.vk||[]).filter(x => von(x.d)).reduce((b,x) => b+(x.kurs-h.kurs)*x.stk, 0), 0), d = ROH.reduce((a,h) => a+(h.dv||[]).filter(x => von(x.d)).reduce((b,x) => b+x.b, 0), 0);
     const p = Math.max(0, g)+d, rest = Math.max(0, FREI-p), fee1 = (PLAN.kgebuehr||0)*2, T = steuerPlan(rest+Math.max(0, -g), fee1), fee = fee1*T.l.length, spart = Math.max(0, Math.min(rest, T.summe-Math.max(0, -g)))*.26375, monat = +heute().slice(5,7);
+    return {jahr, g, d, p, rest, T, fee, spart, monat, lohnt:T.l.length>0 && spart>fee+5};
+  }
+  // Nur im Dezember auf „Heute“: Der Freibetrag verfällt am Jahresende
+  function steuerHeute(){
+    if (!ROH.length || HOLDS===null) return ""; const x = freibetragStand(); if (x.monat!==12 || !x.lohnt) return "";
+    return `<div class="r-card" id="steuerheute"><div class="r-kopf"><h3>Vor dem Jahresende</h3><button type="button" class="linkbtn inl" data-gehe="mein" data-dtab="p">Ansehen</button></div><p>${x.rest>=1 ? `Von deinem Steuerfreibetrag sind nach deinen Einträgen noch <b>${num(x.rest,0)} €</b> frei. Er verfällt am 31. Dezember.` : ""} Du könntest Gewinne mitnehmen und damit später rund <b>${num(x.spart-x.fee,0)} €</b> Steuer sparen${x.fee ? ", Gebühren schon abgezogen" : ", vor Gebühren"}.</p><p class="note">Nur wenn deine Bank den Freibetrag nicht schon mit Zinsen verbraucht hat. Der letzte Börsentag im Jahr ist meist der 30. Dezember. Keine Steuerberatung.</p></div>`;
+  }
+  function freibetragBox(){
+    if (!ROH.length) return ""; const {jahr, g, d, p, rest, T, fee, spart, monat} = freibetragStand();
     return `<div class="r-card" id="steuer"><h3>Steuerfrei in ${jahr}</h3><p>${p>0?`<b>${num(p,2)} €</b> von ${num(FREI,0)} € Freibetrag genutzt${p>FREI?". Auf alles darüber fallen rund 26,4 % Steuer an.":`, ${num(rest,2)} € sind noch frei.`}`:`Noch nichts von ${num(FREI,0)} € Freibetrag genutzt.`}</p><div class="wb"><i style="--w:${Math.min(100, p/FREI*100).toFixed(1)}%"></i></div>
       ${g<0 ? `<p>Du hast dieses Jahr ${num(-g,2)} € Verlust aus Verkäufen. So viel Aktiengewinn bleibt zusätzlich steuerfrei; was übrig ist, gilt auch in den nächsten Jahren.</p><p class="note">Verluste aus Aktien zählen bisher nur gegen Gewinne aus Aktien, nicht gegen Dividenden. Das Verfassungsgericht hat diese Regel laut Fachpresse Ende 2026 beanstandet, eine neue steht noch aus.</p>` : ""}
       ${T.l.length && spart>fee+5 ? `<h4>Was du noch steuerfrei mitnehmen kannst</h4><ul class="fw">${T.l.map(x => `<li>${ic("info")}<span>${esc(x.n)}: ${stkT(x.stk)} Stück verkaufen bringt ${num(x.g,0)} € Gewinn</span></li>`).join("")}</ul><p>Verkaufst du sie und kaufst gleich wieder, steigt dein Kaufkurs. Das spart später rund <b>${num(spart,0)} €</b> Steuer${fee?`, die Gebühren kosten etwa ${num(fee,0)} €`:", davon gehen die Gebühren ab"}. ${monat>=11 ? "Der Freibetrag verfällt am 31. Dezember." : "Zeit hast du bis zum 31. Dezember."}</p>` : `<p class="note">${T.l.length ? "Deine offenen Gewinne sind noch zu klein: Die Gebühren würden den Vorteil aufzehren." : "Zurzeit hast du keine offenen Gewinne, die du steuerfrei mitnehmen könntest."}</p>`}
@@ -2925,8 +2934,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const wohin = [ZEHN?.rows?.length && ["zehn","Tenbagger",`${ZEHN.rows.length} Firmen mit den Merkmalen früherer Verzehnfacher`], HOLDS?.length && a.an ? ["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"] : ["treffer","Suche","Alle Aktien nach eigenen Werten filtern"], ["lehren","Was die Daten sagen","Alle Rückschauen in kurzen Sätzen"], hatPflicht() && ["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"]].filter(Boolean);
     const top3 = a.an && a.top.length ? `<div class="r-card"><div class="r-kopf"><h3>Deine ersten drei</h3><button type="button" class="linkbtn inl" data-gehe="top">Ganze Top 10</button></div><ul class="zl">${a.top.slice(0,3).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:true})).join("")}</ul>${(() => { const w = wechsel(); return w && w.neu.length ? `<p class="note">Neu in den Top 10: ${w.neu.map(x => esc(x.r.n)).join(", ")}.</p>` : ""; })()}</div>` : "";
     $("v-heute").innerHTML = `<div class="kopf"><h1 class="gt">Heute</h1><p>${tagText2()}</p></div>
-      ${HOLDS===null ? `<p class="note">Deine Daten werden geladen …</p>` : tun ? "" : `<div class="r-card ruhe"><h3>${ic("ok")} Nichts zu tun</h3><p>Keine Kaufzone erreicht, keine Verkaufsregel ausgelöst, keine neue Warnung, keine wichtige Meldung.</p></div>`}
+      ${HOLDS===null ? `<p class="note">Deine Daten werden geladen …</p>` : tun || steuerHeute() || kaufplan()?.dran ? "" : `<div class="r-card ruhe"><h3>${ic("ok")} Nichts zu tun</h3><p>Keine Kaufzone erreicht, keine Verkaufsregel ausgelöst, keine neue Warnung, keine wichtige Meldung.</p></div>`}
       ${tun ? `<div class="hneu">${karte("Kaufzone erreicht", zonen)}${karte("Wichtige Meldungen", mel)}${karte("Im Depot prüfen", depot)}${karte("Neue Warnungen", neuW)}</div>` : ""}
+      ${steuerHeute()}
       ${(() => { const p = kaufplan(); return p?.dran ? `<div class="r-card"><div class="r-kopf"><h3>Kaufplan</h3><button type="button" class="linkbtn inl" data-gehe="ergaenzen">Ansehen</button></div><p>Der nächste Kauf ist dran. Bis zu deinem Ziel fehlen noch ${p.offen}.</p></div>` : ""; })()}
       <div class="hgrid"><div>${HOLDS===null?"":heuteKurse()}<div id="ampel"></div>${messBox()}</div><div>${top3}<div id="hinsider"></div>${termine}${markt}</div></div>
       <div class="sec"><h2>Weiter</h2><div class="mgr">${wohin.map(([v,n,x]) => `<button type="button" class="mk" data-gehe="${v}"><b>${n}</b><small>${x}</small></button>`).join("")}</div></div>
