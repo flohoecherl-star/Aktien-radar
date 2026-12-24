@@ -121,6 +121,24 @@ def test_sperre_mitten_im_lauf(monkeypatch):
     assert sum(not rank.unvollstaendig(r) for r in m.to_dict("records")) == 48  # was da war, bleibt
 
 
+def test_flackernde_sperre_haelt_den_lauf_nicht_stundenlang_auf(monkeypatch):
+    """Die Probe klappt jedes Mal, danach kommt wieder nichts: früher eine Wartezeit je 20 Aktien."""
+    gefragt, pausen = [], []
+    monkeypatch.setattr(rank.time, "sleep", pausen.append)
+    monkeypatch.setattr(rank.yahoo, "fetch_info", lambda s, retries=2: gefragt.append(s) or (VOLL if retries == 0 else {}))
+    m = rank.build_metrics([{"ticker": f"X{i}", "name": f"Firma {i}", "market": "US"} for i in range(1500)], prices=pd.DataFrame())
+    assert len(m) == 1500 and len(gefragt) == rank.SPERREN_MAX * (rank.LEER_IN_FOLGE + 1)
+
+
+def test_nachladen_gibt_bei_sperre_auf(monkeypatch):
+    gefragt = []
+    monkeypatch.setattr(rank.time, "sleep", lambda s: None)
+    monkeypatch.setattr(rank.yahoo, "fetch_info", lambda s, retries=2: gefragt.append(s) or {})
+    zeilen = [{"ticker": f"X{i}", "market": "US", "sector": None} for i in range(300)]
+    rank.retry_missing_info(zeilen, {f"X{i}": {"ticker": f"X{i}", "market": "US"} for i in range(300)})
+    assert len(gefragt) == rank.LEER_IN_FOLGE
+
+
 def test_fehlende_waehrung(tmp_path):
     from aktien_radar import db, strategien_lauf
     with db.connect(tmp_path / "w.db") as conn:
