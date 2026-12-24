@@ -11,6 +11,7 @@ zeigt dann „nicht prüfbar“ und wertet das nie als erfüllt. Kein Wert hier 
 from __future__ import annotations
 
 import io
+import json
 import logging
 import math
 
@@ -167,6 +168,23 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
     return {k: v for k, v in out.items() if v is not None and v != ""}
 
 
+def aus_sec_ergaenzen(fin: pd.DataFrame, sec: dict | None) -> pd.DataFrame:
+    """Nach einer Meldung hat Yahoo wochenlang erst den Umsatz des neuen Jahres. Gewinn und freies Geld stehen dann schon im amtlichen
+    Jahresbericht (sec_jahre: {Ende: {u, g, f}}). Ergänzt nur Fehlendes im neuesten Jahr und nur, wenn beide denselben Umsatz nennen."""
+    if not sec or fin.empty or "net" not in fin or pd.notna(fin["net"].iloc[-1]):
+        return fin
+    ende, umsatz = fin.index[-1], next((float(fin[s].iloc[-1]) for s in ("umsatz_gesamt", "revenue", "umsatz_operativ") if s in fin and pd.notna(fin[s].iloc[-1])), None)
+    treffer = [z for e, z in sec.items() if abs((pd.Timestamp(e) - ende).days) <= 10]
+    if not umsatz or not treffer or not treffer[0].get("u") or abs(treffer[0]["u"] / umsatz - 1) > 0.02:
+        return fin
+    out = fin.copy()
+    for spalte, feld in (("net", "g"), ("fcf", "f")):
+        if treffer[0].get(feld) is not None and spalte in out and pd.isna(out[spalte].iloc[-1]):
+            out[spalte] = out[spalte].astype(float)
+            out.iloc[-1, out.columns.get_loc(spalte)] = float(treffer[0][feld])
+    return out
+
+
 def abschluesse(conn) -> dict[tuple[str, str], tuple[pd.DataFrame, bool]]:
     """Zwischengespeicherte Jahresabschlüsse je Aktie und ob es eine Bank oder ein Versicherer ist
     (nur dort sind Schulden Teil des Geschäfts; Börsenbetreiber oder Kartenanbieter bleiben prüfbar)."""
@@ -175,6 +193,10 @@ def abschluesse(conn) -> dict[tuple[str, str], tuple[pd.DataFrame, bool]]:
         rows = conn.execute("SELECT ticker, market, industry, daten FROM bilanz_cache").fetchall()
     except Exception:  # erster Lauf: Tabelle gibt es noch nicht
         return out
+    try:
+        sec = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT ticker, daten FROM sec_jahre")}
+    except Exception:  # vor dem ersten Tenbagger-Lauf
+        sec = {}
     for r in rows:
         fin = pd.DataFrame()
         if r["daten"]:
@@ -184,5 +206,7 @@ def abschluesse(conn) -> dict[tuple[str, str], tuple[pd.DataFrame, bool]]:
                 fin = fin.sort_index()
             except ValueError:
                 fin = pd.DataFrame()
+        if r["market"] == "US" and not fin.empty:
+            fin = aus_sec_ergaenzen(fin, sec.get(r["ticker"]) or sec.get(r["ticker"].replace(".", "-")))
         out[(r["ticker"], r["market"])] = (fin, fin_kind(r["industry"]) is not None)
     return out
