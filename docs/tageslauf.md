@@ -32,14 +32,22 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
    bash scripts/daten_sichern.sh
    ```
+3a. Seite prüfen (rund eine Minute, jede Aktie in jedem Bereich, liest keine privaten Daten):
+   ```
+   node scripts/seite_pruefen.js
+   ```
+   „In Ordnung“ (auch mit „Hinweisen“, die betreffen nur das Aussehen) oder „Nicht geprüft“ (kein Browser): weiter mit 3b. Meldet das Skript Fehler: noch einmal starten. Bleiben die Fehler,
+   Schritt 3b auslassen (die alte Seite bleibt dann stehen) und die Fehler im Briefing nennen. Nichts am Code ändern.
 3b. Ranglisten-Seite aktualisieren (nur wenn das Artifact-Werkzeug verfügbar ist, sonst überspringen und im Briefing kurz erwähnen):
    Zuerst die Seite `https://claude.ai/artifact/RX5yC18SNyJ3rpNGypHXVz` lesen (action read), dann mit derselben `url`
-   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json", "messlabor.json": "data/web/messlabor.json", "welt.json": "data/web/welt.json", "tenbagger.json": "data/web/tenbagger.json", "rueckschau.json": "src/aktien_radar/rueckschau.json"}`
+   veröffentlichen: `file_path` = `web/index.html`, `files` = `{"ranking.json": "data/web/ranking.json", "charts.json": "data/web/charts.json", "sektoren.json": "data/web/sektoren.json", "depot.json": "data/web/depot.json", "strategien.json": "data/web/strategien.json", "labor.json": "data/web/labor.json", "messlabor.json": "data/web/messlabor.json", "welt.json": "data/web/welt.json", "fx.json": "data/web/fx.json", "status.json": "data/web/status.json", "dividenden.json": "data/web/dividenden.json", "tenbagger.json": "data/web/tenbagger.json", "rueckschau.json": "src/aktien_radar/rueckschau.json"}`
    Dazu die Kursverläufe: `"kurse/00.json": "data/web/kurse/00.json"` und so weiter bis `kurse/47.json` (alle vorhandenen
    Dateien aus `data/web/kurse/`; fehlt eine, ohne sie veröffentlichen und im Briefing erwähnen).
+   Genauso die Jahreszahlen: `"zahlen/00.json": "data/web/zahlen/00.json"` bis `zahlen/47.json`. Sind es zu viele Dateien für einen
+   Aufruf, in zwei Schritten: zuerst `index.html` mit den Datendateien und `kurse/`, danach `zahlen/`.
    (mit publish_files: dieselben Dateien unter diesen Namen).
    Die Seite selbst nicht verändern, nur die Datendateien neu mitschicken (fehlt `sektoren.json`, `depot.json`, `strategien.json`,
-   `labor.json`, `messlabor.json`, `welt.json` oder `tenbagger.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
+   `labor.json`, `messlabor.json`, `welt.json`, `fx.json`, `status.json`, `dividenden.json` oder `tenbagger.json`, ohne sie veröffentlichen und im Briefing erwähnen; der betroffene Reiter zeigt dann „noch keine Daten“). `web/index.html` aus dem Branch main
    ist immer das aktuelle Format (Auswahl über die Profile Defensiv, Ausgewogen, Offensiv); deshalb jedes Mal mitschicken.
    Der private Speicher der Seite (Käufe, das Dokument `_kriterien` mit Flos Schwellen und `_regeln` mit den
    Prüfregeln) wird dabei nie angefasst, und diese Werte kommen nie ins Repo: `ranking.json` enthält nur neutrale Messwerte (Feld `kz`, eignung.py).
@@ -47,7 +55,7 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
    (Profil des Briefings nennen, Top-Werte je Markt in diesem Profil, Neueinsteiger, je 2–3 Werte aus der Kurzliste der
    anderen beiden Profile, auffällige Themen, in einem Satz die stärksten und schwächsten Sektoren aus dem Abschnitt „Sektoren“ als Kontext,
-   Warnhinweise, Datenlücken). Aus dem Abschnitt „Pro und Contra der
+   Warnhinweise, Datenlücken, dazu die Punkte aus `data/web/status.json`, falls dort welche stehen). Aus dem Abschnitt „Pro und Contra der
    Spitzenwerte“ für den jeweils ersten Wert in Deutschland und den USA die Chance und das Risiko in je einem Satz
    übernehmen, mit Beleg in Klammern (Kennzahl, News, KI-Wissen); nichts hinzudichten, nichts abschwächen und am Ende
    eine Zeile aus dem Abschnitt „KI-Texte (ohne API-Kosten)“: wie viele Dossiers und Meldungen diesen Lauf erledigt

@@ -6,7 +6,7 @@
 set -euo pipefail
 
 BRANCH=daten
-FILES=(data/aktien_radar.db data/history data/briefings data/web data/isin_stand.csv data/logs/collect.log config/universe.csv config/ticker_lookup.csv)
+FILES=(data/aktien_radar.db data/history data/briefings data/web data/isin_stand.csv data/logs/collect.log config/universe.csv config/universum_stand.txt config/ticker_lookup.csv)
 REPO=$(pwd)
 TMP=$(mktemp -d)
 trap 'git -C "$REPO" worktree remove --force "$TMP" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
@@ -25,7 +25,7 @@ for attempt in 1 2 3; do
             mkdir -p "$TMP/$(dirname "$f")"
             rm -rf "${TMP:?}/$f"
             cp -r "$REPO/$f" "$TMP/$f"
-            rm -rf "$TMP/data/web/kurse"  # Kursverläufe: groß, jede Woche neu, nur für die Seite
+            rm -rf "$TMP/data/web/kurse" "$TMP/data/web/zahlen"  # jede Woche neu, nur für die Seite
             git -C "$TMP" add -f "$f"
         fi
     done

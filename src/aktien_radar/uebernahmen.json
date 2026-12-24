@@ -1,0 +1,158 @@
+{
+ "NEB:BOY.L": {
+  "a": "fest",
+  "t": "Veritas Capital zahlt 9,328 £ je Aktie in bar plus 0,072 £ Dividende. Die Aktionäre stimmten am 21.10.2026 zu, der Abschluss wird im 1. Quartal 2027 erwartet.",
+  "q": "Bodycote (Ergebnis der Versammlungen)",
+  "url": "https://www.bodycote.com/wp-content/uploads/2026/10/Announcement-of-meeting-results-21-October-2026.pdf",
+  "d": "2026-10-21",
+  "p": 9.328,
+  "w": "GBP"
+ },
+ "EU:IVG.MI": {
+  "a": "beendet",
+  "t": "Tata Motors hat Iveco für 14,40 € je Aktie in bar übernommen und hält rund 96 %. Die übrigen Aktionäre sollen per Zwangsabfindung ausscheiden, ein Termin steht noch nicht fest.",
+  "q": "Tata Motors / BSE-Pflichtmitteilung",
+  "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/f4bad78d-63fa-461b-ba1f-0b93ce7f4ae8.pdf",
+  "d": "2026-11-09",
+  "p": 14.4,
+  "w": "EUR"
+ },
+ "NEB:GAMA.L": {
+  "a": "fest",
+  "t": "Epiris zahlt 11,20 £ je Aktie in bar, Aktionäre und Behörden haben zugestimmt. Das Gericht entscheidet am 14.1.2027, der Vollzug wird für den 18.1.2027 erwartet.",
+  "q": "Gamma Communications (Börsenmitteilung)",
+  "url": "https://www.investegate.co.uk/announcement/rns/gamma-communications--gama/statement-re-satisfaction-of-regulatory-conditions/9896617",
+  "d": "2026-11-27",
+  "p": 11.2,
+  "w": "GBP"
+ },
+ "EU:DCC.L": {
+  "a": "fest",
+  "t": "KKR und Energy Capital Partners zahlen 65,25 £ je Aktie in bar, dazu später geschätzt 0,42 £. Die Aktionäre stimmten am 18.9.2026 zu, Abschluss im 1. Quartal 2027 erwartet.",
+  "q": "DCC Energy (Börsenmitteilung)",
+  "url": "https://www.investegate.co.uk/announcement/rns/dcc-energy-plc--dcc/nexora-sale-and-additional-consideration-estimate/9814444",
+  "d": "2026-10-09",
+  "p": 65.25,
+  "w": "GBP"
+ },
+ "DE:QIA": {
+  "a": "fest",
+  "t": "EQT bietet 46,50 € je Aktie in bar, angekündigt am 21.10.2026. Ein Start der Annahmefrist war bis 24.12.2026 nicht zu finden, Abschluss Mitte 2027 erwartet.",
+  "q": "Bieter/Qiagen, SEC-Meldung SC TO-C",
+  "url": "https://www.sec.gov/Archives/edgar/data/0001015820/000110465926117921/tm2628053d1_ex99-2.htm",
+  "d": "2026-10-21",
+  "p": 46.5,
+  "w": "EUR"
+ },
+ "EU:ROR.L": {
+  "a": "fest",
+  "t": "ABB zahlt 5,03 £ je Aktie in bar, Aktionäre und Behörden haben zugestimmt. Das Gericht entscheidet am 28.1.2027, der Vollzug wird für den 1.2.2027 erwartet.",
+  "q": "Rotork (Börsenmitteilung)",
+  "url": "https://www.investegate.co.uk/announcement/rns/rotork--ror/offer-update-satisfaction-of-regulatory-conditions/9914851",
+  "d": "2026-12-08",
+  "p": 5.03,
+  "w": "GBP"
+ },
+ "DE:BOSS": {
+  "a": "beendet",
+  "t": "Frasers bot 38 € je Aktie in bar, das Angebot endete im August 2026. Ende Oktober 2026 hielt Frasers direkt rund 50 % der Stimmrechte.",
+  "q": "Frasers Group (Ergebnis des Angebots)",
+  "url": "https://www.investegate.co.uk/announcement/rns/frasers-group--fras/results-of-offer-for-hugo-boss/9726184",
+  "d": "2026-08-18",
+  "p": 38.0,
+  "w": "EUR"
+ },
+ "US:PTC": {
+  "a": "fest",
+  "t": "Schneider Electric zahlt 205 $ je Aktie in bar, die Aktionäre stimmten am 17.12.2026 zu. Behörden müssen noch zustimmen, Abschluss bis zum 3. Quartal 2027 erwartet.",
+  "q": "PTC, SEC-Meldung 8-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/0000857005/000095014226003318/eh260868911_8k.htm",
+  "d": "2026-12-17",
+  "p": 205.0,
+  "w": "USD"
+ },
+ "EU:ITRK.L": {
+  "a": "fest",
+  "t": "EQT zahlt 60 £ je Aktie in bar, die Aktionäre stimmten am 6.8.2026 zu. Einige Behörden und das Gericht fehlen noch, Abschluss im 1. Quartal 2027 erwartet.",
+  "q": "Intertek (Börsenmitteilung)",
+  "url": "https://www.londonstockexchange.com/en/news/article/ITRK/interim-update-on-conditions-and-scheme-timetable/de86-aa-ad-a7-32-46db8d",
+  "d": "2026-11-25",
+  "p": 60.0,
+  "w": "GBP"
+ },
+ "EU:EZJ.L": {
+  "a": "fest",
+  "t": "Apollo zahlt 7,15 £ je Aktie in bar, die Aktionäre stimmten am 11.11.2026 zu. Die EU entscheidet bis 25.1.2027, Abschluss bis Ende März 2027 erwartet.",
+  "q": "easyJet (Ergebnis der Versammlungen)",
+  "url": "https://www.investegate.co.uk/announcement/mfn/easyjet--ezj/result-of-meeting/9870224",
+  "d": "2026-11-11",
+  "p": 7.15,
+  "w": "GBP"
+ },
+ "NEB:TATE.L": {
+  "a": "fest",
+  "t": "Ingredion zahlt 5,95 £ je Aktie in bar plus bis zu 0,20 £ Dividenden, die Aktionäre stimmten im Juli 2026 zu. Behörden prüfen noch, Abschluss im 2. Halbjahr 2027 erwartet.",
+  "q": "Ingredion, SEC-Meldung 8-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1046257/000104625726000230/ingr-20260728.htm",
+  "d": "2026-07-28",
+  "p": 5.95,
+  "w": "GBP"
+ },
+ "EU:MTO.L": {
+  "a": "fest",
+  "t": "OCS zahlt 2,185 £ je Aktie in bar, die Aktionäre stimmten am 16.9.2026 zu. Die britische Kartellbehörde prüft bis 20.1.2027, Abschluss im 1. Quartal 2027 erwartet.",
+  "q": "Mitie (Ergebnis der Versammlungen)",
+  "url": "https://www.investegate.co.uk/announcement/rns/mitie-group--mto/results-of-shareholder-meetings/9775796",
+  "d": "2026-09-16",
+  "p": 2.185,
+  "w": "GBP"
+ },
+ "DE:NA9": {
+  "a": "fest",
+  "t": "Persistent Systems zahlt 81 € je Aktie in bar und hat sich rund 94 % gesichert. Einige Behörden fehlen noch, Abschluss bis Ende März 2027 erwartet.",
+  "q": "Persistent Systems",
+  "url": "https://www.persistent.com/media/press-releases/persistent-secures-strong-majority-stake/",
+  "d": "2026-10-09",
+  "p": 81.0,
+  "w": "EUR"
+ },
+ "US:LNTH": {
+  "a": "fest",
+  "t": "Curium zahlt 102,50 $ je Aktie in bar plus bis zu 12 $ später, die Aktionäre stimmten im Oktober 2026 zu. Die US-Behörde FTC prüft vertieft, Abschluss im 1. Halbjahr 2027 erwartet.",
+  "q": "Lantheus, SEC-Meldung 8-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/1521036/000119312526428324/d19181d8k.htm",
+  "d": "2026-10-22",
+  "p": 102.5,
+  "w": "USD"
+ },
+ "US:LITE": {
+  "a": "aktien",
+  "t": "Marvell gibt 4,5 eigene Aktien je Lumentum-Aktie, die Aktionäre stimmen am 9.2.2027 ab. Die US-Behörde FTC prüft vertieft, geplant ist der Abschluss bis Ende 2027.",
+  "q": "Lumentum, SEC-Meldung DEFM14A",
+  "url": "https://www.sec.gov/Archives/edgar/data/1633978/000110465926140133/tm2632407-1_defm14a.htm",
+  "d": "2026-12-22"
+ },
+ "US:D": {
+  "a": "aktien",
+  "t": "NextEra gibt 0,8138 eigene Aktien je Dominion-Aktie plus etwas Bargeld, die Aktionäre stimmten im September 2026 zu. Behörden prüfen noch, Abschluss 2027 erwartet.",
+  "q": "Dominion Energy, SEC-Meldung 8-K",
+  "url": "https://www.sec.gov/Archives/edgar/data/715957/000119312526491306/d188810dex991.htm",
+  "d": "2026-12-09"
+ },
+ "US:NSC": {
+  "a": "aktien",
+  "t": "Union Pacific zahlt 88,82 $ in bar plus 1 eigene Aktie je Aktie, die Aktionäre stimmten im November 2025 zu. Die Bahnaufsicht STB prüft noch, Abschluss im 2. Halbjahr 2027 erwartet.",
+  "q": "Union Pacific, SEC-Meldung 10-Q",
+  "url": "https://www.sec.gov/Archives/edgar/data/100885/000010088526000321/unp-20260930.htm",
+  "d": "2026-10-22"
+ },
+ "US:CART": {
+  "a": "fest",
+  "t": "DoorDash zahlt 65 $ je Aktie in bar, auf Wunsch auch in Aktien (Vertrag vom 28.10.2026). Die Aktionäre stimmen 2027 ab, Abschluss Ende 2027 oder im 1. Halbjahr 2028 erwartet.",
+  "q": "DoorDash, SEC-Meldung S-4",
+  "url": "https://www.sec.gov/Archives/edgar/data/0001792789/000114036126048031/ny20084575x1_s4.htm",
+  "d": "2026-12-14",
+  "p": 65.0,
+  "w": "USD"
+ }
+}

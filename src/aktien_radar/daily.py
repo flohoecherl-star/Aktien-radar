@@ -1,6 +1,6 @@
 """Kompletter Tageslauf für das Morgenbriefing. Aufruf: python -m aktien_radar.daily
 
-1. Universum auffrischen (wenn älter als 7 Tage)
+1. Universum auffrischen (wenn älter als 6 Tage; Ausgeschiedene bleiben, solange sie gehandelt werden)
 2. Themen für neue Firmen zuordnen (nur bei KI_MODUS=api; sonst Auftrag in Schritt 7)
 3. Faktor-Ranking für alle Aktien
 4. Nachrichten für die Spitze holen (je Profil und Markt; bei KI_MODUS=api gleich bewerten)
@@ -12,6 +12,7 @@
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
 6b. Jahreswerte und Kursverläufe für alle Aktien (ohne KI, ändert keinen Rang; fundamente.py)
 6c. Tenbagger-Bereich: Firmen mit den Merkmalen früherer Verzehnfacher (ohne KI, ändert keinen Rang; tenbagger.py)
+6d. Jahreszahlen und Bewertungsgeschichte für die Aktienseite (reine Anzeige; zahlen.py)
 7. KI-Texte: Standard ist ein Auftrag in data/ki/, den die Wochenaufgabe selbst bearbeitet (ki.py, keine
    API-Kosten). Nur bei KI_MODUS=api: Dossiers über die bezahlte Schnittstelle, danach Seiten-Daten
 8. Briefing-Datengrundlage schreiben
@@ -23,12 +24,12 @@ from __future__ import annotations
 import logging
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k,
-               strategien_lauf, tenbagger, themes, universe, web)
+from . import (briefing, collect, datenpruefung, db, depot, dossier, fundamente, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k,
+               strategien_lauf, tenbagger, themes, universe, web, zahlen)
 from .collect import setup_logging
 from .config import MARKETS, load_settings
 from .factors import PROFILES
@@ -48,13 +49,13 @@ def run() -> int:
                  ", ".join(f"{k} {v:.2f} €" for k, v in RESERVEN_EUR.items()))
     else:
         log.info("KI-Modus Wochenaufgabe: keine kostenpflichtigen API-Aufrufe")
-    path = universe.UNIVERSE_PATH
-    stale = not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400
+    vorher = datenpruefung.lesen()  # Rangliste des vorigen Laufs, zum Vergleich am Ende
+    stale = not universe.UNIVERSE_PATH.exists() or universe.veraltet(date.today())
     missing = universe.missing_indices(universe.load_universe())
     if stale or missing:
         if missing:
             log.info("Fehlende Indizes, lade neu: %s", ", ".join(missing))
-        rows = universe.update()
+        rows = universe.update(lebt=hat_kurse())
         log.info("Universum: %d Aktien", len(rows))
     if not universe.load_universe():
         log.error("Kein Universum verfügbar, Abbruch")
@@ -126,6 +127,11 @@ def run() -> int:
     except Exception as e:
         log.error("Tenbagger-Bereich fehlgeschlagen: %s", e)
 
+    try:  # Jahreszahlen und Bewertungsgeschichte in die Kursdateien der Seite; nutzt die SEC-Zahlen des Schritts davor
+        zahlen.run()
+    except Exception as e:
+        log.error("Zahlen für die Aktienseite fehlgeschlagen: %s", e)
+
     try:  # ISINs nur für Neues, Unsicheres und Altes; nach allen Kursabrufen, damit eine Yahoo-Sperre nichts trifft
         from .universe import load_universe
 
@@ -144,8 +150,27 @@ def run() -> int:
         log.error("KI-Texte fehlgeschlagen: %s", e)
     TRACKER.reserve_freigeben("dossier")
 
+    try:  # Auffälligkeiten gegenüber dem vorigen Lauf für die Ansicht „Datenstand“ (status.json) und das Briefing
+        datenpruefung.pruefen(vorher)
+    except Exception as e:
+        log.error("Datenprüfung fehlgeschlagen: %s", e)
+
     save_usage()
     return briefing.run()
+
+
+def hat_kurse(tage: int = 45):
+    """Funktion, die sagt, ob eine Aktie in den letzten Wochen noch gehandelt wurde (Kurse aus der Datenbank)."""
+    try:
+        with db.connect() as conn:
+            meine._tabellen(conn)
+            letzte = {(r["ticker"], r["market"]): r["letzter"] or (r["datum"] if (r["freitage"] or "{}") != "{}" else "")
+                      for r in conn.execute("SELECT * FROM kurs_signale")}
+    except Exception as e:
+        log.error("Letzte Kurstage nicht lesbar: %s", e)
+        letzte = {}
+    grenze = (date.today() - timedelta(days=tage)).isoformat()
+    return lambda r: (letzte.get((r["ticker"], r["market"])) or "") >= grenze
 
 
 def zusatzpruefungen() -> None:

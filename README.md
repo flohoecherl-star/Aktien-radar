@@ -172,6 +172,50 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Aktienseite:** Kurs zuerst, Kaufzone als grünes Band (mit dem Finger ziehbar), Kaufkurs als Linie, beides zum heutigen Wechselkurs.
 - **Wie viel kaufen?** aus der privat gespeicherten Summe und den eigenen Regeln.
 
+## Aktienseite: Überblick, Zahlen, Fakten, Kriterien
+
+- **Zahlen** zeigt je Aktie bis zu 10 Geschäftsjahre (Umsatz, Gewinn, freies Geld, Marge, Aktienzahl), die letzten Quartalsumsätze und die Bewertung im Vergleich zur eigenen Vergangenheit. `zahlen.py` schreibt das im Wochenlauf nach `data/web/zahlen/` (48 kleine Dateien), ohne neuen Abruf außer Wechselkursen: 4 bis 5 Jahre aus Yahoo, bei US-Firmen ältere Jahre aus den SEC-Berichten des Tenbagger-Schritts, aber nur, wenn Umsatz und Gewinn im gemeinsamen Jahr übereinstimmen.
+- Das KGV im Verlauf ist Kurs durch Gewinn des letzten damals veröffentlichten Geschäftsjahres. Passt Kurs × Aktienzahl nicht zum Börsenwert (mehrere Aktiengattungen), gibt es keinen Verlauf.
+- „Was im Kurs schon steckt“ rechnet aus, wie stark der Gewinn 10 Jahre lang wachsen müsste, und vergleicht das mit der Häufigkeit aus der eigenen Rückschau. Rendite und KGV am Ende sind einstellbare Annahmen.
+
+## Übernahmen
+
+- Der Wochenlauf erkennt am Kurs, wenn ein fester Kaufpreis wahrscheinlich ist: kaum Bewegung seit 20 Handelstagen, meist nach einem Sprung (`meine.fester_preis`, Feld `fp`). Am 24.12.2026 traf das 13 von 1.564 Aktien, zu allen fand die Recherche ein Übernahmeangebot.
+- Belegte Fälle stehen mit Quelle, Datum und Angebotspreis in `uebernahmen.json` (Feld `ue`, mit Abstand des Kurses zum Angebot). Nach 270 Tagen ohne Pflege gilt ein Eintrag als überholt.
+- Beides ist eine Warnung: Solche Aktien kommen nur mit „Auch Aktien mit Warnung zeigen“ in die Top 10. Rang und Punkte ändern sich nicht.
+- Eine Notiz mit 30 Handelstagen exakt demselben Kurs gilt als tot (`lk`).
+
+## Depot: Verkäufe, Dividenden, Verlauf, Sicherung
+
+- Verkäufe (`vk`) und Dividenden (`dv`) hängen am gespeicherten Kauf; der Bestand ist Kauf minus Verkäufe. Ganz verkaufte Aktien fallen aus Regeln, Tagesstand und Aufteilung.
+- „Wertverlauf“ rechnet jeden Tag mit Stückzahl, Schlusskurs und Wechselkurs von damals (`fx.json`, zwei Jahre) und legt dieselben Beträge in den Welt-ETF. Er erscheint ab zehn Handelstagen.
+- „Daten sichern“ gibt alle eigenen Angaben als Text aus. „Zurückholen“ ergänzt nur, was fehlt, und überschreibt nie etwas.
+- Notizen je Aktie liegen privat im Dokument `_notizen`.
+
+## Suche, Marktlage, Termine, Datenstand, Lexikon
+
+- **Suche** filtert alle Aktien oder die eigenen Treffer nach Markt, Sektor und bis zu 21 Messwerten; gemerkte Suchen liegen privat im Dokument `_filter`.
+- **Marktlage** zeigt den Anteil der Aktien über ihrer 200-Tage-Linie, heute und an den letzten 26 Freitagen, je Markt. Ein Zustand, keine Prognose.
+- **Termine** listet Quartalszahlen der nächsten acht Wochen für eigene Aktien, Top 10 oder alle Treffer.
+- **Datenstand** sagt, wie frisch und vollständig die Daten sind. `datenpruefung.py` vergleicht jeden Wochenlauf mit dem vorigen (Kurssprünge, Börsenwert passt nicht zum Kurs, plötzlich fehlende Werte) und schreibt `status.json`.
+- **Was sich geändert hat** (Top 10) nennt Zu- und Abgänge seit dem vorigen Wochenstand mit dem Grund.
+
+## Dividenden
+
+- `dividenden.py` rechnet aus dem ohnehin geholten Wochenkurs-Abruf Rendite, Jahressummen und Kürzungen (`dividenden.json`). Kein eigener Abruf.
+- Gezeigt auf der Aktienseite unter „Zahlen“, in der Suche als Filter, im Vergleich und im Depot als erwartete Summe im Jahr.
+- Sonderausschüttungen trennt Yahoo nicht ab; Zahlungen über dem Dreifachen der üblichen werden gekennzeichnet.
+
+## Claude fragen
+
+- Auf der Aktienseite unter „Fakten“, für jede Aktie, nur auf Knopfdruck. Es zählt zum Claude-Kontingent dessen, der fragt (Fähigkeit `sample` der Seite, mit Websuche).
+- **Neueste Fakten suchen** speichert Sätze privat im Dokument `_ki`. Sätze ohne https-Quelle verwirft die Seite. Sie sind als „nicht nachgeprüft“ gekennzeichnet und stehen getrennt von den geprüften Fakten.
+- **Eigene Frage** bekommt die Zahlen der Seite mit. Käufe, Notizen, Kriterien und Regeln gehen nie hinaus; der Seitentest prüft das.
+
+## Seitentest
+
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Mit `kurz` als zweiter Angabe nur Stichproben. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+
 ## Tenbagger-Bereich
 
 - Zeigt Firmen, die heute drei Merkmale früherer Verzehnfacher haben: Gewinn, Forschung ab 8 % vom Umsatz, Bruttogewinn ab 30 % der Bilanzsumme (`tenbagger.py`, läuft im Wochenlauf, Ergebnis `data/web/tenbagger.json`). Ändert keinen Score und keinen Rang.

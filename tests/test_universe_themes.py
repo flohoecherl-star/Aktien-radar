@@ -50,9 +50,52 @@ class FailingSession:
 
 def test_update_keeps_old_list_when_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(universe, "UNIVERSE_PATH", tmp_path / "u.csv")
+    monkeypatch.setattr(universe, "STAND_PATH", tmp_path / "stand.txt")
     universe.save_universe([{"ticker": "SAP", "name": "SAP", "market": "DE", "indices": "DAX"}])
     rows = universe.update(session=FailingSession())
     assert [r["ticker"] for r in rows] == ["SAP"]
+
+
+def test_liste_erneuert_sich_nach_datum(tmp_path, monkeypatch):
+    from datetime import date
+    monkeypatch.setattr(universe, "STAND_PATH", tmp_path / "stand.txt")
+    assert universe.veraltet(date(2026, 1, 12))  # unbekannt
+    (tmp_path / "stand.txt").write_text("2026-01-05\n")
+    assert universe.veraltet(date(2026, 1, 12)) and not universe.veraltet(date(2026, 1, 9))
+
+
+def test_ausgeschiedene_bleiben_solange_sie_gehandelt_werden():
+    alt = [{"ticker": t, "name": t, "market": m, "indices": "X"} for t, m in
+           (("BLEIBT", "US"), ("RAUS", "US"), ("TOT", "US"), ("WECHSEL.L", "NEB"))]
+    neu = [{"ticker": "BLEIBT", "market": "US"}, {"ticker": "WECHSEL.L", "market": "EU"}]
+    out = universe.ausgeschieden(alt, neu, lambda r: r["ticker"] != "TOT")
+    assert [(r["ticker"], r["indices"]) for r in out] == [("RAUS", "")]
+
+
+def test_hat_kurse_liest_auch_alte_datenbank(tmp_path, monkeypatch):
+    from datetime import date
+
+    from aktien_radar import daily
+    pfad, echt = tmp_path / "x.db", db.connect
+    monkeypatch.setattr(daily.db, "connect", lambda: echt(pfad))
+    heute = date.today().isoformat()
+    with db.connect() as conn:
+        conn.execute("CREATE TABLE kurs_signale (ticker TEXT, market TEXT, datum TEXT, freitage TEXT, termin TEXT, termin_ca INTEGER, "
+                     "PRIMARY KEY (ticker, market))")
+        for t, d, f in (("A", heute, '{"2026-01-02":1.0}'), ("B", heute, "{}"), ("C", "2020-01-01", '{"2020-01-01":1.0}')):
+            conn.execute("INSERT INTO kurs_signale VALUES (?,?,?,?,NULL,0)", (t, "US", d, f))
+    lebt = daily.hat_kurse()
+    assert [lebt({"ticker": t, "market": "US"}) for t in "ABCD"] == [True, False, False, False]
+
+
+def test_sdax_namen_ohne_yahoo_suche():
+    assert universe.make_resolver({})("Südzucker AG") == "SZU"
+
+
+def test_indexfonds_ist_keine_aktie(tmp_path, monkeypatch):
+    monkeypatch.setattr(universe, "UNIVERSE_PATH", tmp_path / "u.csv")
+    universe.save_universe([{"ticker": t, "name": t, "market": "INT", "indices": "X"} for t in ("VAS.AX", "BHP.AX")])
+    assert [r["ticker"] for r in universe.load_universe()] == ["BHP.AX"]
 
 
 def fake_client(result):
@@ -180,6 +223,7 @@ def test_neue_kuerzel_gelten_sofort_und_ohne_doppelte(tmp_path, monkeypatch):
                           "AMX": [{"ticker": "WDP.AS", "name": "WDP", "market": "NEB"}, {"ticker": "AF.AS", "name": "AF", "market": "NEB"}]})
     assert [(r["market"], r["ticker"], r["indices"]) for r in out] == [("EU", "WDP.BR", "STOXX;AMX"), ("NEB", "AF.PA", "AMX")]
     monkeypatch.setattr(universe, "UNIVERSE_PATH", tmp_path / "u.csv")
+    monkeypatch.setattr(universe, "STAND_PATH", tmp_path / "stand.txt")
     universe.save_universe([{"ticker": t, "name": t, "market": m, "indices": "X"} for m, t in
                             (("EU", "WDP.BR"), ("NEB", "WDP.AS"), ("NEB", "AF.AS"), ("US", "AAA"))])
     assert [r["ticker"] for r in universe.load_universe()] == ["WDP.BR", "AF.PA", "AAA"]

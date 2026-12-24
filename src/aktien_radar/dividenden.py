@@ -1,0 +1,49 @@
+"""Dividenden je Aktie aus dem Wochenkurs-Abruf (data/web/dividenden.json, reine Anzeige).
+
+Kein eigener Abruf: Yahoo liefert die Ausschüttungen mit den Kursen mit, um Aktiensplits bereinigt und in der Währung des Kurses.
+Sonderausschüttungen sind nicht getrennt ausgewiesen und zählen mit.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+import pandas as pd
+
+FENSTER = 310        # Tage: zählt vier Quartals-, zwei Halbjahres- oder eine Jahreszahlung; Hauptversammlungen wandern um Wochen,
+                     # bei 350 Tagen zählten manche Jahreszahlungen doppelt
+MONATLICH = 9        # ab so vielen Zahlungen im Fenster zahlt die Firma monatlich, dann zählen zwölf
+SONDER = 3.0         # eine Zahlung über dem Dreifachen der üblichen gilt als ungewöhnlich hoch
+STILL = 400          # so lange nach der letzten Zahlung gilt die Dividende als ausgefallen
+RENDITE_MAX = 25.0   # darüber ist es fast immer ein Datenfehler oder eine einmalige Ausschüttung
+KUERZUNG = 0.95      # unter 95 % des Vorjahres zählt als Kürzung
+
+
+def auswerten(div: pd.Series | None, kurs: float | None, heute: date, ab: date | None = None) -> dict | None:
+    """{y: Rendite der letzten zwölf Monate in %, s: Summe je Aktie, j: [[Jahr, Summe], …] nur volle Jahre und das laufende,
+    k: Zahl der Kürzungen in vollen Jahren, e: eine Zahlung war ungewöhnlich hoch}. None ohne jede Zahlung. ab: erster Tag der Kursreihe."""
+    if div is None:
+        return None
+    v = div.dropna()
+    v = v[v > 0]
+    if v.empty:
+        return None
+    letzte = v.index[-1]
+    zwoelf = v[v.index > letzte - timedelta(days=FENSTER)]
+    if len(zwoelf) >= MONATLICH:
+        zwoelf = v[v.index > letzte - timedelta(days=358)]
+    summe = float(zwoelf.sum()) if (heute - letzte.date()).days <= STILL else 0.0
+    vorher = v[(v.index <= zwoelf.index[0]) & (v.index > letzte - timedelta(days=5 * 365))]
+    sonder = bool(summe and len(vorher) >= 3 and zwoelf.max() > SONDER * vorher.median())
+    rendite = summe / kurs * 100 if kurs else None
+    if rendite is not None and rendite > RENDITE_MAX:
+        rendite = summe = None
+    jahre = v.groupby(v.index.year).sum()
+    erstes = (ab.year + 1) if ab else int(jahre.index[0]) + 1  # das Jahr, in dem die Reihe beginnt, ist nicht voll
+    reihe = [[j, float(f"{float(jahre.get(j, 0.0)):.4g}")] for j in range(erstes, heute.year + 1)]
+    while reihe and not reihe[0][1]:  # Jahre vor der ersten Dividende
+        reihe.pop(0)
+    voll = [x for x in reihe if x[0] < heute.year]
+    kuerzungen = sum(1 for a, b in zip(voll, voll[1:]) if a[1] and b[1] < a[1] * KUERZUNG)
+    return {"y": None if rendite is None else round(rendite, 2), "s": None if summe is None else float(f"{summe:.4g}"),
+            "j": reihe, "k": kuerzungen, **({"e": 1} if sonder else {})}

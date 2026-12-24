@@ -1,0 +1,247 @@
+"""Jahreszahlen, Quartalsumsätze und Bewertungsgeschichte je Aktie für den Reiter „Zahlen“ der Aktienseite.
+
+Schreibt data/web/zahlen/NN.json, aufgeteilt wie die Kursdateien (fundamente.teil), geladen erst beim Öffnen des Reiters:
+{Aktie: {w: Währung der Abschlüsse, q: Quelle, e: [Geschäftsjahresende „JJJJ-MM“], u/g/f: Umsatz, Gewinn, freies Geld in Mio.,
+ a: Aktienzahl in Mio. (um Splits bereinigt), qu: [[Quartalsende, Umsatz in Mio., Änderung zum Vorjahr in %]],
+ k: {j: KGV heute, u/m/o: unteres Viertel, Mitte, oberes Viertel, v: Beginn „JJJJ-MM“}}}
+Quellen: Jahresabschlüsse und Quartalsumsätze aus Yahoo (4 bis 5 Jahre), bei US-Firmen davor die Jahresberichte der SEC.
+Reine Anzeige: ändert weder Score noch Rang noch die Messwerte der Kriterien.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import statistics
+from bisect import bisect_right
+from datetime import date, timedelta
+
+import pandas as pd
+
+from . import db, fundamente
+from . import secdaten as sec
+from .config import DATA_DIR
+from .factors import MINOR_UNITS
+from .meine import vorjahresvergleiche
+from .sources import yahoo
+
+log = logging.getLogger("aktien_radar")
+JAHRE = 10
+BEKANNT_NACH = 75     # Tage nach Geschäftsjahresende, ab denen der Jahresgewinn in der Bewertung zählt
+KGV_WOCHEN = 104      # mindestens zwei Jahre mit Gewinn, sonst keine Bewertungsgeschichte
+KGV_MAX = 150         # darüber ist der Gewinn fast null: das KGV sagt nichts
+MC_SPIEL = 0.35       # so weit darf Kurs × Aktienzahl vom Börsenwert abweichen (mehrere Aktiengattungen fallen damit auf)
+PASST = 0.03          # so weit dürfen SEC und Yahoo im gemeinsamen Jahr auseinanderliegen
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS sec_jahre (   -- US-Firmen: {Geschäftsjahresende: {u, g, f, x: Aktienzahl im Verhältnis zum letzten Jahr}}
+    ticker TEXT PRIMARY KEY, abgerufen TEXT NOT NULL, daten TEXT NOT NULL
+);
+"""
+
+
+def _rund(v: float | None) -> float | None:
+    """In Millionen, vier geltende Ziffern."""
+    return None if v is None else float(f"{v / 1e6:.4g}")
+
+
+def _monat(e: str) -> str:
+    return e[:7]
+
+
+# ------------------------------------------------------------------ SEC: ältere Jahre der US-Firmen
+
+def sec_jahre(g: dict) -> dict[str, dict]:
+    """Umsatz, Gewinn, freies Geld und Aktienzahl (relativ zum letzten Jahr) je Geschäftsjahr aus den 10-K."""
+    u, enger = sec.gesamtumsatz(g), sec.jahreswerte(g, sec.UMSATZ)
+    n, c, i = (sec.jahreswerte(g, f) for f in (sec.GEWINN, sec.CASHFLOW, sec.INVEST))
+    enden = sorted(u)[-(JAHRE + 1):]
+    out = {}
+    for e in enden:
+        if out and (date.fromisoformat(e) - date.fromisoformat(max(out))).days < 300:
+            continue  # umgestelltes Geschäftsjahr: kein volles Jahr Abstand
+        x = 1.0 if e == enden[-1] else (1 / f if (f := sec.aktienfaktor(g, e, enden[-1])) else None)
+        out[e] = {"u": u[e][0], **({"v": enger[e][0]} if e in enger and enger[e][0] != u[e][0] else {}),  # v: engerer Posten, falls Yahoo den meint
+                  "g": n[e][0] if e in n else None,
+                  "f": c[e][0] - i[e][0] if e in c and e in i else None, "x": x}
+    return out
+
+
+def sec_ablegen(conn, daten: dict[str, dict], heute: date) -> None:
+    """daten: {Kürzel: SEC-Daten aus secdaten.laden}. Aufruf im Tenbagger-Schritt, der diese Berichte ohnehin lädt."""
+    conn.executescript(SCHEMA)
+    for t, d in daten.items():
+        j = sec_jahre(d["g"])
+        if j:
+            conn.execute("INSERT OR REPLACE INTO sec_jahre VALUES (?,?,?)", (t, heute.isoformat(), json.dumps(j, separators=(",", ":"))))
+
+
+# ------------------------------------------------------------------ Zusammenführen (reine Funktionen)
+
+def umsatz(j: dict) -> float | None:
+    """Gesamtumsatz eines Jahres. Yahoos Feld „TotalRevenue“ stimmt bei US-Firmen in 97 von 100 Jahren mit dem Jahresbericht überein,
+    „OperatingRevenue“ nur in 85 (Prüfung vom 24.12.2026 an 1.976 Jahren): dort fehlen etwa bei Hilton und Delta große Teile.
+    Selten ist „TotalRevenue“ unsinnig; dann entscheidet Bruttogewinn plus Umsatzkosten."""
+    o, t = j.get("OperatingRevenue"), j.get("TotalRevenue")
+    if t is None or t <= 0:
+        return o if o is not None else t
+    if not o or o <= 0 or 0.4 <= t / o <= 2.5:
+        return t
+    if j.get("GrossProfit") is not None and j.get("CostOfRevenue") is not None:
+        gk = j["GrossProfit"] + j["CostOfRevenue"]
+        return o if abs(gk - o) <= 0.02 * o else t
+    g = j.get("NetIncome")
+    return t if g is None or abs(g) <= t else o
+
+
+def jahre_yahoo(daten: dict[str, dict]) -> dict[str, dict]:
+    out = {}
+    for e in sorted(daten):
+        j = daten[e]
+        u = umsatz(j)
+        if u is None and j.get("NetIncome") is None:
+            continue
+        out[e] = {"u": u, "g": j.get("NetIncome"), "f": j.get("FreeCashFlow"), "a": j.get("OrdinarySharesNumber")}
+    return out
+
+
+def zusammen(yh: dict[str, dict], se: dict[str, dict]) -> tuple[dict[str, dict], str]:
+    """Yahoo-Jahre, davor die SEC-Jahre. Die SEC zählt nur, wenn Umsatz und Gewinn im ersten gemeinsamen Jahr passen."""
+    if not yh or not se:
+        return yh, "Yahoo"
+    erstes = min(yh)
+    gleich = sec.nahe(se, date.fromisoformat(erstes), 20)
+    if gleich is None:
+        return yh, "Yahoo"
+    passt = lambda a, b: a is not None and b is not None and abs(a - b) <= PASST * max(abs(a), abs(b), 1)
+    ums = lambda j, eng: j.get("v", j["u"]) if eng else j["u"]
+    eng = not passt(yh[erstes]["u"], se[gleich]["u"])
+    if eng and not passt(yh[erstes]["u"], ums(se[gleich], True)):
+        return yh, "Yahoo"
+    mit_g = passt(yh[erstes]["g"], se[gleich]["g"])
+    basis, x0 = yh[erstes]["a"], se[gleich].get("x")
+    frueher, naechstes = [], gleich  # rückwärts, bis ein Jahr fehlt: Lücken würden die Balken verzerren
+    for e in sorted((e for e in se if e < gleich), reverse=True):
+        if (date.fromisoformat(naechstes) - date.fromisoformat(e)).days > 460:
+            break
+        frueher.append(e)
+        naechstes = e
+    out = {}
+    for e in reversed(frueher):
+        j = se[e]
+        out[e] = {"u": ums(j, eng), "g": j["g"] if mit_g else None, "f": j["f"],
+                  "a": basis * j["x"] / x0 if basis and x0 and j.get("x") else None}
+    return {**out, **yh}, "SEC und Yahoo" if out else "Yahoo"
+
+
+def kgv_verlauf(jahre: dict[str, dict], kurse: list[tuple[date, float]]) -> dict | None:
+    """Kurs geteilt durch den Gewinn je Aktie des letzten Jahres, das damals schon veröffentlicht war.
+    kurse: Wochenschlüsse in der Währung der Abschlüsse. Jahre mit Verlust haben kein KGV und fehlen."""
+    enden = [e for e in sorted(jahre) if jahre[e]["g"] is not None and jahre[e]["a"]]
+    if not enden or not kurse:
+        return None
+    ab = [date.fromisoformat(e) + timedelta(days=BEKANNT_NACH) for e in enden]
+    werte: list[tuple[date, float]] = []
+    for tag, p in kurse:
+        i = bisect_right(ab, tag) - 1
+        if i < 0 or (tag - ab[i]).days > 460:
+            continue
+        j = jahre[enden[i]]
+        if j["g"] > 0 and p > 0:
+            werte.append((tag, p * j["a"] / j["g"]))
+    letzter = werte[-1] if werte and werte[-1][0] == kurse[-1][0] else None
+    if len(werte) < KGV_WOCHEN or letzter is None:
+        return None
+    v = [w for _, w in werte]
+    u, m, o = statistics.quantiles(v, n=4)
+    if m > KGV_MAX or letzter[1] > KGV_MAX:
+        return None
+    return {"j": round(letzter[1], 1), "u": round(u, 1), "m": round(m, 1), "o": round(o, 1), "v": werte[0][0].isoformat()[:7]}
+
+
+def eintrag(jahre: dict[str, dict], quelle: str, waehrung: str, quartale: dict[str, float], heute: date, kgv: dict | None) -> dict | None:
+    enden = sorted(jahre)[-JAHRE:]
+    if len(enden) < 2:
+        return None
+    z = {"w": waehrung, "q": quelle, "e": [_monat(e) for e in enden],
+         **{k: [_rund(jahre[e][k]) for e in enden] for k in ("u", "g", "f", "a")}}
+    if quartale:
+        vor = {e: w for e, w in vorjahresvergleiche(quartale, heute)}
+        z["qu"] = [[_monat(e), _rund(quartale[e]), vor.get(e)] for e in sorted(quartale)[-6:]]
+    if kgv:
+        z["k"] = kgv
+    return z
+
+
+# ------------------------------------------------------------------ Lauf
+
+def _tage(k: dict) -> list[tuple[date, float]]:
+    null = date(1970, 1, 1)
+    w = [(null + timedelta(days=k["w0"] + 7 * i), c) for i, c in enumerate(k.get("wc") or []) if c is not None] if k.get("w0") else []
+    letzter = null + timedelta(days=k["d"][-1])
+    return [x for x in w if x[0] < letzter] + [(letzter, k["dc"][-1])]
+
+
+def run(heute: date | None = None) -> int:
+    heute = heute or date.today()
+    ordner, ziel = DATA_DIR / "web" / "kurse", DATA_DIR / "web" / "zahlen"
+    ziel.mkdir(parents=True, exist_ok=True)
+    with db.connect() as conn:
+        conn.executescript(SCHEMA)
+        alle = fundamente.laden(conn)
+        quartale = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_umsatz")}
+        waehrung = {(r["ticker"], r["market"]): (r["fin_ccy"], r["trade_ccy"])
+                    for r in conn.execute("SELECT ticker, market, fin_ccy, trade_ccy FROM bilanz_cache")}
+        amtlich = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_jahre")}
+    codes = sorted({MINOR_UNITS.get(c, c) for p in waehrung.values() for c in p if c} - {"EUR"})
+    try:
+        rows = json.loads((DATA_DIR / "web" / "ranking.json").read_text(encoding="utf-8"))["rows"]
+        wert = {(r["t"], r["m"]): (r.get("kz") or {}).get("mc") for r in rows}
+    except (OSError, ValueError, KeyError):
+        wert = {}
+    try:
+        fx = yahoo.fetch_fx_history(codes, heute - timedelta(days=366 * JAHRE)) if codes else pd.DataFrame()
+    except Exception as e:
+        log.error("Wechselkurse für die Bewertungsgeschichte nicht verfügbar: %s", e)
+        fx = pd.DataFrame()
+    fx = fx.sort_index().ffill()
+
+    def umrechnen(reihe, fin, handel):
+        """Kurse in die Währung der Abschlüsse; None ohne Wechselkurs."""
+        haupt = MINOR_UNITS.get(handel, handel)
+        teiler = 100 if handel in MINOR_UNITS else 1
+        if haupt == fin:
+            return [(t, p / teiler) for t, p in reihe]
+        if any(c != "EUR" and c not in fx for c in (fin, haupt)):
+            return None
+        idx = pd.DatetimeIndex([pd.Timestamp(t) for t, _ in reihe])
+        eine = lambda c: pd.Series(1.0, index=idx) if c == "EUR" else fx[c].reindex(fx.index.union(idx)).ffill().reindex(idx)
+        kurs = eine(fin) / eine(haupt)
+        return [(t, p / teiler * float(k)) for (t, p), k in zip(reihe, kurs) if pd.notna(k)]
+
+    def aktienzahl_passt(s, jahre, reihe, fin):
+        """Kurs × Aktienzahl gegen den Börsenwert (Mrd. €). Ohne Vergleichswert zählt die Aktienzahl nicht als geprüft."""
+        mc, a = wert.get(s), next((jahre[e]["a"] for e in sorted(jahre, reverse=True) if jahre[e]["a"]), None)
+        kurs = 1.0 if fin == "EUR" else float(fx[fin].dropna().iloc[-1]) if fin in fx and fx[fin].notna().any() else None
+        return bool(mc and a and kurs and reihe) and abs(reihe[-1][1] * a / kurs / 1e9 / mc - 1) <= MC_SPIEL
+
+    n = mit_kgv = 0
+    for datei in sorted(ordner.glob("*.json")):
+        out = {}
+        for key, k in json.loads(datei.read_text(encoding="utf-8")).items():
+            markt, ticker = key.split(":", 1)
+            s = (ticker, markt)
+            jahre, quelle = zusammen(jahre_yahoo(alle.get(s, {})), amtlich.get(ticker, {}) if markt == "US" else {})
+            fin, handel = waehrung.get(s, (None, None))
+            if not jahre or not fin:
+                continue
+            reihe = umrechnen(_tage(k), fin, handel or fin)
+            kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
+            z = eintrag(jahre, quelle, fin, quartale.get(s, {}), heute, kgv)
+            if z:
+                out[key] = z
+                n += 1
+                mit_kgv += "k" in z
+        (ziel / datei.name).write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    log.info("Zahlen für die Aktienseite: %d Aktien, %d mit Bewertungsgeschichte", n, mit_kgv)
+    return n

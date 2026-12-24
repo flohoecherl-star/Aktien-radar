@@ -17,6 +17,11 @@ def test_depot_und_favoriten_zusammen():
     assert liste == {"US:A": {"name": "Alpha", "rolle": "Depot und Favorit"}, "DE:B": {"name": "Beta", "rolle": "Favorit"}}
 
 
+def test_ganz_verkaufte_aktien_zaehlen_nicht_mehr():
+    kaeufe = [{"k": "US:A", "name": "Alpha", "stk": 5, "vk": [{"stk": 2}, {"stk": 3}]}, {"k": "DE:B", "name": "Beta", "stk": 5, "vk": [{"stk": 2}]}]
+    assert set(n.aktien({}, kaeufe)) == {"DE:B"}
+
+
 def test_nur_frisches_ohne_doppelte_und_ausfall_wird_genannt():
     def abrufen(k, name, tage, key):
         if k == "DE:B":

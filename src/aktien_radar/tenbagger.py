@@ -22,10 +22,12 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from . import db, fundamente, secdaten as sec
+from . import db, fundamente, secdaten as sec, zahlen
 from .config import DATA_DIR
+from .meine import fester_preis
 from .sources import yahoo
 from .universe import USER_AGENT
+from .web import mit_abstand, uebernahmen
 
 log = logging.getLogger("aktien_radar")
 FORSCHUNG_AB, BRUTTO_AB = 0.08, 0.30
@@ -91,7 +93,7 @@ def aus_yahoo(jahre: dict[str, dict], forschung: float | None) -> dict | None:
     enden = [e for e in sorted(jahre) if jahre[e].get("NetIncome") is not None]
     if not enden or forschung is None:
         return None
-    um = {e: jahre[e].get("OperatingRevenue") or jahre[e].get("TotalRevenue") for e in enden}
+    um = {e: zahlen.umsatz(jahre[e]) for e in enden}
     ende, j = enden[-1], jahre[enden[-1]]
     if not um[ende]:
         return None
@@ -208,6 +210,7 @@ def run(heute: date | None = None) -> int:
     log.info("Tenbagger: %d US-Firmen, lade Jahresberichte der SEC", len(us))
     daten = sec.laden([u["cik"] for u in us])
     with db.connect() as conn:
+        zahlen.sec_ablegen(conn, {u["t"]: daten[u["cik"]] for u in us if u["cik"] in daten}, heute)
         jahre = fundamente.laden(conn)
         try:
             rd = {(r["ticker"], r["market"]): r["rd_intensity"] for r in conn.execute("SELECT * FROM rd_cache")}
@@ -248,8 +251,9 @@ def run(heute: date | None = None) -> int:
         buch = {}
     kurse = yahoo.fetch_prices(sorted({_symbol(k) for k in {**treffer, **buch}}), period="10y", interval="1mo",
                                bereinigt=False)
-    weg = nicht_gehandelt(yahoo.fetch_prices(sorted({_symbol(k) for k in treffer}), period="1mo", bereinigt=False),
-                          {k: _symbol(k) for k in treffer}, heute)
+    tage = yahoo.fetch_prices(sorted({_symbol(k) for k in treffer}), period="1y", bereinigt=False)
+    weg = nicht_gehandelt(tage, {k: _symbol(k) for k in treffer}, heute)
+    uebernahme = uebernahmen()
     eur = {w: yahoo.fx_rate(w, "EUR") for w in {t[2] for t in treffer.values()} | {"USD"} if w}
     groesster = json.loads(STUDIE.read_text(encoding="utf-8"))["startwert"]["groesster"]
     texte, dossiers = (json.loads(p.read_text(encoding="utf-8")) for p in (TEXTE, DOSSIERS))
@@ -275,6 +279,11 @@ def run(heute: date | None = None) -> int:
         kurs = (r or {}).get("k") or (float(s.dropna().iloc[-1]) * eur["USD"] if not r and len(s.dropna()) and eur["USD"] else None)
         if k in dossiers:
             liste[-1]["dos"] = dossiers[k]
+        if k in uebernahme:
+            tag = tage[sym].dropna() if sym in tage else []
+            liste[-1]["ue"] = mit_abstand(uebernahme[k], tag.iloc[-1] if len(tag) else None, (r or {}).get("cur") or w)
+        elif sym in tage and (fest := fester_preis(tage[sym])):
+            liste[-1]["fp"] = fest  # Kurs steht still wie bei einem festen Kaufangebot
         if not r and k in texte:
             liste[-1].update(d=texte[k]["d"], dq=texte[k]["q"])
         if kurs:

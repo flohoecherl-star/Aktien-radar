@@ -1690,5 +1690,2189 @@
     "ok": 1
    }
   ]
+ },
+ "DE:AOF": {
+  "k": "DE:AOF",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Cloud und Abos brachten in den ersten neun Monaten 2026 85,2 Mio. € Umsatz, 26 % mehr als im Vorjahr. Das waren 55 % des Gesamtumsatzes, nach 48 %.",
+    "q": "ATOSS Software, EQS-Mitteilung zum 3. Quartal 2026",
+    "url": "https://live.deutsche-boerse.com/nachrichten/EQS-News-ATOSS-Software-SE-Umsatzwachstum-und-hohe-Profitabilitaet-im-dritten-Quartal-stellen-Weichen-fuer-weiteren-Rekordabschluss-dd94d01b-3c93-47e1-a69c-5894edfd10e4",
+    "d": "2026-10-23"
+   },
+   {
+    "t": "Der gesamte Umsatz stieg in den ersten neun Monaten 2026 um 12 % auf 155,8 Mio. €. Vom Umsatz blieben 37 % als Betriebsgewinn (EBIT), nach 35 % im Vorjahr.",
+    "q": "ATOSS Software, Quartalsmitteilung 3. Quartal 2026",
+    "url": "https://www.atoss.com/de/unternehmen/investor-relations/nachrichten/quartalsmitteilung-q3-2026",
+    "d": "2026-10-23"
+   },
+   {
+    "t": "Der Cloud-Auftragsbestand lag Ende September 2026 bei 125,0 Mio. €, 23 % höher als ein Jahr zuvor. Er umfasst fest vereinbarte Cloud-Gebühren der nächsten zwölf Monate.",
+    "q": "ATOSS Software, EQS-Mitteilung zum 3. Quartal 2026 (englisch)",
+    "url": "https://live.deutsche-boerse.com/nachrichten/EQS-News-ATOSS-Software-SE-Revenue-growth-and-high-profitability-in-the-third-quarter-put-ATOSS-on-track-for-another-record-year-715080cb-0e1b-4b49-93a3-28e8363705ef",
+    "d": "2026-10-23"
+   },
+   {
+    "t": "Wiederkehrende Erlöse aus Cloud, Abos und Wartung machten in den ersten neun Monaten 2026 73 % des Umsatzes aus. Im Vorjahr waren es 70 %.",
+    "q": "ATOSS Software, Quartalsmitteilung 3. Quartal 2026",
+    "url": "https://www.atoss.com/de/unternehmen/investor-relations/nachrichten/quartalsmitteilung-q3-2026",
+    "d": "2026-10-23"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Umsatz am unteren Ende von 210 bis 215 Mio. €. Beim Betriebsgewinn (EBIT) erwartet sie rund 37 % vom Umsatz, zuvor mindestens 34 %.",
+    "q": "ATOSS Software, Quartalsmitteilung 3. Quartal 2026",
+    "url": "https://www.atoss.com/de/unternehmen/investor-relations/nachrichten/quartalsmitteilung-q3-2026",
+    "d": "2026-10-23"
+   },
+   {
+    "t": "Die Firma erwartet für 2027 einen Umsatz von 235 bis 245 Mio. € (Stand August 2026). Mindestens 35 % davon sollen als Betriebsgewinn (EBIT) bleiben.",
+    "q": "ATOSS Software, Halbjahresbericht 2026",
+    "url": "https://backend.atoss.com/sites/default/files/2026-08/atoss-halbjahresbericht-2026.pdf",
+    "d": "2026-08"
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Im 1. Halbjahr 2026 kamen 85,2 Mio. € des Umsatzes aus dem Inland und 18,0 Mio. € aus dem Ausland.",
+    "q": "ATOSS Software, Halbjahresbericht 2026",
+    "url": "https://backend.atoss.com/sites/default/files/2026-08/atoss-halbjahresbericht-2026.pdf",
+    "d": "2026-08"
+   },
+   {
+    "t": "Zwei Großaktionäre: Ende Juni 2026 hielt der Gründer rund 23,9 % der Aktien und der Finanzinvestor General Atlantic rund 21,6 %.",
+    "q": "ATOSS Software, Halbjahresbericht 2026 (englisch)",
+    "url": "https://backend.atoss.com/sites/default/files/2026-08/atoss-half-year-report-2026.pdf",
+    "d": "2026-08"
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Gartner verglich im September 2026 Anbieter von Software für die Personaleinsatzplanung. Neben ATOSS stehen im Bericht auch UKG, SAP, Workday, Oracle, ADP, Infor und Dayforce.",
+    "q": "Gartner, Magic Quadrant für Workforce Management 2026 (Kurzfassung)",
+    "url": "https://www.gartner.com/en/documents/8379681",
+    "d": "2026-09-14"
+   },
+   {
+    "t": "SAP meldete im September 2026, in diesem Gartner-Vergleich als „Leader“ eingestuft zu sein. So heißt dort die Spitzengruppe.",
+    "q": "SAP, Unternehmensmeldung",
+    "url": "https://news.sap.com/2026/09/sap-recognized-gartner-magic-quadrant-workforce-management-technology/",
+    "d": "2026-09"
+   },
+   {
+    "t": "ATOSS beschreibt den Markt als sehr wettbewerbsintensiv. Bei einfachen Planungssystemen ist der Wettbewerbsdruck laut Jahresbericht deutlich höher als bei komplexen Lösungen.",
+    "q": "ATOSS Software, Jahresfinanzbericht 2025",
+    "url": "https://backend.atoss.com/sites/default/files/2026-03/atoss-jahresfinanzbericht-2025_0.pdf",
+    "d": "2026-03"
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Einmalige Erlöse aus Softwarelizenzen fielen in den ersten neun Monaten 2026 auf 3,7 Mio. €, nach 6,0 Mio. €. Die Firma sieht dieses Geschäft hinter ihren Erwartungen.",
+    "q": "ATOSS Software, Quartalsmitteilung 3. Quartal 2026",
+    "url": "https://www.atoss.com/de/unternehmen/investor-relations/nachrichten/quartalsmitteilung-q3-2026",
+    "d": "2026-10-23"
+   },
+   {
+    "t": "Im Januar 2026 stellte die Firma für 2027 noch rund 245 Mio. € Umsatz in Aussicht. Im Halbjahresbericht 2026 nannte sie eine Spanne von 235 bis 245 Mio. €.",
+    "q": "ATOSS Software, Pressemitteilung vom 30.01.2026; Vergleich: Halbjahresbericht 2026",
+    "url": "https://backend.atoss.com/sites/default/files/2026-01/atoss-pr-financial-year-2025-30012026.pdf",
+    "d": "2026-01-30"
+   },
+   {
+    "t": "Neu im Risikobericht 2025: Konkurrenten bauen KI schneller ein. Eigene Verzögerungen könnten zu technischem Rückstand, Kundenverlust und weniger Spielraum bei Preisen führen.",
+    "q": "ATOSS Software, Konzernabschluss und Lagebericht 2025",
+    "url": "https://backend.atoss.com/sites/default/files/2026-03/2026-hv-konzernabschluss-dez-2025.pdf",
+    "d": "2026-03"
+   },
+   {
+    "t": "Der Gründer will den Chefposten zum Jahreswechsel 2026/2027 abgeben und in den Aufsichtsrat wechseln. Nachfolger soll der bisherige Vorstand für das Tagesgeschäft (COO) werden.",
+    "q": "ATOSS Software, Ad-hoc-Mitteilung",
+    "url": "https://www.finanznachrichten.de/nachrichten-2026-04/68356566-eqs-adhoc-atoss-software-se-geplanter-wechsel-in-der-unternehmensfuehrung-zum-jahreswechsel-2026-2027-022.htm",
+    "d": "2026-04-30"
+   }
+  ]
+ },
+ "EU:SOBI.ST": {
+  "k": "EU:SOBI.ST",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 auf 9.124 Mio. SEK: plus 17 %, ohne Währungseffekte plus 16 %. Seit Jahresbeginn sind es ohne Währungseffekte plus 23 %.",
+    "q": "Sobi, Bericht zum 3. Quartal 2026",
+    "url": "https://www.sobi.com/en/financial-reports/sobi-q3-2026-report-underpinning-strong-growth-momentum",
+    "d": "2026-10-27"
+   },
+   {
+    "t": "Altuvoct gegen die Bluterkrankheit Hämophilie A brachte im 3. Quartal 2026 1.729 Mio. SEK Umsatz nach 769 Mio. SEK im Vorjahresquartal.",
+    "q": "Sobi, Bericht zum 3. Quartal 2026",
+    "url": "https://www.sobi.com/en/financial-reports/sobi-q3-2026-report-underpinning-strong-growth-momentum",
+    "d": "2026-10-27"
+   },
+   {
+    "t": "Doptelet gegen einen Mangel an Blutplättchen brachte im 3. Quartal 2026 1.829 Mio. SEK Umsatz nach 1.408 Mio. SEK im Vorjahresquartal.",
+    "q": "Sobi, Bericht zum 3. Quartal 2026",
+    "url": "https://www.sobi.com/en/financial-reports/sobi-q3-2026-report-underpinning-strong-growth-momentum",
+    "d": "2026-10-27"
+   },
+   {
+    "t": "Gamifant brachte im 3. Quartal 2026 834 Mio. SEK Umsatz nach 733 Mio. SEK im Vorjahresquartal, Kineret 959 Mio. SEK nach 769 Mio. SEK.",
+    "q": "Sobi, Bericht zum 3. Quartal 2026",
+    "url": "https://www.sobi.com/en/financial-reports/sobi-q3-2026-report-underpinning-strong-growth-momentum",
+    "d": "2026-10-27"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 ohne Währungseffekte ein Umsatzplus im hohen Zehner- bis niedrigen Zwanziger-Prozentbereich. Zuvor war es der mittlere bis hohe Zehnerbereich.",
+    "q": "Sobi, Bericht zum 3. Quartal 2026",
+    "url": "https://www.sobi.com/en/financial-reports/sobi-q3-2026-report-underpinning-strong-growth-momentum",
+    "d": "2026-10-27"
+   },
+   {
+    "t": "Die Firma erwartet für 2026 eine bereinigte EBITA-Marge (Betriebsgewinn vor Abschreibungen auf Zukäufe) im mittleren bis hohen Dreißiger-Prozentbereich.",
+    "q": "Sobi, Bericht zum 3. Quartal 2026",
+    "url": "https://www.sobi.com/en/financial-reports/sobi-q3-2026-report-underpinning-strong-growth-momentum",
+    "d": "2026-10-27"
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Doptelet stand im Jahr 2025 mit 5.265 Mio. SEK für 19 % des Gesamtumsatzes.",
+    "q": "Sobi, Jahresbericht 2025",
+    "url": "https://www.sobi.com/sites/sobi/files/pr/202603260876-1.pdf",
+    "d": "2026-03-31"
+   },
+   {
+    "t": "Laut Anleiheprospekt läuft das US-Patent auf den Doptelet-Wirkstoff 2027 aus. Der ergänzende Patentschutz in Europa endet 2028.",
+    "q": "Sobi, Basisprospekt für Anleihen",
+    "url": "https://www.sobi.com/sites/sobi/files/2026-02/Swedish%20Orphan%20Biovitrum%20AB%20(publ)%20-%20Base%20prospectus%20for%20Medium%20Term%20Note%20Programme.PDF",
+    "d": "2026-02"
+   },
+   {
+    "t": "Sobi erhält Lizenzgebühren auf Sanofis US-Umsatz mit dem RSV-Mittel Beyfortus. 2025: 2.211 Mio. SEK nach 3.010 Mio. SEK, ohne Währungseffekte minus 20 %.",
+    "q": "Sobi, Bericht zum 4. Quartal 2025",
+    "url": "https://www.sobi.com/sites/sobi/files/pr/202602046224-1.pdf",
+    "d": "2026-02-05"
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Novo Nordisk erhielt im November 2026 die EU-Zulassung für Frehemgo (Denecimig) zur Vorbeugung von Blutungen bei Hämophilie A.",
+    "q": "Novo Nordisk, Pressemitteilung",
+    "url": "https://www.novonordisk.com/content/nncorp/global/en/news-and-media/news-and-ir-materials/news-details.html?id=920487",
+    "d": "2026-11-13"
+   },
+   {
+    "t": "Merck & Co. verkauft mit Enflonsia ebenfalls ein Mittel zur RSV-Vorbeugung. Umsatz im 3. Quartal 2026: 187 Mio. $ nach 79 Mio. $, vor allem durch die Saison und den Aufbau von Lagern.",
+    "q": "Merck & Co., Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/310158/000110465926119825/tm2628203d1_ex99-1.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Die Lizenzgebühren aus Beyfortus sanken im 3. Quartal 2026 auf 732 Mio. SEK nach 1.166 Mio. SEK im Vorjahresquartal.",
+    "q": "Sobi, Bericht zum 3. Quartal 2026",
+    "url": "https://www.sobi.com/en/financial-reports/sobi-q3-2026-report-underpinning-strong-growth-momentum",
+    "d": "2026-10-27"
+   },
+   {
+    "t": "Die FDA hat das Gichtmittel NASP im Juni 2026 vorerst nicht zugelassen. Sie verlangt mehr Daten, vor allem zur Herstellung. Bedenken zu Wirkung oder Sicherheit meldete sie laut Sobi nicht.",
+    "q": "Sobi, Pressemitteilung",
+    "url": "https://www.sobi.com/en/press-releases/sobi-receives-complete-response-letter-fda-nasp-nanoencapsulated-sirolimus-plus-pegadricase-2465072",
+    "d": "2026-06-26"
+   },
+   {
+    "t": "Die Nettoschulden stiegen bis 30. Juni 2026 auf 16.126 Mio. SEK nach 10.081 Mio. SEK Ende 2025. Hauptgrund laut Firma: der Kauf von Arthrosi.",
+    "q": "Sobi, Bericht zum 2. Quartal 2026",
+    "url": "https://www.sobi.com/sites/sobi/files/pr/202607159326-1.pdf",
+    "d": "2026-07-16"
+   },
+   {
+    "t": "Im 3. Quartal 2025 schrieb Sobi 6.612 Mio. SEK auf die Rechte am Mittel Vonjo ab. Als Gründe nennt die Firma unter anderem die Konkurrenz auf dem US-Markt.",
+    "q": "Sobi, Bericht zum 4. Quartal 2025",
+    "url": "https://www.sobi.com/sites/sobi/files/pr/202602046224-1.pdf",
+    "d": "2026-02-05"
+   }
+  ]
+ },
+ "INT:FPH.AX": {
+  "k": "INT:FPH.AX",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im Halbjahr April bis September 2026 um 15 % auf 1,25 Mrd. NZ$ (neuseeländische Dollar). Ohne Währungseffekte waren es 13 %.",
+    "q": "Fisher & Paykel Healthcare, Halbjahresergebnis (NZX-Mitteilung)",
+    "url": "https://www.nzx.com/announcements/484444",
+    "d": "2026-11-26"
+   },
+   {
+    "t": "Das Klinikgeschäft wuchs in diesem Halbjahr um 22 % auf 841,5 Mio. NZ$, ohne Währungseffekte um 19 %. Es umfasst Produkte für Atemhilfe, Akutversorgung und Operationen.",
+    "q": "Fisher & Paykel Healthcare, Halbjahresergebnis (NZX-Mitteilung)",
+    "url": "https://www.nzx.com/announcements/484444",
+    "d": "2026-11-26"
+   },
+   {
+    "t": "Das Geschäft für zu Hause wuchs im selben Halbjahr um 4 % auf 412,3 Mio. NZ$ (währungsbereinigt 3 %). Masken gegen Atemaussetzer im Schlaf: plus 5 % (währungsbereinigt 4 %).",
+    "q": "Fisher & Paykel Healthcare, Halbjahresergebnis (NZX-Mitteilung)",
+    "url": "https://www.nzx.com/announcements/484444",
+    "d": "2026-11-26"
+   },
+   {
+    "t": "Verbrauchsmaterial für neue Anwendungen, etwa Nasal High Flow (Luftstrom durch die Nase), brachte im Geschäftsjahr bis März 2026 18 % mehr Umsatz, währungsbereinigt 16 %.",
+    "q": "Fisher & Paykel Healthcare, Jahresergebnis 2025/26 (NZX-Mitteilung)",
+    "url": "https://www.nzx.com/announcements/473285",
+    "d": "2026-05-26"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet bis März 2027 rund 2,5 bis 2,6 Mrd. NZ$ Jahresumsatz und 565 bis 605 Mio. NZ$ Nettogewinn. Im ersten Halbjahr stecken 23 Mio. NZ$ erstattete US-Zölle.",
+    "q": "Fisher & Paykel Healthcare, Halbjahresergebnis (NZX-Mitteilung)",
+    "url": "https://www.nzx.com/announcements/484444",
+    "d": "2026-11-26"
+   },
+   {
+    "t": "Die Firma erwartet, dass die Verkäufe ihrer Atemgeräte gegen Schlafapnoe (Atemaussetzer im Schlaf) im Halbjahr bis März 2027 weiter sinken, möglicherweise schneller.",
+    "q": "HME News, Bericht zur Telefonkonferenz der Firma",
+    "url": "https://www.hmenews.com/article/fisher-paykel-healthcare-balances-homecare-opportunities-headwinds",
+    "d": "2026-12-04"
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Nordamerika ist die größte Region: Im Geschäftsjahr bis März 2026 kamen 1.106,1 von 2.308,4 Mio. NZ$ Umsatz von dort.",
+    "q": "Fisher & Paykel Healthcare, Jahresbericht 2026",
+    "url": "https://prod-media.businessdesk.co.nz/announcements/473285/469313.pdf",
+    "d": "2026-05-26"
+   },
+   {
+    "t": "Rund 99 % des Umsatzes fallen in anderen Währungen als dem neuseeländischen Dollar an. Die Firma ist damit Wechselkursschwankungen ausgesetzt.",
+    "q": "Fisher & Paykel Healthcare, Jahresbericht 2026",
+    "url": "https://prod-media.businessdesk.co.nz/announcements/473285/469313.pdf",
+    "d": "2026-05-26"
+   },
+   {
+    "t": "Rund 60 % der Mengen für die USA kamen laut Firma aus Mexiko und rund 40 % aus Neuseeland (Stand April 2025).",
+    "q": "Fisher & Paykel Healthcare, Mitteilung zu US-Zöllen (NZX)",
+    "url": "https://www.nzx.com/announcements/449562",
+    "d": "2025-04-03"
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "ResMed nennt Fisher & Paykel Healthcare und Philips unter seinen wichtigsten Konkurrenten bei Produkten für Schlaf und Atmung.",
+    "q": "ResMed, Jahresbericht 10-K zum 30.06.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/943819/000094381926000047/rmd-20260630.htm",
+    "d": "2026-08-13",
+    "ok": 1
+   },
+   {
+    "t": "Vapotherm meldete im April 2026 die US-Freigabe für ein Schlauchsystem seines Atemhilfe-Geräts HVT 2.0. Es ist für Neugeborene bis Erwachsene gedacht.",
+    "q": "Vapotherm, Pressemitteilung (BioSpace)",
+    "url": "https://www.biospace.com/press-releases/vapotherm-announces-fda-510k-clearance-for-the-all-patient-circuit-enabling-high-velocity-therapy-for-neonatal-to-adult-patients",
+    "d": "2026-04-21"
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Studie SOHO: Bei akutem Atemversagen starben mit High-Flow-Sauerstoff gleich viele Patienten wie mit normalem (14,6 %). Intubiert wurden weniger (42,4 statt 48,4 %).",
+    "q": "New England Journal of Medicine (Kurzfassung bei PubMed)",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41841715/",
+    "d": "2026-03"
+   },
+   {
+    "t": "US-Zölle auf Produkte aus Neuseeland senkten die Bruttomarge im Halbjahr bis September 2026 um rund 0,9 Prozentpunkte. Im Vorjahreshalbjahr waren es rund 0,3.",
+    "q": "HME News, Bericht zur Telefonkonferenz der Firma",
+    "url": "https://www.hmenews.com/article/fisher-paykel-healthcare-balances-homecare-opportunities-headwinds",
+    "d": "2026-12-04"
+   },
+   {
+    "t": "Seit dem 24. Juli 2026 erheben die USA einen Zusatzzoll von 12,5 % auf die meisten Waren aus Neuseeland, dem Heimatland der Firma. Einzelne Waren sind ausgenommen.",
+    "q": "Neuseeländisches Außenministerium (MFAT), Marktbericht",
+    "url": "https://www.mfat.govt.nz/en/trade/mfat-market-reports/us-confirms-section-301-forced-labour-tariffs-on-99-of-us-imports-new-zealand-subject-to-12-5-additional-duty",
+    "d": "2026-07"
+   },
+   {
+    "t": "Im Oktober 2026 meldete die Firma unbefugten Zugriff auf zwei E-Mail-Konten und einige Dateien, teils mit persönlichen Daten. Produktion und Lieferkette seien nicht betroffen.",
+    "q": "Fisher & Paykel Healthcare, Mitteilung zum Cybervorfall (NZX)",
+    "url": "https://www.nzx.com/announcements/482175",
+    "d": "2026-10-22"
+   }
+  ]
+ },
+ "US:BSY": {
+  "k": "US:BSY",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 12,2 % auf 421,5 Mio. $, ohne Währungseffekte um 12,7 %. Neun Monate 2026: 1,256 Mrd. $, plus 13,2 %, ohne Währungseffekte 12,3 %.",
+    "q": "Bentley Systems, Quartalsmitteilung 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000032/a26q3exhibit991.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Wiederkehrende Erlöse, auf ein Jahr hochgerechnet, lagen Ende September 2026 bei 1,583 Mrd. $ nach 1,405 Mrd. $ im Vorjahr. Ohne Währungseffekte waren es 13 % mehr.",
+    "q": "Bentley Systems, Quartalsmitteilung 3. Quartal 2026 (SEC 8-K, Anhänge 99.1 und 99.2)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000032/a26q3exhibit991.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Bestehende Kunden gaben in den zwölf Monaten bis September 2026 im Schnitt 10 % mehr aus als zuvor (Bindungsrate 110 %). Ein Jahr davor lag die Rate bei 109 %.",
+    "q": "Bentley Systems, Quartalsmitteilung 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000032/a26q3exhibit991.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "KI-Programme zur Auswertung bestehender Bauwerke trugen laut Firma im 3. Quartal 2026 merklich zum Wachstum bei. Dieses Geschäft schwanke aber stärker, da große Aufträge schwer planbar sind.",
+    "q": "Bentley Systems, Mitschrift der Telefonkonferenz zum 3. Quartal 2026",
+    "url": "https://investors.bentley.com/static-files/1f0db11a-ed12-491d-aa42-fc542ecae9c7",
+    "d": "2026-11-05"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet 2026 bei wiederkehrenden Erlösen 12,5 bis 13,5 % Plus, ohne Währungseffekte und den Verkauf von Cohesive. Der Kauf von Eliis soll rund 1 Prozentpunkt beitragen.",
+    "q": "Bentley Systems, Mitschrift der Telefonkonferenz zum 3. Quartal 2026",
+    "url": "https://investors.bentley.com/static-files/1f0db11a-ed12-491d-aa42-fc542ecae9c7",
+    "d": "2026-11-05"
+   },
+   {
+    "t": "Die Firma erwartet laut Ausblick vom Februar für 2026 einen Umsatz von 1,685 bis 1,715 Mrd. $. Im November sah sie sich ohne den Verkauf der Sparte Cohesive weiter im Plan.",
+    "q": "Bentley Systems, Jahresmitteilung 2025 (SEC 8-K); November-Aussage: Quartalsmitteilung vom 05.11.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000005/a25q4exhibit991.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Öffentliche Bauten und Versorger standen im Jahresbericht 2025 für rund 59 % der wiederkehrenden Erlöse, die sich Branchen zuordnen lassen.",
+    "q": "Bentley Systems, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000007/bsy-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Rund 59 % des Umsatzes kamen 2025 von außerhalb der USA.",
+    "q": "Bentley Systems, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000007/bsy-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Hauptlieferant für Cloud-Dienste ist Microsoft. Seit 2024 nutzt Bentley auch Google Cloud. Kein Kunde stand 2025 für mehr als 2 % des Umsatzes.",
+    "q": "Bentley Systems, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000007/bsy-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Bei Software für öffentliche Bauten und Versorger nennt Bentley Autodesk, Trimble und Hexagon als wichtigste Konkurrenten.",
+    "q": "Bentley Systems, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000007/bsy-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Bei Software für Gewerbegebäude nennt Bentley Autodesk, Nemetschek und Trimble als wichtigste Konkurrenten.",
+    "q": "Bentley Systems, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000007/bsy-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Bei Software für die Industrie nennt Bentley Hexagon und die Schneider-Electric-Tochter AVEVA als wichtigste Konkurrenten.",
+    "q": "Bentley Systems, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000007/bsy-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Wandelanleihen über 575 Mio. $ werden im Juli 2027 fällig. Bentley will sie über seine Kreditlinie ablösen. Die langfristigen Schulden lagen Ende September 2026 bei 1,15 Mrd. $.",
+    "q": "Bentley Systems, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000034/bsy-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Die Familie Bentley und die übrigen Inhaber der Class-A-Aktien hielten Ende 2025 rund 53,5 % der Stimmrechte. Class A hat 29 Stimmen je Aktie, die gehandelte Class B nur eine.",
+    "q": "Bentley Systems, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000007/bsy-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "China steht für weniger als 2 % der wiederkehrenden Erlöse. Die Firma rechnet dort auf absehbare Zeit weiter mit Gegenwind durch Politik und Wirtschaftslage.",
+    "q": "Bentley Systems, Mitschrift der Telefonkonferenz zum 3. Quartal 2026",
+    "url": "https://investors.bentley.com/static-files/1f0db11a-ed12-491d-aa42-fc542ecae9c7",
+    "d": "2026-11-05"
+   },
+   {
+    "t": "Der freie Mittelzufluss sank in den ersten neun Monaten 2026 auf 353,1 Mio. $ nach 384,0 Mio. $ im Vorjahr.",
+    "q": "Bentley Systems, Quartalsmitteilung 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1031308/000103130826000032/a26q3exhibit991.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:CART": {
+  "k": "US:CART",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Wert aller Bestellungen über Instacart stieg im 3. Quartal 2026 um 15 % auf 10,5 Mrd. $. Die Zahl der Bestellungen stieg um 10 % auf 91,4 Mio.",
+    "q": "Instacart, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001579091/000119312526437014/d24470dex991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 17 % auf 1.095 Mio. $. In den ersten neun Monaten 2026 waren es 3.157 Mio. $ nach 2.750 Mio. $ im Vorjahr.",
+    "q": "Instacart, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001579091/000119312526437014/d24470dex991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Werbung und Sonstiges brachten im 3. Quartal 2026 331 Mio. $ Umsatz, 23 % mehr als im Vorjahr. Die Einnahmen aus Bestellungen stiegen um 14 % auf 764 Mio. $.",
+    "q": "Instacart, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001579091/000119312526437014/d24470dex991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Instacart arbeitet mit mehr als 2.200 Handelsketten zusammen. Sie haben zusammen fast 100.000 Läden.",
+    "q": "Instacart, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001579091/000119312526437014/d24470dex991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "DoorDash will Instacart für 65 $ je Aktie übernehmen (rund 17 Mrd. $, mindestens 75 % bar). Abschluss laut Firma Ende 2027 oder im 1. Halbjahr 2028. Aktionäre und Kartellbehörden müssen zustimmen.",
+    "q": "DoorDash und Instacart, Pressemitteilung zur Übernahme (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001579091/000119312526437075/d171568dex991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Wegen der geplanten Übernahme hat Instacart seine Geschäftsprognose ausgesetzt und die langfristige Prognose zurückgezogen.",
+    "q": "Instacart, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001579091/000119312526437014/d24470dex991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Die drei größten Handelspartner standen 2025 für rund 43 % des Werts aller Bestellungen.",
+    "q": "Instacart, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1579091/000157909126000018/cart-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Händler haben sich schon früher für andere Online-Plattformen für Lebensmittel als Partner entschieden. Laut Instacart könnten sie das weiter tun.",
+    "q": "Instacart, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1579091/000157909126000018/cart-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Instacart nennt als Konkurrenten unter anderem Amazon, Walmart, Target, DoorDash, Shipt und Uber Eats. Einige der Händler sind zugleich Partner.",
+    "q": "Instacart, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1579091/000157909126000018/cart-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Bei Amazon wuchsen frische Lebensmittel und Artikel des täglichen Bedarfs im 3. Quartal 2026 etwa dreimal so schnell wie das übrige Sortiment.",
+    "q": "Amazon, Firmenmeldung zum 3. Quartal 2026",
+    "url": "https://www.aboutamazon.com/news/company-news/amazon-stores-growth-q3-2026-earnings",
+    "d": "2026-10-29"
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Das US-Justizministerium prüft die Übernahme und verlangte im Dezember 2026 weitere Angaben. Gibt es keine Kartellfreigabe, soll DoorDash 1,25 Mrd. $ an Instacart zahlen.",
+    "q": "PYMNTS (nach Bloomberg-Bericht vom 22.12.2026)",
+    "url": "https://www.pymnts.com/legal/antitrust/2026/doordashs-17-billion-instacart-deal-faces-more-doj-scrutiny/",
+    "d": "2026-12"
+   },
+   {
+    "t": "Im Dezember 2025 einigte sich Instacart mit der US-Behörde FTC auf 60 Mio. $ Rückzahlung an Kunden. Vorwurf: irreführende Werbung mit Gratislieferung und unklare Abo-Kosten.",
+    "q": "US-Verbraucherschutzbehörde FTC, Pressemitteilung",
+    "url": "https://www.ftc.gov/news-events/news/press-releases/2025/12/instacart-pay-60-million-consumer-refunds-settle-ftc-lawsuit-over-allegations-it-engaged-deceptive",
+    "d": "2025-12-18"
+   },
+   {
+    "t": "Im März 2026 verlangte ein Ausschuss des US-Parlaments Unterlagen von Instacart. Laut einem Bericht zeigte dessen KI Kunden verschiedene Preise für gleiche Produkte.",
+    "q": "Aufsichtsausschuss des US-Repräsentantenhauses, Brief an Instacart",
+    "url": "https://oversight.house.gov/wp-content/uploads/2026/03/Letter-to-Instacart_3.5.2026.pdf",
+    "d": "2026-03-05"
+   },
+   {
+    "t": "Mehrere Sammelklagen und Tausende Einzelforderungen werfen Instacart vor, seine Einkäufer zu Unrecht als Selbstständige zu führen. Instacart hält die Einstufung für richtig (Stand: 30. Juni 2026).",
+    "q": "Instacart, Quartalsbericht 10-Q 2. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1579091/000157909126000042/cart-20260630.htm",
+    "d": "2026-08-07",
+    "ok": 1
+   }
+  ]
+ },
+ "US:CVLT": {
+  "k": "US:CVLT",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg von Juli bis September 2026 um 13 % auf 312,4 Mio. $, auch ohne Währungseffekte um 13 %. Von April bis September waren es 626,5 Mio. $ nach 558,2 Mio. $.",
+    "q": "Commvault, Quartalsmitteilung vom 27.10.2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000032/q2fy27pressrelease.htm",
+    "d": "2026-10-27",
+    "ok": 1
+   },
+   {
+    "t": "Die Abo-Erlöse, auf ein Jahr hochgerechnet, lagen Ende September 2026 bei 1,104 Mrd. $. Das sind 20 % mehr als ein Jahr zuvor. Damals betrug das Plus 29 %.",
+    "q": "Commvault, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000035/cvlt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz mit Software aus der Cloud wuchs von Juli bis September 2026 um 33 %. Auf ein Jahr hochgerechnet wuchs dieses Geschäft um 35 %, ein Jahr zuvor waren es 56 %.",
+    "q": "Commvault, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000035/cvlt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Bestehende Abo-Kunden gaben zuletzt 13 % mehr aus als ein Jahr zuvor (Bindungsrate 113 %, Schnitt der vier Quartale bis September 2026). Ein Jahr davor: 114 %.",
+    "q": "Commvault, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000035/cvlt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für das Geschäftsjahr bis Ende März 2027 einen Abo-Umsatz von 1,127 bis 1,133 Mrd. $.",
+    "q": "Commvault, Quartalsmitteilung vom 27.10.2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000032/q2fy27pressrelease.htm",
+    "d": "2026-10-27",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für dieses Geschäftsjahr eine bereinigte Betriebsmarge von 21,0 bis 21,5 %. Der freie Mittelzufluss soll 255 bis 265 Mio. $ betragen.",
+    "q": "Commvault, Quartalsmitteilung vom 27.10.2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000032/q2fy27pressrelease.htm",
+    "d": "2026-10-27",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Über einen einzelnen Partner liefen von Juli bis September 2026 rund 30 % des Umsatzes. Ein zweiter Partner stand für rund 12 %.",
+    "q": "Commvault, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000035/cvlt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Umsatz mit befristeten Lizenzen bucht die Firma meist bei Auslieferung. Er kann je nach Zeitpunkt der Verlängerung schwanken. Von April bis September 2026 stieg er um 7 %.",
+    "q": "Commvault, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000035/cvlt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Commvault stützt sich bei einem Teil seiner Produkte auf Microsoft, auch auf dessen Cloud Azure. Störungen dort könnten laut Jahresbericht dem Geschäft schaden.",
+    "q": "Commvault, Jahresbericht 10-K zum 31.03.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000017/cvlt-20260331.htm",
+    "d": "2026-05-11",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Commvault nennt Rubrik, Cohesity und Veeam als Konkurrenten.",
+    "q": "Commvault, Jahresbericht 10-K zum 31.03.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000017/cvlt-20260331.htm",
+    "d": "2026-05-11",
+    "ok": 1
+   },
+   {
+    "t": "Laut Jahresbericht könnten Microsoft und andere Cloud-Anbieter Funktionen einführen, die mit den Produkten von Commvault konkurrieren.",
+    "q": "Commvault, Jahresbericht 10-K zum 31.03.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000017/cvlt-20260331.htm",
+    "d": "2026-05-11",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Vom 26. Januar bis 5. Februar 2026 fiel die Aktie um rund 37 % auf 81,34 $, davon 31 % am 27. Januar. SiliconANGLE nennt als Grund einen Umsatzausblick unter den Erwartungen.",
+    "q": "SiliconANGLE (31 % und Grund); übrige Schlusskurse: Yahoo Finance",
+    "url": "https://siliconangle.com/2026/01/27/commvault-shares-hit-two-year-low-expectation-revenue-outlook/",
+    "d": "2026-01-27"
+   },
+   {
+    "t": "Aktionäre verklagten Commvault im Mai und Juli 2026. Sie werfen der Firma und Führungskräften Verstöße gegen das Wertpapierrecht vor. Der Ausgang ist offen.",
+    "q": "Commvault, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000035/cvlt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Die US-Behörde CISA warnte 2025: Angreifer könnten Zugangsschlüssel aus Commvaults Cloud-Sicherung für Microsoft 365 erbeutet haben.",
+    "q": "CISA, Warnmeldung",
+    "url": "https://www.cisa.gov/news-events/alerts/2025/05/22/advisory-update-cyber-threat-activity-targeting-commvaults-saas-cloud-application-metallic",
+    "d": "2025-05-22"
+   },
+   {
+    "t": "Wandelanleihen über 900 Mio. $ werden 2030 fällig. Ab rund 237 $ je Aktie können neue Aktien dazukommen und verwässern. Gegengeschäfte gleichen das bis rund 358 $ aus.",
+    "q": "Commvault, Jahresbericht 10-K zum 31.03.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1169561/000116956126000017/cvlt-20260331.htm",
+    "d": "2026-05-11",
+    "ok": 1
+   }
+  ]
+ },
+ "US:DUOL": {
+  "k": "US:DUOL",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Im 3. Quartal 2026 nutzten im Schnitt 64,9 Mio. Menschen die App täglich, 29 % mehr als im Vorjahr. Im 2. Quartal 2026 waren es 23 % mehr.",
+    "q": "Duolingo, Aktionärsbrief 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069474/q3fy26duolingo9-30x26share.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 14 % auf 309,0 Mio. $. In den ersten neun Monaten 2026 waren es 899,4 Mio. $, plus 19 % (ohne Währungseffekte plus 17 %).",
+    "q": "Duolingo, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069692/duol-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Die meisten Einnahmen kommen aus Abos: 270,0 Mio. $ im 3. Quartal 2026, 18 % mehr als im Vorjahr. Zahlende Abonnenten gab es 13,1 Mio., 14 % mehr.",
+    "q": "Duolingo, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069692/duol-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Die Buchungen (vor allem verkaufte Abos, bevor sie als Umsatz zählen) stiegen im 3. Quartal 2026 um 12 % auf 316,1 Mio. $, in neun Monaten um 11 %, ohne Währungseffekte um 9 %.",
+    "q": "Duolingo, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069692/duol-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 Buchungen von 1.296 Mio. $ (plus 12 %, ohne Währungseffekte plus 11 %) und einen Umsatz von 1.221 Mio. $ (plus 18 %, ohne Währungseffekte plus 16 %).",
+    "q": "Duolingo, Aktionärsbrief 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069474/q3fy26duolingo9-30x26share.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für das 4. Quartal 2026 Buchungen von 382 Mio. $ (plus 13 %) und ein ähnlich hohes Wachstum der täglichen Nutzer wie im 3. Quartal.",
+    "q": "Duolingo, Aktionärsbrief 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069474/q3fy26duolingo9-30x26share.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Apple wickelte in den ersten neun Monaten 2026 Zahlungen für 59,8 % des Umsatzes ab, Google für 23,1 % und der Zahlungsdienst Stripe für 11,8 %.",
+    "q": "Duolingo, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069692/duol-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Duolingo gibt Apple und Google einen Anteil an den Zahlungen ab, die über deren Bezahlsysteme in der App laufen, in der Regel 15 bis 30 %.",
+    "q": "Duolingo, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026012494/duol-20251231.htm",
+    "d": "2026-02-27",
+    "ok": 1
+   },
+   {
+    "t": "Duolingo warnt, dass Betreiber von App-Stores den Zugang zu ihrer Plattform einschränken oder beenden könnten.",
+    "q": "Duolingo, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026012494/duol-20251231.htm",
+    "d": "2026-02-27",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Google führte im August 2025 im Google Übersetzer eine Testfunktion zum Sprachenlernen ein. Sie erstellt mit KI Hör- und Sprechübungen nach dem Können der Nutzer.",
+    "q": "Google, Firmenblog",
+    "url": "https://blog.google/products/translate/language-learning-live-translate/",
+    "d": "2025-08-26"
+   },
+   {
+    "t": "Duolingo schreibt: Werden Übersetzungsdienste und Geräte wie tragbare Übersetzer besser, könnten sich weniger Menschen für das Sprachenlernen interessieren.",
+    "q": "Duolingo, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026012494/duol-20251231.htm",
+    "d": "2026-02-27",
+    "ok": 1
+   },
+   {
+    "t": "Duolingo hält es für möglich, dass ein neues Produkt mit generativer KI (Technik, die Texte und Sprache selbst erzeugt) schnell auf Kosten bestehender Marken groß wird.",
+    "q": "Duolingo, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026012494/duol-20251231.htm",
+    "d": "2026-02-27",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "In neun Monaten 2026 betrug der Nettogewinn 103,8 Mio. $ nach 372,1 Mio. $. 2025 steckte darin ein einmaliger Steuervorteil von 222,7 Mio. $. Vor Steuern stieg der Gewinn von 127,9 auf 136,5 Mio. $.",
+    "q": "Duolingo, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069692/duol-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Im Februar 2026 erklärte Duolingo, Nutzerwachstum vor Einnahmen zu stellen. Kurzfristig bedeute das langsameres Wachstum der Buchungen und geringere Profitabilität.",
+    "q": "Duolingo, Aktionärsbrief 4. Quartal 2025 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026012246/q4fy25duolingo12-31x25shar.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Am 7. Oktober 2026 ging in Pennsylvania eine Aktionärsklage ein, die eine Sammelklage werden soll. Vorwurf: Verstöße gegen das US-Börsengesetz. Duolingo will sich verteidigen.",
+    "q": "Duolingo, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001562088/000162828026069692/duol-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Die Aktie fiel im Januar 2026 um rund 24 % und im Februar um weitere 18 % (Stand 25. Februar). Motley Fool nennt als einen Grund die Sorge von Anlegern vor neuer KI-Technik.",
+    "q": "Motley Fool",
+    "url": "https://www.fool.com/investing/2026/02/25/duolingo-stock-fell-24-in-january-and-has-kept-plu/",
+    "d": "2026-02-25"
+   }
+  ]
+ },
+ "US:EXEL": {
+  "k": "US:EXEL",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Das Krebsmittel Cabozantinib brachte in den USA im 3. Quartal 2026 netto 604,9 Mio. $ nach 542,9 Mio. $. Neun Monate: 1.732,9 Mio. $ nach 1.576,2 Mio. $.",
+    "q": "Exelixis, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000114/exel20260930exhibit991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Für das Plus im 3. Quartal 2026 nennt die Firma vor allem zwei Gründe: mehr verkaufte Menge und einen höheren durchschnittlichen Nettopreis.",
+    "q": "Exelixis, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000114/exel20260930exhibit991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Von den Partnern Ipsen und Takeda erhielt Exelixis im 3. Quartal 2026 Lizenzgebühren von 51,8 Mio. $ für den Verkauf von Cabozantinib außerhalb der USA.",
+    "q": "Exelixis, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000114/exel20260930exhibit991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Gesamtumsatz von 2,50 bis 2,55 Mrd. $. Ein möglicher Verkaufsstart von Zanzalintinib ist darin nicht enthalten.",
+    "q": "Exelixis, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000114/exel20260930exhibit991.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet seit August 2026 weniger Gesamtumsatz für 2026 als zuvor: 2,50 bis 2,55 Mrd. $ statt 2,525 bis 2,625 Mrd. $.",
+    "q": "Exelixis, Mitteilung zum 2. Quartal 2026 (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000096/exel20260630exhibit991.htm",
+    "d": "2026-08-05",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Der Großteil des Umsatzes stammt aus dem Wirkstoff Cabozantinib, verkauft als Cabometyx und Cometriq.",
+    "q": "Exelixis, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000116/exel-20261002.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Das US-Patent auf den Wirkstoff selbst lief am 14. August 2026 aus. Weitere US-Patente auf Cabometyx enden zwischen 2030 und 2033.",
+    "q": "Exelixis, Jahresbericht 10-K 2025 (SEC); Ablauftag: 10-Q 3. Quartal 2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000021/exel-20260102.htm",
+    "d": "2026-02-10",
+    "ok": 1
+   },
+   {
+    "t": "Anteile großer Abnehmer am Gesamtumsatz der ersten neun Monate 2026: Cencora 21 %, McKesson 20 %, CVS Health 15 %, Optum 10 %, Accredo 10 %.",
+    "q": "Exelixis, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000116/exel-20261002.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Handa erhielt am 3. September 2026 die volle US-Zulassung für eigene Cabozantinib-Kapseln. Exelixis' Patentklage gegen Handa endete am 31. August 2026 auf eigenen Antrag.",
+    "q": "Exelixis, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000116/exel-20261002.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Auch Accord, Almatica, MSN, Teva, Cipla, Biocon, Sun und Azurity haben in den USA Zulassungsanträge für eigene Cabozantinib-Produkte gestellt.",
+    "q": "Exelixis, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000116/exel-20261002.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Bei Nierenkrebs nennt Exelixis als Konkurrenz unter anderem Pembrolizumab (Merck & Co.) mit Lenvatinib (Eisai) und Ipilimumab mit Nivolumab (BMS).",
+    "q": "Exelixis, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000021/exel-20260102.htm",
+    "d": "2026-02-10",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Exelixis warnt: Ein Verkaufsstart des zugelassenen Handa-Produkts könnte den US-Umsatz mit Cabometyx erheblich senken.",
+    "q": "Exelixis, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000116/exel-20261002.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "MSN darf sein Generikum laut Gericht frühestens am 15. Januar 2030 zugelassen bekommen. Ein zweiter MSN-Antrag mit anderer Salzform wurde im September 2026 bekannt.",
+    "q": "Exelixis, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000116/exel-20261002.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Zanzalintinib gegen Darmkrebs ist noch nicht zugelassen. Die FDA verlängerte die Prüfung um drei Monate. Neuer Termin für die Entscheidung: 3. März 2027.",
+    "q": "Exelixis, Pflichtmitteilung 8-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000108/exel-20260910.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   },
+   {
+    "t": "Cabozantinib ist bis 2028 von Medicare-Preisverhandlungen ausgenommen. Für 2029 und 2030 gibt es nur eine Preisuntergrenze, wenn Exelixis die Bedingungen weiter erfüllt.",
+    "q": "Exelixis, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/939767/000093976726000116/exel-20261002.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:FIVN": {
+  "k": "US:FIVN",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 13 % auf 323,3 Mio. $. In den ersten neun Monaten 2026 waren es 941,1 Mio. $, ein Plus von 11 %.",
+    "q": "Five9, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000143/a093026ex991earningsrelease.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Der Abo-Umsatz stieg im 3. Quartal 2026 um 16 % gegenüber dem Vorjahr.",
+    "q": "Five9, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000143/a093026ex991earningsrelease.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz mit KI-Programmen stieg im 3. Quartal 2026 um 91 % auf rund 45 Mio. $. Das waren 17 % des Abo-Umsatzes, nach 10 % ein Jahr zuvor.",
+    "q": "Five9, Mitschrift der Telefonkonferenz zum 3. Quartal 2026 (Motley Fool)",
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/11/06/five9-fivn-q3-2026-earnings-call-transcript/",
+    "d": "2026-11-06"
+   },
+   {
+    "t": "Bestandskunden gaben in den zwölf Monaten bis September 2026 bei Abos 9 % mehr aus als zuvor (Bindungsrate 109 %, ein Jahr davor 107 %). Mit Telefongebühren waren es unverändert 107 %.",
+    "q": "Five9, Zusatzkennzahlen zum 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000143/q32026fivn-supplementalm.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Umsatz von 1.269 bis 1.275 Mio. $. Der Zukauf Level AI, im November 2026 noch nicht abgeschlossen, ist darin nicht enthalten.",
+    "q": "Five9, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000143/a093026ex991earningsrelease.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für 2026 einen Gewinn je Aktie von 0,75 bis 0,83 $. Bereinigt, also ohne bestimmte Kosten wie Aktien für Mitarbeiter, sind es 3,17 bis 3,21 $.",
+    "q": "Five9, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000143/a093026ex991earningsrelease.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Die Abos werden vor allem nach der Zahl der Lizenzen bezahlt. Laut Jahresbericht können Kunden diese Zahl in der Regel mit 30 Tagen Frist senken.",
+    "q": "Five9, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000023/fivn-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Kein Kunde brachte in den ersten neun Monaten 2026 mehr als 10 % des Umsatzes. Ein Kunde stand Ende September 2026 für 16 % der offenen Rechnungen.",
+    "q": "Five9, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000145/fivn-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Five9 ist auf fremde Telefonanbieter und öffentliche Cloud-Rechenzentren angewiesen. Laut Jahresbericht hat die Firma auf beide wenig Einfluss.",
+    "q": "Five9, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000023/fivn-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Bei Software für Callcenter nennt Five9 Genesys, NICE, Avaya, Cisco, Talkdesk, Content Guru, RingCentral und Zoom als Konkurrenten.",
+    "q": "Five9, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000023/fivn-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Amazon, Twilio und Microsoft bieten laut Five9 Werkzeuge an, mit denen Firmen eigene Callcenter-Software bauen können.",
+    "q": "Five9, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000023/fivn-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Five9 nennt auch neue KI-Anbieter mit Einzellösungen als Konkurrenten. Anbieter von Kundenverwaltung (CRM) bieten zunehmend KI-Funktionen für Callcenter an.",
+    "q": "Five9, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000023/fivn-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Laut Jahresbericht übernimmt KI wohl einen wachsenden Teil der Kundengespräche. Das senke die Lizenzerlöse, und neue KI-Erlöse gleichen das womöglich nicht aus.",
+    "q": "Five9, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000023/fivn-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Die Aktie fiel vom 26. Oktober bis 20. November 2026 um rund 40 % auf 22,53 $. Am 5. November senkte die Firma ihre Prognose für den bereinigten Gewinn je Aktie 2026.",
+    "q": "Benzinga (Grund); Schlusskurse: Yahoo Finance",
+    "url": "https://www.benzinga.com/markets/earnings/26/11/62989446/five9-slides-as-ceo-sees-ai-momentum-but-2026-profit-view-gets-cut",
+    "d": "2026-11-06"
+   },
+   {
+    "t": "Five9 hat Wandelanleihen über 747,5 Mio. $ ausstehen, also Schulden, die in Aktien getauscht werden können. Sie werden im März 2029 fällig.",
+    "q": "Five9, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000145/fivn-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Im 3. Quartal 2026 baute die Firma rund 3 % der Vollzeitstellen ab, Kosten 4,3 Mio. $. Schon 2025 hatte sie rund 4 % der Stellen gestrichen.",
+    "q": "Five9, Quartalsbericht 10-Q zum 30.09.2026, Anhang zu Umbaukosten",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288847/000128884726000145/R18.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:FRSH": {
+  "k": "US:FRSH",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 14 % auf 245,4 Mio. $, auch ohne Währungseffekte um 14 %. In neun Monaten: 711,4 Mio. $, plus 15 %. Enthalten ist die 2026 gekaufte Firma FireHydrant.",
+    "q": "Freshworks, Quartalsbericht 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001544522/000154452226000170/q326quarterlyearningsrelea.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "Vom Umsatzplus der ersten neun Monate 2026 kamen rund 58,5 Mio. $ von bestehenden und 36,9 Mio. $ von neuen Kunden. Im 3. Quartal allein waren es 14,8 und 15,5 Mio. $.",
+    "q": "Freshworks, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000172/frsh-20260930.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "4.257 Kunden zahlten Ende September 2026 mehr als 50.000 $ im Jahr, 18 % mehr als ein Jahr zuvor. Bei mehr als 5.000 $ waren es 25.498 Kunden, ein Plus von 5 %.",
+    "q": "Freshworks, Quartalsbericht 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001544522/000154452226000170/q326quarterlyearningsrelea.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "Die Kunden von vor einem Jahr brachten Ende September 2026 zusammen 104 % ihrer damaligen Abo-Erlöse, Kündigungen eingerechnet. Ohne Währungseffekte waren es 105 %.",
+    "q": "Freshworks, Quartalsbericht 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001544522/000154452226000170/q326quarterlyearningsrelea.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Umsatz von 965 bis 966 Mio. $. Das sind rund 15 % mehr als 2025, ohne Währungseffekte 14 bis 15 %.",
+    "q": "Freshworks, Quartalsbericht 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001544522/000154452226000170/q326quarterlyearningsrelea.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für 2026 einen bereinigten Betriebsgewinn von 238 bis 240 Mio. $. Bereinigt heißt: ohne bestimmte Kosten wie Aktien für Mitarbeiter.",
+    "q": "Freshworks, Quartalsbericht 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001544522/000154452226000170/q326quarterlyearningsrelea.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Amazon Web Services stellt den allergrößten Teil der Rechenzentren, auf denen die Programme von Freshworks laufen.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Rund 81 % der Beschäftigten arbeiteten Ende 2025 in Indien, etwa 3.600 Personen.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Kein einzelner Kunde stand Ende 2025 für mehr als 1 % der wiederkehrenden Jahreserlöse. Die zehn größten Kunden kamen zusammen auf weniger als 5 %.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Bei Software für IT-Abteilungen nennt Freshworks ServiceNow, BMC, Ivanti und Atlassian als Konkurrenten.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Bei Software für den Kundendienst nennt Freshworks Salesforce, Zendesk, Intercom, Oracle und SAP als Konkurrenten.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Bei Software für den Vertrieb nennt Freshworks Salesforce, HubSpot, Microsoft Dynamics und Sage als Konkurrenten.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Der Gewinn 2025 von 183,7 Mio. $ enthält einen Steuerertrag von 130,4 Mio. $. Der Betriebsgewinn betrug 13,2 Mio. $.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "In der Regel zahlen Kunden nach der Zahl ihrer Kundendienst-Nutzer. Laut Jahresbericht können Selbsthilfe-Funktionen diese Zahl verringern und so den Umsatz schmälern.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Laut Jahresbericht gab es bereits sinkende Verlängerungsraten und mehr Kündigungen, besonders bei kleinen und mittleren Kunden, viele mit Monatsabo. 2025 verbesserte sich die Kündigungsrate.",
+    "q": "Freshworks, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000036/frsh-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Im Mai 2026 kündigte die Firma den Abbau von rund 500 Stellen an, etwa 11 % der Belegschaft. Ende September war er abgeschlossen. Sie will mehr KI und Automatisierung einsetzen.",
+    "q": "Freshworks, SEC-Meldung 8-K zum Stellenabbau; Abschluss: 10-Q 3. Quartal 2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000088/frsh-20260505.htm",
+    "d": "2026-05-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:GWRE": {
+  "k": "US:GWRE",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Im 1. Geschäftsquartal (August bis Oktober 2026) stieg der Umsatz um 15 % auf 381,4 Mio. $. Abos und Wartung stiegen um 29 %, Lizenzen fielen um 28 %, Dienstleistungen um 7 %.",
+    "q": "Guidewire, Ergebnis 1. Geschäftsquartal 2026/27 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001528396/000152839626000080/gwreex991earningsrelease10.htm",
+    "d": "2026-12-03",
+    "ok": 1
+   },
+   {
+    "t": "Im Geschäftsjahr 2025/26 (bis Ende Juli 2026) stieg der Umsatz um 23 % auf 1.475,4 Mio. $. Die Abo-Erlöse stiegen um 37 %, vor allem durch Cloud-Umstiege, neue Abo-Verträge und Verlängerungen.",
+    "q": "Guidewire, Jahresbericht 10-K 2025/26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000046/gwre-20260731.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   },
+   {
+    "t": "Die wiederkehrenden Jahreserlöse (ARR) lagen Ende Oktober 2026 bei 1.262 Mio. $. Ohne Währungseffekte waren das 19 % mehr als ein Jahr zuvor.",
+    "q": "Guidewire, Ergebnis 1. Geschäftsquartal 2026/27 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001528396/000152839626000080/gwreex991earningsrelease10.htm",
+    "d": "2026-12-03",
+    "ok": 1
+   },
+   {
+    "t": "Anfang September 2026 schloss einer der zehn größten US-Versicherer einen mehrjährigen Vertrag. An der Prognose für 2026/27 änderte er laut Firma nichts.",
+    "q": "Guidewire, SEC-Meldung 8-K",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000057/gwre-20260904.htm",
+    "d": "2026-09-30",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026/27 (bis Ende Juli 2027) einen Umsatz von 1.748 bis 1.768 Mio. $. Darin ist der Zukauf hyperexponential ab dem 15. Dezember 2026 enthalten.",
+    "q": "Guidewire, Pressemitteilung zum Abschluss des Kaufs von hyperexponential (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001528396/000152839626000086/hxclosingannouncement-1226.htm",
+    "d": "2026-12-16",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für 2026/27 mit dem Zukauf 80 bis 100 Mio. $ Betriebsgewinn. Ohne ihn waren es 155 bis 175 Mio. $. Bereinigt um Kosten wie Aktien für Mitarbeiter sind es 390 bis 410 Mio. $.",
+    "q": "Guidewire, Pressemitteilung zum Abschluss des Kaufs von hyperexponential (SEC 8-K); Wert ohne Zukauf: Mitteilung vom 03.12.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001528396/000152839626000086/hxclosingannouncement-1226.htm",
+    "d": "2026-12-16",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Umsatz und Jahreserlöse hängen laut Jahresbericht von Aufträgen der Schaden- und Unfallversicherer ab. Ende Juli 2026 hatte Guidewire rund 550 Kunden in 44 Ländern.",
+    "q": "Guidewire, Jahresbericht 10-K 2025/26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000046/gwre-20260731.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   },
+   {
+    "t": "Die zehn größten Kunden brachten im Geschäftsjahr 2025/26 zusammen 21 % des Umsatzes. Ein Jahr zuvor waren es 20 %.",
+    "q": "Guidewire, Jahresbericht 10-K 2025/26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000046/gwre-20260731.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   },
+   {
+    "t": "Die Cloud-Plattform von Guidewire läuft auf Rechenzentren von Amazon Web Services.",
+    "q": "Guidewire, Jahresbericht 10-K 2025/26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000046/gwre-20260731.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Bei Software für Schaden- und Unfallversicherer nennt Guidewire Duck Creek, Majesco, Origami Risk, Sapiens und DXC Technology als Konkurrenten.",
+    "q": "Guidewire, Jahresbericht 10-K 2025/26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000046/gwre-20260731.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   },
+   {
+    "t": "Unter den Anbietern von Software für viele Branchen nennt Guidewire SAP, Salesforce und ServiceNow als Konkurrenten.",
+    "q": "Guidewire, Jahresbericht 10-K 2025/26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000046/gwre-20260731.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   },
+   {
+    "t": "Laut Jahresbericht können Kunden mit KI eigene Programme entwickeln. Als Konkurrenten nennt Guidewire auch Anbieter von KI-Plattformen und neue Marktteilnehmer mit KI.",
+    "q": "Guidewire, Jahresbericht 10-K 2025/26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000046/gwre-20260731.htm",
+    "d": "2026-09-11",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Für hyperexponential zahlte die Firma im Dezember 2026 1,7 Mrd. $ in bar, bis zu 400 Mio. $ hängen von Umsatzzielen ab. Dafür nahm sie einen Kredit über 1,0 Mrd. $ auf, fällig Dezember 2029.",
+    "q": "Guidewire, SEC-Meldung 8-K zum Kauf von hyperexponential",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000086/gwre-20261215.htm",
+    "d": "2026-12-16",
+    "ok": 1
+   },
+   {
+    "t": "Im Dezember 2026 senkte die Firma die Umsatzprognose für Dienstleistungen um 15 Mio. $ auf rund 270 Mio. $. Sie verwies unter anderem darauf, dass KI den Aufwand bei Projekten senkt.",
+    "q": "Guidewire, Mitschrift der Telefonkonferenz zum 1. Geschäftsquartal 2026/27 (Motley Fool)",
+    "url": "https://www.fool.com/earnings/call-transcripts/2026/12/04/guidewire-gwre-q1-2027-earnings-call-transcript/",
+    "d": "2026-12-04"
+   },
+   {
+    "t": "Die Dienstleistungen machten von August bis Oktober 2026 einen Bruttoverlust von 3,2 Mio. $. Ein Jahr zuvor war es ein Bruttogewinn von 9,9 Mio. $.",
+    "q": "Guidewire, Quartalsbericht 10-Q zum 31.10.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1528396/000152839626000081/gwre-20261031.htm",
+    "d": "2026-12-04",
+    "ok": 1
+   },
+   {
+    "t": "Die Aktie fiel vom 1. bis 22. Juni 2026 um rund 40 % auf 102,69 $. Ein Börsendienst verwies unter anderem auf Sorgen, dass KI Softwarefirmen unter Druck setzt.",
+    "q": "StockStory (Grund); Schlusskurse: Yahoo Finance",
+    "url": "https://markets.financialcontent.com/stocks/article/stockstory-2026-6-22-ncino-jfrog-and-guidewire-software-shares-plummet-what-you-need-to-know",
+    "d": "2026-06-22"
+   }
+  ]
+ },
+ "US:HRMY": {
+  "k": "US:HRMY",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Wakix, ein Mittel gegen Narkolepsie, brachte im 3. Quartal 2026 netto 268,9 Mio. $ Umsatz, 12 % mehr als im Vorjahr. Neun Monate: 745,6 Mio. $ nach 624,7 Mio. $.",
+    "q": "Harmony, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926122377/hrmy-ex99d1.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Die geschätzte durchschnittliche Zahl der Wakix-Patienten wuchs im 3. Quartal 2026 um 400 auf 9.350.",
+    "q": "Harmony, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926122377/hrmy-ex99d1.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Harmony will Neurelis kaufen, den Hersteller des Epilepsie-Nasensprays Valtoco. Valtoco setzte 2025 netto 311 Mio. $ um. Der Kauf ist noch nicht abgeschlossen.",
+    "q": "Harmony, Mitteilung zum Neurelis-Kauf (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926137591/hrmy-ex99d1.htm",
+    "d": "2026-12-16",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für das Gesamtjahr 2026 einen Wakix-Nettoumsatz von 1,0 bis 1,04 Mrd. $.",
+    "q": "Harmony, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926122377/hrmy-ex99d1.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet den Abschluss des Neurelis-Kaufs im 1. Quartal 2027. Preis: 585 Mio. $ in bar, bis zu 550 Mio. $ an Bedingungen geknüpft und eventuell weitere lizenzähnliche Zahlungen.",
+    "q": "Harmony, Mitteilung zum Neurelis-Kauf (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926137591/hrmy-ex99d1.htm",
+    "d": "2026-12-16",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Harmony verkauft bisher nur ein einziges Produkt: Wakix.",
+    "q": "Harmony, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1802665/000110465926122390/hrmy-20260930x10q.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Drei Abnehmer standen in den ersten neun Monaten 2026 für 100 % des Bruttoumsatzes: CVS Caremark 39 %, Accredo 37 %, Pantherx 24 %.",
+    "q": "Harmony, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1802665/000110465926122390/hrmy-20260930x10q.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "US-Patente auf Wakix enden laut Firma voraussichtlich im September 2029 (Anwendung) und März 2030 (Kristallform), ein Patent auf eine zweite Kristallform im März 2044.",
+    "q": "Harmony, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1802665/000110465926018859/hrmy-20251231x10k.htm",
+    "d": "2026-02-24",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Die US-Behörde FDA hat Orzeyful (Oveporexton) von Takeda im August 2026 gegen Narkolepsie Typ 1 zugelassen. Seit November 2026 ist es in den USA erhältlich.",
+    "q": "Takeda, Pressemitteilung",
+    "url": "https://www.takeda.com/newsroom/newsreleases/2026/orzeyful-narcolepsy-type-1-us/",
+    "d": "2026-11-12"
+   },
+   {
+    "t": "Als Konkurrenz nennt Harmony auch Xyrem (Natriumoxybat) von Jazz Pharmaceuticals. Nachahmerversionen gibt es seit Januar 2023 (Hikma) und Juli 2023 (Amneal).",
+    "q": "Harmony, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1802665/000110465926018859/hrmy-20251231x10k.htm",
+    "d": "2026-02-24",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Mit sechs von sieben Nachahmerfirmen hat sich Harmony geeinigt. Der Patentstreit mit AET läuft noch. Die Firma erwartet das Urteil etwa im Februar 2027.",
+    "q": "Harmony, Präsentation zum 3. Quartal 2026 (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926122377/hrmy-ex99d1.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Harmony klagt gegen AET und Sandoz aus einem weiteren Patent. Am 26.01.2027 geht es um eine einstweilige Verfügung. Die Beklagten erheben Gegenklagen nach Kartellrecht.",
+    "q": "Harmony, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1802665/000110465926122390/R18.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Nettogewinn im 3. Quartal 2026: 48,2 Mio. $ nach 50,9 Mio. $. Grund laut Firma: vor allem Meilensteinkosten und MSN-Lizenzgebühren. Neun Monate: 156,1 nach 136,2 Mio. $.",
+    "q": "Harmony, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926122377/hrmy-ex99d1.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Die magensaftresistente Tablette Pitolisant GR ist noch nicht zugelassen. Die FDA soll bis zum 1. April 2027 entscheiden.",
+    "q": "Harmony, Quartalsmitteilung (8-K, SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001802665/000110465926122377/hrmy-ex99d1.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:MANH": {
+  "k": "US:MANH",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 11 % auf 306,2 Mio. $. In den ersten neun Monaten 2026 waren es 886,2 Mio. $, ein Plus von 9 %.",
+    "q": "Manhattan Associates, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526441094/manh-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz mit Cloud-Abos stieg im 3. Quartal 2026 um 28 % auf 134,4 Mio. $. In den ersten neun Monaten 2026 stieg er um 26 % auf 378,3 Mio. $.",
+    "q": "Manhattan Associates, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526441094/manh-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   },
+   {
+    "t": "Der Auftragsbestand (vertraglich zugesagter, noch nicht verbuchter Umsatz) lag Ende September 2026 bei 2,59 Mrd. $. Das waren 25 % mehr als ein Jahr zuvor.",
+    "q": "Manhattan Associates, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526434178/manh-ex99_1.htm",
+    "d": "2026-10-27",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz mit Dienstleistungen stieg in den ersten neun Monaten 2026 um 2,6 % auf 393,2 Mio. $. Im 3. Quartal betrug das Plus 1,1 %.",
+    "q": "Manhattan Associates, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526441094/manh-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Umsatz von 1.176 bis 1.178 Mio. $, 9 % mehr als 2025. Der Gewinn je Aktie soll um 1 % steigen, bereinigt um 9 bis 10 %.",
+    "q": "Manhattan Associates, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526434178/manh-ex99_1.htm",
+    "d": "2026-10-27",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet, dass der Auftragsbestand 2026 um 21 % wächst. Vorher hatte sie 18 bis 20 % genannt.",
+    "q": "Manhattan Associates, Mitschrift der Telefonkonferenz zum 3. Quartal 2026 (Investing.com)",
+    "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-manhattan-associates-tops-q3-2026-forecasts-stock-jumps-93CH-4977072",
+    "d": "2026-10-27"
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Die Plattform Manhattan Active läuft auf der Serverseite ausschließlich bei Google Cloud. Das Programm SCALE läuft als Cloud-Version bei Microsoft Azure, Kunden können es auch selbst betreiben.",
+    "q": "Manhattan Associates, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
+    "d": "2026-02-04",
+    "ok": 1
+   },
+   {
+    "t": "Der Einzelhandel ist der größte Markt von Manhattan. Laut Jahresbericht erlebt er erhebliche Störungen und Umbrüche.",
+    "q": "Manhattan Associates, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
+    "d": "2026-02-04",
+    "ok": 1
+   },
+   {
+    "t": "Die fünf größten Kunden brachten 2025 zusammen 10 % des Umsatzes. Kein einzelner Kunde lag über 10 %.",
+    "q": "Manhattan Associates, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
+    "d": "2026-02-04",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Bei Software für Lager und Lieferketten nennt Manhattan Blue Yonder, Infios (früher Körber), E2Open, IBM Sterling, SAS und Relex als Konkurrenten.",
+    "q": "Manhattan Associates, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
+    "d": "2026-02-04",
+    "ok": 1
+   },
+   {
+    "t": "Unter den Anbietern von Firmensoftware für alle Bereiche (ERP) nennt Manhattan Oracle, SAP und Infor als Konkurrenten.",
+    "q": "Manhattan Associates, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
+    "d": "2026-02-04",
+    "ok": 1
+   },
+   {
+    "t": "Bei Kassensystemen für Läden nennt Manhattan Aptos, Oracle, Jumpmind und Salesforce als Konkurrenten.",
+    "q": "Manhattan Associates, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
+    "d": "2026-02-04",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Aktionäre klagen in den USA wegen angeblich irreführender Angaben. Das Gericht ließ am 29. September 2026 einen Teil der Ansprüche zu. Als Sammelklage ist der Fall noch nicht zugelassen.",
+    "q": "Manhattan Associates, Quartalsbericht 10-Q zum 30.09.2026, Anhang Nr. 7 (Rechtsstreitigkeiten)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526441094/R16.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   },
+   {
+    "t": "Am 1. Juni 2026 begann die Firma, rund 6 % der Stellen weltweit abzubauen. Sie nannte mehr Effizienz und Investitionen in wichtige Vorhaben als Gründe.",
+    "q": "Manhattan Associates, SEC-Meldung 8-K zum Stellenabbau",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526251382/manh-20260601.htm",
+    "d": "2026-06-01",
+    "ok": 1
+   },
+   {
+    "t": "Der Betriebsgewinn lag in neun Monaten 2026 bei 212,2 Mio. $ nach 212,8 Mio. $. Der Anteil am Umsatz sank von 26,2 auf 23,9 %. Vertrieb und Marketing kosteten 26,1 Mio. $ mehr.",
+    "q": "Manhattan Associates, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526441094/manh-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz mit Dienstleistungen sank 2025 um 4 % auf 503,0 Mio. $. In Amerika verschoben Kunden Arbeiten wegen knapper Budgets.",
+    "q": "Manhattan Associates, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1056696/000119312526037138/manh-20251231.htm",
+    "d": "2026-02-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:PATH": {
+  "k": "US:PATH",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg von August bis Oktober 2026 um 12 % auf 461,4 Mio. $, in den neun Monaten seit Februar um 14 % auf 1,29 Mrd. $. Im Februar 2026 kaufte UiPath die Firma WorkFusion.",
+    "q": "UiPath, Quartalsbericht 10-Q zum 31.10.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000058/path-20261031.htm",
+    "d": "2026-12-08",
+    "ok": 1
+   },
+   {
+    "t": "Die wiederkehrenden Jahreserlöse aus laufenden Verträgen lagen Ende Oktober 2026 bei 1,998 Mrd. $, 12 % mehr als ein Jahr zuvor.",
+    "q": "UiPath, Ergebnis 3. Geschäftsquartal 2027 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000053/path-20261031xex991.htm",
+    "d": "2026-12-03",
+    "ok": 1
+   },
+   {
+    "t": "Vom Umsatzplus der neun Monate bis Oktober 2026 kamen 81 % von bestehenden Kunden und 19 % von neuen Kunden.",
+    "q": "UiPath, Quartalsbericht 10-Q zum 31.10.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000058/path-20261031.htm",
+    "d": "2026-12-08",
+    "ok": 1
+   },
+   {
+    "t": "Die Kunden von vor einem Jahr brachten Ende Oktober 2026 zusammen 108 % ihrer damaligen Jahreserlöse. Ein Jahr zuvor waren es 107 %.",
+    "q": "UiPath, Quartalsbericht 10-Q zum 31.10.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000058/path-20261031.htm",
+    "d": "2026-12-08",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für November 2026 bis Januar 2027 einen Umsatz von 502 bis 507 Mio. $ und einen bereinigten Betriebsgewinn von rund 155 Mio. $.",
+    "q": "UiPath, Ergebnis 3. Geschäftsquartal 2027 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000053/path-20261031xex991.htm",
+    "d": "2026-12-03",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet Ende Januar 2027 wiederkehrende Jahreserlöse von 2,045 bis 2,05 Mrd. $. Sie verweist auf Belastungen durch Wechselkurse und ein schwankendes wirtschaftliches Umfeld.",
+    "q": "UiPath, Ergebnis 3. Geschäftsquartal 2027 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000053/path-20261031xex991.htm",
+    "d": "2026-12-03",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "357 Kunden mit mindestens 1 Mio. $ Jahreserlös standen im Geschäftsjahr bis Januar 2026 für 52 % des Umsatzes. Insgesamt hatte UiPath rund 10.747 Kunden.",
+    "q": "UiPath, Jahresbericht 10-K zum 31.01.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000012/path-20260131.htm",
+    "d": "2026-03-25",
+    "ok": 1
+   },
+   {
+    "t": "Partnerfirmen bringen laut Jahresbericht einen wesentlichen Teil des Umsatzes. Ihre Verträge erlauben ihnen in der Regel, auch Produkte der Konkurrenz anzubieten.",
+    "q": "UiPath, Jahresbericht 10-K zum 31.01.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000012/path-20260131.htm",
+    "d": "2026-03-25",
+    "ok": 1
+   },
+   {
+    "t": "Zu den Kunden zählen Behörden in den USA und anderen Ländern. Deren Nachfrage hängt laut Jahresbericht von öffentlichen Haushalten ab. Behörden können Verträge unter Umständen vorzeitig kündigen.",
+    "q": "UiPath, Jahresbericht 10-K zum 31.01.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000012/path-20260131.htm",
+    "d": "2026-03-25",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "SS&C verkauft das Automatisierungs-Programm Blue Prism und nennt bei Automatisierung unter anderem Microsoft, Pega, UiPath und Appian als Konkurrenten.",
+    "q": "SS&C Technologies, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1402436/000119312526076745/ssnc-20251231.htm",
+    "d": "2026-02-26",
+    "ok": 1
+   },
+   {
+    "t": "Das Marktforschungshaus Gartner vergleicht UiPath in einer Marktübersicht unter anderem mit Microsoft, ServiceNow, Salesforce, SAP und Pega.",
+    "q": "Gartner, Kurzfassung der Marktübersicht für Automatisierungs-Plattformen",
+    "url": "https://www.gartner.com/en/documents/8381781",
+    "d": "2026-09-14"
+   },
+   {
+    "t": "UiPath nennt im Abschnitt Wettbewerb keine Namen, nur Gruppen, darunter Anbieter von Automatisierungs-Software, KI-Start-ups, Anbieter von KI-Modellen und KI-Programme, die selbst Software schreiben.",
+    "q": "UiPath, Jahresbericht 10-K zum 31.01.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000012/path-20260131.htm",
+    "d": "2026-03-25",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Der Gewinn von 282 Mio. $ im Geschäftsjahr bis Januar 2026 enthält einen Steuerertrag von 182 Mio. $. Der Betriebsgewinn betrug 57 Mio. $.",
+    "q": "UiPath, Ergebnis Geschäftsjahr 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000007/path-2026131xex991.htm",
+    "d": "2026-03-11",
+    "ok": 1
+   },
+   {
+    "t": "Im September 2026 erwartete die Firma für Ende Januar 2027 noch 2,065 bis 2,07 Mrd. $ wiederkehrende Jahreserlöse. Im Dezember 2026 nannte sie 2,045 bis 2,05 Mrd. $.",
+    "q": "UiPath, Ergebnis 2. Geschäftsquartal 2027 (SEC 8-K); neuer Wert: Ergebnis 3. Geschäftsquartal vom 03.12.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000047/path-2026731xex991.htm",
+    "d": "2026-09-03",
+    "ok": 1
+   },
+   {
+    "t": "Der Jahresbericht warnt: KI, die selbst Programme schreibt, könnte die Nachfrage nach der Plattform von UiPath senken.",
+    "q": "UiPath, Jahresbericht 10-K zum 31.01.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000012/path-20260131.htm",
+    "d": "2026-03-25",
+    "ok": 1
+   },
+   {
+    "t": "Der Mitgründer und Firmenchef hielt Ende Januar 2026 rund 84 % der Stimmrechte. Seine Aktienklasse hat 35 Stimmen je Aktie, die normale Aktie hat eine Stimme.",
+    "q": "UiPath, Jahresbericht 10-K zum 31.01.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1734722/000173472226000012/path-20260131.htm",
+    "d": "2026-03-25",
+    "ok": 1
+   }
+  ]
+ },
+ "US:PINS": {
+  "k": "US:PINS",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 12 % auf 1.174 Mio. $, mit und ohne Währungseffekte. In den ersten neun Monaten waren es 3.361 Mio. $ nach 2.902 Mio. $ im Vorjahr.",
+    "q": "Pinterest, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000153/pins-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Pinterest hatte im 3. Quartal 2026 weltweit 661 Mio. Nutzer im Monat, 10 % mehr als im Vorjahr. Davon entfielen 107 Mio. auf die USA und Kanada.",
+    "q": "Pinterest, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000151/q3-26xpressrelease.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Je Nutzer nahm Pinterest im 3. Quartal 2026 in den USA und Kanada 8,38 $ ein (plus 10 %), in Europa 1,21 $ (minus 7 %) und im Rest der Welt 0,23 $ (plus 9 %).",
+    "q": "Pinterest, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000151/q3-26xpressrelease.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Im Februar 2026 kaufte Pinterest die Firma tvScientific für 465,1 Mio. $. Damit will Pinterest Werbung auch auf internetfähigen Fernsehern verkaufen.",
+    "q": "Pinterest, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000153/pins-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für das 4. Quartal 2026 einen Umsatz von 1.425 bis 1.475 Mio. $. Das wären 8 bis 12 % mehr als im Vorjahr.",
+    "q": "Pinterest, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000151/q3-26xpressrelease.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für das 4. Quartal 2026 einen bereinigten Betriebsgewinn (EBITDA, vor Zinsen, Steuern und Abschreibungen) von 538 bis 588 Mio. $.",
+    "q": "Pinterest, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000151/q3-26xpressrelease.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Pinterest erzielt praktisch den gesamten Umsatz mit Werbung.",
+    "q": "Pinterest, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000021/pins-20251231.htm",
+    "d": "2026-02-12",
+    "ok": 1
+   },
+   {
+    "t": "Ein wesentlicher Teil des Umsatzes stammt von wenigen Werbekunden. Er ballt sich in einigen Branchen, vor allem Einzelhandel und Konsumgüter.",
+    "q": "Pinterest, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000021/pins-20251231.htm",
+    "d": "2026-02-12",
+    "ok": 1
+   },
+   {
+    "t": "Im 3. Quartal 2026 kamen 894 von 1.174 Mio. $ Umsatz aus den USA und Kanada.",
+    "q": "Pinterest, Ergebnis 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000151/q3-26xpressrelease.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Pinterest nennt als Konkurrenten unter anderem Amazon, Meta (Facebook, Instagram), Google, OpenAI (ChatGPT), Snap, Reddit, TikTok und X.",
+    "q": "Pinterest, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000021/pins-20251231.htm",
+    "d": "2026-02-12",
+    "ok": 1
+   },
+   {
+    "t": "Pinterest warnt, dass Verbraucher Produkte künftig häufiger über Chatbots und virtuelle Assistenten suchen könnten.",
+    "q": "Pinterest, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000021/pins-20251231.htm",
+    "d": "2026-02-12",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Die EU strich die Zollfreiheit für Billigpakete. Händler mit grenzüberschreitendem Versand warben weniger. Das kostete im 3. Quartal 2026 in Europa rund 11 Punkte Wachstum.",
+    "q": "Pinterest, Abschrift der Telefonkonferenz zum 3. Quartal 2026",
+    "url": "https://s204.q4cdn.com/369458543/files/doc_earnings/2026/q3/transcript/Q3-2026-Transcript.pdf",
+    "d": "2026-10-29"
+   },
+   {
+    "t": "Mitte Februar 2026 lag die Aktie über 40 % unter dem Jahresanfang. Pinterest erklärte schwächeres Wachstum damit, dass große Händler wegen der Zölle weniger werben.",
+    "q": "Motley Fool",
+    "url": "https://www.fool.com/investing/2026/02/17/pinterest-shares-pummelled-time-buy-dip-pins/",
+    "d": "2026-02-17"
+   },
+   {
+    "t": "In neun Monaten 2026 machte Pinterest 98,7 Mio. $ Nettoverlust nach 139,8 Mio. $ Gewinn. Aktien für Mitarbeiter kosteten 847,7 nach 649,8 Mio. $, der Umbau 65,5 Mio. $. Im 3. Quartal gab es Gewinn.",
+    "q": "Pinterest, Quartalsbericht 10-Q 3. Quartal 2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1506293/000150629326000153/pins-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Seit März 2026 läuft in Kalifornien eine Aktionärsklage. Vorwurf: Pinterest habe die Folgen der US-Zölle für das Werbegeschäft zu günstig dargestellt.",
+    "q": "Labaton Keller Sucharow (Kanzlei der Kläger)",
+    "url": "https://www.labaton.com/cases/in-re-pinterest-inc-securities-litigation",
+    "d": "2026-07-06"
+   }
+  ]
+ },
+ "US:QLYS": {
+  "k": "US:QLYS",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 11 % auf 188,0 Mio. $. In den ersten neun Monaten 2026 waren es 545,9 Mio. $ nach 493,8 Mio. $ im Vorjahr.",
+    "q": "Qualys, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000044/qlys-20260930.htm",
+    "d": "2026-11-09",
+    "ok": 1
+   },
+   {
+    "t": "Vom Umsatzplus im 3. Quartal 2026 (18,2 Mio. $) kamen 96 % von Kunden, die es schon vor dem 1. Juli gab. 4 % kamen von neuen Kunden.",
+    "q": "Qualys, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000044/qlys-20260930.htm",
+    "d": "2026-11-09",
+    "ok": 1
+   },
+   {
+    "t": "Vertriebspartner brachten im 3. Quartal 2026 einen Umsatz von 104,0 Mio. $ nach 84,2 Mio. $ im Vorjahr. Der direkte Verkauf sank von 85,7 auf 84,0 Mio. $.",
+    "q": "Qualys, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000044/qlys-20260930.htm",
+    "d": "2026-11-09",
+    "ok": 1
+   },
+   {
+    "t": "Bestehende Kunden gaben Ende September 2026 im Schnitt 5 % mehr aus als ein Jahr zuvor (Bindungsrate 105 %). Ein Jahr davor lag die Rate bei 104 %.",
+    "q": "Qualys, Quartalsbericht 10-Q zum 30.09.2026 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000044/qlys-20260930.htm",
+    "d": "2026-11-09",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Umsatz von 736,9 bis 738,9 Mio. $, 10 % mehr als 2025. Zuvor hatte sie 732 bis 738 Mio. $ genannt.",
+    "q": "Qualys, Quartalsmitteilung 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000043/qlys-20261109xex991.htm",
+    "d": "2026-11-09",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für das 4. Quartal 2026 einen Umsatz von 191 bis 193 Mio. $. Das wären 9 bis 10 % mehr als im Vorjahr.",
+    "q": "Qualys, Quartalsmitteilung 3. Quartal 2026 (SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000043/qlys-20261109xex991.htm",
+    "d": "2026-11-09",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Vertriebspartner brachten 2025 rund 49 % des Umsatzes, nach 46 % im Jahr 2024. Sie dürfen auch Lösungen von Konkurrenten anbieten.",
+    "q": "Qualys, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Ende 2025 arbeiteten 70 % der Beschäftigten in Indien.",
+    "q": "Qualys, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Unter den börsennotierten Firmen nennt Qualys CrowdStrike, Palo Alto Networks, Rapid7 und Tenable als Konkurrenten.",
+    "q": "Qualys, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Unter den nicht börsennotierten Firmen nennt Qualys Invicti, Tanium und Wiz als Konkurrenten (Stand: Februar 2026).",
+    "q": "Qualys, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Die Aktie fiel vom 2. bis 23. Februar 2026 um rund 36 % auf 86,65 $, davon rund 13 % am 6. Februar. StockStory nennt für diesen Tag den schwachen Ausblick für 2026 als Grund.",
+    "q": "StockStory (6. Februar und Grund); übrige Schlusskurse: Yahoo Finance",
+    "url": "https://markets.financialcontent.com/stocks/article/stockstory-2026-2-6-why-qualys-qlys-shares-are-trading-lower-today",
+    "d": "2026-02-06"
+   },
+   {
+    "t": "Größere Konkurrenten können Sicherheitsprogramme im Paket mit anderer Software verkaufen, auch billiger. Laut Jahresbericht könnte das die Preise von Qualys drücken.",
+    "q": "Qualys, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Qualys verkauft vor allem Jahresabos. Kunden sind nicht verpflichtet, sie zu verlängern.",
+    "q": "Qualys, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   },
+   {
+    "t": "Die Programme laufen auf 15 Plattformen, sechs in gemieteten Rechenzentren, der Rest bei Cloud-Anbietern. Einige sind derzeit nicht doppelt abgesichert. Ausfälle könnten den Umsatz mindern.",
+    "q": "Qualys, Jahresbericht 10-K 2025 (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1107843/000110784326000008/qlys-20251231.htm",
+    "d": "2026-02-20",
+    "ok": 1
+   }
+  ]
+ },
+ "US:QTWO": {
+  "k": "US:QTWO",
+  "stand": "2026-12-24",
+  "wachstum": [
+   {
+    "t": "Der Umsatz stieg im 3. Quartal 2026 um 12 % auf 225,8 Mio. $. In den ersten neun Monaten 2026 waren es 662,0 Mio. $, ein Plus von 13 %.",
+    "q": "Q2 Holdings, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000062/a260930q2ex9918k.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz aus Abos stieg in den ersten neun Monaten 2026 um 72,9 Mio. $ auf 550,8 Mio. $. Laut Firma kauften neue und bestehende Kunden zusätzliche Programme.",
+    "q": "Q2 Holdings, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000065/qtwo-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Die wiederkehrenden Abo-Erlöse, auf ein Jahr hochgerechnet, lagen Ende September 2026 bei 846,0 Mio. $. Das sind 13,5 % mehr als ein Jahr zuvor.",
+    "q": "Q2 Holdings, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000062/a260930q2ex9918k.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Vertraglich zugesagte, noch nicht verbuchte Erlöse: rund 2,8 Mrd. $ Ende September 2026. Das sind 248 Mio. $ mehr als ein Jahr zuvor und 5 Mio. $ mehr als Ende Juni.",
+    "q": "Q2 Holdings, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000062/a260930q2ex9918k.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Umsatz von 888 bis 892 Mio. $, rund 12 % mehr als 2025.",
+    "q": "Q2 Holdings, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000062/a260930q2ex9918k.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma erwartet für das 4. Quartal 2026 einen Umsatz von 226 bis 230 Mio. $. Das wären 9 bis 10 % mehr als im Vorjahresquartal.",
+    "q": "Q2 Holdings, Ergebnis 3. Quartal 2026 (Pressemitteilung, SEC 8-K)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000062/a260930q2ex9918k.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Q2 macht im Wesentlichen den gesamten Umsatz mit Kunden aus der Finanzbranche. Ein bedeutender Teil kommt von Banken und Genossenschaftsbanken.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   },
+   {
+    "t": "Kein einzelner Kunde stand in den ersten neun Monaten 2026 für 10 % oder mehr des Umsatzes.",
+    "q": "Q2 Holdings, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000065/qtwo-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Das Online-Banking läuft in fremden Rechenzentren, hauptsächlich bei Amazon Web Services und Microsoft Azure.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Beim Online-Banking für Privatkunden sowie kleine und mittlere Firmen nennt Q2 unter anderem Alkami, Candescent, CSI, Backbase und Lumin Digital als Konkurrenten.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   },
+   {
+    "t": "Fiserv, Jack Henry und FIS liefern Banken die Kernsysteme für die Kontoführung. Q2 nennt sie als Konkurrenten und muss seine Programme zugleich an solche Systeme anbinden.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   },
+   {
+    "t": "Bei Software für Kredite nennt Q2 unter anderem nCino, Abrigo, Baker Hill, Finastra und Temenos als Konkurrenten.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Viele Banken haben sich zusammengeschlossen. Nutzt der Käufer eigene Programme, können Kunden laut Jahresbericht die Nutzung von Q2 beenden oder verringern.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   },
+   {
+    "t": "2025 verlor Q2 durch Kündigungen und kleinere Verträge 5,2 % der wiederkehrenden Erlöse (2024: 4,4 %, 2023: 6,1 %). Mit allen Kunden von Ende 2024 stieg der Umsatz trotzdem um 13 %.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   },
+   {
+    "t": "Q2 schrieb 2023 einen Verlust von 65,4 Mio. $ und 2024 von 38,5 Mio. $. 2025 gab es einen Gewinn von 52,0 Mio. $.",
+    "q": "Q2 Holdings, Jahresbericht 10-K 2025",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000006/qtwo-20251231.htm",
+    "d": "2026-02-11",
+    "ok": 1
+   },
+   {
+    "t": "Q2 zahlte 2026 eine Wandelanleihe über 304,0 Mio. $ zurück und kaufte für 158,9 Mio. $ eigene Aktien. Die Barmittel betrugen Ende September 2026 116,3 Mio. $, Ende 2025 waren es 367,6 Mio. $.",
+    "q": "Q2 Holdings, Quartalsbericht 10-Q zum 30.09.2026",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410384/000141038426000065/qtwo-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ]
+ },
+ "EU:ALK-B.CO": {
+  "k": "EU:ALK-B.CO",
+  "stand": "2026-12-23",
+  "wachstum": [
+   {
+    "t": "In den ersten neun Monaten 2026 stieg der Umsatz auf 5.330 Mio. DKK: 16 % mehr, ohne Wechselkurseffekte 17 % mehr.",
+    "q": "ALK, Neunmonatsbericht 2026",
+    "url": "https://ir.alk.net/news-releases/news-release-details/nine-month-interim-report-q3-2026-unaudited",
+    "d": "2026-11-17"
+   },
+   {
+    "t": "Im dritten Quartal 2026 wuchs der Umsatz mit Allergie-Tabletten um 35 % auf 999 Mio. DKK. Laut ALK half die Einführung für Kinder.",
+    "q": "ALK, Neunmonatsbericht 2026",
+    "url": "https://ir.alk.net/news-releases/news-release-details/nine-month-interim-report-q3-2026-unaudited",
+    "d": "2026-11-17"
+   },
+   {
+    "t": "Die britische Prüfstelle NICE empfahl im August 2026 zwei ALK-Tabletten für Kinder: Itulazax (Birkenpollen, 5 bis 17 Jahre) und Acarizax (Hausstaubmilben, 5 bis 11 Jahre).",
+    "q": "ALK, Mitteilung",
+    "url": "https://ir.alk.net/news-releases/news-release-details/alks-tree-pollen-and-house-dust-mite-tablets-now-recommended",
+    "d": "2026-08-14"
+   },
+   {
+    "t": "Das Adrenalin-Nasenspray neffy (2 mg, Notfallmittel bei schwerer Allergie) war Ende September 2026 in 14 Märkten eingeführt.",
+    "q": "ALK, Neunmonatsbericht 2026",
+    "url": "https://ir.alk.net/news-releases/news-release-details/nine-month-interim-report-q3-2026-unaudited",
+    "d": "2026-11-17"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 ohne Wechselkurseffekte 16 bis 17 % mehr Umsatz und rund 27 % operative Marge (Gewinn vor Zinsen und Steuern je Umsatz).",
+    "q": "ALK, Neunmonatsbericht 2026",
+    "url": "https://ir.alk.net/news-releases/news-release-details/nine-month-interim-report-q3-2026-unaudited",
+    "d": "2026-11-17"
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Im ersten Halbjahr 2026 kamen 2.017 Mio. DKK von 3.566 Mio. DKK Umsatz aus Allergie-Tabletten.",
+    "q": "ALK, Halbjahresbericht 2026",
+    "url": "https://ir.alk.net/news-releases/news-release-details/six-month-interim-report-q2-2026-unaudited",
+    "d": "2026-08-20"
+   },
+   {
+    "t": "Deutschland ist der größte Markt von ALK. Es stand 2025 für 25 % des weltweiten Umsatzes.",
+    "q": "ALK, Halbjahresbericht 2026 (PDF)",
+    "url": "https://ml-eu.globenewswire.com/Resource/Download/aae394db-e84f-4f97-8344-71665da7cb83",
+    "d": "2026-08-20"
+   },
+   {
+    "t": "ALK ist bei wichtigen Produktionsschritten und Zulieferungen von ausgewählten Drittfirmen abhängig. Das ist laut ALK ein Lieferrisiko, vor allem bei Tabletten.",
+    "q": "ALK, Geschäftsbericht 2025",
+    "url": "https://ir.alk.net/static-files/6b817207-e7d3-42a8-b0cf-60fb28792691",
+    "d": "2026-02-20"
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Stallergenes Greer kündigte im Juni 2026 neue Alltagsdaten zu seiner Tablette gegen Hausstaubmilben-Allergie an (300 IR).",
+    "q": "Stallergenes Greer, Mitteilung",
+    "url": "https://www.businesswire.com/news/home/20260611661466/en/Stallergenes-Greer-Will-Present-New-Evidence-on-Long-term-Outcomes-in-Allergen-Immunotherapy-at-EAACI-2026",
+    "d": "2026-06-11"
+   },
+   {
+    "t": "Aquestive entwickelt Anaphylm, einen Film für unter die Zunge gegen schwere allergische Reaktionen. US-Zieldatum nach erneutem Antrag: 16.03.2027. EU-Antrag geplant im 1. Quartal 2027.",
+    "q": "Aquestive, Quartalsmitteilung (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/0001398733/000139873326000073/q32026-ex991earningsrelease.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Deutschland erhöht den Pflichtrabatt auf verschreibungspflichtige Mittel ab 1.1.2027 von 7 auf 15,5 %. ALK erwartet einen negativen Einfluss auf das Umsatzwachstum 2027.",
+    "q": "ALK, Halbjahresbericht 2026 (PDF)",
+    "url": "https://ml-eu.globenewswire.com/Resource/Download/aae394db-e84f-4f97-8344-71665da7cb83",
+    "d": "2026-08-20"
+   },
+   {
+    "t": "Allergie-Spritzen und -Tropfen: Der Umsatz sank im dritten Quartal 2026 um 6 %, auch wegen geringerer Lieferungen nach China. Fürs Gesamtjahr erwartet ALK ein einstelliges Plus.",
+    "q": "ALK, Neunmonatsbericht 2026",
+    "url": "https://ir.alk.net/news-releases/news-release-details/nine-month-interim-report-q3-2026-unaudited",
+    "d": "2026-11-17"
+   },
+   {
+    "t": "Der Umsatz mit neffy war im Halbjahresbericht 2026 noch bescheiden. In mehreren Märkten war die Erstattung offen, in Großbritannien soll das über 2026 hinaus dauern.",
+    "q": "ALK, Halbjahresbericht 2026",
+    "url": "https://ir.alk.net/news-releases/news-release-details/six-month-interim-report-q2-2026-unaudited",
+    "d": "2026-08-20"
+   }
+  ]
+ },
+ "EU:ORNBV.HE": {
+  "k": "EU:ORNBV.HE",
+  "stand": "2026-12-23",
+  "wachstum": [
+   {
+    "t": "In den ersten neun Monaten 2026 stieg der Umsatz um 24,1 % auf 1.481,5 Mio. €. Wechselkurse verringerten ihn um 12,4 Mio. €.",
+    "q": "Orion, Zwischenbericht Q3 2026",
+    "url": "https://www.orionpharma.com/4aac8d/globalassets/investors/reports-and-presentations/2026/orion-interim-report-q3-2026.pdf",
+    "d": "2026-10-28"
+   },
+   {
+    "t": "Die Lizenzgebühren aus dem Prostatakrebs-Mittel Nubeqa stiegen in neun Monaten 2026 um 83,1 % auf 489,7 Mio. €.",
+    "q": "Orion, Zwischenbericht Q3 2026",
+    "url": "https://www.orionpharma.com/4aac8d/globalassets/investors/reports-and-presentations/2026/orion-interim-report-q3-2026.pdf",
+    "d": "2026-10-28"
+   },
+   {
+    "t": "Partner Bayer setzte mit Nubeqa in neun Monaten 2026 2.627 Mio. € um: 56,1 % mehr, ohne Wechselkurs- und Portfolioeffekte 59,7 % mehr.",
+    "q": "Bayer, Quartalsmitteilung Q3 2026",
+    "url": "https://reports.bayer.com/quarterly-statement-q3-2026/en/business-development-by-division/pharmaceuticals.html",
+    "d": "2026-11-03"
+   },
+   {
+    "t": "Die Easyhaler-Inhalatoren gegen Atemwegserkrankungen brachten in neun Monaten 2026 138,3 Mio. € Umsatz, 6,6 % mehr als im Vorjahr.",
+    "q": "Orion, Präsentation Q3 2026",
+    "url": "https://www.orionpharma.com/4aac8d/globalassets/investors/reports-and-presentations/2026/orion-q3-2026-presentation.pdf",
+    "d": "2026-10-28"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 einen Umsatz von 2.070 bis 2.140 Mio. € und einen operativen Gewinn von 730 bis 790 Mio. €. Sie hob die Prognose im Oktober an.",
+    "q": "Orion, Mitteilung",
+    "url": "https://www.orionpharma.com/newsroom/all-news/releases/stock-releases/2026/inside-information-orion-upgrades-full-year-outlook-for-2026/",
+    "d": "2026-10-20"
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Nubeqa brachte Orion in neun Monaten 2026 661,7 Mio. € von 1.481,5 Mio. € Konzernumsatz (Lizenzgebühren und Lieferungen an Bayer).",
+    "q": "Orion, Zwischenbericht Q3 2026",
+    "url": "https://www.orionpharma.com/4aac8d/globalassets/investors/reports-and-presentations/2026/orion-interim-report-q3-2026.pdf",
+    "d": "2026-10-28"
+   },
+   {
+    "t": "Orions Prognose stützt sich bei Nubeqa auf Vorhersagen von Bayer. Abweichungen bei den Lizenzgebühren können den operativen Gewinn laut Orion merklich beeinflussen.",
+    "q": "Orion, Zwischenbericht Q3 2026",
+    "url": "https://www.orionpharma.com/4aac8d/globalassets/investors/reports-and-presentations/2026/orion-interim-report-q3-2026.pdf",
+    "d": "2026-10-28"
+   },
+   {
+    "t": "Im vierten Quartal 2025 erhielt Orion 180 Mio. € als Meilensteinzahlung (vereinbarte Prämie beim Erreichen eines Umsatzziels) für Nubeqa.",
+    "q": "Orion, Jahresergebnis 2025",
+    "url": "https://www.orionpharma.com/490f26/globalassets/investors/reports-and-presentations/2025/orion-financial-statement-release-2025.pdf",
+    "d": "2026-02-12"
+   }
+  ],
+  "konkurrenz": [
+   {
+    "t": "Der deutsche G-BA (Prüfstelle für neue Mittel) sah für Nubeqa bei Prostatakrebs mit Metastasen (mHSPC) keinen belegten Zusatznutzen gegenüber Apalutamid, je mit Hormonentzug.",
+    "q": "G-BA, Beschluss",
+    "url": "https://www.g-ba.de/downloads/39-261-7696/2026-02-19_AM-RL-XII-XIIa_Darolutamid_D-1233.pdf",
+    "d": "2026-02-19"
+   },
+   {
+    "t": "Für Xtandi, ein anderes Mittel gegen Prostatakrebs, gilt in der US-Krankenversicherung Medicare ab 1.1.2027 ein neu verhandelter, niedrigerer Preis.",
+    "q": "CMS (US-Behörde)",
+    "url": "https://www.cms.gov/files/document/infographic-negotiated-prices-ipay-2027.pdf",
+    "d": "2025-11"
+   }
+  ],
+  "risiken": [
+   {
+    "t": "Hetero will in den USA eine Nubeqa-Kopie verkaufen, bevor Patente 2036 und 2038 enden. Der Patentschutz des Wirkstoffs selbst ist laut Orion davon nicht betroffen.",
+    "q": "Orion, Halbjahresbericht 2025",
+    "url": "https://www.orionpharma.com/4a092d/globalassets/investors/reports-and-presentations/2025/orion-half-year-financial-report-2025.pdf",
+    "d": "2025-07-18"
+   },
+   {
+    "t": "Bayer und Orion verklagten im Juli 2025 die Firma Alembic in den USA. Es geht um vier Patente und eine geplante Nachahmer-Version von Nubeqa.",
+    "q": "Bloomberg Law",
+    "url": "https://news.bloomberglaw.com/ip-law/bayer-orion-sue-alembic-to-block-copies-of-nubeqa-cancer-drug",
+    "d": "2025-07"
+   },
+   {
+    "t": "Neue Zölle können laut Orion Umsatz und Gewinn seiner Produkte belasten. Die Einzelheiten der US-Zölle auf Medikamente waren im Oktober 2026 für Orion noch unklar.",
+    "q": "Orion, Zwischenbericht Q3 2026",
+    "url": "https://www.orionpharma.com/4aac8d/globalassets/investors/reports-and-presentations/2026/orion-interim-report-q3-2026.pdf",
+    "d": "2026-10-28"
+   },
+   {
+    "t": "Im Juli 2026 gab es einen Wasserschaden im Werk Hanko der Tochter Fermion. Orion rechnet im vierten Quartal mit negativen Folgen für Fermions externen Umsatz.",
+    "q": "Orion, Zwischenbericht Q3 2026",
+    "url": "https://www.orionpharma.com/4aac8d/globalassets/investors/reports-and-presentations/2026/orion-interim-report-q3-2026.pdf",
+    "d": "2026-10-28"
+   }
+  ]
  }
 }

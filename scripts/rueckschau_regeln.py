@@ -29,7 +29,7 @@ D = date.fromisoformat
 
 
 def kennzahlen(g: dict, tag: str, wert: float) -> dict | None:
-    m = sec.merkmale(g, tag)
+    m = sec.merkmale(g, tag, ganz=True)  # ganzer Umsatz wie bei den Kennzahlen der Seite
     if not m or (D(tag) - D(m["ende"])).days > 460 or m["umsatz"] <= 0 or m["gewinn"] is None:
         return None
     reihen = {}
@@ -56,7 +56,7 @@ def kennzahlen(g: dict, tag: str, wert: float) -> dict | None:
             "kg": grenze(wert / m["gewinn"] if m["gewinn"] > 0 else -1, -1, 999),
             "ak": grenze((ak - 1) * 100 if ak else None, -99, 999),
             "g3": None if None in gewinne else int(min(gewinne) > 0),
-            "fc": None if None in fcf else int(sum(fcf) > 0), "tb": int(erfuellt(m))}
+            "fc": None if None in fcf else int(sum(fcf) > 0), "tb": int(erfuellt(sec.merkmale(g, tag)))}
 
 
 def _bis(g: dict, tag: str) -> dict:

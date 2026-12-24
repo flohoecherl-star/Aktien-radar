@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import logging
+import random
 import re
 import time
 import unicodedata
@@ -148,11 +149,17 @@ def doppelte(zeilen: dict) -> set[tuple[str, str]]:
     return weg
 
 
+# Von Hand auf der Produktseite des Brokers (ING) geprüft; ersetzt nur eine fehlende ISIN, nie eine automatisch bestätigte
+HAND = {("AENA.MC", "EU"): "ES0105046017", ("NXT.L", "EU"): "GB0032089863"}
+
+
 def sichere() -> dict[tuple[str, str], str]:
     alle = lade()
     weg = doppelte(alle)
-    return {k: z["isin"] for k, z in alle.items()
+    auto = {k: z["isin"] for k, z in alle.items()
             if z["status"] == "sicher" and k not in weg and luhn_ok(z["isin"])}
+    vergeben = set(auto.values())
+    return {**{k: i for k, i in HAND.items() if i not in vergeben}, **auto}
 
 
 # --- Abfragen -------------------------------------------------------------
@@ -284,12 +291,17 @@ def pruefe(symbol: str, firma: str, kandidaten: dict[str, set[str]], yahoo) -> s
     return treffer[0] if len(treffer) == 1 else None
 
 
-def suche(symbol: str, firma: str, vor: list[str], boerse: set[str], finde) -> tuple[str | None, str]:
+class Gesperrt(RuntimeError):
+    """Yahoo antwortet in diesem Lauf nicht mehr."""
+
+
+def suche(symbol: str, firma: str, vor: list[str], boerse: set[str], finde, yahoo=None) -> tuple[str | None, str]:
     """vor: ISINs, die Wikidata unter diesem Kürzel und Firmennamen führt; boerse: davon die mit
     passender Börse. Ohne Yahoo gilt eine ISIN nur, wenn Börse passt UND das Register unter dem
     Firmennamen keine zweite Aktie führt (andere Firma gleichen Namens, Vorzug, Gattung A/B).
     Sonst muss Yahoo bestätigen. finde: Namenssuche in der Registerliste. -> (isin, quelle)"""
     vor = [i for i in dict.fromkeys(vor) if luhn_ok(i)]
+    yahoo = yahoo or yahoo_kuerzel
     namensvettern = finde(firma)
     if vor:
         gelistet = register_nach_isin(vor[:50])
@@ -297,9 +309,9 @@ def suche(symbol: str, firma: str, vor: list[str], boerse: set[str], finde) -> t
         aktien = {i for i, namen in namensvettern.items() if not any(_SCHEIN.search(n) for n in namen)}
         if len(passend) == 1 and passend[0] in boerse and aktien <= {passend[0]}:
             return passend[0], "wikidata+firds"
-        if passend and (isin := pruefe(symbol, firma, {**namensvettern, **gelistet}, yahoo_kuerzel)):
+        if passend and (isin := pruefe(symbol, firma, {**namensvettern, **gelistet}, yahoo)):
             return isin, "wikidata+firds+yahoo"
-    isin = pruefe(symbol, firma, namensvettern, yahoo_kuerzel)
+    isin = pruefe(symbol, firma, namensvettern, yahoo)
     return isin, "firds+yahoo" if isin else ""
 
 
@@ -326,7 +338,17 @@ def auffrischen(aktien: list[tuple[str, str, str]], zeit_max: float = ZEIT_MAX,
 
         offen = [a for a in aktien if (a[0], a[1]) not in alle
                  or (alle[(a[0], a[1])]["status"] != "sicher" and alt(alle[(a[0], a[1])], ALTER_UNSICHER))]
-        offen = offen[:max_suchen]
+        random.Random(heute.isoformat()).shuffle(offen)  # jede Woche andere zuerst, sonst kommen die hinteren nie dran
+        aus, gesucht = [], 0
+
+        def yahoo(i: str):  # nach der ersten Sperre nicht weiter anklopfen; ohne Yahoo Belegbares geht trotzdem weiter
+            if aus:
+                raise Gesperrt(aus[0])
+            try:
+                return yahoo_kuerzel(i)
+            except RuntimeError as e:
+                aus.append(str(e))
+                raise Gesperrt(aus[0]) from e
         je: dict = {}
         if offen:
             try:
@@ -336,15 +358,23 @@ def auffrischen(aktien: list[tuple[str, str, str]], zeit_max: float = ZEIT_MAX,
         finde = nach_name(register_liste()) if offen else None
         start_suche = time.time()
         for ticker, markt, firma in offen:
-            if time.time() - start_suche > zeit_max:
+            if time.time() - start_suche > zeit_max or gesucht >= max_suchen:
                 break
             vor, boerse = vorschlaege(ticker, markt, firma, je)
-            isin, quelle = suche(yahoo_symbol(ticker, markt), firma, vor, boerse, finde)
+            if aus and not vor:
+                continue
+            try:
+                isin, quelle = suche(yahoo_symbol(ticker, markt), firma, vor, boerse, finde, yahoo)
+            except Gesperrt:  # nicht als „unsicher“ merken, sonst fragt wochenlang niemand mehr nach
+                continue
+            gesucht += 1
             alte = alle.get((ticker, markt), {})
             neu[(ticker, markt)] = {
                 "ticker": ticker, "market": markt, "isin": isin or alte.get("isin", ""),
                 "quelle": quelle or alte.get("quelle", ""), "geprueft_am": heute.isoformat(),
                 "status": "sicher" if isin else "unsicher"}
+        if aus:
+            log.warning("ISIN: Yahoo-Suche gesperrt (%s), nur ohne Yahoo Belegbares geprüft", aus[0])
     except (RuntimeError, ValueError, KeyError) as e:
         log.warning("ISIN: Prüfung abgebrochen, alte Liste bleibt (%s)", e)
     if neu:

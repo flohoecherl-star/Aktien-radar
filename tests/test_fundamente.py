@@ -180,3 +180,17 @@ def test_reihe_kerzen_in_der_einheit_der_linie():
     x = f.reihe(pd.Series(dtype=float), t.Close, date(2026, 12, 24), t.High, t.Low, None, t.Open)
     assert x["kw"][-1][4] == x["dc"][-1] and x["km"][-1][4] == x["dc"][-1]
     assert "kw" not in f.reihe(pd.Series(dtype=float), t.Close, date(2026, 12, 24))
+
+
+def test_fehlender_gewinn_kommt_aus_dem_anderen_zwischenspeicher(tmp_path):
+    with db.connect(tmp_path / "x.db") as conn:
+        conn.executescript(f.SCHEMA)
+        conn.execute("CREATE TABLE IF NOT EXISTS bilanz_cache (ticker TEXT, market TEXT, updated TEXT, daten TEXT, industry TEXT)")
+        for t, j in (("A", {"2025-12-31": {"TotalRevenue": 10.0}}), ("B", {"2025-12-31": {"TotalRevenue": 10.0, "NetIncome": 3.0}}), ("C", {"2025-12-31": {}})):
+            conn.execute("INSERT INTO jahreswerte_cache (ticker, market, abgerufen, daten) VALUES (?,?,?,?)", (t, "US", "2026-01-01", json.dumps(j)))
+        for t in "AB":
+            conn.execute("INSERT INTO bilanz_cache (ticker, market, updated, daten) VALUES (?,?,?,?)",
+                         (t, "US", "2026-01-01", json.dumps({"net": {"2024-12-31T00:00:00.000": 1.0, "2025-12-31T00:00:00.000": 2.0}})))
+        d = f.laden(conn)
+    assert d[("A", "US")]["2025-12-31"]["NetIncome"] == 2.0 and d[("B", "US")]["2025-12-31"]["NetIncome"] == 3.0
+    assert "NetIncome" not in d[("C", "US")]["2025-12-31"]

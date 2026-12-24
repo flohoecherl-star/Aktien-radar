@@ -55,3 +55,11 @@ def test_tabelle_perzentil_je_markt():
 def test_fehlendes_symbol_bleibt_leer():
     df = langfrist.tabelle([{"ticker": "X", "market": "US"}], pd.DataFrame())
     assert df["rendite_10j"].isna().all() and df["abstand_ath"].isna().all()
+
+
+def test_unmoeglicher_sprung_ist_kein_allzeithoch():
+    s = pd.Series([90000.0, 120000.0, 60.0, 80.0, 72.0], index=pd.date_range("2001-02-01", periods=5, freq="MS"))
+    k = langfrist.kennzahlen(s)
+    assert round(k["abstand_ath"], 3) == -0.1 and k["ath_jahr"] == 2001
+    echt = pd.Series([100.0, 2.0, 3.0], index=pd.date_range("2015-10-01", periods=3, freq="MS"))  # Absturz um 98 % in einem Monat
+    assert round(langfrist.kennzahlen(echt)["abstand_ath"], 2) == -0.97

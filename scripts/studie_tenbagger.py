@@ -270,6 +270,23 @@ def nach_halbierung(daten: dict[int, dict], reihe: dict) -> dict:
             "rest": {k: v for k, v in teil(rest).items() if k in ("n", "verdoppelt", "verdoppelt_von", "verdoppelt_bis", "weg")}}
 
 
+def gewinnwachstum(daten: dict[int, dict]) -> dict:
+    """Wie viele Firmen haben ihren Gewinn 10 Jahre lang im Schnitt um mindestens x % im Jahr gesteigert?
+    Start 2010 bis 2015 mit mindestens 10 Mio. $ Jahresgewinn, je Firma nur der erste Start. Wer nach 10 Jahren keinen
+    Jahresbericht mehr abgibt oder Verlust macht, hat es nicht geschafft."""
+    raten, weg = [], 0
+    for d in daten.values():
+        g = sec.jahreswerte(d["g"], sec.GEWINN)
+        start = next((e for e in sorted(g) if 2010 <= D(e).year <= 2015 and g[e][0] >= 10e6), None)
+        if not start:
+            continue
+        ende = sec.nahe(g, date(D(start).year + 10, D(start).month, min(D(start).day, 28)), 20)
+        weg += ende is None
+        raten.append((g[ende][0] / g[start][0]) ** 0.1 - 1 if ende and g[ende][0] > 0 else -1.0)
+    return {"n": len(raten), "weg": round(100 * weg / len(raten)),
+            "ab": {str(x): round(100 * sum(r >= x / 100 for r in raten) / len(raten), 1) for x in (0, 5, 10, 15, 20, 25, 30)}}
+
+
 def umsatzwachstum(daten: dict[int, dict]) -> list[dict]:
     """Wie viele Firmen haben ihren Umsatz 10 Jahre lang um mindestens 25,9 % (Verzehnfachung) und 15 % im Jahr gesteigert?"""
     klassen = [(50e6, 5e8), (5e8, 1e9), (1e9, 5e9), (5e9, 2e10), (2e10, math.inf)]
@@ -346,7 +363,7 @@ def main(ordner: str) -> int:
             "kuv": teil(lambda z: z["wert"] / m(z, "umsatz") <= 2)},
         "startwert": {"median": round(statistics.median(z["wert"] for z in beste.values())),
                       "groesster": round(max(z["wert"] for z in beste.values()))},
-        "umsatz": umsatzwachstum(daten), "jaehrlich": jahr_fuer_jahr(daten, reihe, kurse[index].dropna()),
+        "umsatz": umsatzwachstum(daten), "gewinn": gewinnwachstum(daten), "jaehrlich": jahr_fuer_jahr(daten, reihe, kurse[index].dropna()),
         "anzahl": anzahl(ja), "weg": weg_der_treffer(daten, reihe), "halbierung": nach_halbierung(daten, reihe),
         "beispiele": [{"n": pop[z["cik"]], "jahr": z["jahr"], "wert": round(z["wert"]), "faktor": round(z["faktor"], 1), "echt": bool(z.get("echt"))}
                       for z in beispiele]}

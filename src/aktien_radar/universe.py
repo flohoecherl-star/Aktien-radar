@@ -24,6 +24,7 @@ import logging
 import re
 import sys
 from dataclasses import dataclass
+from datetime import date
 
 import pandas as pd
 import requests
@@ -80,9 +81,19 @@ SKIP_COUNTRIES = {"Germany"}
 # Einzelfälle, in denen Land und Börse nicht zusammenpassen (geprüft gegen Yahoo-Kurse)
 SYMBOL_FIX = {"MT.PA": "MT.AS",     # ArcelorMittal: Hauptnotiz Amsterdam
               "AF.AS": "AF.PA",     # Air France-KLM: Kurse nur in Paris
+              "FAGR.AS": "FAGR.BR",  # Fagron: in Amsterdam steht der Kurs still
               "WDP.AS": "WDP.BR",   # Warehouses De Pauw: Brüssel
               "GLPG.AS": "LKFT.AS",  # Galapagos heißt seit Mai 2026 Lakefront Biotherapeutics
               "BIP-UN.TO": "BIP.TO"}  # Brookfield Infrastructure: neues Kürzel seit Dezember 2026
+
+# SDAX-Werte, die die Yahoo-Suche nicht findet (Wikipedia nennt dort nur Namen; Kürzel und Firmenname am 24.12.2026 geprüft)
+XETRA = {"1&1 AG": "1U1", "Drägerwerk AG & Co. KGaA": "DRW3", "Dürr AG": "DUE",
+         "Eckert & Ziegler Strahlen- und Medizintechnik AG": "EUZ", "KSB SE & Co. KGaA": "KSB3", "KWS Saat SE & Co. KGaA": "KWS",
+         "MLP": "MLP", "Mutares SE & Co. KGaA": "MUX", "Schott Pharma AG & Co. KGaA": "1SXP", "Sto SE & Co. KGaA": "STO3",
+         "Südzucker AG": "SZU", "Thyssenkrupp Nucera AG & Co. KGaA": "NCH2", "Wüstenrot & Württembergische AG": "WUW"}
+STAND_PATH = ROOT / "config" / "universum_stand.txt"  # Tag der letzten Erneuerung; das Dateidatum taugt in der Cloud nicht
+
+KEINE_AKTIE = {"VAS.AX"}  # steht in der Wikipedia-Liste des ASX 50, ist aber ein Indexfonds
 
 LOOKUP_PATH = ROOT / "config" / "ticker_lookup.csv"
 SYMBOL_COL = re.compile(r"^(symbol|ticker|ticker symbol|kürzel)$", re.I)
@@ -155,7 +166,8 @@ def extract_constituents(html: str, src: IndexSource, resolve=None) -> list[dict
                 ticker = f"{_clean_symbol(raw, 'US').rstrip('-').zfill(src.pad)}.{src.suffix}"  # BBD.B -> BBD-B.TO
             else:
                 ticker = _clean_symbol(raw, src.market)
-            rows.append({"ticker": ticker, "name": n, "market": src.market})
+            if ticker not in KEINE_AKTIE:
+                rows.append({"ticker": ticker, "name": n, "market": src.market})
         lo, hi = src.expected
         if lo <= len(rows) <= hi:
             return rows
@@ -193,6 +205,8 @@ def load_universe() -> list[dict]:
     out = []
     for r in rows:  # neue Kürzel gelten sofort, nicht erst mit der nächsten Listenaktualisierung
         neu = SYMBOL_FIX.get(r["ticker"], r["ticker"])
+        if neu in KEINE_AKTIE:
+            continue
         if neu != r["ticker"] and {(m, neu) for m in (r["market"], "EU")} & gibt:
             continue
         out.append({**r, "ticker": neu})
@@ -226,6 +240,8 @@ def make_resolver(cache: dict[str, str]):
     from .sources.yahoo import search_xetra_symbol
 
     def resolve(name: str) -> str | None:
+        if name in XETRA:
+            return XETRA[name]
         if name not in cache:
             sym = search_xetra_symbol(name)
             if sym:
@@ -237,7 +253,22 @@ def make_resolver(cache: dict[str, str]):
     return resolve
 
 
-def update(session: requests.Session | None = None, resolve=None) -> list[dict]:
+def veraltet(heute: date, tage: int = 6) -> bool:
+    """Ist die letzte Erneuerung der Liste mindestens so viele Tage her (oder unbekannt)?"""
+    try:
+        return (heute - date.fromisoformat(STAND_PATH.read_text(encoding="utf-8").strip())).days >= tage
+    except (OSError, ValueError):
+        return True
+
+
+def ausgeschieden(alt: list[dict], neu: list[dict], lebt) -> list[dict]:
+    """Aktien, die aus ihrem Index gefallen sind, aber noch gehandelt werden. Sie bleiben im Radar (ohne Index): Wer eine davon
+    besitzt oder beobachtet, soll nicht plötzlich ohne Kurs dastehen. lebt(aktie) sagt, ob es noch frische Kurse gibt."""
+    gibt = {r["ticker"] for r in neu}  # Kürzel statt Markt und Kürzel: ein Wechsel vom Nebenwerte- in den großen Index zählt nicht doppelt
+    return [{**r, "indices": ""} for r in alt if r["ticker"] not in gibt | KEINE_AKTIE and lebt(r)]
+
+
+def update(session: requests.Session | None = None, resolve=None, lebt=None) -> list[dict]:
     """Lädt alle Indizes neu. Fällt ein Index aus, bleiben seine Werte aus der alten Liste erhalten."""
     http = session or requests.Session()
     cache = load_lookup()
@@ -258,8 +289,14 @@ def update(session: requests.Session | None = None, resolve=None) -> list[dict]:
     if cache:
         save_lookup(cache)
     rows = merge(per_index)
+    if rows and lebt:
+        weg = ausgeschieden(old, rows, lebt)
+        if weg:
+            log.info("Nicht mehr im Index, bleiben im Radar: %s", ", ".join(r["ticker"] for r in weg))
+        rows = sorted(rows + weg, key=lambda e: (e["market"], e["ticker"]))
     if rows:
         save_universe(rows)
+        STAND_PATH.write_text(date.today().isoformat() + "\n", encoding="utf-8")
     return rows
 
 

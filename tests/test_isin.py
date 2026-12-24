@@ -91,7 +91,7 @@ def test_ausfall_behaelt_alte_liste(tmp_path, monkeypatch):
         raise RuntimeError("Dienst aus")
     monkeypatch.setattr(isin, "register_nach_isin", kaputt)
     assert isin.auffrischen([("A", "US", "A")]) == 0
-    assert isin.sichere() == {("A", "US"): "US0090661010"}
+    assert isin.sichere()[("A", "US")] == "US0090661010"
 
 
 def test_nicht_mehr_gelistet_wird_unsicher(tmp_path, monkeypatch):
@@ -100,7 +100,7 @@ def test_nicht_mehr_gelistet_wird_unsicher(tmp_path, monkeypatch):
     isin.speichern({("A", "US"): zeile("A", "US0090661010", "2020-01-01")}, isin.BASIS)
     monkeypatch.setattr(isin, "register_nach_isin", lambda l: {})
     assert isin.auffrischen([("A", "US", "A")]) == 1
-    assert isin.sichere() == {}
+    assert ("A", "US") not in isin.sichere()
 
 
 @pytest.mark.parametrize("firma,register,passt", [
@@ -153,3 +153,33 @@ def test_doppelte_isin(wert, reihen, bleibt):
 
 def test_grundliste_ohne_unerlaubte_doppelte():
     assert isin.doppelte(isin.lade(isin.BASIS, isin.BASIS)) == set()
+
+
+def test_yahoo_sperre_stoppt_nur_was_yahoo_braucht(tmp_path, monkeypatch):
+    fragen = []
+    monkeypatch.setattr(isin, "BASIS", tmp_path / "b.csv")
+    monkeypatch.setattr(isin, "STAND", tmp_path / "s.csv")
+    monkeypatch.setattr(isin, "lade", lambda *a: {})
+    monkeypatch.setattr(isin, "wikidata", lambda: [])
+    monkeypatch.setattr(isin, "register_liste", lambda: {})
+    monkeypatch.setattr(isin, "nach_name", lambda r: lambda f: {"US92826C8394": {"Visa Inc."}} if f == "Visa" else {"US0090661010": {"Airbnb Inc."}})
+    monkeypatch.setattr(isin, "vorschlaege_je_kuerzel", lambda w: {})
+    monkeypatch.setattr(isin, "vorschlaege", lambda t, m, f, je: (["US92826C8394"], {"US92826C8394"}) if t == "V" else (["US0090661010"], set()))
+    monkeypatch.setattr(isin, "register_nach_isin", lambda l: {l[0]: {"Visa Inc." if l[0].startswith("US92") else "Airbnb Inc."}})
+
+    def gesperrt(i):
+        fragen.append(i)
+        raise RuntimeError("HTTP 429")
+    monkeypatch.setattr(isin, "yahoo_kuerzel", gesperrt)
+    gespeichert = {}
+    monkeypatch.setattr(isin, "speichern", lambda z, p: gespeichert.update(z))
+    assert isin.auffrischen([("ABNB", "US", "Airbnb"), ("V", "US", "Visa"), ("ABNB2", "US", "Airbnb")]) == 1
+    assert list(gespeichert) == [("V", "US")] and gespeichert[("V", "US")]["status"] == "sicher"
+    assert len(fragen) == 1  # nach der ersten Sperre fragt niemand mehr
+
+
+def test_von_hand_gepruefte_fuellen_nur_luecken(monkeypatch):
+    monkeypatch.setattr(isin, "HAND", {("A", "US"): "US0090661010", ("B", "US"): "US92826C8394"})
+    monkeypatch.setattr(isin, "lade", lambda *a: {("A", "US"): zeile("A", "US7611521078", "2026-01-01")})
+    assert isin.sichere() == {("A", "US"): "US7611521078", ("B", "US"): "US92826C8394"}
+    assert all(isin.luhn_ok(i) for i in isin.HAND.values())

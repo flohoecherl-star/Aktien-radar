@@ -1,0 +1,144 @@
+// Klickt die ganze Seite mit den aktuellen Daten durch und meldet Fehler, bevor sie aktualisiert wird.
+// Aufruf aus dem Repo-Ordner: node scripts/seite_pruefen.js [Ordner mit den Datendateien, sonst data/web]
+// Mit „kurz“ als zweiter Angabe nur Stichproben statt jeder Aktie (rund 25 statt 45 Sekunden).
+// Ergebnis: 0 = in Ordnung, 1 = Fehler gefunden (Seite nicht aktualisieren), 2 = Prüfung nicht möglich (kein Browser oder keine Daten).
+// Alle privaten Angaben hier sind erfunden; der echte Speicher wird nie gelesen.
+const http = require("http"), fs = require("fs"), path = require("path");
+const REPO = path.resolve(__dirname, ".."), DATEN = path.resolve(process.argv[2] || path.join(REPO, "data/web"));
+let chromium; try { ({chromium} = require("playwright")); } catch (e) { console.log("Nicht geprüft: Playwright fehlt."); process.exit(2); }
+const lies = f => { const p = f==="/" ? path.join(REPO, "web/index.html") : path.join(DATEN, f);
+  if (fs.existsSync(p)) return fs.readFileSync(p); if (f==="/rueckschau.json") return fs.readFileSync(path.join(REPO, "src/aktien_radar/rueckschau.json")); return null; };
+let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { console.log("Nicht geprüft: ranking.json fehlt oder ist kaputt."); process.exit(2); }
+
+const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const zehn = (() => { try { return JSON.parse(lies("/tenbagger.json")).rows; } catch (e) { return []; } })();
+const [A, B, C] = [mitKurs[3], mitKurs[Math.floor(mitKurs.length/2)], mitKurs[mitKurs.length-5]];
+const fakt = t => [{t, q:"Beispielquelle", url:"https://example.com/", d:tag(30), ok:1}];
+const SPEICHER = {  // erfunden
+  _kriterien: {ug:4, ni3:1, mg:2, nd:4, kgv:45, mk:["DE","EU","NEB","US","INT"], hinweis:["tr"]}, _regeln: {verlust:33, sektor:4, ziel_von:7, max:15},
+  _favoriten: {f:{[key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
+  _tag: {d:tag(0), k:{[key(A)]:{p:A.k*1.01, t:tag(0), v:A.k}}, ohne:[B.n], m:[{k:key(A), n:A.n, t:"Erfundene Meldung für den Test.", q:"Beispiel", url:"https://example.com/", d:tag(1)}]},
+  "_verlauf-2026-01-05": {t:[A,B,C].map(r => ({k:key(r), p:r.k*.9})).concat([{k:"US:GIBTSNICHT", p:5}]), v:{}, h:{}},
+  _plan: {summe:12345}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
+  k3: {k:key(C), name:C.n, stk:2, kurs:C.k*.8, datum:tag(300), rang:0, verlust:0, pruefen:"", these:"Dritter.", vk:[{d:tag(100), kurs:C.k*.7, stk:2}]}, _dossiers: {f:{[key(A)]:{k:key(A), stand:tag(10), wachstum:fakt("Erfundener Satz."), ausblick:[], abhaengigkeit:[], konkurrenz:[], risiken:fakt("Noch ein Satz.")}}},
+  k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund.", vk:[{d:tag(20), kurs:A.k*1.1, stk:2, g:"Erfunden"}], dv:[{d:tag(60), b:4.2}]},
+  k2: {k:key(B), name:B.n, stk:3, kurs:B.k*1.6, datum:tag(90), rang:20, verlust:15, pruefen:tag(3), these:"Zweiter Grund."}};
+
+const fehler = new Set(), hinweise = new Set(), melde = t => fehler.add(t);
+const kurz = process.argv[3]==="kurz", ZU_BREIT = 60;  // Pixel: darunter ein Schönheitsfehler (Hinweis), darüber ist die Ansicht kaputt
+const server = http.createServer((q, r) => { const x = lies(decodeURIComponent(q.url.split("?")[0])); if (!x) { r.writeHead(404); return r.end(); }
+  const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
+
+async function fenster(browser, breite, farbe, speicher){
+  const c = await browser.newContext({viewport:{width:breite, height:844}, colorScheme:farbe}), p = await c.newPage(), name = `${breite} ${farbe}`;
+  p.setDefaultTimeout(9000);
+  p.on("pageerror", e => melde(`${name}: Skriptfehler: ${e.message}`));
+  p.on("console", m => { if (m.type()==="error" && !/Failed to load resource/.test(m.text())) melde(`${name}: Konsole: ${m.text().slice(0,160)}`); });
+  await p.route(u => !u.href.startsWith(`http://localhost:${server.address().port}/`), r => r.fulfill({body:""}));
+  await p.addInitScript(st => { const cbs = []; window.__schreibt = []; window.__st = st; const snap = () => cbs.forEach(cb => cb({docs:Object.entries(st).map(([id,d]) => ({id, data:() => JSON.parse(JSON.stringify(d))}))}));
+    const col = {onSnapshot:f => { cbs.push(f); setTimeout(snap, 40); return () => {}; }, doc:id => ({set:async v => { window.__schreibt.push(id); st[id] = v; setTimeout(snap, 20); }, delete:async () => { window.__schreibt.push("-"+id); delete st[id]; setTimeout(snap, 20); }}), add:async v => { window.__schreibt.push("+"); st["n"+Date.now()] = v; setTimeout(snap, 20); }};
+    // nachgestelltes Claude: ein guter Satz, einer ohne Quelle, einer mit gefährlicher Adresse, einer mit Code im Text
+    const frag = (x, o) => { (window.__ki ??= []).push({x, netz:!!o?.webSearch}); }, ki = async (x, o) => { frag(x, o); o.onText?.({text:"Teil", delta:"Teil"}); return {text:"Erfundene Antwort <b>x</b>", sources:[{url:"https://example.com/q", title:"Beispielquelle"}, {url:"javascript:alert(1)", title:"böse"}]}; };
+    ki.limits = async () => ({webSearch:true}); ki.json = async (x, o) => { frag(x, o); return {wachstum:[{t:"Erfundener Satz mit Quelle.", q:"Quelle A", url:"https://example.com/a", d:"2026-01-02"}, {t:"Erfundener Satz ohne Quelle."}], risiken:[{t:"Gefährliche Adresse im Satz.", url:"javascript:alert(1)"}, {t:"Code <img src=x onerror=window.__boese=1> im Text", url:"https://example.com/b", q:"Quelle B", d:"heute"}], ausblick:"kein Feld"}; };
+    window.claude = {use:async n => n==="db" ? {collection:() => col} : n==="user" ? {id:async () => "test"} : n==="downloads" ? {save:async x => { window.__datei = x; }} : n==="sample" ? ki : null}; }, speicher);
+  await p.goto(`http://localhost:${server.address().port}/`);
+  await p.waitForFunction(() => document.getElementById("v-heute")?.innerText.length > 120, null, {timeout:20000}).catch(() => melde(`${name}: Startseite bleibt leer`));
+  await p.waitForTimeout(400);
+  const pruefe = async wo => { const [quer, wort] = await p.evaluate(() => [document.documentElement.scrollWidth-innerWidth,
+    (document.querySelector("main,body").innerText.match(/.{0,40}(\bundefined\b|\bNaN\b|\[object |\bInfinity\b|(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,30}/) || [])[0]]);
+    if (quer>0) (quer>ZU_BREIT ? fehler : hinweise).add(`${name}, ${wo}: Seite ist ${quer} Pixel zu breit`); if (wort) melde(`${name}, ${wo}: Text „${wort.trim()}“`); };
+  const klick = async (n, v) => p.evaluate(([n,v]) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, [n,v]);
+  return {p, c, name, pruefe, klick};
+}
+
+async function rundgang(browser, breite, farbe, speicher, aktien, firmen){
+  const {p, c, pruefe, klick, name} = await fenster(browser, breite, farbe, speicher);
+  try {
+    await pruefe("Heute");
+    if (speicher._kriterien) { await p.click('#views [data-v="top"]'); await p.waitForTimeout(300); if (!/nicht mehr im Radar/.test(await p.innerText("#v-top"))) melde(`${name}: „Was sich geändert hat“ fehlt in den Top 10`); }
+    for (const v of await p.$$eval("#views [data-v]", l => l.map(b => b.dataset.v))) { await p.click(`#views [data-v="${v}"]`); await p.waitForTimeout(250); await pruefe(v); }
+    await p.click('#views [data-v="mehr"]'); const mehr = await p.$$eval("#v-mehr [data-gehe]", l => l.map(b => b.dataset.gehe)); if (mehr.length<10) melde(`${name}: „Mehr“ zeigt nur ${mehr.length} Bereiche`);
+    for (const v of mehr) { await p.click('#views [data-v="mehr"]'); await p.click(`#v-mehr [data-gehe="${v}"]`); await p.waitForTimeout(v==="check" ? 1300 : 250); await p.evaluate(() => document.querySelectorAll("details").forEach(d => { if (d.offsetParent) d.open = true; })); await pruefe(v); }
+    for (const t of ["top","sek"]) { await klick("tm", t); await p.waitForTimeout(200); await pruefe("Top "+t); }
+    await klick("zehn", ""); await p.waitForTimeout(250); await p.evaluate(() => document.querySelectorAll("#v-zehn details").forEach(d => d.open = true)); await pruefe("Tenbagger");
+    for (const k of firmen) { await klick("zehn", k); await p.waitForTimeout(40); await pruefe("Tenbagger "+k); }
+    const tabs = await (async () => { await klick("aktie", aktien[0]); await p.waitForTimeout(300); return p.$$eval("#v-aktie [data-at]", l => [...new Set(l.map(b => b.dataset.at))]); })();
+    for (const k of aktien) { await klick("aktie", k); await p.waitForTimeout(110); await pruefe(k); for (const t of tabs.slice(1)) { await klick("at", t); await p.waitForTimeout(t==="zahlen" ? 90 : 25); await pruefe(`${k} ${t}`); } }
+    const schreibt = (await p.evaluate(() => window.__schreibt)).filter(x => !x.startsWith("_verlauf-")); if (schreibt.length) melde(`${name}: Die Seite hat beim Ansehen gespeichert: ${schreibt.join(", ")}`);
+  } catch (e) { melde(`${name}: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close();
+}
+
+// Eintragen, ändern, sichern: prüft, was wirklich in den (erfundenen) Speicher geschrieben wird
+async function bedienung(browser){
+  const {p, c, pruefe, klick, name} = await fenster(browser, 390, "light", JSON.parse(JSON.stringify(SPEICHER)));
+  const soll = (ok, t) => { if (!ok) melde("Bedienung: "+t); }, doc = id => p.evaluate(id => window.__st[id] ?? null, id);
+  try {
+    await klick("gehe", "mein"); await p.waitForTimeout(500);
+    soll(/Verkauft und eingenommen/.test(await p.innerText("#v-mein")), "Abschnitt „Verkauft“ fehlt");
+    soll(!(await p.innerText("#holds")).includes(C.n+"\n"), "ganz verkaufte Aktie steht noch im Bestand");
+    await p.waitForTimeout(500); if (lies("/fx.json")) soll(await p.locator("#dverlauf svg path, #dverlauf svg polyline").count()>0, "Wertverlauf fehlt");
+    await p.click('#holds [data-hakt="vk"][data-hid="k2"]'); await p.waitForTimeout(100); await p.fill('form.buch [name="stk"]', "99"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(80);
+    soll(/bis 3/.test(await p.innerText("form.buch")), "zu viele Stücke werden nicht abgelehnt");
+    await p.fill('form.buch [name="stk"]', "1,5"); await p.fill('form.buch [name="kurs"]', "1.234,50"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(250);
+    const h = await doc("k2"); soll(h?.vk?.length===1 && h.vk[0].stk===1.5 && h.vk[0].kurs===1234.5 && h.stk===3 && !("stk0" in h) && h.these==="Zweiter Grund.", "Verkauf falsch gespeichert: "+JSON.stringify(h)); await pruefe("nach Verkauf");
+    soll(/Steuerfrei in/.test(await p.innerText("#verkauft")), "Freibetrag fehlt");
+    await klick("gehe", "mein"); await p.waitForTimeout(150); await p.click('#holds [data-hakt="dv"][data-hid="k2"]'); await p.fill('form.buch [name="b"]', "7,35"); await p.click('form.buch [type="submit"]'); await p.waitForTimeout(250); soll((await doc("k2"))?.dv?.[0]?.b===7.35, "Dividende falsch gespeichert");
+    await p.click('#holds [data-edit="k2"]'); await p.fill("#hstk", "1"); await p.click("#hsave"); await p.waitForTimeout(150); soll((await doc("k2"))?.stk===3, "Stückzahl unter die schon verkauften gesenkt"); await p.fill("#hstk", "4"); if (await p.isVisible("#htrotz")) await p.check("#htrotz"); await p.click("#hsave"); await p.waitForTimeout(250);
+    const g = await doc("k2"); soll(g?.stk===4 && g.vk?.length===1 && g.dv?.length===1, "beim Ändern gehen Verkäufe oder Dividenden verloren: "+JSON.stringify(g));
+    for (let i = 0; i<2; i++) { await p.click('#verkauft [data-vkweg^="k2|vk"]'); await p.waitForTimeout(200); } soll(!(await doc("k2"))?.vk, "Verkauf lässt sich nicht entfernen");
+    await p.evaluate(() => document.getElementById("sicherbox").open = true); await p.waitForTimeout(150); const text = await p.inputValue("#stext"), alles = JSON.parse(text);
+    soll(alles.daten.k1 && alles.daten._regeln && alles.daten._notizen && !alles.daten._dossiers, "Sicherung unvollständig");
+    await p.click("#sdatei"); await p.waitForTimeout(80); const datei = await p.evaluate(() => window.__datei); soll(/\.json$/.test(datei?.filename) && datei.data===await p.inputValue("#stext"), "Datei speichern geht nicht");
+    delete alles.daten.k1.these; alles.daten.k1.stk = 999; alles.daten.neu1 = {k:key(B), name:"Zurückgeholt", stk:1, kurs:5, datum:tag(9)};
+    await p.fill("#szurueck", JSON.stringify(alles)); await p.click("#spruef"); await p.click("#sholen"); await p.waitForTimeout(300);
+    soll((await doc("neu1"))?.name==="Zurückgeholt", "Zurückholen ergänzt nichts"); soll((await doc("k1"))?.stk===7, "Zurückholen hat Vorhandenes überschrieben");
+    await klick("aktie", key(B)); await p.waitForTimeout(250); await p.fill('form.notiz textarea', "Neue Notiz"); await p.click('form.notiz [type="submit"]'); await p.waitForTimeout(200);
+    const n = (await doc("_notizen"))?.n; soll(n?.[key(B)]?.t==="Neue Notiz" && n?.[key(A)]?.t==="Erfundene Notiz.", "Notiz falsch gespeichert"); await pruefe("nach Notiz");
+    await klick("at", "fakten"); await p.waitForTimeout(250); await p.click("[data-kisuche]"); await p.waitForTimeout(350); const f1 = (await doc("_ki"))?.f?.[key(B)], kt = await p.innerText("#v-aktie");
+    soll(f1?.wachstum?.length===1 && f1.risiken?.length===1 && !f1.ausblick?.length, "Claude-Fakten ohne gültige Quelle werden nicht verworfen: "+JSON.stringify(f1)); soll(/Nicht nachgeprüft/.test(kt) && /Erfundener Satz mit Quelle/.test(kt) && !/ohne Quelle\./.test(kt), "Claude-Fakten falsch angezeigt"); await pruefe("Claude-Fakten");
+    const div = lies("/dividenden.json") && JSON.parse(lies("/dividenden.json")), zahler = div && rows.find(r => div.w[key(r)]?.y>0 && r.kz?.kl>0 && r.lk==null);
+    if (zahler) { await klick("aktie", key(zahler)); await klick("at", "zahlen"); await p.waitForTimeout(400); soll(/Dividende/.test(await p.innerText("#akzahlen")), "Dividende fehlt bei "+zahler.n); await klick("aktie", key(B)); await klick("at", "fakten"); await p.waitForTimeout(200); }
+    await p.fill("#kiq", "Warum steigt der Umsatz?"); await p.click("form.kif [type=submit]"); await p.waitForTimeout(350); soll(/Erfundene Antwort <b>x<\/b>/.test(await p.innerText("#kibox")) && await p.locator('#kibox a[href^="javascript"]').count()===0 && !(await p.evaluate(() => window.__boese)), "Antwort von Claude falsch oder unsicher angezeigt");
+    const hin = await p.evaluate(() => window.__ki.map(k => k.x).join("\n")); soll(hin.includes(B.n) && !/Neue Notiz|Erfundene Notiz|Zweiter Grund|Zurückgeholt|\bDepot\b|Kaufkurs|Stückzahl/.test(hin), "private Daten in der Frage an Claude");
+    await p.click('#views [data-v="treffer"]'); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector(".sfd").open = true); await p.click("[data-sfneu]"); await p.selectOption('[data-sf="k"]', "mg"); await p.fill('[data-sf="v"]', "30"); await p.waitForTimeout(150);
+    const erwartet = rows.filter(r => r.lk==null && r.kz?.mg>=30).length; soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), `Filter Marge ab 30: ${await p.innerText("#anz")}, erwartet ${erwartet}`);
+    await p.click("[data-sfspeichern]"); await p.waitForTimeout(200); const fl = (await doc("_filter"))?.l; soll(fl?.length===1 && fl[0].f[0].k==="mg" && fl[0].f[0].v===30, "Suche nicht gemerkt"); await p.click("[data-sfleer]"); await p.click("[data-sfla]"); await p.waitForTimeout(120); soll((await p.innerText("#anz")).startsWith(erwartet.toLocaleString("de-DE")+" von"), "gemerkte Suche liefert etwas anderes"); await pruefe("Suche mit Filter");
+    await p.click("[data-sfdel]"); await p.waitForTimeout(150); soll(!(await doc("_filter"))?.l?.length, "gemerkte Suche lässt sich nicht löschen");
+    await klick("fav", key(B)); await p.waitForTimeout(200);  soll((await doc("_favoriten"))?.f?.[key(B)], "Favorit nicht gespeichert"); soll((await doc("_favoriten"))?.f?.[key(C)]?.z, "Kaufzone beim Merken verloren");
+  } catch (e) { melde(`${name}, Bedienung: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close();
+}
+
+// Jede Aktie in jedem Bereich auf dem schmalsten Handy, ohne Pausen: findet, was Stichproben übersehen
+async function jedeAktie(browser, nr, teile, schluessel){
+  const {p, c, name} = await fenster(browser, 320, "light", SPEICHER); let n = 0;
+  try {
+    const meine = schluessel.filter((_, i) => i%teile===nr);
+    for (let i = 0; i<meine.length; i += 25) {
+      const [gesehen, funde] = await p.evaluate(async liste => {
+        const klick = (n, v) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, out = []; let n = 0;
+        for (const k of liste) { klick("aktie", k); for (const t of [...document.querySelectorAll("#v-aktie [data-at]")].map(b => b.dataset.at)) { klick("at", t); await new Promise(r => setTimeout(r, 8)); n++;
+          const v = document.getElementById("v-aktie"), quer = document.documentElement.scrollWidth-innerWidth, w = v.innerText.match(/.{0,30}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object |(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,20}/);
+          if (quer>0) out.push([quer, `${k} ${t}: Seite ist ${quer} Pixel zu breit`]); if (w) out.push([1e4, `${k} ${t}: Text „${w[0].trim()}“`]); if (v.innerText.trim().length<40) out.push([1e4, `${k} ${t}: fast leer`]); } }
+        return [n, out]; }, meine.slice(i, i+25));
+      n += gesehen; funde.forEach(([q, t]) => (q>ZU_BREIT ? fehler : hinweise).add(t));
+    }
+    if (n<meine.length*3) melde(`${name}: nur ${n} Ansichten für ${meine.length} Aktien`);
+  } catch (e) { melde(`Jede Aktie: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close(); return n;
+}
+
+server.listen(0, async () => {
+  let browser; try { browser = await chromium.launch(); } catch (e) { try { browser = await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); } catch (e2) { console.log("Nicht geprüft: Browser startet nicht."); process.exit(2); } }
+  const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
+  const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
+    rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
+    rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
+    rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3))]);  // ganz ohne private Daten
+  await browser.close();
+  if (hinweise.size) { console.log(`${hinweise.size} Hinweise (nur Aussehen):`); [...hinweise].slice(0, 12).forEach(h => console.log("- "+h)); }
+  if (fehler.size) { console.log(`${fehler.size} Fehler:`); [...fehler].slice(0, 40).forEach(f => console.log("- "+f)); process.exit(1); }
+  console.log(`In Ordnung: ${rows.length} Aktien, ${firmen.length} Tenbagger-Firmen, vier Fenstergrößen, ${n1+n2} Aktienansichten, ${Math.round((Date.now()-start)/1000)} s.`); process.exit(0);
+});
