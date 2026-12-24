@@ -61,6 +61,17 @@ def test_umsatzsprung_einer_versicherung_ist_kein_wachstum():
     assert eignung.aus_abschluss(fin, finanzfirma=True)["ug"] is None and eignung.aus_abschluss(fin)["ug"] > 1
 
 
+def test_schuldenfrei_ohne_schuldenangabe():
+    nan = float("nan")
+    basis = dict(revenue=[100.0] * 3, net=[10.0] * 3)
+    a = eignung.aus_abschluss(_fin(**basis, debt=[5.0, nan, nan], cash=[10.0, 50.0, 80.0], ebitda=[20.0] * 3, liab=[30.0, 30.0, 40.0]))
+    assert a["nd"] == pytest.approx(-2.0)  # (40 - 80) / 20: selbst alle Verbindlichkeiten zusammen sind gedeckt
+    b = eignung.aus_abschluss(_fin(**basis, debt=[nan] * 3, cash=[10.0] * 3, ebitda=[20.0] * 3, liab=[90.0] * 3))
+    assert b["nd"] is None  # unbekannt bleibt unbekannt
+    c = eignung.aus_abschluss(_fin(**basis, debt=[30.0] * 3, cash=[10.0] * 3, ebitda=[nan] * 3, ebit=[10.0] * 3))
+    assert c["nd"] == pytest.approx(2.0) and "ev" not in c
+
+
 def test_gewinn_und_cashflow_drei_jahre_positiv():
     gut = _fin(revenue=[1.0] * 4, net=[-1.0, 2.0, 3.0, 4.0], fcf=[1.0, 1.0, 1.0, 1.0])
     assert eignung.aus_abschluss(gut)["gp"] == 1  # der Verlust liegt vor den letzten drei Jahren

@@ -59,6 +59,18 @@ def ganzer_umsatz(gesamt: pd.Series, operativ: pd.Series, gewinn: pd.Series) -> 
     return out
 
 
+def schuldenreihe(fin: pd.DataFrame) -> pd.DataFrame:
+    """Schulden, Bargeld und EBITDA je Jahr. Zwei Lücken lassen sich streng füllen, immer zulasten der Firma:
+    Fehlt die Schuldensumme (oft, weil es keine gibt) und das Bargeld deckt schon alle Verbindlichkeiten, gelten diese als Schulden.
+    Fehlt das EBITDA, zählt das kleinere EBIT."""
+    z = lambda s: pd.to_numeric(fin[s], errors="coerce") if s in fin else pd.Series(float("nan"), index=fin.index)
+    k = pd.DataFrame({s: z(s) for s in ("debt", "cash", "ebitda")})
+    liab, ebit = z("liab"), z("ebit")
+    k["debt"] = k["debt"].fillna(liab.where(liab <= k["cash"]))
+    k["ebitda"] = k["ebitda"].fillna(ebit.where(ebit > 0))
+    return k.dropna()
+
+
 def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool = False) -> dict:
     """fin: eine Zeile je Geschäftsjahr, älteste zuerst (strategien.tidy)."""
     umsatz, gewinn, fcf = _reihe(fin, "umsatz_gesamt"), _reihe(fin, "net"), _reihe(fin, "fcf")
@@ -96,7 +108,7 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool 
         out["am"] = 1  # Vermögensverwalter: Schulden und EBITDA enthalten das verwaltete Geschäft
         return out
     if fin is not None and {"debt", "cash", "ebitda"} <= set(fin):
-        k = fin[["debt", "cash", "ebitda"]].apply(pd.to_numeric, errors="coerce").dropna()
+        k = schuldenreihe(fin)
         if len(k):
             z = k.iloc[-1]
             if z["ebitda"] > 0:
