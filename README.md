@@ -206,6 +206,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Gezeigt auf der Aktienseite unter „Zahlen“, in der Suche als Filter, im Vergleich und im Depot als erwartete Summe im Jahr.
 - Sonderausschüttungen trennt Yahoo nicht ab; Zahlungen über dem Dreifachen der üblichen werden gekennzeichnet.
 
+## Kauf-Check
+
+- Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, naher Zahlentermin, Depot-Regeln, Kaufzone.
+- Jeder verfehlte Punkt zählt einzeln. Der Seitentest rechnet die Zahl nach.
+
 ## Depot ergänzen
 
 - „Was ergänzt dein Depot?“ zeigt die Top 10 neben den eigenen Aktien: Sektor-Regel, Schwankung mit und ohne die Aktie, naher Zahlentermin.

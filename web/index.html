@@ -535,6 +535,7 @@ select,input[type=search],.form input,.form select,.form textarea{border:0;backg
 .schr{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}.schr li{background:var(--panel);border-radius:18px;padding:18px 20px 18px 62px;position:relative;counter-increment:s}.schr li::before{content:counter(s);position:absolute;left:20px;top:16px;font:300 32px/1 var(--f-display);color:var(--accent)}.schr h2{font-size:18px;margin:0 0 6px}.schr p{margin:0;max-width:75ch}.hin .toolbar{margin-top:12px}
 @media(max-width:640px){#depbestand table.dep{width:100%;min-width:0}#depbestand table.dep td.name{white-space:normal;min-width:0;overflow-wrap:anywhere}#depbestand table.dep .tick{display:block;margin:0}#depbestand table.dep th,#depbestand table.dep td{padding-inline:3px}}
 @media(max-width:359px){.ze{grid-template-columns:22px minmax(0,1fr) 0 40px;gap:0 6px}.ze.o{grid-template-columns:minmax(0,1fr) 0 40px}.ze>svg,.ze>.sp,.ze [data-spark]{display:none}.zk{grid-template-columns:minmax(0,1fr) 0 40px}.zk span:nth-child(2){display:none}.ze small.ku *{white-space:normal}.ze.zw{grid-template-columns:minmax(0,1fr) 0 76px}.r-card .nums.n3 b{font-size:17px}#v-heute .r-kopf{flex-wrap:nowrap;gap:10px}}.r-card .nums.n3 b{white-space:nowrap}#v-heute .r-kopf .linkbtn{white-space:nowrap}
+.kcs{margin:0 0 10px;font-weight:500}.kcs.h{color:var(--warn)}.kcs.g{color:var(--good)}
 .panne{position:fixed;inset:auto 12px 84px;z-index:90;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;font-size:15px}.panne button{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;padding:8px 12px 8px 0;min-height:44px;cursor:pointer}.panne small{display:block;opacity:.75;overflow-wrap:anywhere}#lq{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}.vkz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0}.vkz small{grid-column:1/-1;color:var(--muted);font-size:14px}.vkz .linkbtn{justify-self:start;min-height:0;padding:4px 0;font-size:14px}.zone textarea,#stext,#szurueck{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;resize:vertical}#stext{font-size:13px;color:var(--muted)}.zone.buch{border-top:1px solid var(--line);padding-top:14px}.zone.buch label{color:var(--muted)}.zone{margin-top:20px;display:grid;gap:10px;text-align:left}.zone h3,.zone p{margin:0}.zone div{display:flex;flex-wrap:wrap;gap:10px}
 .zone label{flex:1 1 120px;display:grid;gap:4px;font-size:13px;color:var(--muted)}.zone input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;width:100%}.hz,.herz[aria-pressed="true"]{color:var(--bad)}
 .zl li.weg{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}.zl li.weg small{display:block;color:var(--muted)}
@@ -2830,6 +2831,31 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     $("favvor")?.addEventListener("toggle", e => { st.favauf = e.target.open; });
   }
 
+  // Kauf-Check: alles, was vor einem Kauf zu prüfen ist, an einer Stelle. Nur eigene Regeln und Fakten, keine Empfehlung
+  function kaufCheck(r){
+    if (!KRIT || HOLDS===null || r.k==null) return "";
+    const x = krit(r), z = r.kz || {}, R = REGELN || {}, P = [], pkt = (art, t, n=1) => P.push([art, t, n]);  // n: so viele Einwände stecken darin
+    if (!x) pkt("info", "Deine Kriterien sind bei dieser Aktie nicht prüfbar");
+    else if (z.fin) pkt("warn", "Bank oder Versicherer: Deine Kriterien passen hier nicht");
+    else if (x.alle) pkt("ok", `Erfüllt alle ${x.n} Pflicht-Kriterien`);
+    else pkt("warn", `Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, es fehlen: ${[...x.fehlt, ...x.offen].map(y => y.n).join(", ")}`, x.n-x.gut);
+    if (r.lk!=null) pkt("warn", lkText(r).replace(/\.$/,""));
+    if (x) x.hin.length ? pkt("warn", `${x.hin.length} ${x.hin.length===1?"Hinweis":"Hinweise"}: ${x.hin.map(y => y.n).join(", ")}`, x.hin.length) : pkt("ok", "Kein Hinweis ausgelöst");
+    if (z.u1!=null) z.u1<0 ? pkt("warn", `Umsatz im letzten Geschäftsjahr gesunken (${pz(z.u1)})`) : pkt("ok", `Umsatz im letzten Geschäftsjahr gestiegen (${pz(z.u1)})`);
+    const tage = r.et && r.et>=heute() ? Math.round((new Date(r.et)-new Date(heute()))/864e5) : null;
+    if (tage==null) pkt("info", "Nächste Quartalszahlen: Termin nicht bekannt"); else if (tage<=14) pkt("warn", `Quartalszahlen ${tage===0?"heute":tage===1?"morgen":`in ${tage} Tagen`} (${datum(r.et)}${r.ee?", geschätzt":""}): Der Kurs kann stark springen`); else pkt("ok", `Quartalszahlen erst am ${datum(r.et)}${r.ee?" (geschätzt)":""}`);
+    const {firmen, je} = depotRegeln(HOLDS), hat = firmen.has(firma(r)), s = sektorVon(r), n = s ? je[s]||0 : null;
+    if (hat) pkt("info", "Liegt schon in deinem Depot, das wäre ein Nachkauf");
+    else {
+      if (R.aktien!=null) firmen.size+1>R.aktien ? pkt("warn", `Wäre Aktie Nummer ${firmen.size+1}, deine Obergrenze ist ${R.aktien}`) : pkt("ok", `Wäre Aktie Nummer ${firmen.size+1} von höchstens ${R.aktien}`);
+      if (R.sektor!=null) n==null ? pkt("info", "Sektor unbekannt, Sektor-Regel nicht prüfbar") : n+1>R.sektor ? pkt("warn", `Wäre Nummer ${n+1} aus dem Sektor ${sname(s)}, deine Obergrenze ist ${R.sektor}`) : pkt("ok", `Sektor ${sname(s)}: Nummer ${n+1} von höchstens ${R.sektor}`);
+    }
+    const f = FAV[id(r)]?.z; if (f) inZone(f, r.k) ? pkt("ok", `Kurs liegt in deiner Kaufzone (${zoneText(f)})`) : pkt("warn", `Kurs liegt nicht in deiner Kaufzone (${zoneText(f)})`);
+    if (!r.isin) pkt("info", "ISIN nicht sicher bekannt: im Broker nach Name und Kürzel suchen");
+    const w = P.reduce((a,p) => a+(p[0]==="warn" ? p[2] : 0), 0);
+    return `<div class="r-card" id="kcheck"><h3>${hat?"Nachkauf-Check":"Kauf-Check"}</h3><p class="kcs ${w?"h":"g"}">${w ? `${w} ${w===1?"Einwand":"Einwände"} nach deinen Regeln und den Daten` : "Kein Einwand nach deinen Regeln"}</p><ul class="fw">${P.sort((a,b) => (b[0]==="warn")-(a[0]==="warn")).map(([a,t]) => `<li>${ic(a, a==="ok"?"In Ordnung":a==="warn"?"Achtung":"Info")}<span>${esc(t)}</span></li>`).join("")}</ul><p class="note">Prüft nur, was in den Daten und deinen Regeln steht. Keine Empfehlung.</p></div>`;
+  }
+
   // Wie viel kaufen? Nur aus den eigenen Angaben: Summe, Zielzahl, Höchstanteil, Verlustgrenze
   function mengeBox(r){
     if (r.k==null || HOLDS===null) return "";
@@ -3391,7 +3417,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
       <div class="det"><div>${x&&x.alle&&note(r)!=null?noteBox(r):x?`<p class="hin">Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, deshalb keine Note. <button type="button" class="linkbtn inl" data-at="krit">Kriterien ansehen</button></p>`:""}
         <div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
         <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div></div>
-        <div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${depotAktien().some(x => firma(x)!==firma(r)) && !(HOLDS||[]).some(h => h.k===id(r)) ? `<details class="r-card zd" id="akgleich"><summary>Passt sie zu deinem Depot?</summary><p class="note">Wird gerechnet …</p></details>` : ""}${zoneBox(id(r))}${notizBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
+        <div>${kaufCheck(r)}${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${depotAktien().some(x => firma(x)!==firma(r)) && !(HOLDS||[]).some(h => h.k===id(r)) ? `<details class="r-card zd" id="akgleich"><summary>Passt sie zu deinem Depot?</summary><p class="note">Wird gerechnet …</p></details>` : ""}${zoneBox(id(r))}${notizBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
     const lauf = ++aktLauf;
     $("akgleich")?.addEventListener("toggle", e => { if (e.target.open) gleichlaufAktie(r); }, {once:true});  // erst beim Aufklappen: braucht die großen Kursdateien
     if (at==="fakten" && kiFrei===undefined) kiHolen().then(kiNeu);
