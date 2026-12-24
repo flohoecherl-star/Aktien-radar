@@ -3049,21 +3049,28 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const pz1 = v => `${v>0?"+":""}${num(v,1)} %`, SFELD = [
     ["note","Note",r => note(r),v => num(v,0),1,1],["ug","Umsatzwachstum pro Jahr (%)",r => r.kz?.ug,pz1,1,1],["uq","Umsatz im letzten Quartal (%)",r => r.kz?.uq,pz1,1,1],["gg","Gewinnwachstum pro Jahr (%)",r => r.kz?.gg,pz1,1,1],
     ["mg","Marge (%)",r => r.kz?.mg,v => `${num(v,1)} %`,1,1],["ro","Kapitalrendite ROIC (%)",r => r.kz?.ro,v => v>=999?"über 100 %":`${num(v,1)} %`,1,1],["nd","Schulden (Jahre EBITDA)",r => r.kz?.nd,v => num(v,1),-1,.5],["fs","Bilanz-Check (0 bis 9)",r => r.kz?.fs,v => `${v} von 9`,1,1],
-    ["kn","KGV auf erwarteten Gewinn",r => r.kz?.kn>0?r.kz.kn:null,v => num(v,1),-1,1],["kl","KGV letzte 12 Monate",r => r.kz?.kl>0?r.kz.kl:null,v => num(v,1),-1,1],["mc","Börsenwert (Mrd. €)",r => r.kz?.mc,v => `${num(v,v<10?1:0)} Mrd. €`,1,1],
+    ["kn","KGV auf erwarteten Gewinn",r => r.kz?.kn>0?r.kz.kn:null,v => num(v,1),-1,1],["ka","KGV letzte 12 Monate",r => r.kz?.ka>0?r.kz.ka:null,v => num(v,1),-1,1],["kl","KGV laufendes Geschäftsjahr",r => r.kz?.kl>0?r.kz.kl:null,v => num(v,1),-1,1],["mc","Börsenwert (Mrd. €)",r => r.kz?.mc,v => `${num(v,v<10?1:0)} Mrd. €`,1,1],
     ["tr","Abstand zur 200-Tage-Linie (%)",r => r.tr,pz1,1,1],["l1","Kurs in einem Jahr (%)",r => r.l1,pz1,1,5],["l10p","Kurs in 10 Jahren, pro Jahr (%)",r => r.l10p,pz1,1,1],["ah","Abstand zum Allzeithoch (%)",r => r.ah,pz1,-1,5],["v","Schwankung im Jahr (%)",r => r.v!=null?r.v*100:null,v => `${num(v,0)} %`,-1,5],
     ["dy","Dividendenrendite (%)",r => divRendite(r),v => `${num(v,1)} %`,1,.5],["rv","Gewinnschätzungen in 90 Tagen (%)",r => r.rv,pz1,1,1],["ak","Aktienzahl zum Vorjahr (%)",r => r.ak,pz1,-1,1],["q","Qualität (0 bis 100)",r => r.q,v => num(v,0),1,5],["mo","Kurstrend (0 bis 100)",r => r.mo,v => num(v,0),1,5],["b","Preis (0 bis 100, hoch = günstig)",r => r.b,v => num(v,0),1,5]], sfeld = k => SFELD.find(f => f[0]===k);
+  // KGV für Rechnungen: ka = gemeldeter Gewinn der letzten 12 Monate, kl = Schätzung für das laufende Geschäftsjahr. Liegen beide weit
+  // auseinander, steckt meist ein Sondereffekt im gemeldeten Gewinn; dann zählt die Schätzung, und die Seite sagt es.
+  function kgvBasis(r){
+    const ok = v => v>0 && v<150 ? v : null, a = ok(r.kz?.ka), l = ok(r.kz?.kl);
+    if (a && (!l || Math.max(a/l, l/a)<=1.5)) return {v:a, t:"dem Gewinn der letzten 12 Monate"};
+    return l ? {v:l, t:"dem geschätzten Gewinn des laufenden Geschäftsjahres"+(a ? `. Der gemeldete Gewinn der letzten 12 Monate weicht stark ab (KGV ${num(a,0)} statt ${num(l,0)}), meist wegen Sondereffekten` : ""), s:1} : null;
+  }
   // Dividenden: Rendite in %, 0 = zahlt nichts, null = unbekannt
   let DIV = null; const divRendite = r => { const k = id(r); return !DIV || r.lk!=null ? null : DIV.w[k] ? DIV.w[k].y : DIV.ohne.has(k) ? 0 : null; };
   function divBox(r){
     const k = id(r), d = DIV?.w[k]; if (!DIV) return "";
     if (!d) return DIV.ohne.has(k) ? `<div class="r-card"><h3>Dividende</h3><p>Zahlt keine Dividende, in den letzten zehn Jahren nie.</p><p class="note">Der Gewinn bleibt in der Firma oder fließt in Aktienrückkäufe.</p></div>` : "";
-    const w = waehrung(r).replace(" (GBp)",""), f = v => `${num(v, v<1?3:2)} ${w}`, kl = r.kz?.kl, voll = d.j.filter(x => x[0]<new Date().getFullYear()), anteil = d.y>0 && kl>0 && kl<150 && !r.kz?.fin ? d.y*kl : null;
+    const w = waehrung(r).replace(" (GBp)",""), f = v => `${num(v, v<1?3:2)} ${w}`, kb = kgvBasis(r), voll = d.j.filter(x => x[0]<new Date().getFullYear()), anteil = d.y>0 && kb ? d.y*kb.v : null;
     const satz = [d.y==null ? "Die Rendite ist nicht berechenbar, eine Zahlung war außergewöhnlich hoch." : d.y===0 ? "Seit mehr als einem Jahr kam keine Zahlung mehr." : `${num(d.y,1)} % vom Kurs.`,
       d.e && d.y>0 ? "Eine Zahlung war ungewöhnlich hoch und kommt so kaum wieder." : "", voll.length>2 ? d.k ? `Seit ${voll[0][0]} in ${d.k} ${d.k===1?"Jahr":"Jahren"} gekürzt.` : `Seit ${voll[0][0]} nie gekürzt.` : "",
-      anteil!=null ? anteil>100 ? `Mehr als der Gewinn: Das geht nicht auf Dauer.` : `Kostet ${num(anteil,0)} von 100 Teilen des Gewinns.` : ""].filter(Boolean).join(" ");
+      anteil!=null ? anteil>100 ? `Mehr als der ${kb.s?"geschätzte ":""}Gewinn: Das geht nicht auf Dauer.` : `Kostet ${num(anteil,0)} von 100 Teilen des ${kb.s?"geschätzten ":""}Gewinns.` : ""].filter(Boolean).join(" ");
     return saeulen("Dividende je Aktie", d.j.map(x => `${x[0]}-12`), d.j.map(x => x[1]), f, `${satz} Das laufende Jahr ist noch nicht voll.`) || `<div class="r-card"><h3>Dividende</h3><p>${satz}</p></div>`;
   }
-  const SKURZ = {dy:"Dividende", ug:"Wachstum", uq:"Quartal", gg:"Gewinn", ro:"ROIC", nd:"Schulden", fs:"Bilanz", kn:"KGV", kl:"KGV 12 Mon.", mc:"Wert", tr:"200 Tage", l1:"1 Jahr", l10p:"10 Jahre", ah:"vom Hoch", v:"Schwankung", rv:"Schätzungen", ak:"Aktienzahl", mo:"Trend"};
+  const SKURZ = {dy:"Dividende", ug:"Wachstum", uq:"Quartal", gg:"Gewinn", ro:"ROIC", nd:"Schulden", fs:"Bilanz", kn:"KGV", ka:"KGV 12 Mon.", kl:"KGV dieses Jahr", mc:"Wert", tr:"200 Tage", l1:"1 Jahr", l10p:"10 Jahre", ah:"vom Hoch", v:"Schwankung", rv:"Schätzungen", ak:"Aktienzahl", mo:"Trend"};
   let FILTER = [];  // gespeicherte Suchen (Dokument „_filter“)
   const filterAn = () => fil.f.filter(x => x.v!=="" && x.v!=null && sfeld(x.k));
   const filterText = f => f.map(x => `${sfeld(x.k)[1].replace(/ \(.*/,"")} ${x.op>0?"ab":"bis"} ${num(+x.v, Number.isInteger(+x.v)?0:1)}`).join(", ");
@@ -3134,11 +3141,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (x<=s[0][0]) return {ueber:s[0][1]}; if (x>=s[s.length-1][0]) return {unter:s[s.length-1][1]};
     const i = s.findIndex(a => a[0]>=x), [a,b] = [s[i-1], s[i]]; return {rund:a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
   }
-  function preisSatz(kgv, bisher){
-    const r = +st.pr||8, m = +st.pm||18, g = noetig(kgv, r, m), q = geschafft(g), t = ZEHN?.studie?.gewinn;
+  function preisSatz(kb, bisher){
+    const kgv = kb.v, r = +st.pr||8, m = +st.pm||18, g = noetig(kgv, r, m), q = geschafft(g), t = ZEHN?.studie?.gewinn;
     return `<p>Beim heutigen Kurs muss der Gewinn 10 Jahre lang um <b>${num(g*100,0)} % im Jahr</b> ${g<0?"steigen (also darf er sogar sinken)":"wachsen"}, damit du ${num(r,0)} % im Jahr verdienst.</p>
       ${q ? `<p>In der Rückschau schafften das ${q.rund!=null?`rund ${num(q.rund,0)} von 100`:q.ueber!=null?`mindestens ${num(q.ueber,0)} von 100`:`weniger als ${num(Math.max(1,q.unter),0)} von 100`} US-Firmen.</p>` : ""}${bisher!=null?`<p>Bei dieser Firma waren es bisher ${pctS(bisher,0)} im Jahr.</p>`:""}
-      <p class="note">Rechnung ohne Dividenden und Steuern, mit dem Gewinn der letzten 12 Monate.${q?` Rückschau: ${num(t.n,0)} US-Firmen mit Gewinn, Start 2010 bis 2015, jeweils 10 Jahre. ${t.weg} von 100 gaben danach keinen Jahresbericht mehr ab und zählen als nicht geschafft.`:""}</p>`;
+      <p class="note">Rechnung ohne Dividenden und Steuern, mit ${kb.t}.${q?` Rückschau: ${num(t.n,0)} US-Firmen mit Gewinn, Start 2010 bis 2015, jeweils 10 Jahre. ${t.weg} von 100 gaben danach keinen Jahresbericht mehr ab und zählen als nicht geschafft.`:""}</p>`;
   }
   const saeulenTippen = box => box.querySelectorAll("[data-saeulen]").forEach(c => { const b = c.querySelector(".zb"), zeig = ev => { const i = ev.target.closest(".zb i"); if (!i) return; b.querySelectorAll("i.an").forEach(x => x.classList.remove("an")); i.classList.add("an"); c.querySelector("[data-wert]").textContent = i.dataset.w; c.querySelector("[data-jahr]").textContent = i.dataset.j; }; b.addEventListener("pointerover", zeig); b.addEventListener("pointerdown", zeig); });
   function renderZahlen(box, r, z){
@@ -3148,7 +3155,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const wachs = v => { const a = erster(v), b = letzter(v); if (a<0 || b<=a) return "Zu wenige Jahre für einen Vergleich."; const w = prozJahr(v[a], v[b], abst(a,b));
       return w!=null ? `${pctS(w,0)} im Jahr seit ${gjahr(z.e[a])}` : v[a]<=0 && v[b]>0 ? `${gjahr(z.e[a])} noch im Minus` : v[b]<=0 ? "Zuletzt im Minus" : ""; };
     const marge = z.u.map((u,i) => u>0 && z.g[i]!=null ? z.g[i]/u*100 : null), ma = erster(marge), mb = letzter(marge), aa = erster(z.a), ab = letzter(z.a), bank = r.kz?.fin;
-    const kgv = r.kz?.kl>0 && r.kz.kl<150 ? r.kz.kl : null, ga = erster(z.g), gb = letzter(z.g), bisher = ga>=0 && gb-ga>=3 ? prozJahr(z.g[ga], z.g[gb], abst(ga,gb)) : null;
+    const kgv = kgvBasis(r), ga = erster(z.g), gb = letzter(z.g), bisher = ga>=0 && gb-ga>=3 ? prozJahr(z.g[ga], z.g[gb], abst(ga,gb)) : null;
     let wert = "";
     if (z.k) { const {j,u,m,o,v} = z.k, lo = Math.min(u,j)*.85, hi = Math.max(o,j)*1.08, X = w => ((w-lo)/(hi-lo)*100).toFixed(1), jahre = Math.max(1, Math.round((Date.now()-new Date(v+"-15"))/3.156e10)), lage = j>o ? "teurer als meistens" : j<u ? "günstiger als meistens" : "im üblichen Bereich";
       wert = `<div class="r-card"><h3>Teuer oder günstig für diese Aktie?</h3><p>KGV heute <b>${num(j,0)}</b>, das ist <b>${lage}</b>. In den letzten ${jahre} Jahren lag es die halbe Zeit zwischen ${num(u,0)} und ${num(o,0)}, in der Mitte bei ${num(m,0)}.</p>
@@ -3161,7 +3168,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${saeulen("Umsatz", z.e, z.u, geld, wachs(z.u)+(bank?". Bei Banken und Versicherern wenig aussagekräftig.":""))}${saeulen("Gewinn", z.e, z.g, geld, wachs(z.g))}${saeulen("Freies Geld", z.e, z.f, geld, `${wachs(z.f)}. Was nach Investitionen übrig bleibt.`)}
       ${bank?"":saeulen("Gewinn je 100 Umsatz", z.e, marge, v => `${num(v,1)} %`, ma>=0 && mb>ma ? `Von ${num(marge[ma],0)} auf ${num(marge[mb],0)} % seit ${gjahr(z.e[ma])}` : "")}${saeulen("Anzahl Aktien", z.e, z.a, v => v>=1000?`${num(v/1000,2)} Mrd.`:`${num(v,v<10?2:1)} Mio.`, aa>=0 && ab>aa ? `${pctS(z.a[ab]/z.a[aa]-1,0).replace(/class="[a-z]+"/,"")} seit ${gjahr(z.e[aa])}. ${z.a[ab]/z.a[aa]>1.05?"Mehr Aktien: Dein Anteil wird kleiner.":z.a[ab]/z.a[aa]<.95?"Weniger Aktien: Dein Anteil wird größer.":"Kaum verändert."}` : "")}${qu}${divBox(r)}</div>
       <div class="zg2 breit">${wert}
-        <div class="r-card"><h3>Was im Kurs schon steckt</h3><div id="preis">${kgv ? preisSatz(kgv, bisher) : `<p class="note">Nicht berechenbar: kein nennenswerter Gewinn in den letzten 12 Monaten.</p>`}</div>
+        <div class="r-card"><h3>Was im Kurs schon steckt</h3><div id="preis">${kgv ? preisSatz(kgv, bisher) : `<p class="note">Nicht berechenbar: kein nennenswerter Gewinn in den letzten 12 Monaten und keiner geschätzt.</p>`}</div>
           ${kgv?`<div class="pin"><label for="ppr">Gewünschte Rendite<span><input type="number" id="ppr" min="1" max="30" step="1" value="${+st.pr||8}" inputmode="numeric"> % im Jahr</span></label><label for="ppm">KGV in 10 Jahren<span><input type="number" id="ppm" min="5" max="60" step="1" value="${+st.pm||18}" inputmode="numeric"></span></label></div>`:""}</div></div>
       <details class="r-card zd"><summary>Alle Jahre als Tabelle</summary><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Jahr</th><th>Umsatz</th><th>Gewinn</th><th>Freies Geld</th><th>Aktien</th></tr></thead><tbody>${z.e.map((e,i) => `<tr><td>${gjahr(e)}</td><td>${geld(z.u[i])}</td><td>${geld(z.g[i])}</td><td>${geld(z.f[i])}</td><td>${z.a[i]==null?"–":`${num(z.a[i],0)} Mio.`}</td></tr>`).reverse().join("")}</tbody></table></div></details>
       <p class="note">Quelle: ${z.q==="Yahoo"?"Jahresabschlüsse über Yahoo Finance":"Yahoo Finance, ältere Jahre aus den Jahresberichten bei der US-Börsenaufsicht SEC"}. Währung der Abschlüsse: ${esc(z.w)}. Aktienzahl um Aktiensplits bereinigt. ${n} Geschäftsjahre.</p>`;
@@ -3190,7 +3197,7 @@ Regeln:
 - Suche auch gezielt nach dem, was gegen die Firma spricht.
 Antworte nur mit JSON in genau dieser Form: {"wachstum":[{"t":"Satz","q":"Name der Quelle","url":"https://…","d":"JJJJ-MM-TT"}],"ausblick":[],"abhaengigkeit":[],"konkurrenz":[],"risiken":[]}. wachstum: was den Umsatz treibt (2 bis 4), ausblick: was die Firma selbst erwartet (1 bis 2), abhaengigkeit (bis 3), konkurrenz (bis 3), risiken (2 bis 4).`;
   async function kiDaten(r){  // die Zahlen, die auch auf der Seite stehen
-    const z = await zahlenVon(r), k = r.kz||{}, l = [["Kurs in Euro", r.k], ["Börsenwert in Mrd. Euro", k.mc], ["KGV letzte 12 Monate", k.kl], ["KGV auf erwarteten Gewinn", k.kn], ["Umsatzwachstum pro Jahr in %", k.ug], ["Umsatz letztes Quartal zum Vorjahr in %", k.uq], ["Marge in %", k.mg], ["Kapitalrendite ROIC in %", k.ro>=999 ? "über 100" : k.ro], ["Schulden zu EBITDA", k.nd>=999 ? "nicht berechenbar, EBITDA nicht positiv" : k.nd], ["Bilanz-Check F-Score", k.fs], ["Abstand zur 200-Tage-Linie in %", r.tr]].filter(x => x[1]!=null).map(x => `${x[0]}: ${x[1]}`);
+    const z = await zahlenVon(r), k = r.kz||{}, l = [["Kurs in Euro", r.k], ["Börsenwert in Mrd. Euro", k.mc], ["KGV letzte 12 Monate (gemeldeter Gewinn)", k.ka], ["KGV laufendes Geschäftsjahr (Schätzung)", k.kl], ["KGV nächstes Geschäftsjahr (Schätzung)", k.kn], ["Umsatzwachstum pro Jahr in %", k.ug], ["Umsatz letztes Quartal zum Vorjahr in %", k.uq], ["Marge in %", k.mg], ["Kapitalrendite ROIC in %", k.ro>=999 ? "über 100" : k.ro], ["Schulden zu EBITDA", k.nd>=999 ? "nicht berechenbar, EBITDA nicht positiv" : k.nd], ["Bilanz-Check F-Score", k.fs], ["Abstand zur 200-Tage-Linie in %", r.tr]].filter(x => x[1]!=null).map(x => `${x[0]}: ${x[1]}`);
     if (z) l.push(`Geschäftsjahre: ${z.e.join(", ")}`, `Umsatz in Mio. ${z.w}: ${z.u.join(", ")}`, `Gewinn in Mio. ${z.w}: ${z.g.join(", ")}`, `Freies Geld in Mio. ${z.w}: ${z.f.join(", ")}`);
     if (z?.k) l.push(`KGV heute ${z.k.j}, übliche Spanne ${z.k.u} bis ${z.k.o}`); return l.join("\n");
   }
