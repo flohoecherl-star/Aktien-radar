@@ -95,6 +95,8 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool 
         marge = float(gewinn[gemeinsam[-1]] / umsatz[gemeinsam[-1]])
         if marge <= 1:
             out["mg"] = marge
+            if gemeinsam[-1] != umsatz.index[-1]:
+                out["mgj"] = str(gemeinsam[-1].date())  # Marge noch aus dem Vorjahr: Der Gewinn des neuesten Jahres fehlt
         else:  # mehr Gewinn als Umsatz: meist Beteiligungserträge, als Marge sinnlos
             out["mgx"] = 1
     if not finanzfirma and fin is not None and {"net", "fcf"} <= set(fin):
@@ -159,7 +161,7 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
         kgv_neu = None
     out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg", "u1")},
            "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
-           "gp": a.get("gp"), "gpj": a.get("gpj"), "mgx": a.get("mgx"), "am": a.get("am"),
+           "gp": a.get("gp"), "gpj": a.get("gpj"), "mgx": a.get("mgx"), "mgj": a.get("mgj"), "am": a.get("am"),
            "uq": _r(umsatz_quartal * 100, 1) if _ok(umsatz_quartal) else None,
            # negatives erwartetes KGV = erwarteter Verlust; bleibt stehen, damit die Seite es als verfehlt zeigt
            "kn": _r(kgv_neu, 1), "kl": _r(kgv_lfd, 1), "ka": _r(kgv_alt, 1),
@@ -170,16 +172,24 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
 
 def aus_sec_ergaenzen(fin: pd.DataFrame, sec: dict | None) -> pd.DataFrame:
     """Nach einer Meldung hat Yahoo wochenlang erst den Umsatz des neuen Jahres. Gewinn und freies Geld stehen dann schon im amtlichen
-    Jahresbericht (sec_jahre: {Ende: {u, g, f}}). Ergänzt nur Fehlendes im neuesten Jahr und nur, wenn beide denselben Umsatz nennen."""
+    Jahresbericht (sec_jahre: {Ende: {u, g, f}}). Ergänzt nur Fehlendes im neuesten Jahr und nur, wenn beide denselben Umsatz nennen und
+    im letzten gemeinsamen Jahr auch bei diesem Wert übereinstimmen: Freies Geld grenzen beide sonst teils ganz verschieden ab."""
     if not sec or fin.empty or "net" not in fin or pd.notna(fin["net"].iloc[-1]):
         return fin
     ende, umsatz = fin.index[-1], next((float(fin[s].iloc[-1]) for s in ("umsatz_gesamt", "revenue", "umsatz_operativ") if s in fin and pd.notna(fin[s].iloc[-1])), None)
-    treffer = [z for e, z in sec.items() if abs((pd.Timestamp(e) - ende).days) <= 10]
+    amtlich = lambda tag: next((z for e, z in sec.items() if abs((pd.Timestamp(e) - tag).days) <= 10), {})
+    treffer = [z for z in [amtlich(ende)] if z]
+
+    def gleich_abgegrenzt(spalte, feld):
+        for tag, wert in fin[spalte].iloc[:-1].dropna().iloc[::-1].items():
+            if (b := amtlich(tag).get(feld)) is not None:
+                return abs(float(wert) - b) <= 0.1 * max(abs(float(wert)), abs(b))
+        return False
     if not umsatz or not treffer or not treffer[0].get("u") or abs(treffer[0]["u"] / umsatz - 1) > 0.02:
         return fin
     out = fin.copy()
     for spalte, feld in (("net", "g"), ("fcf", "f")):
-        if treffer[0].get(feld) is not None and spalte in out and pd.isna(out[spalte].iloc[-1]):
+        if treffer[0].get(feld) is not None and spalte in out and pd.isna(out[spalte].iloc[-1]) and gleich_abgegrenzt(spalte, feld):
             out[spalte] = out[spalte].astype(float)
             out.iloc[-1, out.columns.get_loc(spalte)] = float(treffer[0][feld])
     return out
