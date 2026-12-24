@@ -43,14 +43,14 @@ def yahoo_antwortet(symbole: list[str], warten: tuple[int, ...] = WARTEN_BEI_SPE
     return False
 
 
-def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame | None = None) -> pd.DataFrame:
+def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame | None = None, ordner=None) -> pd.DataFrame:
     symbols = {yahoo.yahoo_symbol(u["ticker"], u["market"]): u for u in universe}
     if prices is None:
         prices = fetch_all_prices(universe)
     heute = date.today()
     rows = []
     antwortet, leer, sperren = yahoo_antwortet(list(symbols)), 0, 0
-    for i, (sym, u) in enumerate(symbols.items(), 1):
+    for i, (sym, u) in enumerate(reihenfolge(symbols, heute, ordner), 1):
         info = yahoo.fetch_info(sym) if antwortet else {}
         leer = 0 if info else leer + 1
         if antwortet and leer >= LEER_IN_FOLGE:  # die Lücken holt danach retry_missing_info
@@ -72,9 +72,18 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
             log.info("Kennzahlen %d/%d", i, len(symbols))
         if antwortet:
             time.sleep(pause)
+    platz = {(u["ticker"], u["market"]): i for i, u in enumerate(symbols.values())}
+    rows.sort(key=lambda r: platz[(r["ticker"], r["market"])])  # Ausgabe wie die Aktienliste
     if antwortet:
         retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
+
+
+def reihenfolge(symbols: dict[str, dict], heute: date, ordner=None) -> list[tuple[str, dict]]:
+    """Die ältesten Kennzahlen zuerst. Sperrt Yahoo mitten im Lauf (24.12.2026: nach rund 750 Aktien), trifft es sonst jede Woche
+    dieselben, bis deren Werte zu alt sind."""
+    alt = fruehere_kennzahlen(heute, ordner)
+    return sorted(symbols.items(), key=lambda x: alt.get((x[1]["ticker"], x[1]["market"]), ("", {}))[0])  # stabil: gleich alte bleiben in Listenfolge
 
 
 # Stammen nur aus Yahoos Kennzahlen-Antwort. Fehlen sie alle samt Sektor, kam die Antwort leer oder nur halb
@@ -135,10 +144,16 @@ def kennzahlen_ergaenzen(metrics: pd.DataFrame, heute: date, ordner=None,
     """Spalte kennzahlen_vom: leer = von heute, Datum = übernommen, „fehlt“ = auch nichts Älteres vorhanden.
     Übernommen wird immer der ganze Satz eines Tages, damit nichts Neues und Altes vermischt wird."""
     out = metrics.copy()
-    out["kennzahlen_vom"] = None
+    out["kennzahlen_vom"] = out["rev_vom"] = None
     alt = None
+    ohne_rev = lambda r: all(r.get(f) is None or pd.isna(r.get(f)) for f in REVISIONEN)
     for i, r in zip(out.index, out.to_dict("records")):
         if not unvollstaendig(r):
+            if ohne_rev(r):  # nur der Zusatzabruf fehlte: Ohne Schätzungstrend gälte der Hinweis als nicht erfüllt
+                alt = fruehere_kennzahlen(heute, ordner) if alt is None else alt
+                vom, werte = alt.get((r["ticker"], r["market"]), (None, {}))
+                for f in (f for f in REVISIONEN if werte.get(f) is not None and pd.notna(werte.get(f))):
+                    out.at[i, f], out.at[i, "rev_vom"] = werte[f], vom
             continue
         if alt is None:
             alt = fruehere_kennzahlen(heute, ordner)
@@ -152,7 +167,8 @@ def kennzahlen_ergaenzen(metrics: pd.DataFrame, heute: date, ordner=None,
         if branchen and k in branchen:  # Banken und Versicherer werden anders verglichen
             out.at[i, "industry"] = branchen[k][1]
     alte = out["kennzahlen_vom"].notna() & (out["kennzahlen_vom"] != "fehlt")
-    log.info("Kennzahlen: %d Aktien mit älteren Werten, %d ohne", alte.sum(), (out["kennzahlen_vom"] == "fehlt").sum())
+    log.info("Kennzahlen: %d Aktien mit älteren Werten, %d ohne; Schätzungstrend bei %d von früher", alte.sum(),
+             (out["kennzahlen_vom"] == "fehlt").sum(), out["rev_vom"].notna().sum())
     return out
 
 
@@ -371,6 +387,8 @@ def run(today: date | None = None) -> int:
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
     verlauf = ranked.copy()  # übernommene Werte nicht als heutige ablegen
     verlauf.loc[verlauf["kennzahlen_vom"].notna(), [c for c in UEBERNAHME if c in verlauf]] = float("nan")
+    alt_rev = {(t, m) for t, m, v in zip(metrics["ticker"], metrics["market"], metrics["rev_vom"]) if pd.notna(v)}
+    verlauf.loc[[k in alt_rev for k in zip(verlauf["ticker"], verlauf["market"])], [c for c in REVISIONEN if c in verlauf]] = float("nan")
     verlauf.to_csv(HISTORY_DIR / f"ranking_{today.isoformat()}.csv", index=False)
     with db.connect() as conn:
         db.save_ranking(conn, today.isoformat(), ranked)

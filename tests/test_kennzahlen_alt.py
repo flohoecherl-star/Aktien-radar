@@ -121,6 +121,30 @@ def test_sperre_mitten_im_lauf(monkeypatch):
     assert sum(not rank.unvollstaendig(r) for r in m.to_dict("records")) == 48  # was da war, bleibt
 
 
+def test_aelteste_kennzahlen_werden_zuerst_geholt(tmp_path, monkeypatch):
+    werte = {"sector": "Tech", "roa": 0.2, "waehrung": "USD", "kurs": 100.0}
+    _datei(tmp_path, 9, [_zeile("A", **werte), _zeile("B", **werte)])
+    _datei(tmp_path, 2, [_zeile("A", **werte)])
+    gefragt, markt = [], _zeile("A")["market"]
+    monkeypatch.setattr(rank.time, "sleep", lambda s: None)
+    monkeypatch.setattr(rank.yahoo, "fetch_info", lambda s, retries=2: (gefragt.append(s) if retries else None) or VOLL)
+    firmen = [{"ticker": t, "name": t, "market": markt} for t in ("A", "B", "C")]
+    sym = {rank.yahoo.yahoo_symbol(t, markt): u for t, u in zip("ABC", firmen)}
+    assert [u["ticker"] for _, u in rank.reihenfolge(sym, HEUTE, tmp_path)] == ["C", "B", "A"]  # nie geholt, alt, frisch
+    monkeypatch.setattr(rank, "fruehere_kennzahlen", lambda heute, ordner=None: {("A", markt): ("2026-01-02", {}), ("B", markt): ("2026-01-01", {})})
+    m = rank.build_metrics(firmen, prices=pd.DataFrame())
+    assert [s[0] for s in gefragt] == ["C", "B", "A"] and list(m.ticker) == ["A", "B", "C"]  # Ausgabe bleibt in Listenfolge
+
+
+def test_schaetzungstrend_bleibt_wenn_nur_der_zusatzabruf_fehlt(tmp_path):
+    werte = {"sector": "Tech", "roa": 0.2, "waehrung": "USD", "kurs": 100.0}
+    _datei(tmp_path, 5, [_zeile("A", **werte, rev_90t=0.03, rev_breite=0.5), _zeile("B", **werte, rev_90t=0.03)])
+    leer = {"rev_90t": None, "rev_breite": None}
+    out = rank.kennzahlen_ergaenzen(pd.DataFrame([_zeile("A", **werte, **leer), _zeile("B", **werte, **{**leer, "rev_90t": -0.1}), _zeile("C", **werte, **leer)]), HEUTE, tmp_path).set_index("ticker")
+    assert out.rev_90t["A"] == 0.03 and out.rev_breite["A"] == 0.5 and out.rev_vom["A"] and pd.isna(out.kennzahlen_vom["A"])
+    assert out.rev_90t["B"] == -0.1 and pd.isna(out.rev_vom["B"]) and pd.isna(out.rev_90t["C"])  # neuer Wert gilt; nie erfunden
+
+
 def test_flackernde_sperre_haelt_den_lauf_nicht_stundenlang_auf(monkeypatch):
     """Die Probe klappt jedes Mal, danach kommt wieder nichts: früher eine Wartezeit je 20 Aktien."""
     gefragt, pausen = [], []
