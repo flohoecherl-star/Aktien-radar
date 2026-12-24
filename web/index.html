@@ -3597,7 +3597,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     ["mg","Marge (%)",r => r.kz?.mg,v => `${num(v,1)} %`,1,1],["ro","Kapitalrendite ROIC (%)",r => r.kz?.ro,v => v>=999?"über 100 %":`${num(v,1)} %`,1,1],["nd","Schulden (Jahre EBITDA)",r => r.kz?.nd,v => num(v,1),-1,.5],["fs","Bilanz-Check (0 bis 9)",r => r.kz?.fs,v => `${v} von 9`,1,1],
     ["kn","KGV auf erwarteten Gewinn",r => r.kz?.kn>0?r.kz.kn:null,v => num(v,1),-1,1],["ka","KGV letzte 12 Monate",r => r.kz?.ka>0?r.kz.ka:null,v => num(v,1),-1,1],["kl","KGV laufendes Geschäftsjahr",r => r.kz?.kl>0?r.kz.kl:null,v => num(v,1),-1,1],["mc","Börsenwert (Mrd. €)",r => r.kz?.mc,v => `${num(v,v<10?1:0)} Mrd. €`,1,1],
     ["tr","Abstand zur 200-Tage-Linie (%)",r => r.tr,pz1,1,1],["l1","Rendite in einem Jahr, mit Dividenden (%)",r => r.l1,pz1,1,5],["l10j","Rendite in 10 Jahren, pro Jahr, mit Dividenden (%)",r => r.l10!=null && r.l10>-100 ? ((1+r.l10/100)**.1-1)*100 : null,pz1,1,1],["ah","Abstand zum Allzeithoch (%)",r => r.ah,pz1,-1,5],["v","Schwankung im Jahr (%)",r => r.v!=null?r.v*100:null,v => `${num(v,0)} %`,-1,5],
-    ["dy","Dividendenrendite (%)",r => divRendite(r),v => `${num(v,1)} %`,1,.5],["rv","Gewinnschätzungen in 90 Tagen (%)",r => r.rv,pz1,1,1],["ak","Aktienzahl zum Vorjahr (%)",r => r.ak,pz1,-1,1],["rm","Risikomerkmale (0 bis 6)",r => sturzMerkmale(r)?.n ?? null,v => num(v,0),-1,1],["q","Qualität (0 bis 100)",r => r.q,v => num(v,0),1,5],["mo","Kurstrend (0 bis 100)",r => r.mo,v => num(v,0),1,5],["b","Preis (0 bis 100, hoch = günstig)",r => r.b,v => num(v,0),1,5]], sfeld = k => SFELD.find(f => f[0]===k);
+    ["dy","Dividendenrendite (%)",r => divRendite(r),v => `${num(v,1)} %`,1,.5],["rv","Gewinnschätzungen in 90 Tagen (%)",r => r.rv,pz1,1,1],["ak","Aktienzahl zum Vorjahr (%)",r => r.ak,pz1,-1,1],["pk","Marge gegenüber früher (1 = wie üblich)",r => r.kz?.pk,v => v>=99?"früher Verlust":`${num(v,1)}-fach`,-1,.1],["rm","Risikomerkmale (0 bis 6)",r => sturzMerkmale(r)?.n ?? null,v => num(v,0),-1,1],["q","Qualität (0 bis 100)",r => r.q,v => num(v,0),1,5],["mo","Kurstrend (0 bis 100)",r => r.mo,v => num(v,0),1,5],["b","Preis (0 bis 100, hoch = günstig)",r => r.b,v => num(v,0),1,5]], sfeld = k => SFELD.find(f => f[0]===k);
   // KGV für Rechnungen: ka = gemeldeter Gewinn der letzten 12 Monate, kl = Schätzung für das laufende Geschäftsjahr. Liegen beide weit
   // auseinander, steckt meist ein Sondereffekt im gemeldeten Gewinn; dann zählt die Schätzung, und die Seite sagt es.
   function kgvBasis(r){
@@ -3648,11 +3648,12 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Fertige Suchen mit runden Werten: [Name, Filter, Sortierung, was man dazu wissen sollte]
   const FERTIG = [
     ["Stark wachsend",[["ug",1,15],["uq",1,10],["mg",1,5]],"ug","Umsatz wächst seit Jahren und auch im letzten Quartal, und die Firma verdient Geld. Schnelles Wachstum hält selten viele Jahre."],
-    ["Günstig und solide",[["kn",-1,12],["ro",1,10],["nd",-1,2],["u1",1,0]],"kn","Wenig bezahlt je Euro Gewinn, ordentliche Kapitalrendite, wenig Schulden, Umsatz nicht gesunken. Billig ist oft aus einem Grund billig."],
+    ["Günstig und solide",[["kn",-1,12],["ro",1,10],["nd",-1,2],["u1",1,0],["pk",-1,2]],"kn","Wenig bezahlt je Euro Gewinn, ordentliche Kapitalrendite, wenig Schulden, Umsatz nicht gesunken. Firmen, deren Marge gerade mehr als doppelt so hoch ist wie sonst, sind ausgenommen: Dort ist das KGV oft nur auf dem Höhepunkt niedrig. Billig ist oft aus einem Grund billig."],
     ["Ruhige Dividenden",[["dy",1,3],["v",-1,25],["nd",-1,3],["u1",1,0]],"dy","Mindestens 3 % Dividende bei wenig Schwankung. Prüfe bei der Aktie, ob die Dividende schon einmal gekürzt wurde."],
     ["Hohe Kapitalrendite",[["ro",1,25],["mg",1,15],["nd",-1,1]],"ro","Verdient viel mit wenig Kapital und braucht kaum Schulden. Solche Firmen sind meist teuer."],
     ["Stark gefallen, Zahlen gut",[["l1",-1,-25],["u1",1,0],["mg",1,5],["ro",1,10]],"q","Im letzten Jahr um mindestens 25 % gefallen, aber Umsatz und Gewinn stimmen. Der tiefe Kurs allein war früher kein belegtes Kaufzeichen."],
     ["Echte Rückkäufe",[["ak",-1,-2],["nd",-1,3],["u1",1,0]],"q","Die Aktienzahl ist um mindestens 2 % gesunken, die Schulden sind überschaubar, der Umsatz wächst. In der Rückschau liefen Firmen mit echten Rückkäufen etwas besser als andere."],
+    ["Ohne Risikomerkmal",[["rm",-1,0],["mg",1,10],["u1",1,0]],"q","Keines der sechs Merkmale, die früher oft vor einer Halbierung standen, dazu mindestens 10 % Marge und wachsender Umsatz. Weniger Absturzgefahr heißt nicht mehr Rendite."],
     ["Kleine Firmen mit Gewinn",[["mc",-1,2],["mg",1,5],["ug",1,5]],"ug","Unter 2 Mrd. € Börsenwert, verdient Geld und wächst. Kleine Aktien schwanken stärker."]];
   let FILTER = [];  // gespeicherte Suchen (Dokument „_filter“)
   const filterAn = () => fil.f.filter(x => x.v!=="" && x.v!=null && sfeld(x.k));
@@ -4219,6 +4220,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     ["Aktuelle Aktienzahl","Rückkäufe und neue Aktien kommen bei US-Firmen jetzt aus dem neuesten Quartalsbericht.","treffer"],
     ["Suche über die ganze Seite","Unter „Mehr“ findest du Seiten, Aktien und Begriffe, auch mit Wörtern wie „Steuer“.","mehr"],
     ["Depot in drei Reitern","Käufe, Planung und Eintragen sind getrennt. Die Seite ist am Handy viel kürzer.","mein:k"],
+    ["Fertige Suchen","Neu: „Ohne Risikomerkmal“. „Günstig und solide“ lässt jetzt Firmen auf dem Gewinnhoch weg.","treffer"],
     ["Ist ein niedriges KGV besser?","Nachgerechnet mit fast 7.000 Käufen guter Firmen.","kaufen::kgvstudie"],
     ["Wagnis im Depot","Wie viel deines Aktiengelds in Firmen mit mehreren Risikomerkmalen steckt.","mein:p:wagnis"],
     ["Absturz-Check","Bei jeder Aktie: Wie viele von sechs Risikomerkmalen treffen zu, und wie oft halbierten sich solche Firmen?","note::sturzst"],
