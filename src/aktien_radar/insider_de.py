@@ -20,7 +20,7 @@ from .kongress import UA
 
 log = logging.getLogger("aktien_radar")
 URL = "https://portal.mvp.bafin.de/database/DealingsInfo/sucheForm.do"
-ABRUF_TAGE, FENSTER_TAGE = 100, 90
+ABRUF_TAGE, FENSTER_TAGE, CLUSTER_TAGE = 100, 90, 30  # wie in den USA: Käufe binnen 30 Tagen, höchstens 90 Tage her
 MIN_PERSONEN, MIN_EUR = 2, 50_000
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS bafin_geschaefte (  -- person: nur eine Kennung; art: K Kauf, V Verkauf; eur: Volumen in Euro
@@ -73,9 +73,17 @@ def schluessel(name: str) -> str:
 
 
 def cluster(zeilen: list[dict], heute: date) -> dict | None:
-    """Mehrere Personen kauften im selben Fenster: {personen, eur, von, bis, vorstand} oder None. Verkäufe stehen dabei."""
+    """Mehrere Personen kauften binnen CLUSTER_TAGE: {personen, eur, von, bis, vorstand} oder None; der jüngste Zeitraum zählt."""
     ab = (heute - timedelta(days=FENSTER_TAGE)).isoformat()
     neu = [z for z in zeilen if z["datum"] >= ab]
+    for ende in sorted({z["datum"] for z in neu if z["art"] == "K"}, reverse=True):
+        start = (date.fromisoformat(ende) - timedelta(days=CLUSTER_TAGE)).isoformat()
+        if c := _fenster([z for z in neu if start <= z["datum"] <= ende or z["art"] == "V"]):
+            return c
+    return None
+
+
+def _fenster(neu: list[dict]) -> dict | None:
     k, v = [z for z in neu if z["art"] == "K"], [z for z in neu if z["art"] == "V"]
     summe, verkauft = sum(z["eur"] for z in k), sum(z["eur"] for z in v)
     if len({z["person"] for z in k}) < MIN_PERSONEN or summe < MIN_EUR or verkauft > summe * 0.5:  # sonst Umschichtung oder unterm Strich Verkauf
