@@ -2376,6 +2376,22 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${P.length>1?`<ul class="fw">${P.slice(0,3).map(p => `<li>${ic(p.c>=.5?"warn":"ok")}<span>${esc(p.a.n)} und ${esc(p.b.n)}: ${gleichWort(p.c)} (${num(p.c,2)})</span></li>`).join("")}</ul>`:""}
       <p class="note">1 heißt immer gleich, 0 heißt unabhängig. Gerechnet aus den Wochenkursen der letzten drei Jahre, jede Aktie in ihrer Währung. Je niedriger, desto eher fängt eine die andere auf. In einem Börsencrash fallen aber auch sonst unabhängige Aktien meist zusammen.</p></div>`;
   }
+  // Härtetest: das heutige Depot in vier echten Abstürzen. [Name, Beginn, Tief (jeweils Freitag), Schnitt aller Radar-Aktien mit Kursen aus der Zeit]
+  const STURZ = [["Ende 2018","2018-09-21","2018-12-21",-.151],["Corona 2020","2020-02-14","2020-03-20",-.336],["Zinswende 2022","2021-11-12","2022-09-30",-.22],["Zollschock 2025","2025-02-14","2025-04-04",-.104]];
+  function haertetest(L){  // L: [{r, w: Wert in Euro, k: Kursdatei}]
+    const tag = d => Math.round(Date.parse(d)/864e5), ges = L.reduce((a,x) => a+x.w, 0);
+    return STURZ.map(([n,von,bis,schnitt]) => { const a = tag(von), b = tag(bis), D = L.filter(x => x.k?.wc && x.k.wc[(a-x.k.w0)/7]>0 && x.k.wc[(b-x.k.w0)/7]>0), da = D.reduce((s,x) => s+x.w, 0), teil = ges ? da/ges : 0; if (teil<.5) return {n, schnitt, teil, da:D.length};
+      const stand = t => D.reduce((s,x) => s + x.w/da*(x.k.wc[(t-x.k.w0)/7] || x.k.wc[(a-x.k.w0)/7])/x.k.wc[(a-x.k.w0)/7], 0), ende = Math.min(...D.map(x => x.k.w0+7*(x.k.wc.length-1))), fall = stand(b)-1; let t = b; while (t<=ende && stand(t)<1) t += 7;
+      const je = D.map(x => ({n:x.r.n, f:x.k.wc[(b-x.k.w0)/7]/x.k.wc[(a-x.k.w0)/7]-1})).sort((x,y) => x.f-y.f)[0];
+      return {n, schnitt, teil, da:D.length, fall, je, wochen:fall>=0 ? 0 : t<=ende ? (t-b)/7 : null, von, bis}; }); }
+  async function haertetestDepot(){
+    const box = $("haertetest"); if (!box || !HOLDS?.length) return; const je = new Map(); for (const h of HOLDS) { const r = byId(h.k); if (r?.k>0 && h.stk>0) je.set(r, (je.get(r)||0)+r.k*h.stk); } if (!je.size) return;
+    const L = await Promise.all([...je].map(async ([r,w]) => ({r, w, k:await kursVon(r).catch(() => null)}))), T = haertetest(L), ges = L.reduce((a,x) => a+x.w, 0), hat = T.filter(x => x.fall!=null), el = $("haertetest"); if (!el || !hat.length) return;
+    const tief = hat.reduce((a,x) => x.fall<a.fall ? x : a), dauer = x => x.wochen==null ? "bis heute nicht wieder auf dem alten Stand" : x.wochen<9 ? `${x.wochen} ${x.wochen===1?"Woche":"Wochen"} nach dem Tief wieder auf dem alten Stand` : `${Math.round(x.wochen/4.35)} Monate nach dem Tief wieder auf dem alten Stand`;
+    el.innerHTML = `<div class="r-card"><h3>Härtetest: dein Depot in echten Abstürzen</h3><p>${tief.fall<0 ? `Am schlimmsten: ${esc(tief.n)}. Aus deinen ${eur(ges)} wären <b>${eur(ges*(1+tief.fall))}</b> geworden (${pctS(tief.fall,0)}). Hättest du da gehalten?` : "In keinem der vier Abstürze hätte dein Depot verloren."}</p>
+      <ul class="vkl">${T.map(x => `<li class="vkz"><b>${esc(x.n)}</b><span>${x.fall==null ? "–" : pctS(x.fall,0)}</span><small>${x.fall==null ? "Zu wenige deiner Aktien gab es da schon an der Börse." : `Alle Radar-Aktien im Schnitt ${pctS(x.schnitt,0)} · am schwächsten ${esc(x.je.n)} ${pctS(x.je.f,0)}${x.fall<0 ? ` · ${dauer(x)}` : ""}${x.teil<.995 ? ` · nur ${x.da} von ${L.length} Aktien` : ""}`}</small></li>`).join("")}</ul>
+      <p class="note">Deine heutigen Aktien mit heutigem Gewicht, Freitagskurse vom Beginn bis zum Tief des Marktes, jede Aktie in ihrer Währung, ohne Dividenden. Eher zu freundlich: Du kennst nur Aktien, die es überstanden haben. Der nächste Absturz sieht anders aus.</p></div>`;
+  }
   async function gleichlaufAktie(r){  // vor einem Kauf: läuft die Aktie wie etwas, das schon im Depot liegt?
     const A = depotAktien().filter(x => firma(x)!==firma(r)); const leer = t => { const e = $("akgleich")?.querySelector("p"); if (e && st.ak===id(r)) e.textContent = t; };
     const w = await wochenDaten(r); if (!w) return leer("Zu dieser Aktie gibt es zu wenige Wochenkurse."); const P = (await Promise.all(A.map(async x => { const v = await wochenDaten(x), c = v ? korrelation(w, v) : null; return c==null ? null : {x, c}; }))).filter(Boolean).sort((a,b) => b.c-a.c);
@@ -2511,7 +2527,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="toolbar">${x.r?`<button type="button" class="btn" data-zeig="${esc(h.k)}">Aktie ansehen</button>`:""}<button type="button" class="btn" data-hakt="vk" data-hid="${esc(h.id)}">Verkauf eintragen</button><button type="button" class="linkbtn" data-hakt="dv" data-hid="${esc(h.id)}">Dividende</button><button type="button" class="linkbtn" data-edit="${esc(h.id)}">Ändern</button>
         <button type="button" class="linkbtn" data-del="${esc(h.id)}">${hdel===h.id?"Wirklich löschen?":"Löschen"}</button></div>${buchForm(h, x)}</article>`).join("")
       || (HOLDS ? `<p class="note">Noch kein Kauf eingetragen.</p>` : "");
-    sparks($("holds")); holdSektoren(); $("verkauft").innerHTML = verkauftBox(); $("aufteilung").innerHTML = kernBox()+freibetragBox()+aufteilungBox()+`<div id="gleichlauf"></div>${hatPflicht() && HOLDS?.length ? `<button type="button" class="r-btn" data-gehe="ergaenzen" style="justify-self:start">Was ergänzt dein Depot?</button>` : ""}`; gleichlaufDepot(); depotVerlauf(); sicherungFuellen();
+    sparks($("holds")); holdSektoren(); $("verkauft").innerHTML = verkauftBox(); $("aufteilung").innerHTML = kernBox()+freibetragBox()+aufteilungBox()+`<div id="haertetest"></div><div id="gleichlauf"></div>${hatPflicht() && HOLDS?.length ? `<button type="button" class="r-btn" data-gehe="ergaenzen" style="justify-self:start">Was ergänzt dein Depot?</button>` : ""}`; gleichlaufDepot(); haertetestDepot(); depotVerlauf(); sicherungFuellen();
     // Kursverläufe der gehaltenen Aktien für die Höchstkurs-Regel nachladen
     const fehlen = (HOLDS||[]).map(h => byId(h.k)).filter(r => r && r.kf!=null && !kurseDa.has(r.kf));
     if (fehlen.length) Promise.all(fehlen.map(kursTeil)).then(() => { if (st.view==="mein") renderMein(); });
