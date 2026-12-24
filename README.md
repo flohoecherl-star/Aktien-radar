@@ -218,6 +218,10 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - „Und wenn du laufen lässt?“ rechnet ein ganzes Depot mit den eigenen Kriterien, nach Steuer und Gebühren, nur im Browser.
 - Gegengerechnet mit `scripts/studie_halten.py`: gleiche Grenzen ergeben dieselben Werte.
 
+## Was die Daten sagen
+
+- Fasst alle Rückschauen in acht Sätzen zusammen, mit „belegt“ oder „nicht belegt“. Die Sätze richten sich nach den Zahlen in `rueckschau.json` und `tenbagger.json`.
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, naher Zahlentermin, Depot-Regeln, Kaufzone.
