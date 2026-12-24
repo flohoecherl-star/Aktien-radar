@@ -12,8 +12,9 @@ let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { con
 
 const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const zehn = (() => { try { return JSON.parse(lies("/tenbagger.json")).rows; } catch (e) { return []; } })();
-const S = mitKurs[11];  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
-const [A, B, C] = [mitKurs[3], mitKurs[Math.floor(mitKurs.length/2)], mitKurs[mitKurs.length-5]];
+// VERSATZ=5 wählt andere Testaktien: findet Fehler, die nur bei bestimmten Kursen oder Lücken auftreten
+const V = +process.env.VERSATZ || 0, nimm = i => mitKurs[(i+V*37)%mitKurs.length], S = nimm(11);  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
+const [A, B, C] = [nimm(3), nimm(Math.floor(mitKurs.length/2)), nimm(mitKurs.length-5)];
 // Erfunden: Ein paar Aktien gelten als nicht mehr gehandelt. Sie dürfen nirgends als Treffer zählen
 const WEG = new Set(mitKurs.filter((r, i) => i%12===5 && ![A, B, C, S].includes(r)).map(key)); rows.forEach(r => { if (WEG.has(key(r))) r.lk = tag(40); });
 const fakt = t => [{t, q:"Beispielquelle", url:"https://example.com/", d:tag(30), ok:1}];
