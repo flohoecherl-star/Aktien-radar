@@ -58,7 +58,7 @@ def firma(auftrag) -> list[dict]:
             a = sec.aktienfaktor(g, min(n0), min(n1)) if n0 and n1 else None
             f = p[ende] / p[tag] / a if a else None
             f = f if f and SPRUNG[0] <= f <= SPRUNG[1] else None
-        out.append({"cik": cik, "j": jahr, "ende": m["ende"], "ug": z["ug"], "ro": z["ro"], "mg": z["mg"], "g3": z["g3"], "om": m["operativ"] / m["umsatz"] * 100,
+        out.append({"cik": cik, "j": jahr, "ende": m["ende"], "ug": z["ug"], "ro": z["ro"], "mg": z["mg"], "g3": z["g3"], "om": m["operativ"] / m["umsatz"] * 100, "ak": z["ak"], "fc": z["fc"],
                     "nd": z["nd"], "kg": z["kg"], "w": p[tag] / 1e9,
                     "w1": None if m.get("wachstum1") is None else m["wachstum1"] * 100, "f": f})
     return out
