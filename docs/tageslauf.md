@@ -63,6 +63,8 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    Der private Speicher der Seite (Käufe, das Dokument `_kriterien` mit Flos Schwellen und `_regeln` mit den
    Prüfregeln) wird dabei nie angefasst, und diese Werte kommen nie ins Repo: `ranking.json` enthält nur neutrale Messwerte (Feld `kz`, eignung.py).
    Scheitert die Veröffentlichung, im Briefing kurz erwähnen.
+   Nur beim ersten Lauf nach dem 24.12.2026 im Briefing dazusagen: Die Kapitalrendite zählt seitdem ohne Einmalgewinne, und die Aktienzahl
+   kommt bei US-Firmen aus dem neuesten Quartalsbericht. Aktien, die neu dabei oder herausgefallen sind, können allein deshalb gewechselt haben.
 4. Briefing schreiben: Aus der Briefing-Datei eine kurze, nüchterne Zusammenfassung auf Deutsch formulieren
    (Profil des Briefings nennen, Top-Werte je Markt in diesem Profil, Neueinsteiger, je 2–3 Werte aus der Kurzliste der
    anderen beiden Profile, auffällige Themen, in einem Satz die stärksten und schwächsten Sektoren aus dem Abschnitt „Sektoren“ als Kontext,
