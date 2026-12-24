@@ -316,7 +316,7 @@ def suche(symbol: str, firma: str, vor: list[str], boerse: set[str], finde, yaho
 
 
 VORZUG = re.compile(r"vorz|\bvz\b|vz\.|\bprf", re.I)
-SONDERLINIE = re.compile(r"verk|eing|umt|nachr|junge|bezug|angedient|tender|anspr", re.I)  # z. B. „z.Verkauf eing.Namens-Aktien“
+SONDERLINIE = re.compile(r"verkauf|\being|\bumt|\bnachr|\bjunge|bezug|angedient|\btender|anspr", re.I)  # z. B. „z.Verkauf eing.Namens-Aktien“
 
 
 def gattung_passt(ticker: str, namen: set[str]) -> bool:

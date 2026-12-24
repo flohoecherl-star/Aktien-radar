@@ -193,6 +193,7 @@ def test_von_hand_gepruefte_fuellen_nur_luecken(monkeypatch):
     ("NVX3", {"Novix SE", "NOVIX SE VZO O.N. Vorz."}, True),
     ("NVX3", {"Novix SE Inhaber-Stammaktien o.N."}, False),
     ("NVX", {"Novix SE", "Novix SE z.Verkauf eing.Namens-Aktien"}, False),
+    ("BOE", {"Boeing Verkehrs AG"}, True),  # „eing“ mitten im Wort zählt nicht
     ("NVX", set(), False),  # nicht (mehr) im Register
 ])
 def test_gattung(kuerzel, namen, ok):
