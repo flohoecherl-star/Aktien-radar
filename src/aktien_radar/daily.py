@@ -1,6 +1,6 @@
 """Kompletter Tageslauf für das Morgenbriefing. Aufruf: python -m aktien_radar.daily
 
-1. Universum auffrischen (wenn älter als 7 Tage)
+1. Universum auffrischen (wenn älter als 6 Tage; Ausgeschiedene bleiben, solange sie gehandelt werden)
 2. Themen für neue Firmen zuordnen (nur bei KI_MODUS=api; sonst Auftrag in Schritt 7)
 3. Faktor-Ranking für alle Aktien
 4. Nachrichten für die Spitze holen (je Profil und Markt; bei KI_MODUS=api gleich bewerten)
@@ -24,7 +24,7 @@ from __future__ import annotations
 import logging
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
@@ -50,13 +50,12 @@ def run() -> int:
     else:
         log.info("KI-Modus Wochenaufgabe: keine kostenpflichtigen API-Aufrufe")
     vorher = datenpruefung.lesen()  # Rangliste des vorigen Laufs, zum Vergleich am Ende
-    path = universe.UNIVERSE_PATH
-    stale = not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400
+    stale = not universe.UNIVERSE_PATH.exists() or universe.veraltet(date.today())
     missing = universe.missing_indices(universe.load_universe())
     if stale or missing:
         if missing:
             log.info("Fehlende Indizes, lade neu: %s", ", ".join(missing))
-        rows = universe.update()
+        rows = universe.update(lebt=hat_kurse())
         log.info("Universum: %d Aktien", len(rows))
     if not universe.load_universe():
         log.error("Kein Universum verfügbar, Abbruch")
@@ -158,6 +157,20 @@ def run() -> int:
 
     save_usage()
     return briefing.run()
+
+
+def hat_kurse(tage: int = 45):
+    """Funktion, die sagt, ob eine Aktie in den letzten Wochen noch gehandelt wurde (Kurse aus der Datenbank)."""
+    try:
+        with db.connect() as conn:
+            meine._tabellen(conn)
+            letzte = {(r["ticker"], r["market"]): r["letzter"] or (r["datum"] if (r["freitage"] or "{}") != "{}" else "")
+                      for r in conn.execute("SELECT * FROM kurs_signale")}
+    except Exception as e:
+        log.error("Letzte Kurstage nicht lesbar: %s", e)
+        letzte = {}
+    grenze = (date.today() - timedelta(days=tage)).isoformat()
+    return lambda r: (letzte.get((r["ticker"], r["market"])) or "") >= grenze
 
 
 def zusatzpruefungen() -> None:

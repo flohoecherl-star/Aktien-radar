@@ -1392,7 +1392,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
 
   const TABS = {ueber:["Überblick",tabUeber], krit:["Kriterien",tabKrit], chart:["Chart",tabChart], zahlen:["Zahlen",tabZahlen], ki:["Pro & Contra",tabKi]};
-  const byId = k => D.find(r => id(r)===k);
+  // Wechselt eine Aktie den Markt (etwa aus den Nebenwerten in den großen Index), findet der alte Schlüssel sie über das Kürzel weiter
+  let IDX = null; const byId = k => { if (!k || !D.length) return undefined; if (IDX?.d!==D) { IDX = {d:D, m:new Map()}; D.forEach(r => { if (r.t.includes(".")) IDX.m.set("*"+r.t, r); }); D.forEach(r => IDX.m.set(id(r), r)); } return IDX.m.get(k) || IDX.m.get("*"+k.slice(k.indexOf(":")+1)); };
 
   function renderDrawer(resetScroll){
     const r = st.open && byId(st.open);
