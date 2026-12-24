@@ -194,3 +194,11 @@ def test_fehlender_gewinn_kommt_aus_dem_anderen_zwischenspeicher(tmp_path):
         d = f.laden(conn)
     assert d[("A", "US")]["2025-12-31"]["NetIncome"] == 2.0 and d[("B", "US")]["2025-12-31"]["NetIncome"] == 3.0
     assert "NetIncome" not in d[("C", "US")]["2025-12-31"]
+
+
+def test_minilinie():
+    x = {"wc": [None] * 300 + [10.0 + i for i in range(220)], "dc": [100.0 + i for i in range(250)] + [None]}
+    m = f.minilinie(x)
+    assert len(m[0]) == 80 and m[0][0] == "A" and m[0][-1] == "_" and len(m[2]) == 40
+    assert m[1] == 3390.0 and m[3] == 249.0 and m[4] == round((349 / 328 - 1) * 100, 1)
+    assert f.minilinie({"dc": [1.0] * 5}) is None and f._linie([3.0, 3.0], 80) == "gg"

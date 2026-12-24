@@ -666,6 +666,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   <section class="stack" id="v-markt" hidden aria-label="Marktlage"></section>
   <section class="stack" id="v-termine" hidden aria-label="Termine"></section>
   <section class="stack" id="v-stand" hidden aria-label="Datenstand"></section>
+  <p class="note" id="laden" role="status" hidden>Wird geladen …</p>
   <section class="stack" id="v-lexikon" hidden aria-label="Lexikon"></section>
   <section class="stack" id="v-rechner" hidden aria-label="Rechner"></section>
   <section class="stack" id="v-heute" hidden aria-label="Heute"></section>
@@ -1422,6 +1423,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   let opener = null;
   function openDetail(k, list){
+    if (!extraDa) { extraLaden().then(() => openDetail(k, list)); return; }
     opener = document.activeElement;
     nav = list; st.open = k; save(); render(); renderDrawer(true); $("dclose").focus();
   }
@@ -2525,8 +2527,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${zeile ? "" : `<polygon points="0,${H} ${l} ${W},${H}" fill="${f}" opacity=".1"/>`}<polyline points="${l}" fill="none" stroke="${f}" stroke-width="${zeile?1.6:2}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
   }
   const spk = (r, j=5) => `<div class="spk" data-spk="${esc(id(r))}" data-j="${j}"></div>`;
+  // Kleine Kurslinien kommen aus einer Sammeldatei (linien.json, fundamente.minilinie); fehlt sie oder die Aktie, aus der großen Kursdatei
+  const ZIFFERN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", LINIEN = fetch("linien.json").then(x => x.ok ? x.json() : null).catch(() => null);
   function sparks(box){
     box.querySelectorAll("[data-spk]").forEach(async el => {
+      const m = (await LINIEN)?.[el.dataset.spk], eins = el.dataset.j==="1", linie = m?.[eins?2:0];
+      if (linie) { if (!el.isConnected) return; const vier = (v, d) => pctS(v/100, d);
+        el.innerHTML = sparkSvg([...linie].map((c,i) => [i, ZIFFERN.indexOf(c)]), !!el.closest(".ze"));
+        const chg = el.parentElement.querySelector("[data-chg]"); if (chg) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":""}${vier(m[4], 1)} in 4 Wochen`;
+        const info = el.nextElementSibling; if (info?.dataset.spkinfo!=null) info.innerHTML = `<span>${el.dataset.j} Jahre</span><span>${vier(m[eins?3:1], 0)}</span>`; return; }
       const r = byId(el.dataset.spk), k = r && await kursVon(r); if (!k || !el.isConnected) return;
       const p = reihe2(k, +el.dataset.j); el.innerHTML = sparkSvg(p, !!el.closest(".ze"));
       const chg = el.parentElement.querySelector("[data-chg]"); if (chg && k.dc?.length>21) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":""}${pctS(k.dc[k.dc.length-1]/k.dc[k.dc.length-22]-1, 1)} in 4 Wochen`;
@@ -3708,9 +3717,13 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
       <div class="r-card"><h3>Was diese Seite nicht kann</h3><ul class="zg"><li>Kurse während des Tages zeigen. Es zählt der Schlusskurs.</li><li>Fehler in den Quellen ausschließen. Kurse und Kennzahlen kommen kostenlos von Yahoo Finance. Prüfe wichtige Zahlen vor einem Kauf im Geschäftsbericht.</li><li>Gewinne vorhersagen. Ob gute Noten später gute Kurse bringen, misst das Messlabor erst ab 2027.</li><li>Deine Steuer berechnen. Steuerbeträge sind grob geschätzt.</li></ul></div>`;
   }
 
+  // Daten, die nur die älteren Ansichten und die Einzelheiten brauchen (rund 1,8 MB), kommen erst beim ersten Öffnen
+  const EXTRA = ["rang","start","sek","strat","dep","lab"]; let extra = null, extraDa = false;
+  const extraLaden = () => extra ??= Promise.all([charts(), sekDaten(), depDaten(), stratDaten(), laborDaten()]).then(([c,s,d,t,l]) => { C = c.charts || {}; S = s; DEP = d; T = t; L = l; extraDa = true; });
   function render(){
     tray();
     tagLegen(); merke();
+    if (EXTRA.includes(st.view) && !extraDa) { $("laden").hidden = false; extraLaden().then(() => { $("laden").hidden = true; sync(); render(); }); return; }
     if (st.view==="heute") { renderHeute(); return; }
     const neuV = {mehr:renderMehr, markt:renderMarkt, termine:renderTermine, stand:renderStand, lexikon:renderLexikon, rechner:renderRechner}[st.view]; if (neuV) { neuV(); return; }
     if (st.view==="fav") { renderFavoriten(); return; }
@@ -3858,17 +3871,12 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   let STATUS = null; fetch("status.json").then(r => r.ok ? r.json() : null).catch(() => null).then(j => { STATUS = j; if (st.view==="stand") renderStand(); });
   const messDaten = fetch("messlabor.json").then(r => r.ok ? r.json() : null).catch(() => null);
   const weltDaten = fetch("welt.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  const charts = fetch("charts.json").then(r => r.ok ? r.json() : {charts:{}}).catch(() => ({charts:{}}));
-  const sekDaten = fetch("sektoren.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  const depDaten = fetch("depot.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  const stratDaten = fetch("strategien.json").then(r => r.ok ? r.json() : null).catch(() => null);
-  const laborDaten = fetch("labor.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const charts = () => fetch("charts.json").then(r => r.ok ? r.json() : {charts:{}}).catch(() => ({charts:{}}));
+  const sekDaten = () => fetch("sektoren.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const depDaten = () => fetch("depot.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const stratDaten = () => fetch("strategien.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const laborDaten = () => fetch("labor.json").then(r => r.ok ? r.json() : null).catch(() => null);
   fetch("ranking.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async data => {
-    C = (await charts).charts || {};
-    S = await sekDaten;
-    DEP = await depDaten;
-    T = await stratDaten;
-    L = await laborDaten;
     D = data.rows;
     vwahl = vwahl.filter(k => D.some(r => id(r)===k)).slice(0,3);
     FREITAGE = data.freitage || []; MREG = data.regime || {};
