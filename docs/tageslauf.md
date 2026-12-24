@@ -15,6 +15,9 @@ liegen sie auf dem Branch `daten` (nur Daten, kein Code).
    ```
    PYTHONPATH=src python -m aktien_radar.daily
    ```
+   Im Hintergrund starten und das Ende abwarten. Steht im Protokoll „Yahoo liefert keine Kennzahlen“, wartet der Lauf von selbst,
+   zusammen höchstens gut eine halbe Stunde. Nicht abbrechen und nicht neu starten: Danach geht es notfalls mit den Kennzahlen
+   des letzten Laufs weiter, und `status.json` sagt es.
    Die letzte Zeile der Ausgabe ist der Pfad der Briefing-Datei unter `data/briefings/`.
    Fehler stehen in `data/logs/collect.log`.
 2b. KI-Texte selbst schreiben (ersetzt die bezahlte Schnittstelle, keine API-Kosten): `data/ki/AUFTRAG.md` lesen und

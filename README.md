@@ -206,6 +206,12 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Gezeigt auf der Aktienseite unter „Zahlen“, in der Suche als Filter, im Vergleich und im Depot als erwartete Summe im Jahr.
 - Sonderausschüttungen trennt Yahoo nicht ab; Zahlungen über dem Dreifachen der üblichen werden gekennzeichnet.
 
+## Wenn Yahoo sperrt
+
+- Vor der Abfrage aller Aktien fragt der Lauf drei zur Probe. Kommt nichts, wartet er bis zu drei Mal (2, 10 und 20 Minuten).
+- Bleibt die Sperre, nutzt er die Kennzahlen des letzten Laufs (höchstens 14 Tage alt). KGV und Börsenwert rechnet er auf den neuen Kurs um.
+- Die Seite zeigt bei diesen Aktien „Zahlen vom …“, und der Datenstand meldet es.
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, naher Zahlentermin, Depot-Regeln, Kaufzone.

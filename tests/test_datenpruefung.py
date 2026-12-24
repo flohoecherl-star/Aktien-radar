@@ -36,3 +36,8 @@ def test_schreibt_status(tmp_path):
     d.pruefen(_stand("2026-06-01"), tmp_path)
     s = json.loads((tmp_path / "status.json").read_text())
     assert s["stand"] == "2026-06-08" and s["punkte"] == ["Kursverläufe: nur 0 von 48 Dateien geschrieben.", "Jahreszahlen: nur 0 von 48 Dateien geschrieben."]
+
+
+def test_alte_kennzahlen_werden_gemeldet():
+    neu = _stand("2026-06-08", **{f"A{i}": {"kzv": "2026-06-01"} for i in range(30)})
+    assert any(t.startswith("30 Aktien haben Kennzahlen aus einem früheren Lauf (ab 01.06.2026)") for t in d.punkte(_stand("2026-06-01"), neu))

@@ -8,6 +8,7 @@ import sys
 import time
 from datetime import date, timedelta
 
+import numpy as np
 import pandas as pd
 
 from . import datencheck, db, langfrist, meine, sektoren, zusatzkennzahlen
@@ -21,14 +22,34 @@ log = logging.getLogger("aktien_radar")
 HISTORY_DIR = DATA_DIR / "history"
 
 
+WARTEN_BEI_SPERRE = (120, 600, 1200)  # Sekunden, zusammen rund eine halbe Stunde
+
+
+def yahoo_antwortet(symbole: list[str], warten: tuple[int, ...] = WARTEN_BEI_SPERRE) -> bool:
+    """Fragt drei Aktien zur Probe. Liefert keine davon Kennzahlen, bremst Yahoo gerade: abwarten statt alle Aktien
+    vergeblich einzeln abzufragen, das würde die Sperre nur verlängern. False = auch nach dem Warten keine Antwort."""
+    probe = [symbole[i * len(symbole) // 3] for i in range(min(3, len(symbole)))]
+    for runde in range(len(warten) + 1):
+        for sym in probe:
+            info = yahoo.fetch_info(sym, retries=0)
+            if info and not unvollstaendig({"sector": info.get("sector"), **_fundamentals(info)}):
+                return True
+        if runde < len(warten):
+            log.warning("Yahoo liefert keine Kennzahlen (Probe mit %d Aktien), nächster Versuch in %d min", len(probe), warten[runde] // 60)
+            time.sleep(warten[runde])
+    log.warning("Yahoo liefert weiter keine Kennzahlen: Der Lauf nutzt die Werte früherer Läufe, soweit vorhanden")
+    return False
+
+
 def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame | None = None) -> pd.DataFrame:
     symbols = {yahoo.yahoo_symbol(u["ticker"], u["market"]): u for u in universe}
     if prices is None:
         prices = fetch_all_prices(universe)
     heute = date.today()
     rows = []
+    antwortet = yahoo_antwortet(list(symbols))
     for i, (sym, u) in enumerate(symbols.items(), 1):
-        info = yahoo.fetch_info(sym)
+        info = yahoo.fetch_info(sym) if antwortet else {}
         close = prices[sym] if sym in prices else pd.Series(dtype=float)
         rows.append({
             "ticker": u["ticker"], "name": u["name"], "market": u["market"],
@@ -39,8 +60,10 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
         })
         if i % 100 == 0:
             log.info("Kennzahlen %d/%d", i, len(symbols))
-        time.sleep(pause)
-    retry_missing_info(rows, symbols, pause)
+        if antwortet:
+            time.sleep(pause)
+    if antwortet:
+        retry_missing_info(rows, symbols, pause)
     return pd.DataFrame(rows)
 
 
@@ -48,6 +71,11 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
 # (Fehler 401 „Invalid Crumb“: Börsenwert und KGV sind da, der Rest fehlt).
 KERN = ("gross_margin", "roa", "roe", "debt_to_equity", "revenue_growth")
 UEBERNAHME = [*(m for m, (saeule, _) in METRICS.items() if saeule in ("bewertung", "qualitaet")), *GROWTH_METRICS]
+# Ebenfalls aus der Kennzahlen-Antwort: ohne Währung kein Euro-Kurs, ohne Börsenwert und KGV erfüllt keine Aktie die eigenen Kriterien.
+# Börsenwert und KGV hängen am Kurs und werden mit der Kursänderung seit dem Abruf fortgeschrieben.
+KURSWERTE = ("market_cap", "kgv_erwartet", "kgv_laufend", "kgv_letzte12")
+REVISIONEN = ("rev_90t", "rev_breite")  # kommen aus derselben Schnittstelle
+KURSSPANNE = (0.6, 1.6)  # größere Sprünge sind eher ein Aktiensplit als eine echte Bewegung: dann bleibt die Lücke
 ALT_TAGE = 14  # so alt dürfen Kennzahlen höchstens sein (ab dem Tag ihres Abrufs)
 
 
@@ -72,7 +100,23 @@ def fruehere_kennzahlen(heute: date, ordner=None) -> dict[tuple[str, str], tuple
             k = (r["ticker"], r["market"])
             selbst_uebernommen = pd.notna(r.get("kennzahlen_vom"))  # verlängert die Frist nicht
             if k not in out and not selbst_uebernommen and not unvollstaendig(r):
-                out[k] = (tag.isoformat(), {f: r.get(f) for f in ("sector", *UEBERNAHME)})
+                out[k] = (tag.isoformat(), {f: r.get(f) for f in ("sector", *UEBERNAHME, "waehrung", "kurs", *KURSWERTE, *REVISIONEN)})
+    return out
+
+
+def kurswerte_fortschreiben(neu: dict, alt: dict) -> dict:
+    """Währung, Schätzungs-Revisionen, Börsenwert und KGV einer früheren Antwort; die beiden letzten auf den heutigen Kurs umgerechnet.
+    Nur für heute fehlende Felder."""
+    zahl = lambda v: float(v) if v is not None and pd.notna(v) else None
+    out = {}
+    cur = neu.get("currency") if isinstance(neu.get("currency"), str) else None
+    if cur is None and isinstance(alt.get("waehrung"), str):
+        out["currency"] = alt["waehrung"]
+    kurs, vorher = zahl(neu.get("kurs")), zahl(alt.get("kurs"))
+    faktor = kurs / vorher if kurs and vorher and (cur is None or cur == alt.get("waehrung")) else None
+    out.update({f: zahl(alt.get(f)) for f in REVISIONEN if zahl(neu.get(f)) is None and zahl(alt.get(f)) is not None})
+    if faktor and KURSSPANNE[0] < faktor < KURSSPANNE[1]:
+        out.update({f: zahl(alt.get(f)) * faktor for f in KURSWERTE if zahl(neu.get(f)) is None and zahl(alt.get(f)) is not None})
     return out
 
 
@@ -93,7 +137,7 @@ def kennzahlen_ergaenzen(metrics: pd.DataFrame, heute: date, ordner=None,
             out.at[i, "kennzahlen_vom"] = "fehlt"
             continue
         out.at[i, "kennzahlen_vom"], werte = alt[k]
-        for f, v in werte.items():
+        for f, v in {**{f: werte.get(f) for f in ("sector", *UEBERNAHME)}, **kurswerte_fortschreiben(r, werte)}.items():
             out.at[i, f] = v
         if branchen and k in branchen:  # Banken und Versicherer werden anders verglichen
             out.at[i, "industry"] = branchen[k][1]
@@ -128,6 +172,10 @@ def attach_zusatz(metrics: pd.DataFrame, universe: list[dict]) -> pd.DataFrame:
     """Kennzahlen des Vergleichs-Scores. Jede Quelle für sich: ein Fehler lässt nur ihre Spalten leer."""
     for name, fn in (("Abschluss-Kennzahlen", zusatzkennzahlen.abschluss_kennzahlen),
                      ("Schätzungs-Revisionen", zusatzkennzahlen.revisionen)):
+        if fn is zusatzkennzahlen.revisionen and len(metrics) and all(unvollstaendig(r) for r in metrics.to_dict("records")):
+            log.warning("%s übersprungen: Yahoo antwortet nicht (dieselbe Schnittstelle wie die Kennzahlen)", name)
+            metrics = metrics.assign(rev_90t=np.nan, rev_breite=np.nan)
+            continue
         try:
             metrics = metrics.merge(fn(universe), on=["ticker", "market"], how="left")
         except Exception as e:

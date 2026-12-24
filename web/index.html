@@ -3770,7 +3770,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   }
 
   // Alles unter „Mehr“: [Ansicht, Titel, ein Satz]; die Gruppen sagen, wofür es taugt
-  const MEHRG = [["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["note","Taugt die Note?","Ob die Reihenfolge früher etwas gebracht hätte"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Was aus regelmäßigem Sparen wird"]]],
+  const MEHRG = [["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["note","Taugt die Note?","Ob die Reihenfolge früher etwas gebracht hätte"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Sparen, Verluste aufholen, Wechsel nach Steuer"]]],
     ["Markt",[["markt","Marktlage","Wie viele Aktien gerade im Aufwärtstrend sind"],["sek","Sektoren","Welche Branchen laufen, welche nicht"],["start","Marktüberblick","Alle Aktien als Karte, Wärmebild der Branchen"]]],
     ["Listen nach festen Regeln",[["rang","Rangliste","Punkte und Plätze je Markt, drei Profile"],["strat","Strategien","Sechs feste Regeln aus der Forschung"]]],
     ["Wird das je etwas?",[["dep","Test-Depot","Was die ersten fünf der Rangliste bringen würden"],["lab","Messlabor","Ob hohe Plätze später besser liefen"]]],
@@ -3786,10 +3786,24 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   function sparen(s, m, jahre, r){ const q = (1+r/100)**(1/12), l = [s]; let w = s; for (let j = 1; j<=jahre; j++) { for (let k = 0; k<12; k++) w = w*q+m; l.push(w); } return l; }
   function renderRechner(){
     const v = {...RKV, ...(st.rk||{})};
-    $("v-rechner").innerHTML = `<div class="kopf"><h1 class="gt">Rechner</h1><p>Was aus regelmäßigem Sparen wird</p></div>
+    $("v-rechner").innerHTML = `<div class="kopf"><h1 class="gt">Rechner</h1><p>Sparen, Verluste aufholen, Wechsel nach Steuer</p></div>
       <div class="r-card"><div class="pin">${RKF.map(([k,n,lo,hi,sch]) => `<label for="rk${k}">${n}<span><input type="number" id="rk${k}" data-rk="${k}" min="${lo}" max="${hi}" step="${sch}" value="${v[k]}" inputmode="decimal"></span></label>`).join("")}</div></div><div id="rkerg" aria-live="polite"></div>`;
-    rechnen();
+    $("v-rechner").insertAdjacentHTML("beforeend", `<div class="r-card"><h3>Lohnt sich ein Wechsel?</h3><p>Wer mit Gewinn verkauft, zahlt Steuer. Die neue Aktie startet also mit weniger Geld.</p><div class="pin">${WEF.map(([k,n,lo,hi,sch]) => `<label for="we${k}">${n}<span><input type="number" id="we${k}" data-we="${k}" min="${lo}" max="${hi}" step="${sch}" value="${({...WEV, ...(st.we||{})})[k]}" inputmode="decimal"></span></label>`).join("")}</div><div id="weerg" aria-live="polite"></div></div>`);
+    rechnen(); wechselRechnen();
   }
+  // Wechsel: Rendite, die die neue Aktie braucht, damit nach Steuer am Ende gleich viel übrig bleibt (Steuer auch am Ende gerechnet)
+  const WEF = [["g","Dein Gewinn bisher (%)",-90,5000,5],["r","Alte Aktie, Rendite im Jahr (%)",-30,40,1],["j","Jahre bis zum Verkauf",1,40,1],["k","Kosten des Wechsels (%)",0,5,.1]], WEV = {g:50, r:7, j:5, k:.5}, KEST = .26375;
+  function wechselBraucht({g, r, j, k}){
+    const kauf = 1/(1+g/100), end = (1+r/100)**j, netto = (w, ek) => w-KEST*Math.max(0, w-ek), halten = netto(end, kauf), start = netto(1, kauf)*(1-k/100);
+    const roh = (halten-KEST*start)/(1-KEST), w = halten>start ? roh : halten;  // Endwert vor Steuer der neuen Aktie
+    return {braucht:((w/start)**(1/j)-1)*100, steuer:1-netto(1, kauf), start};
+  }
+  function wechselRechnen(){
+    const v = {...WEV, ...(st.we||{})}, x = wechselBraucht(v), d = x.braucht-v.r;
+    $("weerg").innerHTML = `<div class="nums"><div><span>Neue Aktie braucht</span><b>${num(x.braucht,1)} %</b></div><div><span>Mehr als die alte</span><b>${num(Math.max(0,d),1)} Punkte</b></div><div><span>Steuer jetzt</span><b>${num(x.steuer*100,1)} %</b></div></div>
+      <p>Von 1.000 € bleiben nach Steuer und Kosten ${eur(x.start*1000)} für die neue Aktie. Sie muss ${v.j===1?"in diesem Jahr":`${v.j} Jahre lang jedes Jahr`} <b>${num(Math.max(0,d),1)} Punkte besser</b> laufen als die alte, nur um gleichzuziehen.</p><p class="note">26,375 % Steuer auf Gewinne, ohne Kirchensteuer, ohne Freibetrag und ohne Verlusttopf. Am Ende wird beides verkauft und versteuert.${v.g<0?" Bei einem Verlust fällt keine Steuer an; der Verlust kann spätere Aktiengewinne mindern.":""} Zum Vergleich: Ein Umsatzrückgang kostete in der Rückschau rund 3 Punkte im Jahr danach. <button type="button" class="linkbtn inl" data-gehe="verkauf">Wann verkaufen?</button></p>`;
+  }
+  document.addEventListener("input", e => { const k = e.target.dataset?.we; if (!k) return; const f = WEF.find(x => x[0]===k), t = e.target.value, w = +t; if (t==="" || !(w>=f[2] && w<=f[3])) return; st.we = {...WEV, ...(st.we||{}), [k]:k==="j" ? Math.round(w) : w}; wechselRechnen(); });
   function rechnen(){
     const v = {...RKV, ...(st.rk||{})}, L = [-3,0,3].map(d => ({d, l:sparen(v.s, v.m, v.j, v.r+d)})), ein = v.s+v.m*12*v.j, w = L[1].l[v.j], real = w/(1+v.i/100)**v.j, max = Math.max(...L.flatMap(x => x.l), ein, 1), X = j => 2+j/v.j*96, Y = y => 58-y/max*54;
     const pfad = l => l.map((y,j) => `${j?"L":"M"}${X(j).toFixed(2)} ${Y(y).toFixed(2)}`).join(""), einz = [...Array(v.j+1).keys()].map(j => v.s+v.m*12*j);
