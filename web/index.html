@@ -3068,10 +3068,15 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (r.lk!=null) pkt("warn", lkText(r).replace(/\.$/,""));
     if (x) x.hin.length ? pkt("warn", `${x.hin.length} ${x.hin.length===1?"Hinweis":"Hinweise"}: ${x.hin.map(y => y.n).join(", ")}`, x.hin.length) : pkt("ok", "Kein Hinweis ausgelöst");
     if (z.u1!=null) z.u1<0 ? pkt("warn", `Umsatz im letzten Geschäftsjahr gesunken (${pz(z.u1)})`) : pkt("ok", `Umsatz im letzten Geschäftsjahr gestiegen (${pz(z.u1)})`);
+    if (z.eg) pkt("warn", egText(r));
+    const sm = sturzMerkmale(r); if (sm) sm.n>=3 ? pkt("warn", `${sm.n} von 6 Risikomerkmalen: Solche Firmen halbierten sich früher deutlich öfter`) : sm.n ? pkt("info", `${sm.n} von 6 Risikomerkmalen: ${sm.l.filter(y => y.ja).map(y => y.t).join(", ")}`) : pkt("ok", "Kein Risikomerkmal für einen Absturz");
     const tage = r.et && r.et>=heute() ? Math.round((new Date(r.et)-new Date(heute()))/864e5) : null;
     if (tage==null) pkt("info", "Nächste Quartalszahlen: Termin nicht bekannt"); else if (tage<=14) pkt("warn", `Quartalszahlen ${tage===0?"heute":tage===1?"morgen":`in ${tage} Tagen`} (${datum(r.et)}${r.ee?", geschätzt":""}): Der Kurs kann stark springen`); else pkt("ok", `Quartalszahlen erst am ${datum(r.et)}${r.ee?" (geschätzt)":""}`);
     const {firmen, je} = depotRegeln(HOLDS), hat = firmen.has(firma(r)), s = sektorVon(r), n = s ? je[s]||0 : null;
-    if (hat) pkt("info", "Liegt schon in deinem Depot, das wäre ein Nachkauf");
+    if (hat) {
+      const W = HOLDS.map(h => ({y:byId(h.k), stk:h.stk})).filter(h => h.y?.k>0 && h.stk>0), ges = W.reduce((a,h) => a+h.y.k*h.stk, 0), teil = ges ? W.filter(h => firma(h.y)===firma(r)).reduce((a,h) => a+h.y.k*h.stk, 0)/ges*100 : 0;
+      pkt("info", `Liegt schon in deinem Depot, das wäre ein Nachkauf${teil ? `. Sie macht ${num(teil,0)} % deines Aktiengelds aus, ein Nachkauf erhöht den Anteil` : ""}`);
+    }
     else {
       if (R.aktien!=null) firmen.size+1>R.aktien ? pkt("warn", `Wäre Aktie Nummer ${firmen.size+1}, deine Obergrenze ist ${R.aktien}`) : pkt("ok", `Wäre Aktie Nummer ${firmen.size+1} von höchstens ${R.aktien}`);
       if (R.sektor!=null) n==null ? pkt("info", "Sektor unbekannt, Sektor-Regel nicht prüfbar") : n+1>R.sektor ? pkt("warn", `Wäre Nummer ${n+1} aus dem Sektor ${sname(s)}, deine Obergrenze ist ${R.sektor}`) : pkt("ok", `Sektor ${sname(s)}: Nummer ${n+1} von höchstens ${R.sektor}`);
