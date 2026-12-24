@@ -682,6 +682,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   <section class="stack" id="v-lehren" hidden aria-label="Was die Daten sagen"></section>
   <section class="stack" id="v-note" hidden aria-label="Taugt die Note?"></section>
   <section class="stack" id="v-ergaenzen" hidden aria-label="Was ergänzt dein Depot?"></section>
+  <section class="stack" id="v-kaufen" hidden aria-label="Wann kaufen?"></section>
   <section class="stack" id="v-verkauf" hidden aria-label="Wann verkaufen?"></section>
   <section class="stack" id="v-rechner" hidden aria-label="Rechner"></section>
   <section class="stack" id="v-heute" hidden aria-label="Heute"></section>
@@ -2052,7 +2053,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ${z?`<p${inZone(z, r?.k)?' class="drin"':""}>${zoneText(z)} · ${zoneLage(z, r?.k)} (Stand ${kStand(r)})</p>`:""}
       <div><label>ab (freiwillig)<input name="u" inputmode="decimal" autocomplete="off" value="${w(z?.u)}"></label><label>bis<input name="o" inputmode="decimal" autocomplete="off" value="${w(z?.o)}"></label></div>
       <div><button type="submit" class="r-btn p">Zone speichern</button>${z?`<button type="button" class="r-btn" data-zweg="${esc(k)}">Zone löschen</button>`:""}</div>
-      <p class="note" role="status"></p><p class="note">Geprüft wird einmal täglich der Schlusskurs, nicht der Kurs während des Tages. „Favorit“ abwählen löscht auch die Zone.</p></form>`;
+      <p class="note" role="status"></p><p class="note">Geprüft wird einmal täglich der Schlusskurs, nicht der Kurs während des Tages. „Favorit“ abwählen löscht auch die Zone. <button type="button" class="linkbtn inl" data-gehe="kaufen">Lohnt sich das Warten?</button></p></form>`;
   }
   async function zoneSave(k, z){
     if (HOLDS===null || !FAV[k]) return true;
@@ -3129,6 +3130,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (H) { const m = H.regeln.umsatz, a3 = H.anzahl?.["3"], a20 = H.anzahl?.["20"];
       da("info", H.etf>m.mitte ? "Ein breiter ETF war schwer zu schlagen" : "Einzelaktien lagen im mittleren Fall vor dem ETF", `Zwölf gute Einzelaktien brachten nach Steuer im mittleren Fall ${b(m.mitte)} % im Jahr, ein S&P-500-ETF ${b(H.etf)} %. Mit Glück waren es ${b(m.glueck)} %, mit Pech ${b(m.pech)} %.`, "verkauf");
       if (a3 && a20) da("info", "Mehr Aktien, weniger Glücksspiel", `Mit 3 Aktien reichte die Spanne von ${num(a3.pech,1)} bis ${num(a3.glueck,1)} % im Jahr, mit 20 von ${num(a20.pech,1)} bis ${num(a20.glueck,1)} %.`, "ergaenzen"); }
+    if (RUECK.warten) { const w = RUECK.warten.f["10-26"], f = w.von>0 || w.bis<0; da(f && w.brems<0 ? "ok" : "na", w.mittel<0 ? "Auf Rücksetzer warten brachte nichts" : "Auf Rücksetzer warten brachte etwas", `Wer auf 10 % tiefere Kurse wartete, bekam ${b(w.mittel)} % ${w.mittel<0?"weniger":"mehr"} Aktien fürs Geld. Bei schwächerem Markt war es ungefähr gleich.`, "kaufen"); }
     if (RUECK.stutzen) { const x = RUECK.stutzen.regeln; da("info", x.g20.diff>-.3 ? "Große Gewinner stutzen kostete nichts" : "Große Gewinner stutzen kostete Rendite", `Bei 20 % des Depots zu stutzen brachte im mittleren Fall ${b(x.g20.mitte)} % im Jahr, laufen lassen ${b(x.nie.mitte)} %. Jedes Jahr alles gleich zu verteilen nur ${b(x.gleich.mitte)} %.`, "verkauf"); }
     if (V) { const u = V.zeichen.umsatz, k = V.zeichen.kurs;
       da(fest(u)?"ok":"na", "Sinkender Umsatz ist ein Warnzeichen", je(u, `Aktien liefen danach ${b(u.u)} Punkte besser.`, `Im Jahr danach liefen solche Aktien ${b(u.u)} Punkte schlechter als andere gute Firmen.`, "Der Unterschied im Jahr danach war nicht belegbar."), "verkauf");
@@ -3166,6 +3168,19 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   function vkListe(l){  // je Zeile: Name, Unterschied, Balken für die Spanne; Strich bei null
     const lo = Math.min(0, ...l.map(([,z]) => z.von)), hi = Math.max(0, ...l.map(([,z]) => z.bis)), X = w => ((w-lo)/(hi-lo)*100).toFixed(1), p1 = w => `${w>0?"+":w<0?"−":""}${num(Math.abs(w),1)}`;
     return `<ul class="vkl">${l.map(([n,z]) => `<li><span>${n}<small>${num(z.n,0)} Fälle</small></span><b>${p1(z.u)}</b><i role="img" aria-label="Spanne ${p1(z.von)} bis ${p1(z.bis)}"><u style="left:${X(0)}%"></u><em class="${z.von>0 || z.bis<0?"fest":""}" style="left:${X(z.von)}%;width:${(X(z.bis)-X(z.von)).toFixed(1)}%"></em><s style="left:${X(z.u)}%"></s></i></li>`).join("")}</ul>`;
+  }
+  function renderKaufen(){
+    const box = $("v-kaufen"), kopf = `<div class="kopf"><h1 class="gt">Wann kaufen?</h1><p>Gleich, auf einen Rücksetzer warten oder in Raten</p></div>`; if (!ruckDa(box, kopf, "kaufen", renderKaufen)) return;
+    const W = RUECK.warten; if (!W) { box.innerHTML = kopf+`<p class="hin">Die Daten fehlen noch.</p>`; return; }
+    const p1 = w => `${w>0?"+":w<0?"−":""}${num(Math.abs(w),1)}`, h = W.f["10-26"], R = W.raten, belegt = z => z.von>0 || z.bis<0;
+    box.innerHTML = kopf+`<div class="r-card"><div class="zz2"><div><b>${h.treffer} %</b><span>der Aktien fielen in einem halben Jahr um 10 %</span></div><div><b>+${h.teurer} %</b><span>kosteten die übrigen danach mehr</span></div></div>
+        <p>Wer auf einen Rücksetzer um 10 % wartete, bekam für dasselbe Geld im Schnitt <b>${num(Math.abs(h.mittel),1)} % ${h.mittel<0?"weniger":"mehr"} Aktien</b> als beim sofortigen Kauf. Die verpassten Anstiege wogen schwerer als die gesparten 10 %.</p>
+        <p>Der Grund ist einfach: Aktien steigen öfter, als sie fallen. Wären sie nur um 6 % im Jahr gestiegen, ${Math.abs(h.brems)<1 ? "wäre es ungefähr gleich ausgegangen: weder Vorteil noch Nachteil" : `hätte Warten ${num(Math.abs(h.brems),1)} % ${h.brems<0?"weniger":"mehr"} Aktien gebracht`}.</p></div>
+      <div class="r-card"><h3>Was das für deine Kaufzonen heißt</h3><ul class="zg"><li>Eine Kaufzone macht dich geduldig. Mehr Rendite bringt sie nach diesen Zahlen <b>nicht</b>.</li><li>Willst du eine Aktie wegen ihrer Zahlen, spricht wenig dafür, wochenlang auf einen etwas besseren Kurs zu warten.</li><li>Setze dir sonst eine Frist: Ist die Zone nach drei Monaten nicht erreicht, prüfe neu und entscheide.</li><li>Anders ist es, wenn dir die Aktie schlicht zu teuer ist. Dann wartest du auf einen Preis, den du begründen kannst, nicht auf einen Zufall.</li></ul></div>
+      <div class="r-card"><h3>Alle Abstände im Vergleich</h3><table class="r-tab"><thead><tr><th>Gewartet auf</th><th>Erreicht</th><th>Aktien fürs Geld</th></tr></thead><tbody>${[5,10,15,20].flatMap(x => [26,52].map(w => [x,w,W.f[`${x}-${w}`]])).map(([x,w,z]) => `<tr><td>${x} % tiefer<br><small>höchstens ${w===26?"ein halbes Jahr":"ein Jahr"}</small></td><td class="nb">${z.treffer} %</td><td><b>${p1(z.mittel)} %</b><br><small>${p1(z.von)} bis ${p1(z.bis)}${belegt(z)?"":", nicht belegt"}</small></td></tr>`).join("")}</tbody></table>
+        <p class="note">Gegen den sofortigen Kauf. Zweite Zeile: Spanne, in der der Schnitt mit 95 % Sicherheit liegt. Wurde die Zone nicht erreicht, kauft die Rechnung am Ende der Frist.</p></div>
+      <div class="r-card"><h3>Auf einmal oder in Raten?</h3><p>Sechs gleiche Raten alle vier Wochen brachten im Schnitt <b>${num(Math.abs(R.mittel),1)} % ${R.mittel<0?"weniger":"mehr"} Aktien</b> fürs Geld (Spanne ${p1(R.von)} bis ${p1(R.bis)}${belegt(R)?"":", also nicht belegt"}). In ${R.besser} von ${R.starts} Startquartalen waren Raten besser, im besten Fall um ${num(R.beste,0)} %, im schlechtesten kosteten sie ${num(Math.abs(R.schlecht),0)} %.</p><p>Raten sind also keine Renditequelle. Sie schützen davor, alles kurz vor einem Absturz anzulegen. Das kann den kleinen Preis wert sein, wenn du sonst gar nicht kaufen würdest.</p></div>
+      <details class="r-card zd"><summary>So wurde gerechnet und was es nicht zeigt</summary><ul class="zg"><li>${num(W.aktien,0)} Aktien des Radars, Wochenkurse seit ${W.von}, ein Start je Quartal, zusammen ${num(h.n,0)} Fälle.</li><li><b>Wichtige Verzerrung:</b> Es sind heutige Indexmitglieder, also eher Gewinner. Sie stiegen im Schnitt ${num(W.anstieg,0)} % im Jahr. Das begünstigt den sofortigen Kauf, deshalb die Gegenrechnung mit 6 %.</li><li>Zinsen auf das wartende Geld sind nicht eingerechnet. Bei 2 % Zinsen wäre das in einem halben Jahr höchstens 1 %.</li><li>Geprüft wird der Wochenschluss. Ein Kauf in der Zone zählt genau zum Zonenkurs.</li></ul></details>`;
   }
   function renderVerkauf(){
     const box = $("v-verkauf"), kopf = `<div class="kopf"><h1 class="gt">Wann verkaufen?</h1><p>Was früher nach Warnzeichen passiert ist</p></div>`;
@@ -4056,7 +4071,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   }
 
   // Alles unter „Mehr“: [Ansicht, Titel, ein Satz]; die Gruppen sagen, wofür es taugt
-  const MEHRG = [["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Kaufplan und deine Top 10 neben deinen Aktien"],["buch","Tagebuch","Ob deine Auswahl etwas bringt"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["note","Taugt die Note?","Was Reihenfolge und Warnungen wert sind"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Sparen, Verluste aufholen, Wechsel nach Steuer"]]],
+  const MEHRG = [["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Kaufplan und deine Top 10 neben deinen Aktien"],["buch","Tagebuch","Ob deine Auswahl etwas bringt"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["note","Taugt die Note?","Was Reihenfolge und Warnungen wert sind"],["kaufen","Wann kaufen?","Gleich kaufen, warten oder in Raten"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Sparen, Verluste aufholen, Wechsel nach Steuer"]]],
     ["Markt",[["markt","Marktlage","Wie viele Aktien gerade im Aufwärtstrend sind"],["sek","Sektoren","Welche Branchen laufen, welche nicht"],["start","Marktüberblick","Alle Aktien als Karte, Wärmebild der Branchen"]]],
     ["Listen nach festen Regeln",[["sonder","Besondere Lagen","Insider, Politik, Rückkäufe, Indexwechsel, Abspaltungen"],["rang","Rangliste","Punkte und Plätze je Markt, drei Profile"],["strat","Strategien","Sechs feste Regeln aus der Forschung"]]],
     ["Wird das je etwas?",[["dep","Test-Depot","Was die ersten fünf der Rangliste bringen würden"],["lab","Messlabor","Ob hohe Plätze später besser liefen"]]],
@@ -4168,7 +4183,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     tagLegen(); merke();
     if (EXTRA.includes(st.view) && !extraDa) { $("laden").hidden = false; extraLaden().then(() => { $("laden").hidden = true; sync(); render(); }); return; }
     if (st.view==="heute") { renderHeute(); return; }
-    const neuV = {mehr:renderMehr, markt:renderMarkt, termine:renderTermine, stand:renderStand, lexikon:renderLexikon, rechner:renderRechner, verkauf:renderVerkauf, ergaenzen:renderErgaenzen, note:renderNote, lehren:renderLehren, buch:renderBuch, sonder:renderSonder}[st.view]; if (neuV) { neuV(); return; }
+    const neuV = {mehr:renderMehr, markt:renderMarkt, termine:renderTermine, stand:renderStand, lexikon:renderLexikon, rechner:renderRechner, verkauf:renderVerkauf, kaufen:renderKaufen, ergaenzen:renderErgaenzen, note:renderNote, lehren:renderLehren, buch:renderBuch, sonder:renderSonder}[st.view]; if (neuV) { neuV(); return; }
     if (st.view==="fav") { renderFavoriten(); return; }
     if (st.view==="zehn") { renderZehn(); return; }
     if (st.view==="check") { renderCheck(); return; }
@@ -4204,7 +4219,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     const hier = st.view==="aktie" ? st.von : st.view, gruppe = hier==="mehr" || MEHR.includes(hier) ? "mehr" : hier==="zehn" ? "top" : hier;
     document.querySelectorAll("#views button").forEach(b => b.dataset.v===gruppe ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
     $("mehrnav").hidden = !MEHR.includes(st.view);
-    ["mehr","markt","termine","stand","lexikon","rechner","verkauf","ergaenzen","note","lehren","buch","sonder","heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
+    ["mehr","markt","termine","stand","lexikon","rechner","verkauf","kaufen","ergaenzen","note","lehren","buch","sonder","heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));
