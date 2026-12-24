@@ -113,3 +113,11 @@ def test_steuergutschrift_wird_ausgewiesen():
     assert z["st"] == 8.0 and z["gw"] == 20.0
     m["steuer"] = 5e6  # normale Steuerzahlung
     assert "st" not in t.zeile("US:X", {"n": "X", "s": "Y"}, m, 1e9, 1.0, 1.0)
+
+
+def test_nicht_mehr_gehandelte_aktien_fallen_heraus():
+    idx = pd.to_datetime(["2026-06-01", "2026-06-28"])
+    tage = pd.DataFrame({"A": [1.0, 2.0], "B": [1.0, None], **{f"X{i}": [1.0, 1.0] for i in range(40)}}, index=idx)
+    alle = {k: k for k in tage} | {"C": "C"}
+    assert t.nicht_gehandelt(tage, alle, date(2026, 6, 30)) == {"B", "C"}
+    assert t.nicht_gehandelt(tage[["A"]], alle, date(2026, 6, 30)) == set()  # fast alle fehlen: Ausfall der Quelle

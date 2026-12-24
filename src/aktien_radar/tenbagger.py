@@ -37,6 +37,7 @@ TEXTE = Path(__file__).with_name("tenbagger_texte.json")  # {Aktie: {d: Beschrei
 DOSSIERS = Path(__file__).with_name("tenbagger_dossiers.json")  # recherchierte Fakten je Firma, jeder Satz mit Quelle und Datum
 ZIEL = DATA_DIR / "web" / "tenbagger.json"
 ALT_TAGE = 550  # ältere Jahresabschlüsse zählen nicht
+KURS_ALT = 10  # Tage ohne Kurs: übernommen oder von der Börse genommen, kommt nicht in die Liste
 MIN_GEPRUEFT = 1000  # weniger geprüfte Firmen: Quelle ausgefallen, alte Liste bleibt stehen
 _FUELL = re.compile(r"\b(the|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|plc|llc|lp|nv|sa|"
                     r"group|holdings?|trust|reit|class [abc])\b|\[\d+\]|[^a-z0-9 ]")
@@ -185,6 +186,15 @@ def buch_fuehren(alt: dict, liste: list[dict], kurse, heute: date) -> dict:
     return out
 
 
+def nicht_gehandelt(tage: pd.DataFrame, symbole: dict[str, str], heute: date) -> set[str]:
+    """Aktien ohne Kurs in den letzten KURS_ALT Tagen. Fehlen auffällig viele, ist es ein Ausfall der Quelle: leere Menge."""
+    def alt(sym):
+        s = tage[sym].dropna() if sym in tage else []
+        return not len(s) or (heute - pd.Timestamp(s.index[-1]).date()).days > KURS_ALT
+    out = {k for k, sym in symbole.items() if alt(sym)}
+    return out if len(out) <= max(3, 0.1 * len(symbole)) else set()
+
+
 def _symbol(k: str) -> str:
     markt, ticker = k.split(":", 1)
     return yahoo.yahoo_symbol(ticker, markt)
@@ -238,11 +248,15 @@ def run(heute: date | None = None) -> int:
         buch = {}
     kurse = yahoo.fetch_prices(sorted({_symbol(k) for k in {**treffer, **buch}}), period="10y", interval="1mo",
                                bereinigt=False)
+    weg = nicht_gehandelt(yahoo.fetch_prices(sorted({_symbol(k) for k in treffer}), period="1mo", bereinigt=False),
+                          {k: _symbol(k) for k in treffer}, heute)
     eur = {w: yahoo.fx_rate(w, "EUR") for w in {t[2] for t in treffer.values()} | {"USD"} if w}
     groesster = json.loads(STUDIE.read_text(encoding="utf-8"))["startwert"]["groesster"]
     texte, dossiers = (json.loads(p.read_text(encoding="utf-8")) for p in (TEXTE, DOSSIERS))
     liste, zu_gross, doppelt = [], 0, set()
     for k, (u, m, w) in treffer.items():
+        if k in weg:
+            continue
         r, sym = radar.get(k), _symbol(k)
         s = kurse[sym] if sym in kurse else pd.Series(dtype=float)
         mc = (r or {}).get("kz", {}).get("mc")
@@ -269,7 +283,7 @@ def run(heute: date | None = None) -> int:
         log.error("Tenbagger: keine Treffer, alte Liste bleibt")
         return 1
     liste.sort(key=lambda z: -(z.get("w3") if z.get("w3") is not None else -99))
-    ZIEL.write_text(json.dumps({"datum": heute.isoformat(), "geprueft": geprueft, "zu_gross": zu_gross,
+    ZIEL.write_text(json.dumps({"datum": heute.isoformat(), "geprueft": geprueft, "zu_gross": zu_gross, "weg": len(weg),
                                 "studie": json.loads(STUDIE.read_text(encoding="utf-8")), "buch": buch_fuehren(buch, liste, kurse, heute), "rows": liste},
                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log.info("Tenbagger: %d geprüft, %d Treffer, %d zu groß", geprueft, len(liste), zu_gross)

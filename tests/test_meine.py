@@ -97,3 +97,19 @@ def test_ranking_json_mit_signalen_und_sektor_ersatz(tmp_path):
         freitage, signale = meine.laden(conn, "2026-12-29")
     assert zeile["s"] == "Technology" and zeile["et"] == "2027-01-29" and zeile["ee"] == 1 and zeile["fr"][0] > 0
     assert freitage[0] == "2026-12-25" and signale[("AAA", "US")]["et"] == "2027-01-29"  # Termin bleibt stehen
+
+
+def test_letzter_kurstag_meldet_verschwundene_aktien(tmp_path):
+    tage = pd.bdate_range("2026-01-05", "2026-12-22")
+    prices = pd.DataFrame({f"X{i}": range(100, 100 + len(tage)) for i in range(40)}, index=tage, dtype=float)
+    prices.loc["2026-11-25":, "X0"] = float("nan")  # am 24.11. zuletzt gehandelt
+    metrics = pd.DataFrame([{"ticker": f"X{i}", "market": "US"} for i in range(40)] + [{"ticker": "NIE", "market": "US"}])
+    with db.connect(tmp_path / "t.db") as conn:
+        conn.executescript("CREATE TABLE kurs_signale (ticker TEXT NOT NULL, market TEXT NOT NULL, datum TEXT NOT NULL,"
+                           "freitage TEXT, termin TEXT, termin_ca INTEGER, PRIMARY KEY (ticker, market));")  # alte Tabelle
+        meine.speichern(conn, metrics, prices, date(2026, 12, 23))
+        _, signale = meine.laden(conn, "2026-12-23")
+        assert {k[0]: s["lk"] for k, s in signale.items() if "lk" in s} == {"X0": "2026-11-24", "NIE": ""}
+        meine.speichern(conn, metrics, pd.DataFrame(), date(2026, 12, 24))  # Yahoo-Ausfall: letzter Kurstag bleibt
+        _, signale = meine.laden(conn, "2026-12-24")
+        assert sum("lk" in s for s in signale.values()) == 2

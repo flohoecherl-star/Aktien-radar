@@ -1913,7 +1913,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     D.forEach(r => { if (r.kw===undefined) r.kw = r.k; r.k = r.kw; r.kt = null; });
     Object.entries(TAG?.k||{}).forEach(([k,x]) => { const r = byId(k); if (r && x.p>0 && x.t>=kzStand) { r.k = x.p; r.kt = x.t; } });
   }
-  const kStand = r => datum(r?.kt || kzStand);
+  // lk: seit über 10 Tagen kein Kurs mehr (meine.py); solche Aktien kommen in keine Auswahl
+  const lkText = r => r?.lk==null ? "" : `${r.lk ? `Seit ${datum(r.lk)} gibt es keinen Kurs mehr` : "Es gibt keinen Kurs"}. Die Aktie wurde vermutlich übernommen oder von der Börse genommen.`;
+  const kStand = r => datum(r?.lk || r?.kt || kzStand);
   const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)||"[]"); } catch(e) { return []; } };
   function lokal(){
     hlokal = true; HOLDS = lokalLesen();
@@ -2153,6 +2155,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const gewinn = wert!=null ? wert - einsatz : null;
     const rang = r ? P().rank(r) : null, flags = [];
     if (!r) flags.push("Nicht mehr im Radar (Index gewechselt oder übernommen). Selbst prüfen.");
+    if (r?.lk!=null) flags.push(lkText(r));
     if (rang!=null && h.rang>0 && rang > h.rang) flags.push(`Rang ${rang} ist schlechter als deine Grenze ${h.rang}.`);
     if (rendite!=null && h.verlust>0 && rendite*100 <= -h.verlust) flags.push(`Verlust ${num(-rendite*100,0)} % über deiner Grenze ${h.verlust} %.`);
     if (h.pruefen && h.pruefen <= heute()) flags.push(`Prüftermin ${datum(h.pruefen)} ist erreicht.`);
@@ -2298,7 +2301,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (auswahlCache) return auswahlCache;
     const leer = {an:false, treffer:[], rein:[], pool:[], top:[], platz:new Map(), stabil:new Map()};
     if (!hatPflicht() || !D.some(r => r.kz)) return auswahlCache = leer;
-    const passt = D.filter(r => { const x = krit(r); return x && x.alle && !r.kz.fin; });
+    const passt = D.filter(r => { if (r.lk!=null) return false; const x = krit(r); return x && x.alle && !r.kz.fin; });
     const treffer = ohneDoppel([...passt].sort((a,b) => FOLGE.indexOf(a.m) - FOLGE.indexOf(b.m)));
     const rein = treffer.filter(r => !krit(r).hin.length && note(r)!=null);
     const cap = REGELN?.sektor;
@@ -2430,7 +2433,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li>${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
   // Eine Aktie als Zeile: Platz, Name, Kurslinie, Note. o: ohne Platz
-  const warnListe = r => { const x = krit(r); return [kzHerkunft(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
+  const warnListe = r => { const x = krit(r); return [lkText(r), kzHerkunft(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
   const zeile = (r, o={}) => { const w = o.hin ? warnListe(r) : [];
     return `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small><small class="ku">${r.k!=null?`${num(r.k,2)} €`:""}<span data-chg="${esc(id(r))}"></span></small>${o.seit?`<small class="seit">${o.seit}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Warnungen zeigen">⚠ ${w.length}</button><p class="wtext" hidden>${esc(w.join(" · "))}</p>`:""}</li>`; };
   const zkopf = `<div class="zk" aria-hidden="true"><span></span><span>5 Jahre</span><span>Note</span></div>`;
@@ -2444,7 +2447,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const balken = r => `<span class="nbal">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<span><span>${n}</span><i><i style="width:${Math.max(0, Math.min(100, r[k]??0))}%"></i></i><b>${round(r[k])}</b></span>`).join("")}</span>`;
   const noteBox = r => `<div class="r-card nbox"><div class="ngr"><b>${round(note(r))}</b><span>Note von 100</span></div>${balken(r)}</div>`;
   const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
-  const warnText = r => { const x = krit(r); return [kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
+  const warnText = r => { const x = krit(r); return [lkText(r).replace(/\.$/,""), kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
   const kzHerkunft = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
   const herz = (k, kurz) => `<button type="button" class="r-btn herz" data-fav="${esc(k)}" aria-pressed="${!!FAV[k]}"${HOLDS===null?" disabled":""}>${FAV[k]?"♥":"♡"}${kurz?"":FAV[k]?" Favorit":" Merken"}</button>`;
@@ -2679,7 +2682,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
         <p class="note">Rückschau über ${num(S.regel.firmen+S.rest.firmen,0)} US-Firmen, Start 2010 bis 2015. Auch hier gilt: ${num(100-S.regel.quote,0)} von 100 haben es <b>nicht</b> geschafft.</p></div>
       <div class="r-card"><h3>Die drei Merkmale</h3><ul class="kr"><li>${ic("ok")}<span>Macht Gewinn<small>im letzten Geschäftsjahr</small></span></li><li>${ic("ok")}<span>Steckt viel in Forschung<small>mindestens 8 % vom Umsatz</small></span></li><li>${ic("ok")}<span>Verdient viel mit wenig Vermögen<small>Bruttogewinn mindestens 30 % der Bilanzsumme</small></span></li></ul></div>
       <div class="filt"><select id="zf" aria-label="Auswahl">${Object.entries(ZFILT).map(([k,v]) => `<option value="${k}"${k===fi?" selected":""}>${v[0]} (${ZEHN.rows.filter(v[1]).length})</option>`).join("")}</select><select id="zs" aria-label="Sortieren">${Object.entries(ZSORT).map(([k,v]) => `<option value="${k}"${k===so?" selected":""}>${v[0]}</option>`).join("")}</select></div>
-      <p class="note">${num(ZEHN.geprueft,0)} Firmen geprüft am ${datum(ZEHN.datum)}: alle Aktien des Radars, dazu die US-Listen S&amp;P 400 und S&amp;P 600. Die Reihenfolge ist keine Bewertung.${ZEHN.rows.some(z => z.dos)?` Recherche gibt es zu den Firmen, die bei der Auswahl am 23.12.2026 über drei Jahre und im neuesten Quartal mindestens 15 % gewachsen waren und unter 20 Mrd. € wert sind.`:""}</p>
+      <p class="note">${num(ZEHN.geprueft,0)} Firmen geprüft am ${datum(ZEHN.datum)}: alle Aktien des Radars, dazu die US-Listen S&amp;P 400 und S&amp;P 600.${ZEHN.weg?` ${ZEHN.weg} passende Firmen fehlen, weil ihre Aktie nicht mehr gehandelt wird.`:""} Die Reihenfolge ist keine Bewertung.${ZEHN.rows.some(z => z.dos)?` Recherche gibt es zu den Firmen, die bei der Auswahl am 23.12.2026 über drei Jahre und im neuesten Quartal mindestens 15 % gewachsen waren und unter 20 Mrd. € wert sind.`:""}</p>
       <ul class="zl o">${l.map(z => { const w = zehnHinweise(z); return `<li><button type="button" class="ze o zw" data-zehn="${esc(z.k)}"><span><b>${esc(z.n)}${FAV[z.k]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(zSektor(z))}${zPasst(z)?` · <span class="drin">deine Regeln ✓</span>`:""}</small><small class="ku">Umsatz ${jp(z.w3)} pro Jahr</small><small class="ku">Forschung ${num(z.fe,0)} %</small></span>${zehnLinie(z)}<span class="nt zmc">${mrd(z.mc)}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Auffälligkeiten zeigen">⚠ ${w.length}</button><div class="wtext" hidden>${w.map(t => `<p>${esc(t)}</p>`).join("")}</div>`:""}</li>`; }).join("") || `<li class="note">Keine Firma passt zu dieser Auswahl.</li>`}</ul>
       ${zehnStudie(S)}${zehnBuch()}`;
     $("zf").onchange = e => set({zf:e.target.value}); $("zs").onchange = e => set({zs:e.target.value});
@@ -2847,7 +2850,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const a = auswahl(), x = krit(r), fw = fuerWider(r), platz = a.platz.get(id(r));
     const zeilen = muss => x ? x.zeilen.filter(y => y.muss===muss).map(y => `<li>${ic(y.ok===null?"na":y.ok?"ok":muss?"bad":"warn")}<span>${esc(y.n)}<small>${esc(y.soll)}</small></span><b>${y.ok===null?"nicht prüfbar":esc(y.t)}</b></li>`).join("") : "";
     box.innerHTML = `<button type="button" class="linkbtn" data-zurueck style="justify-self:start">← Zurück</button>
-      <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
+      <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.lk!=null?`<p class="hin">${esc(lkText(r))}</p>`:""}${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
         <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs in Euro, Stand ${kStand(r)}</span></div>${platz?`<div><b>${platz}</b><span>Platz in den Top 10</span></div>`:""}
           <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>nächste Zahlen${r.ee?" (geschätzt)":""}</span></div></div>
         </div></div>
