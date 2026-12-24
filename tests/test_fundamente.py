@@ -224,3 +224,13 @@ def test_halbe_kursantwort_ersetzt_keine_gute_datei(tmp_path):
     vorher = datei.read_text()
     f.kurse_schreiben(uni, tmp_path, date(2026, 1, 8), holen=lambda s, **kw: pd.DataFrame(), holen_tage=taeglich)  # zehn Jahre fehlen
     assert datei.read_text() == vorher
+
+
+def test_kapitalrendite_ohne_einmalgewinne():
+    j = lambda ebit, op: {"NetIncome": 5.0, "TotalAssets": 200.0, "TotalRevenue": 100.0, "EBIT": ebit, "OperatingIncome": op, "InvestedCapital": 110.0, "CashAndCashEquivalents": 10.0}
+    a = {"2024-12-31": j(12.0, 12.0), "2025-12-31": j(40.0, 12.0)}  # 28 aus einem Firmenverkauf
+    k = f.kennzahlen(a)
+    assert k["ro"] == 9.0 and k["rog"] == 30.0 and k["om"] == 12.0
+    a["2024-12-31"]["OperatingIncome"] = None  # nicht in allen Jahren: überall EBIT, nicht mischen
+    k = f.kennzahlen(a)
+    assert k["ro"] == 30.0 and "rog" not in k

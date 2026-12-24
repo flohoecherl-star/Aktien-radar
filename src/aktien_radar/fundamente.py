@@ -25,14 +25,15 @@ from .sources.yahoo import yahoo_symbol
 
 log = logging.getLogger("aktien_radar")
 
-FELDER = ("OperatingRevenue", "TotalRevenue", "NetIncome", "EBIT", "GrossProfit", "CostOfRevenue", "TotalAssets",
+FELDER = ("OperatingRevenue", "TotalRevenue", "NetIncome", "EBIT", "OperatingIncome", "GrossProfit", "CostOfRevenue", "TotalAssets",
           "CurrentAssets", "CurrentLiabilities", "LongTermDebt", "OperatingCashFlow", "FreeCashFlow",
           "OrdinarySharesNumber", "InvestedCapital", "CashCashEquivalentsAndShortTermInvestments",
           "CashAndCashEquivalents")
-STEUERFAKTOR = 0.75        # Teil der Definition: ROIC = EBIT × 0,75 / eingesetztes Kapital ohne Bargeld
+STEUERFAKTOR = 0.75        # Teil der Definition: ROIC = operatives Ergebnis × 0,75 / eingesetztes Kapital ohne Bargeld
 UEBER = 999.0              # Nenner nicht positiv: die Seite zeigt „über 100 %“ bzw. „auffällig“
 AKTIEN_SPIEL = 1.002       # F-Score: bis 0,2 % mehr Aktien (Rundung, Mitarbeiteraktien) zählt nicht als Ausgabe
 NEU_NACH_TAGEN = 90
+FORMAT_AB = "2026-12-26"  # davor geholte Abschlüsse kennen das operative Ergebnis noch nicht
 JAHR_SUCHE = 200   # so lange nach dem Geschäftsjahresende wird wöchentlich nach dem neuen Abschluss gefragt
 OHNE_TERMIN = 75   # ohne bekannten Zahlentermin gilt der Abschluss nach so vielen Tagen als erschienen
 LEER_NACH_TAGEN = 6
@@ -124,17 +125,24 @@ def kennzahlen(daten: dict[str, dict], mg: float | None = None, finanzfirma: boo
     if finanzfirma:  # Kapitalrendite, F-Score und Gewinnspitze sind bei Banken und Versicherern nicht sinnvoll
         return out
     u = _umsaetze(jahre, mg)
-    ebit = jahre[-1].get("EBIT")
+    # Operatives Ergebnis statt EBIT: Yahoos EBIT enthält Verkaufs- und Wertpapiergewinne (Boeing 2025: 9,7 Mrd. $, Alphabet: 24 Mrd. $).
+    # Nur wenn es für alle verglichenen Jahre da ist, sonst durchgehend EBIT: nie beide Begriffe mischen.
+    letzte = [j for j in jahre[-5:] if j.get("EBIT") is not None]
+    feld = "OperatingIncome" if letzte and all(j.get("OperatingIncome") is not None for j in letzte) and jahre[-1].get("OperatingIncome") is not None else "EBIT"
+    ebit = jahre[-1].get(feld)
     kapital = [j["InvestedCapital"] - _bargeld(j) for j in jahre[-2:]
                if j.get("InvestedCapital") is not None and _bargeld(j) is not None]
     if ebit is not None and len(kapital) == 2:
         schnitt = sum(kapital) / 2
-        out["ro"] = round(ebit * STEUERFAKTOR / schnitt * 100, 1) if schnitt > 0 else (UEBER if ebit > 0 else 0.0)
+        rendite = lambda e: round(e * STEUERFAKTOR / schnitt * 100, 1) if schnitt > 0 else (UEBER if e > 0 else 0.0)
+        out["ro"] = rendite(ebit)
+        if feld != "EBIT" and jahre[-1].get("EBIT") is not None and rendite(jahre[-1]["EBIT"]) - out["ro"] >= 3:
+            out["rog"] = rendite(jahre[-1]["EBIT"])  # mit Einmalgewinnen: zeigt die Seite dazu
     if len(jahre) >= 2:
         fs = _fscore(jahre[-2], jahre[-1], u[-2], u[-1])
         if fs is not None:
             out["fs"] = fs
-    marge = [j["EBIT"] / x if j.get("EBIT") is not None and x else None for j, x in zip(jahre, u)]
+    marge = [j[feld] / x if j.get(feld) is not None and x else None for j, x in zip(jahre, u)]
     if marge[-1] is not None:
         out["om"] = round(marge[-1] * 100, 1)
         davor = [m for m in marge[-5:-1] if m is not None]
@@ -193,7 +201,8 @@ def meldetermine(conn) -> dict[tuple[str, str], str]:
 
 
 def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_neu: int = JE_LAUF,
-          threads: int = ABRUF_THREADS) -> int:
+          threads: int = ABRUF_THREADS, nur: set | None = None) -> int:
+    """nur: genau diese Aktien erneuern, unabhängig vom Alter."""
     heute = heute or date.today()
     with db.connect() as conn:
         conn.executescript(SCHEMA)
@@ -206,6 +215,8 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
 
     def faellig(u):
         k = (u["ticker"], u["market"])
+        if nur is not None:
+            return k in nur
         e = stand.get(k)
         if e and e[1] and neues_jahr_offen(*enden.get(k, (None, None)), e[0], heute, gemeldet.get(k)):
             return True
@@ -430,6 +441,12 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
     return n
 
 
+def altes_format(conn) -> set[tuple[str, str]]:
+    """Vor FORMAT_AB geholte Abschlüsse ohne das Feld OperatingIncome: einmal erneuern."""
+    return {(r["ticker"], r["market"]) for r in conn.execute("SELECT ticker, market, daten FROM jahreswerte_cache WHERE abgerufen < ? AND daten != '{}'", (FORMAT_AB,))
+            if '"OperatingIncome"' not in r["daten"]}
+
+
 def run(heute: date | None = None) -> int:
     from .config import DATA_DIR
     from .universe import load_universe
@@ -437,4 +454,9 @@ def run(heute: date | None = None) -> int:
     uni = load_universe()
     holen(uni, heute)
     kurse_schreiben(uni, DATA_DIR / "web" / "kurse", heute)
+    with db.connect() as conn:
+        alt = altes_format(conn)
+    if alt:  # zuletzt: Sperrt Yahoo dabei, sind Fälliges und Kurse schon da, der Rest folgt beim nächsten Lauf
+        log.info("Jahreswerte: %d Abschlüsse im alten Format, werden erneuert", len(alt))
+        holen(uni, heute, nur=alt)
     return 0
