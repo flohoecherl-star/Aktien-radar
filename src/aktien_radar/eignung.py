@@ -170,16 +170,24 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
 
 def aus_sec_ergaenzen(fin: pd.DataFrame, sec: dict | None) -> pd.DataFrame:
     """Nach einer Meldung hat Yahoo wochenlang erst den Umsatz des neuen Jahres. Gewinn und freies Geld stehen dann schon im amtlichen
-    Jahresbericht (sec_jahre: {Ende: {u, g, f}}). Ergänzt nur Fehlendes im neuesten Jahr und nur, wenn beide denselben Umsatz nennen."""
+    Jahresbericht (sec_jahre: {Ende: {u, g, f}}). Ergänzt nur Fehlendes im neuesten Jahr und nur, wenn beide denselben Umsatz nennen und
+    im letzten gemeinsamen Jahr auch bei diesem Wert übereinstimmen: Freies Geld grenzen beide sonst teils ganz verschieden ab."""
     if not sec or fin.empty or "net" not in fin or pd.notna(fin["net"].iloc[-1]):
         return fin
     ende, umsatz = fin.index[-1], next((float(fin[s].iloc[-1]) for s in ("umsatz_gesamt", "revenue", "umsatz_operativ") if s in fin and pd.notna(fin[s].iloc[-1])), None)
-    treffer = [z for e, z in sec.items() if abs((pd.Timestamp(e) - ende).days) <= 10]
+    amtlich = lambda tag: next((z for e, z in sec.items() if abs((pd.Timestamp(e) - tag).days) <= 10), {})
+    treffer = [z for z in [amtlich(ende)] if z]
+
+    def gleich_abgegrenzt(spalte, feld):
+        for tag, wert in fin[spalte].iloc[:-1].dropna().iloc[::-1].items():
+            if (b := amtlich(tag).get(feld)) is not None:
+                return abs(float(wert) - b) <= 0.1 * max(abs(float(wert)), abs(b))
+        return False
     if not umsatz or not treffer or not treffer[0].get("u") or abs(treffer[0]["u"] / umsatz - 1) > 0.02:
         return fin
     out = fin.copy()
     for spalte, feld in (("net", "g"), ("fcf", "f")):
-        if treffer[0].get(feld) is not None and spalte in out and pd.isna(out[spalte].iloc[-1]):
+        if treffer[0].get(feld) is not None and spalte in out and pd.isna(out[spalte].iloc[-1]) and gleich_abgegrenzt(spalte, feld):
             out[spalte] = out[spalte].astype(float)
             out.iloc[-1, out.columns.get_loc(spalte)] = float(treffer[0][feld])
     return out
