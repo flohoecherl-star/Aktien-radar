@@ -183,3 +183,27 @@ def test_von_hand_gepruefte_fuellen_nur_luecken(monkeypatch):
     monkeypatch.setattr(isin, "lade", lambda *a: {("A", "US"): zeile("A", "US7611521078", "2026-01-01")})
     assert isin.sichere() == {("A", "US"): "US7611521078", ("B", "US"): "US92826C8394"}
     assert all(isin.luhn_ok(i) for i in isin.HAND.values())
+
+
+# --- ISINs aus den Meldungen der BaFin: Firmen und Bezeichnungen erfunden
+
+@pytest.mark.parametrize("kuerzel, namen, ok", [
+    ("NVX", {"Novix SE", "Novix SE Inhaber-Aktien o.N."}, True),
+    ("NVX2", {"Novix SE", "Novix SE Inhaber-Vorzugsakt. o.St.o.N."}, False),  # Stammaktie im Radar, Vorzugsaktie gemeldet
+    ("NVX3", {"Novix SE", "NOVIX SE VZO O.N. Vorz."}, True),
+    ("NVX3", {"Novix SE Inhaber-Stammaktien o.N."}, False),
+    ("NVX", {"Novix SE", "Novix SE z.Verkauf eing.Namens-Aktien"}, False),
+    ("NVX", set(), False),  # nicht (mehr) im Register
+])
+def test_gattung(kuerzel, namen, ok):
+    assert isin.gattung_passt(kuerzel, namen) is ok
+
+
+def test_bafin_isin_nur_nach_pruefung_im_register(monkeypatch, tmp_path):
+    a, b, c = "DE0007236101", "DE0007231334", "DE0005810055"  # nur wegen gültiger Prüfziffern
+    monkeypatch.setattr(isin, "STAND", tmp_path / "stand.csv")
+    monkeypatch.setattr(isin, "sichere", lambda: {("DA", "DE"): c})
+    monkeypatch.setattr(isin, "register_nach_isin", lambda l: {a: {"Novix AG Namens-Aktien o.N."}, b: {"Beta SE Inhaber-Vorzugsakt."}})
+    n = isin.aus_bafin({("NVX", "DE"): a, ("BET", "DE"): b, ("DA", "DE"): a, ("NEU", "DE"): c})
+    stand = isin.lade(tmp_path / "stand.csv", tmp_path / "stand.csv")
+    assert n == 1 and list(stand) == [("NVX", "DE")] and stand[("NVX", "DE")]["status"] == "sicher"

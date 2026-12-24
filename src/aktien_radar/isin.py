@@ -315,6 +315,35 @@ def suche(symbol: str, firma: str, vor: list[str], boerse: set[str], finde, yaho
     return isin, "firds+yahoo" if isin else ""
 
 
+VORZUG = re.compile(r"vorz|\bvz\b|vz\.|\bprf", re.I)
+SONDERLINIE = re.compile(r"verk|eing|umt|nachr|junge|bezug|angedient|tender|anspr", re.I)  # z. B. „z.Verkauf eing.Namens-Aktien“
+
+
+def gattung_passt(ticker: str, namen: set[str]) -> bool:
+    """Meint die ISIN dieselbe Aktiengattung wie das Kürzel? Deutsche Vorzugsaktien enden auf 3 (SIX3), Stammaktien nicht (SIX2)."""
+    if not namen or any(SONDERLINIE.search(n) for n in namen):
+        return False
+    return any(VORZUG.search(n) for n in namen) == (len(ticker) >= 4 and ticker.endswith("3"))
+
+
+def aus_bafin(kandidaten: dict[tuple[str, str], str]) -> int:
+    """Übernimmt ISINs aus den Meldungen der BaFin (insider_de.isins) für Aktien ohne sichere ISIN: nur wenn das Register sie als
+    gehandelt führt und die Gattung passt. Sonst öffnete die Seite beim Broker die falsche Aktie."""
+    da, heute = sichere(), date.today().isoformat()
+    offen = {k: i for k, i in kandidaten.items() if k not in da and i not in da.values() and luhn_ok(i)}
+    if not offen:
+        return 0
+    register = register_nach_isin(sorted(set(offen.values())))
+    neu = {k: {"ticker": k[0], "market": k[1], "isin": i, "quelle": "bafin+firds", "geprueft_am": heute, "status": "sicher"}
+           for k, i in offen.items() if gattung_passt(k[0], register.get(i, set()))}
+    if neu:
+        stand = lade(STAND, STAND)
+        stand.update(neu)
+        speichern(stand, STAND)
+    log.info("ISIN: %d von %d Angaben der BaFin im Register bestätigt", len(neu), len(offen))
+    return len(neu)
+
+
 def auffrischen(aktien: list[tuple[str, str, str]], zeit_max: float = ZEIT_MAX,
                 max_suchen: int = MAX_SUCHEN) -> int:
     """aktien: (ticker, market, firma). Prüft nur Neues, Unsicheres und Altes.
