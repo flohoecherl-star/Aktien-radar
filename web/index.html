@@ -2799,7 +2799,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li class="nix">${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
   // Eine Aktie als Zeile: Platz, Name, Kurslinie, Note. o: ohne Platz
-  const warnListe = r => { const x = krit(r); return [lkText(r), kzHerkunft(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
+  const egText = r => r.kz?.eg ? "Wirkt nur günstig: letzter Gewinn mindestens doppelt so hoch wie der erwartete" : "";  // warnt nur, schließt nichts aus
+  const warnListe = r => { const x = krit(r); return [lkText(r), kzHerkunft(r), egText(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
   const zeile = (r, o={}) => { const w = o.hin ? warnListe(r) : [];
     return `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small><small class="ku">${r.k!=null?`${num(r.k,2)} €`:""}<span data-chg="${esc(id(r))}"></span></small>${o.seit?`<small class="seit">${o.seit}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Warnungen zeigen">⚠ ${w.length}</button><p class="wtext" hidden>${esc(w.join(" · "))}</p>`:""}</li>`; };
   const zkopf = `<div class="zk" aria-hidden="true"><span></span><span>5 Jahre</span><span>Note</span></div>`;
@@ -2813,7 +2814,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const balken = r => `<span class="nbal">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<span><span>${n}</span><i><i style="width:${Math.max(0, Math.min(100, r[k]??0))}%"></i></i><b>${round(r[k])}</b></span>`).join("")}</span>`;
   const noteBox = r => `<div class="r-card nbox"><div class="ngr"><b>${round(note(r))}</b><span>Note von 100</span></div>${balken(r)}</div>`;
   const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
-  const warnText = r => { const x = krit(r); return [lkText(r).replace(/\.$/,""), kzHerkunft(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
+  const warnText = r => { const x = krit(r); return [lkText(r).replace(/\.$/,""), kzHerkunft(r), egText(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
   const kzHerkunft = r => !r?.kzv ? "" : r.kzv==="fehlt" ? "Yahoo hat keine Kennzahlen geliefert" : `Zahlen vom ${r.kzv.split("-").reverse().join(".")}`;
   const herz = (k, kurz) => `<button type="button" class="r-btn herz" data-fav="${esc(k)}" aria-pressed="${!!FAV[k]}"${HOLDS===null?" disabled":""}>${FAV[k]?"♥":"♡"}${kurz?"":FAV[k]?" Favorit":" Merken"}</button>`;
