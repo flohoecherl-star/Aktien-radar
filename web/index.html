@@ -1446,7 +1446,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <p class="note">${esc(L.ucits_hinweis||"")}</p></details>`;
   }
 
-  const num = (v, d=2) => v==null ? "–" : v.toLocaleString("de-DE",{minimumFractionDigits:d, maximumFractionDigits:d});
+  // Ein Formatierer je Nachkommastelle: toLocaleString baut ihn bei jeder Zahl neu und bremst den Start auf dem Handy um Sekunden
+  const NF = {}, num = (v, d=2) => v==null ? "–" : typeof v!=="number" ? String(v) : (NF[d] ??= new Intl.NumberFormat("de-DE",{minimumFractionDigits:d, maximumFractionDigits:d})).format(v);
   let W = 720, H = 280;   // am Handy schmaler gezeichnet, damit die Schrift lesbar bleibt
   const PL = 8, PR = 92, PT = 10, PB = 22;
 
