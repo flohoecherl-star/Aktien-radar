@@ -264,6 +264,9 @@ def run(heute: date | None = None) -> int:
         kurs = eine(fin) / eine(haupt)
         return [(t, p / teiler * float(k)) for (t, p), k in zip(reihe, kurs) if pd.notna(k)]
 
+    def kurs_da(fin, handel):
+        return all(c == "EUR" or c in fx for c in (fin, MINOR_UNITS.get(handel, handel)))
+
     def aktienzahl_passt(s, jahre, reihe, fin):
         """Kurs × Aktienzahl gegen den Börsenwert (Mrd. €). Ohne Vergleichswert zählt die Aktienzahl nicht als geprüft."""
         mc, a = wert.get(s), next((jahre[e]["a"] for e in sorted(jahre, reverse=True) if jahre[e]["a"]), None)
@@ -273,6 +276,10 @@ def run(heute: date | None = None) -> int:
     n = mit_kgv = 0
     for datei in sorted(ordner.glob("*.json")):
         out = {}
+        try:
+            vorher = json.loads((ziel / datei.name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            vorher = {}
         for key, k in json.loads(datei.read_text(encoding="utf-8")).items():
             markt, ticker = key.split(":", 1)
             s = (ticker, markt)
@@ -282,6 +289,8 @@ def run(heute: date | None = None) -> int:
                 continue
             reihe = umrechnen(_tage(k), fin, handel or fin)
             kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
+            if kgv is None and not kurs_da(fin, handel or fin):  # ohne Wechselkurs nicht rechenbar: letzter Stand bleibt
+                kgv = (vorher.get(key) or {}).get("k")
             z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartale.get(s, {}), alle.get(s, {})), heute, kgv, gewinne.get(s))
             if z:
                 out[key] = z
