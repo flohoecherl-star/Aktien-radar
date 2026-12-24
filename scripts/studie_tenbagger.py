@@ -41,7 +41,7 @@ NACHGEPRUEFT = {
     724004: "MLAB", 750004: "LNW", 788329: "JOUT", 796505: "CLFD", 880807: "AMSC", 896264: "USNA", 903651: "INOD",
     910329: "MED", 916789: "HELE", 949870: "SAM", 99302: "TRNS", 1018164: "WLFC", 1053706: "CRAI", 1113809: "BBW",
     1286613: "LINC", 1326200: "GNK", 1364479: "HRI", 1468174: "H", 1528356: "GNE", 1547459: "NGVC", 1589526: "BLBD",
-    1604821: "NTRA", 310522: "FNMA", 317788: "APPS", 4281: "HWM", 46619: "HEI", 708821: "PAR", 720672: "SF",
+    1604821: "NTRA", 310522: "FNMA", 317788: "APPS", 4281: "HWM", 1021561: "NUS", 1280263: "AMBA", 818686: "TEVA", 46619: "HEI", 708821: "PAR", 720672: "SF",
     763532: "LYTS", 892553: "GTLS", 944148: "CBZ", 945983: "CLMB", 1053369: "ELTP"}
 FALSCH = {1019671}  # SeaChange: Börsenwert 2022 im Bericht um den Faktor 1.000 falsch, Kurs ist gefallen
 D = date.fromisoformat
@@ -85,6 +85,18 @@ def kursfaktor(kurs, von: str, bis: str) -> float | None:
     return float(b.iloc[-1] / a.iloc[-1]) if len(a) and len(b) > len(a) else None
 
 
+def ende_finden(p: dict[str, float], kurs, tag: str, ziel: date) -> tuple[str | None, float | None]:
+    """(Tag des Börsenwerts beim Ziel, echter Kursfaktor bis dahin). Beides None: Aktie nicht mehr an der Börse.
+    Eine fehlende oder verschobene SEC-Meldung heißt noch nicht verschwunden: Es zählt zuerst der echte Kurs am Zieltag,
+    ab 5 Jahren Haltedauer auch ein Börsenwert, der bis zu ein halbes Jahr daneben liegt."""
+    ende = sec.nahe(p, ziel, 100)
+    lebt = kurs is not None and len(kurs) and kurs.index[-1] >= pd.Timestamp(ziel) - pd.Timedelta(days=40)
+    echt = kursfaktor(kurs, tag, ende or ziel.isoformat()) if ende or lebt else None
+    if ende is None and echt is None and (ziel - D(tag)).days > 1800:
+        ende = sec.nahe(p, ziel, 190)
+    return ende, echt
+
+
 def beobachtungen(cik: int, daten: dict, jahre, ziel=None, kurs=None) -> list[dict]:
     """ziel: Endjahr (2025) oder Haltedauer in Jahren (1); ohne Angabe 10 Jahre."""
     g, p, out = daten["g"], boersenwerte(daten["dei"]), []
@@ -99,16 +111,15 @@ def beobachtungen(cik: int, daten: dict, jahre, ziel=None, kurs=None) -> list[di
         if m and (D(tag) - D(m["ende"])).days <= 460 and m["umsatz"] > 0 and m["gewinn"] is not None:
             z["m"] = m
         nach = jahr + 10 if ziel is None else ziel if ziel > 1000 else jahr + ziel
-        ende = sec.nahe(p, date(nach, D(tag).month, min(D(tag).day, 28)), 100)
-        z["weg"] = ende is None
-        if ende:
+        ende, echt = ende_finden(p, kurs, tag, date(nach, D(tag).month, min(D(tag).day, 28)))
+        z["weg"] = ende is None and echt is None
+        if echt:
+            z["faktor"], z["echt"] = echt, True
+        elif ende:
             n0 = [x for x in umsatz if 0 < (D(x) - D(tag)).days <= 370]
             n1 = [x for x in umsatz if 0 < (D(x) - D(ende)).days <= 370]
             a = sec.aktienfaktor(g, min(n0), min(n1)) if n0 and n1 else None
-            echt = kursfaktor(kurs, tag, ende)
-            if echt:
-                z["faktor"], z["echt"] = echt, True
-            elif cik in FALSCH:
+            if cik in FALSCH:
                 continue
             elif a:
                 z["faktor"] = p[ende] / p[tag] / a
@@ -230,13 +241,13 @@ def nach_halbierung(daten: dict[int, dict], reihe: dict) -> dict:
             vorher = [f for x in tage[:i] if (D(e) - D(x)).days <= 1140 and (f := faktor(x, e))]
             if not vorher or min(vorher) < 0.02:
                 continue
-            nach = sec.nahe(p, date(D(e).year + 5, D(e).month, min(D(e).day, 28)), 100)
-            r = faktor(e, nach) if nach else None
+            nach, r = ende_finden(p, kurs, e, date(D(e).year + 5, D(e).month, min(D(e).day, 28)))
+            r = r or (faktor(e, nach) if nach else None)
             if nach and r is None:
                 continue
             m = sec.merkmale(g, e)
             m = m if m and (D(e) - D(m["ende"])).days <= 460 and m.get("wachstum1") is not None and m["gewinn"] is not None else None
-            z = {"cik": cik, "weg": nach is None, "faktor": r or 0.0, "zurueck": (r or 0) * min(vorher) >= 1, "m": m}
+            z = {"cik": cik, "weg": r is None, "faktor": r or 0.0, "zurueck": (r or 0) * min(vorher) >= 1, "m": m}
             if min(vorher) <= 0.5:
                 if not zuletzt or (D(e) - D(zuletzt)).days >= 1800:
                     halb.append(z)
@@ -293,10 +304,11 @@ def main(ordner: str) -> int:
     index = "^GSPC"
     kuerzel = {**{u["cik"]: u["t"] for u in us_firmen()}, **NACHGEPRUEFT}
     datei = ordner / "kurse.pkl"
-    if datei.exists():
-        kurse = pd.read_pickle(datei)
-    else:
-        kurse = yahoo.fetch_prices([index, *sorted(set(kuerzel.values()))], period="max", interval="1mo", bereinigt=False)
+    kurse = pd.read_pickle(datei) if datei.exists() else pd.DataFrame()
+    fehlen = [index, *sorted(set(kuerzel.values()))] if kurse.empty else sorted(set(NACHGEPRUEFT.values()) - set(kurse))
+    if fehlen:
+        neu = yahoo.fetch_prices(fehlen, period="max", interval="1mo", bereinigt=False)
+        kurse = pd.concat([kurse, neu], axis=1)
         kurse.to_pickle(datei)
     reihe = {c: kurse[t].dropna() for c, t in kuerzel.items() if t in kurse and kurse[t].notna().any()}
     alle = [z for c, d in daten.items() for z in beobachtungen(c, d, START, kurs=reihe.get(c))]

@@ -1,18 +1,18 @@
 {
  "stand": "2026-12-24",
- "grundgesamtheit": 5010,
+ "grundgesamtheit": 5008,
  "geprueft": {
-  "treffer": 139,
-  "echt": 126
+  "treffer": 142,
+  "echt": 129
  },
  "alle": {
-  "n": 18879,
-  "firmen": 5010,
-  "treffer": 139,
-  "quote": 1.5,
+  "n": 18869,
+  "firmen": 5008,
+  "treffer": 142,
+  "quote": 1.6,
   "von": 1.3,
   "bis": 1.8,
-  "weg": 47,
+  "weg": 44,
   "halbiert": 5
  },
  "regel": {
@@ -22,81 +22,81 @@
   "quote": 6.2,
   "von": 4.0,
   "bis": 8.7,
-  "weg": 54,
+  "weg": 51,
   "halbiert": 3
  },
  "rest": {
-  "n": 10754,
+  "n": 10752,
   "firmen": 3290,
-  "treffer": 87,
+  "treffer": 88,
   "quote": 1.5,
-  "von": 1.2,
-  "bis": 1.8,
-  "weg": 43,
-  "halbiert": 6
+  "von": 1.3,
+  "bis": 1.9,
+  "weg": 40,
+  "halbiert": 7
  },
  "probe_regel": {
   "n": 362,
   "firmen": 194,
-  "treffer": 23,
-  "quote": 11.6,
-  "von": 7.8,
-  "bis": 16.1,
-  "weg": 41,
-  "halbiert": 5
+  "treffer": 25,
+  "quote": 12.4,
+  "von": 8.6,
+  "bis": 17.4,
+  "weg": 38,
+  "halbiert": 6
  },
  "probe_rest": {
-  "n": 7119,
-  "firmen": 2920,
-  "treffer": 191,
-  "quote": 4.6,
-  "von": 4.0,
-  "bis": 5.2,
-  "weg": 37,
-  "halbiert": 8
+  "n": 7118,
+  "firmen": 2919,
+  "treffer": 195,
+  "quote": 4.8,
+  "von": 4.2,
+  "bis": 5.4,
+  "weg": 35,
+  "halbiert": 9
  },
  "merkmale": {
   "gewinn": {
    "mit": {
     "n": 8742,
     "firmen": 2687,
-    "treffer": 81,
+    "treffer": 82,
     "quote": 1.8,
-    "von": 1.4,
+    "von": 1.5,
     "bis": 2.2,
-    "weg": 38,
-    "halbiert": 6
+    "weg": 36,
+    "halbiert": 7
    },
    "ohne": {
-    "n": 2721,
+    "n": 2719,
     "firmen": 1482,
-    "treffer": 29,
-    "quote": 1.7,
-    "von": 1.2,
-    "bis": 2.4,
-    "weg": 60,
+    "treffer": 30,
+    "quote": 1.9,
+    "von": 1.3,
+    "bis": 2.6,
+    "weg": 59,
     "halbiert": 6
    }
   },
   "forschung": {
    "mit": {
-    "n": 2061,
+    "n": 2059,
     "firmen": 772,
     "treffer": 40,
-    "quote": 4.1,
+    "quote": 4.2,
     "von": 3.1,
-    "bis": 5.3,
-    "weg": 55,
+    "bis": 5.4,
+    "weg": 53,
     "halbiert": 4
    },
    "ohne": {
     "n": 9402,
     "firmen": 2756,
-    "treffer": 67,
+    "treffer": 68,
     "quote": 1.3,
     "von": 1.0,
     "bis": 1.6,
-    "weg": 41,
+    "weg": 38,
     "halbiert": 7
    }
   },
@@ -104,33 +104,33 @@
    "mit": {
     "n": 4100,
     "firmen": 1403,
-    "treffer": 67,
-    "quote": 3.1,
-    "von": 2.4,
-    "bis": 3.8,
-    "weg": 44,
+    "treffer": 68,
+    "quote": 3.2,
+    "von": 2.5,
+    "bis": 3.9,
+    "weg": 41,
     "halbiert": 6
    },
    "ohne": {
-    "n": 7363,
+    "n": 7361,
     "firmen": 2435,
     "treffer": 46,
     "quote": 1.0,
     "von": 0.8,
     "bis": 1.3,
-    "weg": 44,
+    "weg": 41,
     "halbiert": 6
    }
   },
   "klein": {
    "mit": {
-    "n": 6748,
+    "n": 6746,
     "firmen": 2513,
-    "treffer": 63,
-    "quote": 1.6,
+    "treffer": 65,
+    "quote": 1.7,
     "von": 1.3,
-    "bis": 2.0,
-    "weg": 52,
+    "bis": 2.1,
+    "weg": 50,
     "halbiert": 6
    },
    "ohne": {
@@ -140,7 +140,7 @@
     "quote": 2.0,
     "von": 1.5,
     "bis": 2.7,
-    "weg": 32,
+    "weg": 28,
     "halbiert": 6
    }
   },
@@ -152,17 +152,17 @@
     "quote": 2.5,
     "von": 1.5,
     "bis": 3.3,
-    "weg": 49,
+    "weg": 47,
     "halbiert": 7
    },
    "ohne": {
-    "n": 9966,
+    "n": 9964,
     "firmen": 3362,
-    "treffer": 96,
+    "treffer": 97,
     "quote": 1.7,
     "von": 1.4,
-    "bis": 2.0,
-    "weg": 43,
+    "bis": 2.1,
+    "weg": 40,
     "halbiert": 6
    }
   },
@@ -170,27 +170,27 @@
    "mit": {
     "n": 7173,
     "firmen": 2310,
-    "treffer": 62,
-    "quote": 1.5,
+    "treffer": 63,
+    "quote": 1.6,
     "von": 1.2,
-    "bis": 1.9,
-    "weg": 42,
-    "halbiert": 6
+    "bis": 2.0,
+    "weg": 39,
+    "halbiert": 7
    },
    "ohne": {
-    "n": 4290,
+    "n": 4288,
     "firmen": 1686,
     "treffer": 49,
     "quote": 2.2,
     "von": 1.6,
     "bis": 2.9,
-    "weg": 46,
+    "weg": 44,
     "halbiert": 6
    }
   }
  },
  "startwert": {
-  "median": 726915678,
+  "median": 695607839,
   "groesster": 416005000000
  },
  "umsatz": [
@@ -235,7 +235,7 @@
    {
     "j": 2011,
     "n": 61,
-    "regel": -4.3,
+    "regel": -4.4,
     "index": 3.1
    },
    {
@@ -271,19 +271,19 @@
    {
     "j": 2017,
     "n": 62,
-    "regel": 22.3,
+    "regel": 21.7,
     "index": 12.2
    },
    {
     "j": 2018,
     "n": 71,
-    "regel": 17.1,
+    "regel": 16.8,
     "index": 8.2
    },
    {
     "j": 2019,
     "n": 74,
-    "regel": 23.4,
+    "regel": 24.8,
     "index": 5.4
    },
    {
@@ -301,7 +301,7 @@
    {
     "j": 2022,
     "n": 71,
-    "regel": 13.9,
+    "regel": 14.8,
     "index": 17.6
    },
    {
@@ -317,7 +317,7 @@
     "index": 13.6
    }
   ],
-  "regel": 15.0,
+  "regel": 15.1,
   "index": 11.7
  },
  "anzahl": [
@@ -347,20 +347,20 @@
   }
  ],
  "weg": {
-  "n": 126,
+  "n": 129,
   "tief": {
-   "20": 94,
+   "20": 95,
    "30": 82,
    "50": 44,
    "70": 15
   },
   "median": 46,
-  "monate": 26,
+  "monate": 27,
   "stopp": [
    {
     "ab": 20,
     "raus": 91,
-    "faktor": 1.0
+    "faktor": 1.1
    },
    {
     "ab": 30,
@@ -376,41 +376,41 @@
  },
  "halbierung": {
   "halb": {
-   "n": 843,
-   "zurueck": 12.3,
-   "von": 10.3,
-   "bis": 14.3,
-   "verdoppelt": 18.4,
-   "verdoppelt_von": 16.2,
-   "verdoppelt_bis": 20.7,
-   "weg": 43
+   "n": 837,
+   "zurueck": 12.7,
+   "von": 10.8,
+   "bis": 14.7,
+   "verdoppelt": 18.6,
+   "verdoppelt_von": 16.5,
+   "verdoppelt_bis": 21.1,
+   "weg": 41
   },
   "gut": {
-   "n": 241,
-   "zurueck": 12.4,
-   "von": 8.8,
-   "bis": 16.2,
-   "verdoppelt": 19.5,
-   "verdoppelt_von": 15.6,
-   "verdoppelt_bis": 23.7,
-   "weg": 39
+   "n": 238,
+   "zurueck": 12.6,
+   "von": 9.2,
+   "bis": 16.5,
+   "verdoppelt": 19.7,
+   "verdoppelt_von": 15.9,
+   "verdoppelt_bis": 24.1,
+   "weg": 37
   },
   "schlecht": {
-   "n": 513,
-   "zurueck": 12.3,
+   "n": 509,
+   "zurueck": 12.6,
    "von": 10.0,
-   "bis": 14.5,
-   "verdoppelt": 17.7,
+   "bis": 14.7,
+   "verdoppelt": 17.9,
    "verdoppelt_von": 14.9,
    "verdoppelt_bis": 20.6,
-   "weg": 45
+   "weg": 43
   },
   "rest": {
-   "n": 5357,
-   "verdoppelt": 21.1,
-   "verdoppelt_von": 20.2,
-   "verdoppelt_bis": 22.0,
-   "weg": 27
+   "n": 5342,
+   "verdoppelt": 22.0,
+   "verdoppelt_von": 21.0,
+   "verdoppelt_bis": 22.9,
+   "weg": 24
   }
  },
  "beispiele": [
