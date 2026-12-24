@@ -18,11 +18,12 @@ import numpy as np
 from studie_verkauf import DECKEL, JAHRE, ZIEL, firmenjahre
 
 STEUER, GEBUEHR, PLAETZE, LAEUFE, FREI_ETF = 0.26375, 0.0025, 12, 1000, 0.3
+ANZAHLEN = (3, 5, 8, 12, 20, 40)
 REGELN = {"jahr": "geht, sobald die Firma nicht mehr als gut gilt", "umsatz": "geht, wenn der Jahresumsatz sinkt",
           "umsatz5": "geht, wenn der Jahresumsatz um mehr als 5 % sinkt", "nie": "bleibt immer"}
 
 
-def depot(gut: dict, geht, faktor: dict, index: dict, rng) -> tuple[float, float]:
+def depot(gut: dict, geht, faktor: dict, index: dict, rng, plaetze: int = PLAETZE) -> tuple[float, float]:
     """Endwert von 1 nach Steuer und Zahl der Verkäufe."""
     bar, stand, verlust, verkaeufe = 1.0, {}, 0.0, 0
     for j in JAHRE:
@@ -34,7 +35,7 @@ def depot(gut: dict, geht, faktor: dict, index: dict, rng) -> tuple[float, float
             bar += wert * (1 - GEBUEHR) - max(gewinn - anrechenbar, 0) * STEUER
             verkaeufe += 1
         wahl = [c for c in gut[j] if c not in stand]
-        frei = min(PLAETZE - len(stand), len(wahl))
+        frei = min(plaetze - len(stand), len(wahl))
         if frei > 0:
             je = bar / frei
             for i in rng.choice(len(wahl), frei, replace=False):
@@ -64,8 +65,14 @@ def main(ordner: str) -> int:
         end = np.array([w for w, _ in werte])
         aus["regeln"][k] = {"mitte": prozent(np.median(end)), "pech": prozent(np.percentile(end, 5)), "glueck": prozent(np.percentile(end, 95)),
                             "verkaeufe": round(float(np.mean([v for _, v in werte])) / n, 1)}
+    aus["anzahl"] = {}
+    for zahl in ANZAHLEN:  # dieselbe Regel „Umsatz sinkt“, nur mit mehr oder weniger Aktien
+        rng = np.random.default_rng(7)
+        end = np.array([depot(gut, geht["umsatz"], faktor, index, rng, zahl)[0] for _ in range(LAEUFE)])
+        aus["anzahl"][str(zahl)] = {"mitte": prozent(np.median(end)), "pech": prozent(np.percentile(end, 5)), "glueck": prozent(np.percentile(end, 95))}
     ziel = float(np.prod([1 + index[j] for j in JAHRE]))
-    aus["etf"] = prozent(ziel - (ziel - 1) * STEUER * (1 - FREI_ETF))  # Aktien-ETF: 30 % des Gewinns steuerfrei, Verkauf am Ende
+    etf = ziel - (ziel - 1) * STEUER * (1 - FREI_ETF)  # Aktien-ETF: 30 % des Gewinns steuerfrei, Verkauf am Ende
+    aus["etf"] = prozent(etf)
     ZIEL.write_text(json.dumps({**rueckschau, "halten": aus}, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(aus, ensure_ascii=False, indent=1))
     return 0
