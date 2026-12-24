@@ -241,6 +241,12 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - Neue Funktionen für den Nutzer in `NEUES` (`web/index.html`) oben eintragen, mit neuem Datum. „Heute“ weist dann einmal darauf hin.
 
+## Kapitalrendite aus dem laufenden Geschäft
+
+- Die Kapitalrendite (`ro`) rechnet mit dem operativen Ergebnis statt mit Yahoos EBIT. Das EBIT enthält Einmal- und Wertpapiergewinne.
+- Weicht der alte Wert um mindestens 3 Punkte nach oben ab, steht er als `rog` dabei („mit Einmalgewinnen“). Fehlt das operative Ergebnis in einem der Jahre, gilt überall EBIT.
+- Vor dem 26.12.2026 geholte Abschlüsse erneuert der Lauf einmal, nach den Kursverläufen (rund sieben Minuten).
+
 ## Neue Jahresabschlüsse
 
 - Hat eine Firma ihr neues Geschäftsjahr gemeldet und fehlt es hier oder hat Yahoo erst den Umsatz, fragt der Lauf jede Woche nach (`fundamente.neues_jahr_offen`), statt erst nach 90 Tagen.
