@@ -9,3 +9,4 @@ data/logs/
 data/ki/
 .pytest_cache/
 data/isin_stand.csv
+data/web/

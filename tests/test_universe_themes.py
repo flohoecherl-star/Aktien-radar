@@ -173,3 +173,13 @@ def test_extract_world_suffix_and_padding():
     assert [r["ticker"] for r in out] == ["RY.TO", "BIP-UN.TO"]
     from aktien_radar.sources.yahoo import yahoo_symbol
     assert yahoo_symbol("0005.HK", "INT") == "0005.HK"
+
+
+def test_neue_kuerzel_gelten_sofort_und_ohne_doppelte(tmp_path, monkeypatch):
+    out = universe.merge({"STOXX": [{"ticker": "WDP.BR", "name": "WDP", "market": "EU"}],
+                          "AMX": [{"ticker": "WDP.AS", "name": "WDP", "market": "NEB"}, {"ticker": "AF.AS", "name": "AF", "market": "NEB"}]})
+    assert [(r["market"], r["ticker"], r["indices"]) for r in out] == [("EU", "WDP.BR", "STOXX;AMX"), ("NEB", "AF.PA", "AMX")]
+    monkeypatch.setattr(universe, "UNIVERSE_PATH", tmp_path / "u.csv")
+    universe.save_universe([{"ticker": t, "name": t, "market": m, "indices": "X"} for m, t in
+                            (("EU", "WDP.BR"), ("NEB", "WDP.AS"), ("NEB", "AF.AS"), ("US", "AAA"))])
+    assert [r["ticker"] for r in universe.load_universe()] == ["WDP.BR", "AF.PA", "AAA"]

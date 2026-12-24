@@ -32,6 +32,7 @@ log = logging.getLogger("aktien_radar")
 LINIE_TAGE = 200
 FREITAGE = 26           # so weit zurück gehen die Wochenwerte; mehr kann man auf der Seite nicht einstellen
 QUARTALE_EXPORT = 8
+KURS_ALT = 10           # Tage ohne Kurs, ab denen eine Aktie als nicht mehr gehandelt gilt
 NEU_NACH_TAGEN = 27     # Quartalszahlen erneut holen
 LEER_NACH_TAGEN = 6     # ohne Ergebnis schon im nächsten Lauf noch einmal (Yahoo drosselt zeitweise)
 ABRUF_THREADS = 4
@@ -41,7 +42,7 @@ JE_LAUF = int(os.getenv("MEINE_QUARTALE_JE_LAUF") or 2000)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS kurs_signale (   -- je Aktie der neueste Stand: Freitagswerte und Zahlentermin
     ticker TEXT NOT NULL, market TEXT NOT NULL, datum TEXT NOT NULL,
-    freitage TEXT, termin TEXT, termin_ca INTEGER,
+    freitage TEXT, termin TEXT, termin_ca INTEGER, letzter TEXT,  -- letzter: letzter Tag mit echtem Kurs
     PRIMARY KEY (ticker, market)
 );
 CREATE TABLE IF NOT EXISTS quartal_umsatz ( -- über die Läufe gesammelt: {Quartalsende: Umsatz}
@@ -53,6 +54,8 @@ CREATE TABLE IF NOT EXISTS quartal_umsatz ( -- über die Läufe gesammelt: {Quar
 
 def _tabellen(conn) -> None:
     conn.executescript(SCHEMA)
+    if "letzter" not in {r[1] for r in conn.execute("PRAGMA table_info(kurs_signale)")}:  # Datenbank von vor dem 24.12.2026
+        conn.execute("ALTER TABLE kurs_signale ADD COLUMN letzter TEXT")
 
 
 # ------------------------------------------------------------------ 200-Tage-Linie an Freitagen
@@ -96,13 +99,16 @@ def speichern(conn, metrics: pd.DataFrame, prices: pd.DataFrame, heute: date) ->
         t, m = r["ticker"], r["market"]
         sym = yahoo_symbol(t, m)
         werte = freitage(prices[sym], heute) if sym in prices else {}
+        kurse = prices[sym].dropna() if sym in prices else []
+        letzter = str(pd.Timestamp(kurse.index[-1]).date()) if len(kurse) else (alt[(t, m)]["letzter"] if (t, m) in alt else None)
         termin, ca = r.get("termin"), r.get("termin_ca")
         if not isinstance(termin, str):
             vorher = alt.get((t, m))
             termin, ca = ((vorher["termin"], vorher["termin_ca"])
                           if vorher and (vorher["termin"] or "") >= heute.isoformat() else (None, 0))
-        conn.execute("INSERT OR REPLACE INTO kurs_signale VALUES (?,?,?,?,?,?)",
-                     (t, m, heute.isoformat(), json.dumps(werte, separators=(",", ":")), termin, int(ca or 0)))
+        conn.execute("INSERT OR REPLACE INTO kurs_signale (ticker, market, datum, freitage, termin, termin_ca, letzter) "
+                     "VALUES (?,?,?,?,?,?,?)",
+                     (t, m, heute.isoformat(), json.dumps(werte, separators=(",", ":")), termin, int(ca or 0), letzter))
 
 
 # ------------------------------------------------------------------ Quartalsumsätze
@@ -192,15 +198,24 @@ def run(heute: date | None = None) -> int:
 # ------------------------------------------------------------------ Seiten-Daten
 
 def laden(conn, datum: str) -> tuple[list[str], dict[tuple[str, str], dict]]:
-    """(Freitage, neuester zuerst; je Aktie die Zusatzfelder fr, et, ee, uy für ranking.json)."""
+    """(Freitage, neuester zuerst; je Aktie die Zusatzfelder fr, et, ee, uy, lk für ranking.json).
+    lk nur bei Aktien, die seit über KURS_ALT Tagen keinen Kurs mehr haben: der letzte Kurstag oder "" (nie einer)."""
     _tabellen(conn)
     stand = date.fromisoformat(datum)
     signale = {(r["ticker"], r["market"]): r for r in conn.execute("SELECT * FROM kurs_signale")}
     werte = {k: json.loads(r["freitage"] or "{}") for k, r in signale.items()}
     tage = sorted({t for w in werte.values() for t in w if t < datum}, reverse=True)[:FREITAGE]
     out: dict[tuple[str, str], dict] = {}
+    grenze = (stand - timedelta(days=KURS_ALT)).isoformat()
+    neu = max((r["datum"] for r in signale.values()), default="")  # nur Aktien des letzten Laufs, nicht längst entfallene
+    aktuell = {k: r["letzter"] or "" for k, r in signale.items() if r["datum"] == neu}
+    ohne = {k: v for k, v in aktuell.items() if v < grenze}
+    if len(ohne) > 0.05 * len(aktuell):  # so viele auf einmal: Yahoo-Ausfall, nicht der Abschied von der Börse
+        ohne = {}
     for k, r in signale.items():
         x = out.setdefault(k, {})
+        if k in ohne:
+            x["lk"] = ohne[k]
         fr = [werte[k].get(t) for t in tage]
         while fr and fr[-1] is None:
             fr.pop()

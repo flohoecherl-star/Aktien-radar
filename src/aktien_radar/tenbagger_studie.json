@@ -1,0 +1,600 @@
+{
+ "stand": "2026-12-24",
+ "grundgesamtheit": 5008,
+ "geprueft": {
+  "treffer": 142,
+  "echt": 129
+ },
+ "alle": {
+  "n": 18869,
+  "firmen": 5008,
+  "treffer": 142,
+  "quote": 1.6,
+  "von": 1.3,
+  "bis": 1.8,
+  "weg": 44,
+  "halbiert": 5
+ },
+ "regel": {
+  "n": 709,
+  "firmen": 297,
+  "treffer": 26,
+  "quote": 6.2,
+  "von": 4.0,
+  "bis": 8.7,
+  "weg": 51,
+  "halbiert": 3
+ },
+ "rest": {
+  "n": 10752,
+  "firmen": 3290,
+  "treffer": 88,
+  "quote": 1.5,
+  "von": 1.3,
+  "bis": 1.9,
+  "weg": 40,
+  "halbiert": 7
+ },
+ "probe_regel": {
+  "n": 362,
+  "firmen": 194,
+  "treffer": 25,
+  "quote": 12.4,
+  "von": 8.6,
+  "bis": 17.4,
+  "weg": 38,
+  "halbiert": 6
+ },
+ "probe_rest": {
+  "n": 7118,
+  "firmen": 2919,
+  "treffer": 195,
+  "quote": 4.8,
+  "von": 4.2,
+  "bis": 5.4,
+  "weg": 35,
+  "halbiert": 9
+ },
+ "merkmale": {
+  "gewinn": {
+   "mit": {
+    "n": 8742,
+    "firmen": 2687,
+    "treffer": 82,
+    "quote": 1.8,
+    "von": 1.5,
+    "bis": 2.2,
+    "weg": 36,
+    "halbiert": 7
+   },
+   "ohne": {
+    "n": 2719,
+    "firmen": 1482,
+    "treffer": 30,
+    "quote": 1.9,
+    "von": 1.3,
+    "bis": 2.6,
+    "weg": 59,
+    "halbiert": 6
+   }
+  },
+  "forschung": {
+   "mit": {
+    "n": 2059,
+    "firmen": 772,
+    "treffer": 40,
+    "quote": 4.2,
+    "von": 3.1,
+    "bis": 5.4,
+    "weg": 53,
+    "halbiert": 4
+   },
+   "ohne": {
+    "n": 9402,
+    "firmen": 2756,
+    "treffer": 68,
+    "quote": 1.3,
+    "von": 1.0,
+    "bis": 1.6,
+    "weg": 38,
+    "halbiert": 7
+   }
+  },
+  "brutto": {
+   "mit": {
+    "n": 4100,
+    "firmen": 1403,
+    "treffer": 68,
+    "quote": 3.2,
+    "von": 2.5,
+    "bis": 3.9,
+    "weg": 41,
+    "halbiert": 6
+   },
+   "ohne": {
+    "n": 7361,
+    "firmen": 2435,
+    "treffer": 46,
+    "quote": 1.0,
+    "von": 0.8,
+    "bis": 1.3,
+    "weg": 41,
+    "halbiert": 6
+   }
+  },
+  "klein": {
+   "mit": {
+    "n": 6746,
+    "firmen": 2513,
+    "treffer": 65,
+    "quote": 1.7,
+    "von": 1.3,
+    "bis": 2.1,
+    "weg": 50,
+    "halbiert": 6
+   },
+   "ohne": {
+    "n": 4715,
+    "firmen": 1277,
+    "treffer": 45,
+    "quote": 2.0,
+    "von": 1.5,
+    "bis": 2.7,
+    "weg": 28,
+    "halbiert": 6
+   }
+  },
+  "wachstum": {
+   "mit": {
+    "n": 1497,
+    "firmen": 911,
+    "treffer": 24,
+    "quote": 2.5,
+    "von": 1.5,
+    "bis": 3.3,
+    "weg": 47,
+    "halbiert": 7
+   },
+   "ohne": {
+    "n": 9964,
+    "firmen": 3362,
+    "treffer": 97,
+    "quote": 1.7,
+    "von": 1.4,
+    "bis": 2.1,
+    "weg": 40,
+    "halbiert": 6
+   }
+  },
+  "kuv": {
+   "mit": {
+    "n": 7173,
+    "firmen": 2310,
+    "treffer": 63,
+    "quote": 1.6,
+    "von": 1.2,
+    "bis": 2.0,
+    "weg": 39,
+    "halbiert": 7
+   },
+   "ohne": {
+    "n": 4288,
+    "firmen": 1686,
+    "treffer": 49,
+    "quote": 2.2,
+    "von": 1.6,
+    "bis": 2.9,
+    "weg": 44,
+    "halbiert": 6
+   }
+  }
+ },
+ "startwert": {
+  "median": 695607839,
+  "groesster": 416005000000
+ },
+ "umsatz": [
+  {
+   "von": 50000000.0,
+   "bis": 500000000.0,
+   "n": 5573,
+   "zehnfach": 3.4,
+   "ab15": 9.9
+  },
+  {
+   "von": 500000000.0,
+   "bis": 1000000000.0,
+   "n": 2299,
+   "zehnfach": 0.7,
+   "ab15": 5.3
+  },
+  {
+   "von": 1000000000.0,
+   "bis": 5000000000.0,
+   "n": 4246,
+   "zehnfach": 0.4,
+   "ab15": 3.5
+  },
+  {
+   "von": 5000000000.0,
+   "bis": 20000000000.0,
+   "n": 1784,
+   "zehnfach": 0.4,
+   "ab15": 2.9
+  },
+  {
+   "von": 20000000000.0,
+   "bis": null,
+   "n": 695,
+   "zehnfach": 0.0,
+   "ab15": 1.4
+  }
+ ],
+ "jaehrlich": {
+  "jahre": [
+   {
+    "j": 2011,
+    "n": 61,
+    "regel": -4.4,
+    "index": 3.1
+   },
+   {
+    "j": 2012,
+    "n": 50,
+    "regel": 16.2,
+    "index": 17.9
+   },
+   {
+    "j": 2013,
+    "n": 51,
+    "regel": 31.5,
+    "index": 22.0
+   },
+   {
+    "j": 2014,
+    "n": 57,
+    "regel": 14.8,
+    "index": 5.2
+   },
+   {
+    "j": 2015,
+    "n": 62,
+    "regel": -3.0,
+    "index": 1.7
+   },
+   {
+    "j": 2016,
+    "n": 50,
+    "regel": 27.1,
+    "index": 15.5
+   },
+   {
+    "j": 2017,
+    "n": 62,
+    "regel": 21.7,
+    "index": 12.2
+   },
+   {
+    "j": 2018,
+    "n": 71,
+    "regel": 16.8,
+    "index": 8.2
+   },
+   {
+    "j": 2019,
+    "n": 74,
+    "regel": 24.8,
+    "index": 5.4
+   },
+   {
+    "j": 2020,
+    "n": 67,
+    "regel": 43.4,
+    "index": 38.6
+   },
+   {
+    "j": 2021,
+    "n": 67,
+    "regel": -11.7,
+    "index": -11.9
+   },
+   {
+    "j": 2022,
+    "n": 71,
+    "regel": 14.8,
+    "index": 17.6
+   },
+   {
+    "j": 2023,
+    "n": 65,
+    "regel": 17.1,
+    "index": 22.7
+   },
+   {
+    "j": 2024,
+    "n": 69,
+    "regel": 14.2,
+    "index": 13.6
+   }
+  ],
+  "regel": 15.1,
+  "index": 11.7
+ },
+ "anzahl": [
+  {
+   "n": 1,
+   "chance": 6,
+   "von": 4,
+   "bis": 9
+  },
+  {
+   "n": 5,
+   "chance": 28,
+   "von": 20,
+   "bis": 39
+  },
+  {
+   "n": 10,
+   "chance": 49,
+   "von": 36,
+   "bis": 64
+  },
+  {
+   "n": 20,
+   "chance": 75,
+   "von": 60,
+   "bis": 88
+  }
+ ],
+ "weg": {
+  "n": 129,
+  "tief": {
+   "20": 95,
+   "30": 82,
+   "50": 44,
+   "70": 15
+  },
+  "median": 46,
+  "monate": 27,
+  "stopp": [
+   {
+    "ab": 20,
+    "raus": 91,
+    "faktor": 1.1
+   },
+   {
+    "ab": 30,
+    "raus": 75,
+    "faktor": 1.3
+   },
+   {
+    "ab": 50,
+    "raus": 32,
+    "faktor": 1.6
+   }
+  ]
+ },
+ "halbierung": {
+  "halb": {
+   "n": 837,
+   "zurueck": 12.7,
+   "von": 10.8,
+   "bis": 14.7,
+   "verdoppelt": 18.6,
+   "verdoppelt_von": 16.5,
+   "verdoppelt_bis": 21.1,
+   "weg": 41
+  },
+  "gut": {
+   "n": 238,
+   "zurueck": 12.6,
+   "von": 9.2,
+   "bis": 16.5,
+   "verdoppelt": 19.7,
+   "verdoppelt_von": 15.9,
+   "verdoppelt_bis": 24.1,
+   "weg": 37
+  },
+  "schlecht": {
+   "n": 509,
+   "zurueck": 12.6,
+   "von": 10.0,
+   "bis": 14.7,
+   "verdoppelt": 17.9,
+   "verdoppelt_von": 14.9,
+   "verdoppelt_bis": 20.6,
+   "weg": 43
+  },
+  "rest": {
+   "n": 5342,
+   "verdoppelt": 22.0,
+   "verdoppelt_von": 21.0,
+   "verdoppelt_bis": 22.9,
+   "weg": 24
+  }
+ },
+ "beispiele": [
+  {
+   "n": "NVIDIA CORP",
+   "jahr": 2015,
+   "wert": 9918351568,
+   "faktor": 356.6,
+   "echt": true
+  },
+  {
+   "n": "Axon Enterprise, Inc.",
+   "jahr": 2015,
+   "wert": 1763000000,
+   "faktor": 24.9,
+   "echt": true
+  },
+  {
+   "n": "MICROSTRATEGY Inc",
+   "jahr": 2015,
+   "wert": 1590100000,
+   "faktor": 23.8,
+   "echt": true
+  },
+  {
+   "n": "NOVANTA INC.",
+   "jahr": 2013,
+   "wert": 216692467,
+   "faktor": 22.9,
+   "echt": true
+  },
+  {
+   "n": "FAIR ISAAC CORP",
+   "jahr": 2014,
+   "wert": 1170197256,
+   "faktor": 22.6,
+   "echt": true
+  },
+  {
+   "n": "FORTINET, INC.",
+   "jahr": 2013,
+   "wert": 2122539878,
+   "faktor": 21.6,
+   "echt": true
+  },
+  {
+   "n": "ARISTA NETWORKS, INC.",
+   "jahr": 2015,
+   "wert": 2981581590,
+   "faktor": 20.0,
+   "echt": true
+  },
+  {
+   "n": "LAM RESEARCH CORPORATION",
+   "jahr": 2011,
+   "wert": 3659876227,
+   "faktor": 19.4,
+   "echt": true
+  },
+  {
+   "n": "MONOLITHIC POWER SYSTEMS, INC.",
+   "jahr": 2012,
+   "wert": 383762611,
+   "faktor": 19.3,
+   "echt": true
+  },
+  {
+   "n": "Netflix, Inc.",
+   "jahr": 2012,
+   "wert": 3278134336,
+   "faktor": 17.9,
+   "echt": true
+  },
+  {
+   "n": "KLA CORPORATION",
+   "jahr": 2015,
+   "wert": 10780000000,
+   "faktor": 17.5,
+   "echt": true
+  },
+  {
+   "n": "UBIQUITI INC.",
+   "jahr": 2015,
+   "wert": 865142102,
+   "faktor": 17.5,
+   "echt": true
+  },
+  {
+   "n": "REPLIGEN CORP",
+   "jahr": 2013,
+   "wert": 262149000,
+   "faktor": 17.2,
+   "echt": true
+  },
+  {
+   "n": "Lattice Semiconductor Corporation",
+   "jahr": 2012,
+   "wert": 289406565,
+   "faktor": 16.4,
+   "echt": true
+  },
+  {
+   "n": "ELI LILLY & Co",
+   "jahr": 2014,
+   "wert": 60777000000,
+   "faktor": 14.6,
+   "echt": true
+  },
+  {
+   "n": "SYNOPSYS INC",
+   "jahr": 2014,
+   "wert": 3800000000,
+   "faktor": 14.1,
+   "echt": true
+  },
+  {
+   "n": "ZEBRA TECHNOLOGIES CORPORATION",
+   "jahr": 2011,
+   "wert": 2322274000,
+   "faktor": 13.8,
+   "echt": true
+  },
+  {
+   "n": "ADVANCED MICRO DEVICES, INC",
+   "jahr": 2012,
+   "wert": 3400000000,
+   "faktor": 13.3,
+   "echt": true
+  },
+  {
+   "n": "Microsoft Corporation",
+   "jahr": 2011,
+   "wert": 195333665376,
+   "faktor": 13.0,
+   "echt": true
+  },
+  {
+   "n": "Cognex Corporation",
+   "jahr": 2011,
+   "wert": 1399855127,
+   "faktor": 10.7,
+   "echt": true
+  },
+  {
+   "n": "Veeva Systems Inc.",
+   "jahr": 2015,
+   "wert": 2400000000,
+   "faktor": 10.6,
+   "echt": true
+  },
+  {
+   "n": "STAAR Surgical Co",
+   "jahr": 2012,
+   "wert": 229315000,
+   "faktor": 10.4,
+   "echt": true
+  },
+  {
+   "n": "MANHATTAN ASSOCIATES, INC.",
+   "jahr": 2013,
+   "wert": 1489871715,
+   "faktor": 10.4,
+   "echt": true
+  },
+  {
+   "n": "LeMaitre Vascular, Inc.",
+   "jahr": 2013,
+   "wert": 55483470,
+   "faktor": 10.3,
+   "echt": true
+  },
+  {
+   "n": "Intuitive Surgical, Inc.",
+   "jahr": 2015,
+   "wert": 17737874460,
+   "faktor": 10.1,
+   "echt": true
+  },
+  {
+   "n": "APPLIED MATERIALS INC /DE",
+   "jahr": 2011,
+   "wert": 20652343218,
+   "faktor": 10.0,
+   "echt": true
+  }
+ ]
+}

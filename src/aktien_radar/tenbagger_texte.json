@@ -1,0 +1,246 @@
+{
+ "US:ACAD": {
+  "d": "Medikamente für das Nervensystem: Nuplazid gegen Psychosen bei Parkinson und Daybue gegen das Rett-Syndrom.",
+  "q": "https://acadia.com/our-medicines"
+ },
+ "US:AGYS": {
+  "d": "Software für Hotels und Gastronomie: Kassen, Zimmerverwaltung, Einkauf und Personalplanung.",
+  "q": "https://en.wikipedia.org/wiki/Agilysys"
+ },
+ "US:ALKS": {
+  "d": "Medikamente gegen Schizophrenie, bipolare Störung und Abhängigkeit von Alkohol und Opioiden.",
+  "q": "https://investor.alkermes.com/news-releases/news-release-details/alkermes-plc-reports-third-quarter-2025-financial-results"
+ },
+ "US:ALRM": {
+  "d": "Cloud-Dienste für Alarmanlagen und die Fernsteuerung von Haustechnik.",
+  "q": "https://en.wikipedia.org/wiki/Alarm.com"
+ },
+ "US:ARLO": {
+  "d": "Kabellose Überwachungskameras und Video-Türklingeln, dazu Abos für Aufzeichnung und Auswertung.",
+  "q": "https://en.wikipedia.org/wiki/Arlo_Technologies"
+ },
+ "US:ATEN": {
+  "d": "Geräte, die Datenverkehr in Rechenzentren verteilen.",
+  "q": "https://en.wikipedia.org/wiki/A10_Networks"
+ },
+ "US:AVPT": {
+  "d": "Software, die Dienste wie Microsoft 365, Google oder Salesforce um Funktionen und Sicherheit ergänzt.",
+  "q": "https://en.wikipedia.org/wiki/AvePoint"
+ },
+ "US:BMRN": {
+  "d": "Biotechnologie aus Kalifornien. Schwerpunkt sind Enzym-Ersatztherapien: Medikamente, die ein fehlendes Enzym im Körper ersetzen.",
+  "q": "https://en.wikipedia.org/wiki/BioMarin_Pharmaceutical"
+ },
+ "US:BOX": {
+  "d": "Cloud-Speicher und Zusammenarbeit an Dokumenten für Firmen.",
+  "q": "https://en.wikipedia.org/wiki/Box_(company)"
+ },
+ "US:BSY": {
+  "d": "Software für Planung, Bau und Betrieb von Infrastruktur, zum Beispiel Gebäude, Anlagen und Tiefbau.",
+  "q": "https://en.wikipedia.org/wiki/Bentley_Systems"
+ },
+ "US:CALX": {
+  "d": "Software und Geräte, mit denen Netzbetreiber Breitband-Internet anbieten.",
+  "q": "https://en.wikipedia.org/wiki/Calix,_Inc."
+ },
+ "US:CARG": {
+  "d": "Online-Marktplatz für neue und gebrauchte Autos in den USA, Kanada und Großbritannien.",
+  "q": "https://en.wikipedia.org/wiki/CarGurus"
+ },
+ "US:CART": {
+  "d": "Betreibt Instacart: Kunden in den USA und Kanada bestellen Lebensmittel per App und lassen sie liefern.",
+  "q": "https://en.wikipedia.org/wiki/Instacart"
+ },
+ "US:CGNX": {
+  "d": "Kameras, Sensoren und Software, mit denen Maschinen in Fabriken Teile erkennen, prüfen und Roboter führen.",
+  "q": "https://en.wikipedia.org/wiki/Cognex_Corporation"
+ },
+ "US:CORT": {
+  "d": "Medikamente gegen Krankheiten, bei denen zu viel des Stresshormons Cortisol eine Rolle spielt.",
+  "q": "https://en.wikipedia.org/wiki/Corcept_Therapeutics"
+ },
+ "US:CRUS": {
+  "d": "Entwirft Chips vor allem für Ton und Signalverarbeitung. Gefertigt werden sie von anderen Firmen.",
+  "q": "https://en.wikipedia.org/wiki/Cirrus_Logic"
+ },
+ "US:CVLT": {
+  "d": "Software für Datensicherung und Schutz vor Cyberangriffen.",
+  "q": "https://en.wikipedia.org/wiki/Commvault"
+ },
+ "US:CXM": {
+  "d": "Software, mit der große Firmen soziale Netzwerke, Werbung und Kundendienst an einer Stelle steuern.",
+  "q": "https://en.wikipedia.org/wiki/Sprinklr"
+ },
+ "US:DBX": {
+  "d": "Online-Speicher, mit dem Nutzer Dateien ablegen, abgleichen und teilen.",
+  "q": "https://en.wikipedia.org/wiki/Dropbox"
+ },
+ "US:DOCS": {
+  "d": "Online-Netzwerk für Ärzte mit Fachnachrichten, Videosprechstunde und Austausch über Fälle.",
+  "q": "https://en.wikipedia.org/wiki/Doximity"
+ },
+ "US:DOCU": {
+  "d": "Elektronische Unterschriften und Verwaltung digitaler Verträge.",
+  "q": "https://en.wikipedia.org/wiki/Docusign"
+ },
+ "US:DT": {
+  "d": "Software, die Programme und Rechenzentren großer Firmen überwacht und Fehler findet.",
+  "q": "https://en.wikipedia.org/wiki/Dynatrace"
+ },
+ "US:DUOL": {
+  "d": "Sprachlern-App mit Kursen in mehr als 40 Sprachen und eigenen Sprachzertifikaten.",
+  "q": "https://en.wikipedia.org/wiki/Duolingo"
+ },
+ "US:DV": {
+  "d": "Misst für Werbekunden, ob Online-Anzeigen wirklich gesehen werden und im passenden Umfeld stehen.",
+  "q": "https://en.wikipedia.org/wiki/DoubleVerify"
+ },
+ "US:ETSY": {
+  "d": "Online-Marktplatz für Handgemachtes, Vintage-Ware und Bastelbedarf.",
+  "q": "https://en.wikipedia.org/wiki/Etsy"
+ },
+ "US:EXEL": {
+  "d": "Entwickelt Krebsmedikamente, darunter Cometriq gegen eine seltene Form von Schilddrüsenkrebs.",
+  "q": "https://en.wikipedia.org/wiki/Exelixis"
+ },
+ "US:EXTR": {
+  "d": "Netzwerktechnik für Firmen, mit Kabel und per Funk, dazu die Software zur Verwaltung.",
+  "q": "https://en.wikipedia.org/wiki/Extreme_Networks"
+ },
+ "US:FIVN": {
+  "d": "Cloud-Software für Callcenter: Telefon, E-Mail und Chat mit Kunden an einer Stelle.",
+  "q": "https://investors.five9.com"
+ },
+ "US:FRSH": {
+  "d": "Cloud-Software für Kundendienst, Vertrieb und die IT-Abteilung von Firmen.",
+  "q": "https://en.wikipedia.org/wiki/Freshworks"
+ },
+ "US:GWRE": {
+  "d": "Branchensoftware für Schaden- und Unfallversicherer.",
+  "q": "https://en.wikipedia.org/wiki/Guidewire_Software"
+ },
+ "US:HRMY": {
+  "d": "Pharmafirma mit dem Mittel Wakix gegen starke Tagesmüdigkeit bei Narkolepsie (Schlafkrankheit).",
+  "q": "https://www.biospace.com/press-releases/harmony-biosciences-reports-strong-2025-financial-results-and-reiterates-2026-net-revenue-guidance-of-over-1-billion"
+ },
+ "US:HUBS": {
+  "d": "Software, mit der Firmen ihre Kundenkontakte verwalten.",
+  "q": "https://en.wikipedia.org/wiki/HubSpot"
+ },
+ "US:INSP": {
+  "d": "Implantat gegen Schlafapnoe: Es reizt nachts einen Nerv, damit die Atemwege offen bleiben.",
+  "q": "https://www.inspiresleep.com/about-inspire/"
+ },
+ "US:KLIC": {
+  "d": "Maschinen und Zubehör, mit denen Chips verdrahtet und verpackt werden.",
+  "q": "https://www.sec.gov/Archives/edgar/data/56978/000005697823000024/ex991q12023.htm"
+ },
+ "US:LIF": {
+  "d": "Familien-App, mit der Angehörige ihren Standort teilen.",
+  "q": "https://en.wikipedia.org/wiki/Life360"
+ },
+ "US:LNTH": {
+  "d": "Schwach radioaktive Mittel, die Ärzte für Diagnose-Bilder und Behandlungen einsetzen.",
+  "q": "https://en.wikipedia.org/wiki/Lantheus_Holdings"
+ },
+ "US:LSCC": {
+  "d": "Stromsparende Chips, deren Funktion der Kunde selbst programmiert (FPGA).",
+  "q": "https://en.wikipedia.org/wiki/Lattice_Semiconductor"
+ },
+ "US:MANH": {
+  "d": "Software für Lager, Transport und Bestellungen großer Händler und Hersteller.",
+  "q": "https://www.manh.com/about"
+ },
+ "US:MTCH": {
+  "d": "Dating-Apps wie Tinder, Hinge und OkCupid.",
+  "q": "https://en.wikipedia.org/wiki/Match_Group"
+ },
+ "US:MTSI": {
+  "d": "Chips und Bauteile für Funk-, Mikrowellen- und Millimeterwellen-Technik.",
+  "q": "https://en.wikipedia.org/wiki/MACOM_Technology_Solutions"
+ },
+ "US:NTNX": {
+  "d": "Software für Rechenzentren, die eigene Server und Cloud-Dienste verbindet.",
+  "q": "https://en.wikipedia.org/wiki/Nutanix"
+ },
+ "US:PATH": {
+  "d": "Software, die wiederkehrende Büroabläufe automatisch erledigt, auch mit KI-Agenten.",
+  "q": "https://en.wikipedia.org/wiki/UiPath"
+ },
+ "US:PCRX": {
+  "d": "Schmerzmittel ohne Opioide, vor allem Exparel für die Zeit nach Operationen.",
+  "q": "https://stockanalysis.com/stocks/pcrx/company/"
+ },
+ "US:PEGA": {
+  "d": "Software, mit der große Firmen Abläufe automatisieren, ohne viel selbst zu programmieren.",
+  "q": "https://en.wikipedia.org/wiki/Pegasystems"
+ },
+ "US:PINS": {
+  "d": "Soziales Netzwerk, auf dem Nutzer Bilder und Ideen sammeln.",
+  "q": "https://en.wikipedia.org/wiki/Pinterest"
+ },
+ "US:POWI": {
+  "d": "Chips für Hochspannung, die Strom in Geräten umwandeln, zum Beispiel in Netzteilen.",
+  "q": "https://en.wikipedia.org/wiki/Power_Integrations,_Inc."
+ },
+ "US:PRLB": {
+  "d": "Fertigt schnell Einzelteile und kleine Serien nach Kundenvorlage: 3D-Druck, Fräsen, Blech und Spritzguss.",
+  "q": "https://en.wikipedia.org/wiki/Protolabs"
+ },
+ "US:PTON": {
+  "d": "Fitnessgeräte wie Standräder und Laufbänder mit Bildschirm, dazu Trainingskurse im Abo.",
+  "q": "https://en.wikipedia.org/wiki/Peloton_Interactive"
+ },
+ "US:QLYS": {
+  "d": "Software für IT-Sicherheit aus der Cloud und zum Einhalten von Vorschriften.",
+  "q": "https://en.wikipedia.org/wiki/Qualys"
+ },
+ "US:QTWO": {
+  "d": "Online-Banking-Software für Banken und Genossenschaftsbanken in den USA.",
+  "q": "https://www.q2.com/about-us"
+ },
+ "US:RMBS": {
+  "d": "Entwickelt und lizenziert Technik, über die Chips Daten austauschen.",
+  "q": "https://en.wikipedia.org/wiki/Rambus"
+ },
+ "US:RNG": {
+  "d": "Telefonie und Zusammenarbeit für Firmen über die Cloud.",
+  "q": "https://en.wikipedia.org/wiki/RingCentral"
+ },
+ "US:SONO": {
+  "d": "Hersteller von Lautsprechern und Audiogeräten.",
+  "q": "https://en.wikipedia.org/wiki/Sonos"
+ },
+ "US:SPSC": {
+  "d": "Cloud-Software, über die Händler und Lieferanten Bestellungen und Lieferdaten austauschen.",
+  "q": "https://en.wikipedia.org/wiki/SPS_Commerce"
+ },
+ "US:TDC": {
+  "d": "Software, mit der große Firmen ihre Daten sammeln und auswerten.",
+  "q": "https://en.wikipedia.org/wiki/Teradata"
+ },
+ "US:TGTX": {
+  "d": "Biotechnologie-Firma. Umsatz macht vor allem Briumvi, ein Mittel gegen schubförmige Multiple Sklerose.",
+  "q": "https://finviz.com/news/323019/tg-therapeutics-reports-fourth-quarter-and-full-year-2025-financial-results-and-raises-briumvi-revenue-guidance"
+ },
+ "US:TMDX": {
+  "d": "Tragbares Gerät, das Spenderorgane (Lunge, Herz, Leber) außerhalb des Körpers am Leben hält, dazu Transport und Betreuung der Organe.",
+  "q": "https://www.sec.gov/Archives/edgar/data/1756262/000156459021012527/tmdx-10k_20201231.htm"
+ },
+ "US:UPWK": {
+  "d": "Online-Marktplatz, auf dem Firmen freie Mitarbeiter finden.",
+  "q": "https://en.wikipedia.org/wiki/Upwork"
+ },
+ "US:UTHR": {
+  "d": "Medikamente gegen Lungenhochdruck, vor allem Tyvaso. Arbeitet außerdem an Spenderorganen.",
+  "q": "https://ir.unither.com/~/media/Files/U/United-Therapeutics-IR/documents/press-releases/2026/uthr-10-k-2025.pdf"
+ },
+ "US:VCEL": {
+  "d": "Biopharma-Firma aus den USA, bis 2014 unter dem Namen Aastrom bekannt.",
+  "q": "https://en.wikipedia.org/wiki/Vericel"
+ },
+ "US:VICR": {
+  "d": "Hersteller von Strommodulen für elektronische Geräte.",
+  "q": "https://en.wikipedia.org/wiki/Vicor_Corporation"
+ }
+}
