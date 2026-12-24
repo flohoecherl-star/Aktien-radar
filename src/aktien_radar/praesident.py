@@ -29,14 +29,26 @@ TAGE = 365
 JE_LAUF = 14
 SPANNEN = [(1001, 15000), (15001, 50000), (50001, 100000), (100001, 250000), (250001, 500000), (500001, 1000000),
            (1000001, 5000000), (5000001, 25000000), (25000001, 50000000)]
-ZEILE = re.compile(r"^\s*(\d{1,4})\s{2,}(\S.*?)\s{2,}(\S.*)$")
-KURZ = {"HLDGS": "HOLDINGS", "HLDG": "HOLDINGS", "INDS": "INDUSTRIES", "TECHNOL": "TECHNOLOGIES", "SVCS": "SERVICES", "INTL": "INTERNATIONAL",
-        "GRP": "GROUP", "FINL": "FINANCIAL", "PHARMS": "PHARMACEUTICALS", "MTRS": "MOTORS", "LABS": "LABORATORIES", "SYS": "SYSTEMS", "MGMT": "MANAGEMENT"}
+ZEILE = re.compile(r"^\s*(\S{1,5})\s{2,}(\S.*?)\s{2,}(\S.*)$")  # die laufende Nummer ist oft verlesen („12n“)
+KURZ = {"HLDGS": "HOLDINGS", "INDS": "INDUSTRIES", "TECHNOL": "TECHNOLOGIES", "SVCS": "SERVICES", "INTL": "INTERNATIONAL",
+        "GRP": "GROUP", "FINL": "FINANCIAL", "PHARMS": "PHARMACEUTICALS", "MTRS": "MOTORS", "LABS": "LABORATORIES", "SYS": "SYSTEMS", "MGMT": "MANAGEMENT",
+        "STR": "STREET", "PETE": "PETROLEUM", "RESH": "RESEARCH", "NATL": "NATIONAL", "SVC": "SERVICE", "PPTYS": "PROPERTIES", "PMTS": "PAYMENTS",
+        "ENMT": "ENTERTAINMENT", "INTERNTNL": "INTERNATIONAL", "HLDG": "HOLDINGS", "RES": "RESOURCES", "CAP": "CAPITAL", "INVT": "INVESTMENT",
+        "INSTRS": "INSTRUMENTS", "PRODS": "PRODUCTS", "PTS": "PARTS", "FINCL": "FINANCIAL", "MATLS": "MATERIALS",
+        "GENL": "GENERAL", "WTR": "WATER", "STS": "STATES", "WKS": "WORKS", "ELEC": "ELECTRIC", "PPTY": "PROPERTY", "RLTY": "REALTY", "STHN": "SOUTHERN",
+        "MACH": "MACHINES", "MACHS": "MACHINES", "CTLS": "CONTROLS", "WASH": "WASHINGTON", "ASSOC": "ASSOCIATES", "MKTS": "MARKETS", "PAC": "PACIFIC"}
+# Voller Firmenname, wo der Radar eine Kurzform führt
+VOLLNAME = {"IBM": "International Business Machines", "COF": "Capital One Financial", "CTSH": "Cognizant Technology Solutions", "DECK": "Deckers Outdoor",
+            "DLR": "Digital Realty Trust", "LYB": "LyondellBasell Industries", "EXPD": "Expeditors International Washington", "DPZ": "Dominos Pizza",
+            "CI": "Cigna Group", "APD": "Air Products Chemicals", "SMCI": "Super Micro Computer", "MRSH": "Marsh McLennan Companies",
+            "MMC": "Marsh McLennan Companies", "HIG": "Hartford Insurance Group", "GE": "General Electric", "DD": "DuPont de Nemours",
+            "ODFL": "Old Dominion Freight Line", "EMR": "Emerson Electric", "RCL": "Royal Caribbean Cruises", "DUK": "Duke Energy Corporation Holding",
+            "FCX": "Freeport McMoran", "BRK-B": "Berkshire Hathaway", "KO": "Coca Cola", "XOM": "Exxon Mobil", "AXP": "American Express", "CSX": "CSX"}
 FUELLWORT = {"INC", "CORP", "CORPORATION", "CO", "COMPANY", "LTD", "PLC", "THE", "NV", "SA", "AG", "CL", "CLASS", "A", "B", "C", "COM", "NEW", "AND", "INCORPORATED",
-             "LIMITED", "SE", "LP", "DEL", "ADR", "SHS", "STOCK", "COMMON", "HOLDINGS", "GROUP", "UNSOLICITED", "SOLICITED", "CMN", "I", "IN"}
-AUSTAUSCHBAR = {"TECHNOLOGIES", "TECHNOLOGY", "COMMUNICATIONS", "PLATFORMS", "PRODUCTS", "ENTERPRISES", "ENTERPRISE", "COMPANIES", "COS", "REIT", "TRUST", "TR",
-                "IRELAND", "F", "INTERNATIONAL", "SYSTEMS", "INDUSTRIES", "FINANCIAL", "THERAPEUTICS", "PHARMACEUTICALS", "WHOLESALE", "WHSL", "ENTMT",
-                "ENTERTAINMENT", "BANK", "BANCORP", "J", "REG", "ORD", "EQUITY", "MOTOR", "MOTORS", "STORES", "BRANDS", "LABORATORIES", "PLATFORM"}
+             "LIMITED", "SE", "LP", "DEL", "ADR", "SHS", "STOCK", "COMMON", "HOLDINGS", "GROUP", "UNSOLICITED", "SOLICITED", "UNSOLICITEO", "CMN", "I", "IN", "AVG", "DELAWARE", "N", "V", "ASS", "LTO", "OF", "PAR"}
+# Wörter, die in einem der beiden Namen fehlen dürfen. Nichts, was eine andere Firma bezeichnet („PTC Therapeutics“ ist nicht PTC)
+AUSTAUSCHBAR = {"TECHNOLOGIES", "TECHNOLOGY", "COMMUNICATIONS", "PLATFORMS", "PRODUCTS", "ENTERPRISES", "ENTERPRISE", "COMPANIES", "COS", "REIT", "F",
+                "IRELAND", "INTERNATIONAL", "SYSTEMS", "INDUSTRIES", "WHOLESALE", "WHSL", "J", "REG", "ORD", "EQUITY", "STORES", "PLATFORM", "HOLDING"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS praesident_meldungen (url TEXT PRIMARY KEY, datum TEXT, status TEXT, zeilen INTEGER, offen INTEGER, gelesen TEXT);
 CREATE TABLE IF NOT EXISTS praesident_trades (  -- art: K Kauf, V Verkauf; von/bis: gesetzliche Spanne in Dollar
@@ -65,6 +77,20 @@ def spanne(text: str) -> tuple[int, int] | None:
     return werte[0][1] if werte[0][0] >= 0.85 and werte[0][0] - werte[1][0] > 0.03 else None
 
 
+def geschaeftsart(rest: str) -> str | None:
+    """K (purchase) oder V (sale) aus dem verlesenen Wort vor dem Datum („oun:haso“, „aelo“). Nur diese beiden Wörter kommen in
+    Frage; sie unterscheiden sich klar in Länge und Buchstaben. Alles Unklare bleibt None."""
+    if re.search(r"urch", rest, re.I):
+        return "K"
+    vorn = re.split(r"\s{2,}|\s(?=\d{1,2}\s?/)", rest.strip())[0]
+    wort = re.sub(r"[^a-z0-9]", "", vorn.lower())
+    if re.fullmatch(r"[sa5][aeo0][l1itj][eoc0]", wort):
+        return "V"
+    if "xch" in wort or not 6 <= len(wort) <= 11:
+        return None
+    return "K" if SequenceMatcher(None, wort.replace("n", "r").replace("o", "e"), "purchase").ratio() >= 0.55 else None
+
+
 def zeilen(text: str) -> tuple[list[dict], int]:
     """Einzelne Aktiengeschäfte und die Zahl der Zeilen, die keine Anleihe sind, aber keine klare Art haben."""
     out, unklar = [], 0
@@ -73,11 +99,11 @@ def zeilen(text: str) -> tuple[list[dict], int]:
         if not m or not re.search(r"[A-Z]{2}", m.group(2)):
             continue
         name, rest = re.sub(r"\s+", " ", m.group(2)).strip(), m.group(3)
-        if re.search(r"%|\bDU[EO]\b|\bREV\b|\bMUNI|\bBOND|\bETF?\b|\bFUND\b|\bTREAS|\d\.\d\d", name, re.I) or re.search(r'\d"', name):
+        if re.search(r"%|\bDU[EO]\b|\bREV\b|\bMUNI|\bBOND|\bETF?\b|\bFUND\b|\bTREAS|\bSPDR\b|\bISHARES\b|\bVANGUARD\b|\bINDEX\b|\bEFT\b|\bPROSHARES\b|\d\.\d\d", name, re.I) or re.search(r'\d"', name):
             continue  # Anleihen und Fonds
-        art = "K" if re.search(r"urch", rest, re.I) else "V" if re.search(r"\bsa[il1]?[eoc]\b|\bsale|\bsalo", rest, re.I) else None
+        art = geschaeftsart(rest)
         if art is None:
-            unklar += 1
+            unklar += bool(re.search(r"\$|/2\S?2", rest))  # Überschriften und Fußzeilen sind keine Geschäfte
             continue
         s = spanne(rest)
         out.append({"nr": len(out) + 1, "name": name, "art": art, "von": s and s[0], "bis": s and s[1]})
@@ -85,7 +111,8 @@ def zeilen(text: str) -> tuple[list[dict], int]:
 
 
 def _woerter(name: str) -> list[str]:
-    n = re.sub(r"[^A-Z0-9 ]", " ", name.upper().replace("'", "").replace("’", "").replace("&", " "))
+    n = re.sub(r"^0(?= ?-?[A-Z])", "O", name.upper())  # „0 REILLY“
+    n = re.sub(r"[^A-Z0-9 ]", " ", n.replace("'", "").replace("’", "").replace("&", " "))
     return [KURZ.get(x, x) for x in n.split()]
 
 
@@ -103,7 +130,7 @@ def varianten(name: str, meldung: bool = True) -> list[str]:
     locker = [x for x in w if x not in FUELLWORT and x not in AUSTAUSCHBAR]
     if len(w) == 1 and ohne:
         locker = [s]
-    return ["1" + s, "1" + ohne, "2" + "".join(locker), "3" + "".join(sorted(locker))]
+    return ["1" + s, "1" + ohne, "1" + (re.sub(r"CO$", "", ohne) if ohne != s else s), "2" + "".join(locker), "3" + "".join(sorted(locker))]
 
 
 def zuordnen(name: str, firmen: dict[str, str]) -> str | None:
@@ -113,7 +140,7 @@ def zuordnen(name: str, firmen: dict[str, str]) -> str | None:
             return firmen[v]
     s, voll = schluessel(name), {k[1:]: v for k, v in firmen.items() if k[0] == "1" and v}
     if len(name) >= 22 and len(s) >= 10:  # im Formular abgeschnittene lange Namen
-        t = {v for k, v in voll.items() if k.startswith(s) or (len(k) >= 10 and s.startswith(k))}
+        t = {v for k, v in voll.items() if k.startswith(s)}
         if len(t) == 1:
             return t.pop()
     if len(s) >= 7:
@@ -185,10 +212,11 @@ def zusammenfassen(conn, heute: date, firmen: dict[str, str]) -> dict | None:
         z[i] += 1
         z[2 + i] += r["von"] or 0
         z[4] = max(z[4], tag[r["url"]])
-    return {"ab": ab, "neu": docs[0]["datum"], "n": n, "offen": offen, "docs": [[d["datum"], d["url"], d["zeilen"], d["status"]] for d in docs], "aktien": je}
+    return {"ab": ab, "neu": docs[0]["datum"], "n": n, "offen": offen, "unklar": sum(d["offen"] or 0 for d in docs), "docs": [[d["datum"], d["url"], d["zeilen"], d["status"]] for d in docs], "aktien": je}
 
 
 def firmen_aus(pfad: Path) -> dict[str, str]:
     """Vergleichsschlüssel der US-Aktien des Radars."""
     rows = json.loads(pfad.read_text(encoding="utf-8"))["rows"]
-    return firmenliste([(r["t"].replace(".", "-"), r["n"]) for r in rows if r["m"] == "US"])
+    us = [(r["t"].replace(".", "-"), r["n"]) for r in rows if r["m"] == "US"]
+    return firmenliste(us + [(t, VOLLNAME[t]) for t, _ in us if t in VOLLNAME])

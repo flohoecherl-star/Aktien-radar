@@ -26,13 +26,26 @@ def test_zeilen_nur_klare_aktiengeschaefte():
     assert unklar == 1  # keine Anleihe, aber Art nicht lesbar: gezählt, nicht geraten
 
 
+def test_aehnliche_firmen_werden_nicht_verwechselt():
+    f = p.firmenliste([("QRX", "QRX Inc."), ("STM", "Steinmark Inc."), ("GRS", "Grand Street Corporation"), ("SYS", "Netzo")])
+    assert [p.zuordnen(n, f) for n in ("QRX THERAPEUTICS INC", "STEINMARK MTG TR INC REIT", "NETZO SYS INC", "QRXINC", "GRAND STR CORP")] == [None, None, "SYS", "QRX", "GRS"]
+    assert p.zeilen("12    GRAND STREET SPDR S&P GLOBAL    purchase    3/3/2026   No $1,001 - $15,000") == ([], 0)
+
+
+def test_verlesene_woerter():
+    a = p.geschaeftsart
+    assert {a(x + "  3/17/2026  Yos $1 001") for x in ("oun:haso", "I ourcllaso", "N•rchaso", "lurchase", "ourd\\aso")} == {"K"}
+    assert {a(x + "  3/17/2026  Yos $1 001") for x in ("sale", "aelo", "sato", "so10", "aa1o")} == {"V"}
+    assert {a(x) for x in ("exchange  3/17/2026", "3/17/2026  Yes $1 001", "~-  3/2/2026", "1810  3/2/2026", "Amount", "Type  Date")} == {None}
+
+
 def test_liste_der_meldungen():
     m = p.meldungen(SEITE)
     assert [d for _, d in m] == ["2026-06-25", "2025-09-03"] and m[0][0].endswith("278T%20(2).pdf")
 
 
 def test_zuordnung_ist_eindeutig_oder_leer():
-    f = p.firmenliste([("NVX", "Novix"), ("WTD", "The Walt Testney Company"), ("UBR", "Ubra"), ("AAA", "Delta Air Brands"), ("BBB", "Delta Air Systems"), ("LNG", "Langfristige Beispielwerke")])
+    f = p.firmenliste([("NVX", "Novix"), ("WTD", "The Walt Testney Company"), ("UBR", "Ubra"), ("AAA", "Delta Air Products"), ("BBB", "Delta Air Systems"), ("LNG", "Langfristige Beispielwerke")])
     assert [p.zuordnen(n, f) for n in ("NOVIXINC", "TESTNEY WALT CO", "UBRA TECHNOLOGIES INC", "LANGFRISTIGE BEISPIELWERK", "DELTA AIR", "GANZ ANDERS INC")] == ["NVX", "WTD", "UBR", "LNG", None, None]
 
 
