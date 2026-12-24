@@ -455,7 +455,7 @@ def run(heute: date | None = None) -> int:
     holen(uni, heute)
     kurse_schreiben(uni, DATA_DIR / "web" / "kurse", heute)
     with db.connect() as conn:
-        alt = altes_format(conn)
+        alt = altes_format(conn) & {(u["ticker"], u["market"]) for u in uni}
     if alt:  # zuletzt: Sperrt Yahoo dabei, sind Fälliges und Kurse schon da, der Rest folgt beim nächsten Lauf
         log.info("Jahreswerte: %d Abschlüsse im alten Format, werden erneuert", len(alt))
         holen(uni, heute, nur=alt)
