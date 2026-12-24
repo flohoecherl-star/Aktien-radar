@@ -155,6 +155,18 @@ def jahr_fuer_jahr(daten: dict[int, dict], reihe: dict, index: pd.Series) -> dic
     return {"jahre": out, "regel": pa("regel"), "index": pa("index")}
 
 
+def anzahl(ja: list[dict]) -> list[dict]:
+    """Chance auf mindestens einen Verzehnfacher, wenn man zufällig n Regel-Firmen desselben Startjahrs gekauft hätte
+    (Startjahre nach ihrer Größe gewichtet; von/bis: schwächstes und stärkstes Startjahr mit mindestens 50 Firmen)."""
+    je: dict[int, list[bool]] = {}
+    for z in ja:
+        je.setdefault(z["jahr"], []).append(z.get("faktor", 0) >= 10)
+    chance = lambda t, n: 100 * (1 - math.comb(len(t) - sum(t), n) / math.comb(len(t), n))
+    gross = [t for t in je.values() if len(t) >= 50]
+    return [{"n": n, "chance": round(sum(len(t) * chance(t, n) for t in gross) / sum(map(len, gross))),
+             "von": round(min(chance(t, n) for t in gross)), "bis": round(max(chance(t, n) for t in gross))} for n in (1, 5, 10, 20)]
+
+
 def weg_der_treffer(daten: dict[int, dict], reihe: dict) -> dict:
     """Wie holprig war der Weg? Nur Verzehnfacher mit echten Kursen, Monatsschlusskurse der 10 Jahre ab dem ersten Starttag.
     tief: Anteil mit einem Rückgang vom Hoch um mindestens x %; stopp: Anteil, der bei „Verkauf x % unter dem Hoch“ vor dem
@@ -323,7 +335,7 @@ def main(ordner: str) -> int:
         "startwert": {"median": round(statistics.median(z["wert"] for z in beste.values())),
                       "groesster": round(max(z["wert"] for z in beste.values()))},
         "umsatz": umsatzwachstum(daten), "jaehrlich": jahr_fuer_jahr(daten, reihe, kurse[index].dropna()),
-        "weg": weg_der_treffer(daten, reihe), "halbierung": nach_halbierung(daten, reihe),
+        "anzahl": anzahl(ja), "weg": weg_der_treffer(daten, reihe), "halbierung": nach_halbierung(daten, reihe),
         "beispiele": [{"n": pop[z["cik"]], "jahr": z["jahr"], "wert": round(z["wert"]), "faktor": round(z["faktor"], 1), "echt": bool(z.get("echt"))}
                       for z in beispiele]}
     ziel = Path(__file__).resolve().parents[1] / "src/aktien_radar/tenbagger_studie.json"

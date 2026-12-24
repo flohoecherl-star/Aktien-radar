@@ -15,6 +15,13 @@ def _firma(werte: dict[str, float]) -> dict:
     return {"g": {}, "dei": {"EntityPublicFloat": {"USD": [["", e, w, f"{int(e[:4]) + 1}-02-01", "10-K", ""] for e, w in werte.items()]}}}
 
 
+def test_chance_auf_mindestens_einen_verzehnfacher():
+    ja = [{"jahr": 2012, "faktor": 12.0 if i < 6 else 1.0} for i in range(100)] + [{"jahr": 2013, "faktor": 1.0} for _ in range(100)]
+    a = {x["n"]: x for x in s.anzahl(ja)}
+    assert a[1]["chance"] == 3 and a[1]["von"] == 0 and a[1]["bis"] == 6
+    assert a[10]["bis"] == 48 and a[10]["chance"] == 24  # 1 - C(94,10)/C(100,10)
+
+
 def test_rueckschlaege_der_verzehnfacher():
     tage = pd.date_range("2012-06-01", "2022-06-01", freq="MS")
     kurs = pd.Series([10.0, 20.0, 9.0] + [12.0] * (len(tage) - 4) + [120.0], index=tage)  # -55 % unterwegs, am Ende mal 12

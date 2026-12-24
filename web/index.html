@@ -2510,6 +2510,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const alt = TAG?.d ? Math.floor((Date.now()-new Date(TAG.d+"T12:00:00"))/864e5) : 0;
     const spaet = alt>4 ? ` Der tägliche Abruf ist seit ${alt} Tagen ausgefallen.` : "";
     if (!da.length) return woche+(spaet?"."+spaet:"");
+    if (neu===kzStand && da.length===mein.length) return woche+(spaet?"."+spaet:"");
     return `Deine Aktien: Schlusskurs vom ${datum(neu)}. Alle anderen: ${datum(kzStand)}.${da.length<mein.length?` Bei ${mein.length-da.length} deiner Aktien fehlt der neue Kurs.`:""}${spaet}`;
   }
   // Depot und Favoriten auf einen Blick: Kurs, Änderung zum Vortag (nur aus dem Tagesstand) und seit dem Kauf
@@ -2697,6 +2698,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="r-card zq"><div class="zz2"><div><b>${num(S.regel.quote,0)} von 100</b><span>mit diesen Merkmalen haben sich in rund 10 Jahren verzehnfacht</span></div><div><b>${num(S.rest.quote,1)} von 100</b><span>bei allen anderen</span></div></div>
         <p class="note">Rückschau über ${num(S.regel.firmen+S.rest.firmen,0)} US-Firmen, Start 2010 bis 2015. Auch hier gilt: ${num(100-S.regel.quote,0)} von 100 haben es <b>nicht</b> geschafft.</p></div>
       <div class="r-card"><h3>Die drei Merkmale</h3><ul class="kr"><li>${ic("ok")}<span>Macht Gewinn<small>im letzten Geschäftsjahr</small></span></li><li>${ic("ok")}<span>Steckt viel in Forschung<small>mindestens 8 % vom Umsatz</small></span></li><li>${ic("ok")}<span>Verdient viel mit wenig Vermögen<small>Bruttogewinn mindestens 30 % der Bilanzsumme</small></span></li></ul></div>
+      ${S.anzahl ? `<div class="r-card"><h3>Eine allein ist ein Los</h3><p>Chance, dass <b>mindestens ein</b> Verzehnfacher dabei gewesen wäre, bei zufälliger Auswahl aus den Firmen mit diesen Merkmalen:</p>
+        ${S.anzahl.filter(x => x.n!==5).map(x => zahlBalken(x.n===1 ? "1 Firma" : `${x.n} Firmen`, x.chance)).join("")}
+        <p class="note">Je nach Startjahr bei 10 Firmen ${S.anzahl.find(x => x.n===10).von} bis ${S.anzahl.find(x => x.n===10).bis} von 100. Das sagt nichts darüber, wie viel die übrigen Firmen verlieren: ${S.regel.weg} von 100 waren nach 10 Jahren nicht mehr an der Börse.</p></div>` : ""}
       <div class="filt"><select id="zf" aria-label="Auswahl">${Object.entries(ZFILT).map(([k,v]) => `<option value="${k}"${k===fi?" selected":""}>${v[0]} (${ZEHN.rows.filter(v[1]).length})</option>`).join("")}</select><select id="zs" aria-label="Sortieren">${Object.entries(ZSORT).map(([k,v]) => `<option value="${k}"${k===so?" selected":""}>${v[0]}</option>`).join("")}</select></div>
       <p class="note">${num(ZEHN.geprueft,0)} Firmen geprüft am ${datum(ZEHN.datum)}: alle Aktien des Radars, dazu die US-Listen S&amp;P 400 und S&amp;P 600.${ZEHN.weg?` ${ZEHN.weg} passende Firmen fehlen, weil ihre Aktie nicht mehr gehandelt wird.`:""} Die Reihenfolge ist keine Bewertung.${ZEHN.rows.some(z => z.dos)?` Recherche gibt es zu den Firmen, die bei der Auswahl am 23.12.2026 über drei Jahre und im neuesten Quartal mindestens 15 % gewachsen waren und unter 20 Mrd. € wert sind.`:""}</p>
       <ul class="zl o">${l.map(z => { const w = zehnHinweise(z); return `<li><button type="button" class="ze o zw" data-zehn="${esc(z.k)}"><span><b>${esc(z.n)}${FAV[z.k]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(zSektor(z))}${zPasst(z)?` · <span class="drin">deine Regeln ✓</span>`:""}</small><small class="ku">Umsatz ${jp(z.w3)} pro Jahr</small><small class="ku">Forschung ${num(z.fe,0)} %</small></span>${zehnLinie(z)}<span class="nt zmc">${mrd(z.mc)}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Auffälligkeiten zeigen">⚠ ${w.length}</button><div class="wtext" hidden>${w.map(t => `<p>${esc(t)}</p>`).join("")}</div>`:""}</li>`; }).join("") || `<li class="note">Keine Firma passt zu dieser Auswahl.</li>`}</ul>
@@ -2705,18 +2709,18 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   const zq = q => `${num(q.quote,1)} %`;
   // Rückschläge unterwegs und was aus halbierten Aktien wurde (scripts/studie_tenbagger.py)
+  const zahlBalken = (n, v, t="") => `<div class="wb"><span>${n}</span><b>${num(v,0)} von 100</b><i style="--w:${v}%"></i>${t?`<small>${t}</small>`:""}</div>`;
   function zehnWeg(S){
     const w = S.weg, h = S.halbierung; if (!w || !h) return "";
-    const bal = (n, v, t="") => `<div class="wb"><span>${n}</span><b>${num(v,0)} von 100</b><i style="--w:${v}%"></i>${t?`<small>${t}</small>`:""}</div>`;
     return `<details class="r-card zd"><summary>So holprig war der Weg</summary>
       <p>${num(w.n,0)} Verzehnfacher mit echten Kursen, jeweils die 10 Jahre ab dem Starttag. So viele fielen unterwegs mindestens einmal so tief unter ihr bisheriges Hoch:</p>
-      ${bal("um 30 %",w.tief["30"])}${bal("um 50 %",w.tief["50"])}${bal("um 70 %",w.tief["70"])}
+      ${zahlBalken("um 30 %",w.tief["30"])}${zahlBalken("um 50 %",w.tief["50"])}${zahlBalken("um 70 %",w.tief["70"])}
       <p>Beim mittleren Verzehnfacher ging es einmal um <b>${num(w.median,0)} %</b> nach unten. Die längste Wartezeit auf ein neues Hoch dauerte <b>${num(w.monate,0)} Monate</b>.</p>
       <h3>Mit Stopp verkauft</h3><p>Wer immer verkauft, sobald der Kurs so weit unter dem Hoch seit dem Kauf steht, wäre bei so vielen dieser Aktien <b>vor</b> dem Zehnfachen ausgestiegen:</p>
       <table class="r-tab"><thead><tr><th>Stopp</th><th>zu früh raus</th><th>Verkauf bei</th></tr></thead><tbody>${w.stopp.map(x => `<tr><td>${x.ab} %</td><td><b>${x.raus} von 100</b></td><td>×${num(x.faktor,1)}</td></tr>`).join("")}</tbody></table>
       <p class="note">„Verkauf bei ×1,3“ heißt: mittlerer Verkaufskurs beim 1,3-Fachen des Kaufkurses. Das beweist nicht, dass Stopps schaden: Hier zählen nur Gewinner. Vor Verlierern schützt ein Stopp. Was überwiegt, lässt sich nicht belegen, weil für verschwundene Firmen die Kurse fehlen.</p>
       <h3>Die Gegenseite: halbierte Aktien</h3><p>${num(h.halb.n,0)} Fälle bei allen geprüften Firmen, 2010 bis 2019: Der Wert je Aktie hatte sich gegenüber den drei Jahren davor mindestens halbiert. Fünf Jahre später:</p>
-      ${bal("wieder beim alten Wert",h.halb.zurueck)}${bal("verdoppelt",h.halb.verdoppelt,`bei nicht halbierten Aktien ${num(h.rest.verdoppelt,0)} von 100`)}${bal("nicht mehr an der Börse",h.halb.weg,`bei nicht halbierten Aktien ${num(h.rest.weg,0)} von 100`)}
+      ${zahlBalken("wieder beim alten Wert",h.halb.zurueck)}${zahlBalken("verdoppelt",h.halb.verdoppelt,`bei nicht halbierten Aktien ${num(h.rest.verdoppelt,0)} von 100`)}${zahlBalken("nicht mehr an der Börse",h.halb.weg,`bei nicht halbierten Aktien ${num(h.rest.weg,0)} von 100`)}
       <p>Gute Zahlen beim Absturz (Umsatz gewachsen und Gewinn im letzten Jahresbericht) halfen nicht belegbar: Mit guten Zahlen kamen ${num(h.gut.zurueck,0)} von 100 zurück, ohne ${num(h.schlecht.zurueck,0)} von 100.</p>
       <p><b>Heißt:</b> Ein tiefer Fall gehört bei Verzehnfachern meist dazu. Aber ein tiefer Fall macht noch keinen Verzehnfacher.</p>
       <p class="note">Kurse zum Monatsende (Yahoo), an einzelnen Tagen ging es noch tiefer. Halbierte Aktien: ein Wert pro Jahr, mit echten Kursen oder berechnet aus Börsenwert und Aktienzahl laut SEC. „Nicht mehr an der Börse“ heißt übernommen, abgemeldet oder pleite, die Daten trennen das nicht. Spanne für „wieder beim alten Wert“: ${num(h.halb.von,0)} bis ${num(h.halb.bis,0)} von 100.</p></details>`;
