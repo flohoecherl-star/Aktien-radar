@@ -23,6 +23,7 @@ log = logging.getLogger("aktien_radar")
 JAHRE = 3                 # Wachstum über drei Geschäftsjahre = vier Abschlüsse
 MIN_JAHRE = 1.8           # weniger als zwei Jahre Abstand ist kein Mehrjahres-Wachstum
 FIN_SPRUNG = 1.6          # ab diesem Sprung von Jahr zu Jahr sagt der Umsatz einer Bank oder Versicherung nichts über Wachstum
+SCHAETZUNG_MAX = 8.0      # mehr als verachtfachen soll sich der Gewinn in einem Jahr: fast immer ein Datenfehler
 EINMAL_FAKTOR = 2.0       # letzter Gewinn mindestens doppelt so hoch wie der erwartete: Einmalgewinn oder Einbruch
 
 
@@ -123,6 +124,17 @@ def einmalgewinn(kgv_alt, kgv_neu) -> bool:
     return bool(_ok(kgv_alt) and _ok(kgv_neu) and kgv_alt > 0 and kgv_neu >= EINMAL_FAKTOR * kgv_alt)
 
 
+def schaetzung_unplausibel(kgv_alt, kgv_lfd, kgv_neu) -> bool:
+    """Passt das KGV auf den erwarteten Gewinn nicht zu den beiden anderen? Nach Aktiensplits rechnet Yahoo den Kurs um, die Schätzung
+    aber oft monatelang nicht (Dino Polska: 2,1 statt rund 21). Nur wenn die Firma klar Gewinn macht, das laufende Jahr nicht
+    widerspricht und sich der Gewinn in einem Jahr mehr als verachtfachen müsste."""
+    if not (_ok(kgv_alt) and _ok(kgv_neu) and 0 < kgv_alt < 150 and kgv_neu > 0):
+        return False
+    if _ok(kgv_lfd) and not 0.5 <= kgv_lfd / kgv_alt <= 2:
+        return False
+    return min(kgv_alt, kgv_lfd if _ok(kgv_lfd) else kgv_alt) / kgv_neu > SCHAETZUNG_MAX
+
+
 def boersenwert_eur(market_cap, kurs, kurs_eur, waehrung) -> float | None:
     """Börsenwert in Mrd. €. Der Wechselkurs steckt schon in Kurs und Euro-Kurs (London: Kurs in Pence)."""
     if not (_ok(market_cap) and _ok(kurs) and _ok(kurs_eur) and kurs > 0):
@@ -139,6 +151,9 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
         market_cap=None, kurs=None, kurs_eur=None, waehrung=None) -> dict:
     """Kompakte Form für ranking.json; Anteile in Prozent. Leere Felder fehlen ganz, damit die Datei klein bleibt."""
     a = aus_abschluss(fin, finanzfirma, verwalter)
+    falsch = schaetzung_unplausibel(kgv_alt, kgv_lfd, kgv_neu)
+    if falsch:
+        kgv_neu = None
     out = {**{k: _r(a[k] * 100, 1) if _ok(a.get(k)) else None for k in ("ug", "ug2", "gg", "fg", "mg")},
            "nd": _r(a["nd"], 2), "gj": a["gj"], "fin": a.get("fin"), "ev": a.get("ev"),
            "gp": a.get("gp"), "gpj": a.get("gpj"), "mgx": a.get("mgx"), "am": a.get("am"),
@@ -146,7 +161,7 @@ def web(fin: pd.DataFrame, finanzfirma: bool, *, verwalter: bool = False, umsatz
            # negatives erwartetes KGV = erwarteter Verlust; bleibt stehen, damit die Seite es als verfehlt zeigt
            "kn": _r(kgv_neu, 1), "kl": _r(kgv_lfd, 1), "ka": _r(kgv_alt, 1),
            "mc": _r(boersenwert_eur(market_cap, kurs, kurs_eur, waehrung), 2),
-           "eg": 1 if einmalgewinn(kgv_alt, kgv_neu) else None}
+           "knx": 1 if falsch else None, "eg": 1 if einmalgewinn(kgv_alt, kgv_neu) else None}
     return {k: v for k, v in out.items() if v is not None and v != ""}
 
 

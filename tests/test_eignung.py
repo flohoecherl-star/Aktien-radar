@@ -120,3 +120,12 @@ def test_kgv_mit_zwei_waehrungen():
     assert rank.kgv_in_einer_waehrung(29.5, 0.134, 26.5) == 29.5  # hier rechnet Yahoo schon richtig
     assert rank.kgv_in_einer_waehrung(20.0, 1.28, None) == pytest.approx(25.6)
     assert rank.kgv_in_einer_waehrung(20.0, None, 15.0) is None
+
+
+def test_gewinnschaetzung_nach_split():
+    f = eignung.schaetzung_unplausibel
+    assert f(24.1, 22.6, 2.1) and f(32.2, None, 3.8)
+    assert not f(24.9, 60.1, 5.2)   # schwankendes Projektgeschäft: laufendes und letztes Jahr widersprechen sich selbst
+    assert not f(690.0, 518.0, 47.7) and not f(None, 881.0, 17.0) and not f(20.0, 18.0, 6.0)
+    k = eignung.web(pd.DataFrame(), False, kgv_neu=2.1, kgv_lfd=22.6, kgv_alt=24.1)
+    assert "kn" not in k and k["knx"] == 1 and k["ka"] == 24.1
