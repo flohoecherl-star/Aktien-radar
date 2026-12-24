@@ -61,3 +61,9 @@ def test_jahr_nach_sonderzahlung_ist_keine_kuerzung():
     einmal = [(f"{j}-05-12", 5.0 if j == 2021 else 1.0) for j in range(2017, 2026)]  # nur eine Zahlung im Jahr
     assert auswerten(_reihe(einmal), 50.0, HEUTE, AB)["k"] == 0
     assert auswerten(_reihe(p[:20] + [(t, 0.3) for t, _ in p[20:]]), 50.0, HEUTE, AB)["k"] == 1  # echte Kürzung bleibt eine
+
+
+def test_dauerhafte_erhoehung_ist_keine_sonderzahlung():
+    p = [(f"{j}-{m:02d}-15", 0.01 if (j, m) < (2025, 8) else 0.25) for j in range(2017, 2027) for m in (2, 5, 8, 11) if (j, m) <= (2026, 5)]
+    d = auswerten(_reihe(p), 100.0, HEUTE, AB)
+    assert "e" not in d and d["s"] == 1.0 and d["k"] == 0

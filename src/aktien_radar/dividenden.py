@@ -41,7 +41,7 @@ def ohne_sonder(v: pd.Series) -> pd.Series:
     out = v.copy()
     for t, x in v.items():
         nah = v[(v.index >= t - timedelta(days=UMFELD)) & (v.index <= t + timedelta(days=UMFELD))]
-        if len(nah) >= 4 and x > SONDER * nah.median():
+        if len(nah) >= 4 and x > SONDER * nah.median() and (nah > x / 2).sum() == 1:
             out[t] = 0.0 if (v.index.year == t.year).sum() > 1 else float(nah.median())
     return out
 
@@ -61,7 +61,8 @@ def auswerten(div: pd.Series | None, kurs: float | None, heute: date, ab: date |
         zwoelf = v[v.index > letzte - timedelta(days=358)]
     summe = float(zwoelf.sum()) if (heute - letzte.date()).days <= STILL else 0.0
     vorher = v[(v.index <= zwoelf.index[0]) & (v.index > letzte - timedelta(days=5 * 365))]
-    sonder = bool(summe and len(vorher) >= 3 and zwoelf.max() > SONDER * vorher.median())
+    sonder = bool(summe and len(vorher) >= 3 and zwoelf.max() > SONDER * vorher.median()
+                  and (zwoelf > zwoelf.max() / 2).sum() == 1)  # zahlt sie mehrmals so viel, wurde die Dividende dauerhaft erhöht (Nvidia)
     rendite = summe / kurs * 100 if kurs else None
     if rendite is not None and rendite > RENDITE_MAX:
         rendite = summe = None
