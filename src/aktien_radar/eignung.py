@@ -84,7 +84,7 @@ def aus_abschluss(fin: pd.DataFrame, finanzfirma: bool = False, verwalter: bool 
     umsatz = ganzer_umsatz(umsatz, operativ, gewinn)
     out: dict = {"ug": wachstum_pro_jahr(umsatz), "gg": wachstum_pro_jahr(gewinn), "fg": wachstum_pro_jahr(fcf),
                  "mg": None, "nd": None, "gj": str(umsatz.index[-1].date()) if len(umsatz) else ""}
-    if not finanzfirma and len(umsatz) > 1 and 330 <= (umsatz.index[-1] - umsatz.index[-2]).days <= 400 and umsatz.iloc[-2] > 0:
+    if not finanzfirma and len(umsatz) > 1 and 330 <= (umsatz.index[-1] - umsatz.index[-2]).days <= 400 and umsatz.iloc[-2:].min() > 0:
         out["u1"] = float(umsatz.iloc[-1] / umsatz.iloc[-2] - 1)  # letztes Geschäftsjahr; laut studie_verkauf.py das brauchbarste Warnzeichen
     # zweite Umsatz-Definition: Weicht das Wachstum deutlich ab, zeigt die Seite beide Werte statt eines beliebigen
     zweit = wachstum_pro_jahr(operativ)

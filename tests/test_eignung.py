@@ -134,3 +134,4 @@ def test_gewinnschaetzung_nach_split():
 def test_umsatz_im_letzten_geschaeftsjahr():
     assert eignung.web(_fin(revenue=[80.0, 100.0, 95.0], net=[5.0] * 3), False)["u1"] == -5.0
     assert "u1" not in eignung.web(_fin(revenue=[80.0, 100.0, 95.0], net=[5.0] * 3), True)  # Bank oder Versicherer
+    assert "u1" not in eignung.web(_fin(revenue=[80.0, 100.0, -20.0], net=[5.0] * 3), False)  # Beteiligungsfirma mit negativem „Umsatz“
