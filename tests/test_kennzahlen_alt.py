@@ -119,3 +119,13 @@ def test_sperre_mitten_im_lauf(monkeypatch):
     m = rank.build_metrics([{"ticker": f"X{i}", "name": f"Firma {i}", "market": "US"} for i in range(500)], prices=pd.DataFrame())
     assert len(m) == 500 and len(gefragt) < 50 + rank.LEER_IN_FOLGE + 3 * (len(rank.WARTEN_BEI_SPERRE) + 1) + 1
     assert sum(not rank.unvollstaendig(r) for r in m.to_dict("records")) == 48  # was da war, bleibt
+
+
+def test_fehlende_waehrung(tmp_path):
+    from aktien_radar import db, strategien_lauf
+    with db.connect(tmp_path / "w.db") as conn:
+        strategien_lauf._schema(conn)
+        conn.execute("INSERT INTO bilanz_cache VALUES ('B.L','EU','2026-01-01','USD','USD','','','')")
+        m = pd.DataFrame([{"ticker": t, "market": "EU", "currency": c} for t, c in (("A.L", None), ("B.L", float("nan")), ("C.L", "GBP"), ("D.PA", None))])
+        c = list(rank.waehrung_ergaenzen(m, conn).currency)
+    assert c[:3] == ["GBp", "USD", "GBP"] and pd.isna(c[3])

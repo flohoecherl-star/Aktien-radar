@@ -156,6 +156,20 @@ def _letzter_kurs(close: pd.Series) -> float | None:
     return float(c.iloc[-1]) if len(c) else None
 
 
+def waehrung_ergaenzen(metrics: pd.DataFrame, conn) -> pd.DataFrame:
+    """Fehlt Yahoos Währungsangabe, gilt die des letzten Jahresabschluss-Abrufs. Londoner Aktien ohne jede Angabe gelten als Pence:
+    So notieren dort fast alle, und Pfund anzunehmen machte den Kurs hundertmal zu hoch."""
+    try:
+        bekannt = {(r["ticker"], r["market"]): r["trade_ccy"] for r in conn.execute(
+            "SELECT ticker, market, trade_ccy FROM bilanz_cache WHERE trade_ccy IS NOT NULL")}
+    except Exception:  # Tabelle gibt es beim ersten Lauf noch nicht
+        bekannt = {}
+    out = metrics.copy()
+    out["currency"] = [c if isinstance(c, str) and c else bekannt.get((t, m)) or ("GBp" if t.endswith(".L") else None)
+                       for t, m, c in zip(out["ticker"], out["market"], out["currency"])]
+    return out
+
+
 def kurse_in_euro(ranked: pd.DataFrame, heute: date) -> pd.Series:
     """Letzter Kurs in Euro je Aktie (für „Meine Aktien“ auf der Seite). Ohne Wechselkurs bleibt die Lücke."""
     cur = pd.Series([sektoren.waehrung(t, m, c) for t, m, c in
@@ -303,6 +317,8 @@ def run(today: date | None = None) -> int:
     with db.connect() as conn:
         branchen = meine.branchen(conn)
     metrics = kennzahlen_ergaenzen(metrics, today, branchen=branchen)
+    with db.connect() as conn:
+        metrics = waehrung_ergaenzen(metrics, conn)
     metrics = datencheck.pruefen(metrics)  # unplausible Yahoo-Werte werden zu Lücken, bevor gerechnet wird
     log.info("Datenprüfung: %d Aktien mit gestrichenen Werten", int((metrics["datenfehler"] != "").sum()))
     ranked = score(metrics).merge(chance_score(metrics), on=["ticker", "market"], how="left")
