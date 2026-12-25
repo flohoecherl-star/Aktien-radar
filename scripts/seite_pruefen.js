@@ -68,14 +68,15 @@ async function fenster(browser, breite, farbe, speicher, tageVor=0){
 
 // Ungewöhnliche Depots: Kaufkurs 0, unbekannte Aktie, dieselbe dreimal, winzige Stücke, viele Aktien, halb leere Einträge
 async function seltsameDepots(browser){
-  const kauf = (r, o={}) => ({k:key(r), name:r.n, stk:2, kurs:r.k*.9, datum:tag(80), ...o}), viele = mitKurs.filter((_, i) => i%Math.ceil(mitKurs.length/14)===0), basis = {_regeln:SPEICHER._regeln, _kriterien:SPEICHER._kriterien};
+  const kauf = (r, o={}) => ({k:key(r), name:r.n, stk:2, kurs:r.k*.9, datum:tag(80), ...o}), viele = mitKurs.filter((_, i) => i%Math.ceil(mitKurs.length/14)===0), basis = {_regeln:SPEICHER._regeln, _kriterien:SPEICHER._kriterien}, namen = {}; rows.forEach(r => namen[r.n] = (namen[r.n]||0)+1); const [einmal, einmal2] = mitKurs.filter(r => namen[r.n]===1).slice(20, 22);
   const faelle = {"nur Kaufkurs 0":{...basis, a:kauf(A, {kurs:0})}, "auch Kaufkurs 0":{...basis, a:kauf(A, {kurs:0}), b:kauf(B)}, "unbekannte Aktie":{...basis, a:{k:"US:GIBTSNICHT", name:"Unbekannt", stk:3, kurs:10, datum:tag(80)}}, "dreimal dieselbe":{...basis, a:kauf(A), b:kauf(A, {stk:.0001}), c:kauf(A, {datum:tag(900)})},
-    "viele Aktien":{...basis, ...Object.fromEntries(viele.map((r, i) => ["v"+i, kauf(r, {stk:i+1})]))}, "halb leere Einträge":{...basis, a:{k:key(A), name:null, stk:"zwei", kurs:null}, b:{}, c:kauf(B)}};
+    "viele Aktien":{...basis, ...Object.fromEntries(viele.map((r, i) => ["v"+i, kauf(r, {stk:i+1})]))}, "neues Kürzel":{...basis, a:{...kauf(einmal), k:"NEB:ALTESKUERZEL.XX"}, _favoriten:{f:{"US:ALT2":{n:einmal2.n, d:tag(9), k:1}}}}, "halb leere Einträge":{...basis, a:{k:key(A), name:null, stk:"zwei", kurs:null}, b:{}, c:kauf(B)}};
   for (const [titel, sp] of Object.entries(faelle)) {
     const {p, c, pruefe, klick, reiter} = await fenster(browser, 390, "light", sp);
     try {
       await pruefe(`Depot „${titel}“ Heute`); await p.click('#views [data-v="mein"]');
       for (const t of ["k","p","e"]) { await reiter(t); await p.waitForTimeout(t==="p" ? 700 : 150); await pruefe(`Depot „${titel}“ ${t}`); }
+      if (titel==="neues Kürzel") { await reiter("k"); if (/[Nn]icht mehr im Radar/.test(await p.innerText("#v-mein"))) melde("Umbenannte Aktie im Depot nicht wiedergefunden"); await p.click('#views [data-v="fav"]'); await p.waitForTimeout(200); if (!(await p.innerText("#v-fav")).includes(einmal2.n)) melde("Umbenannter Favorit nicht wiedergefunden"); }
       for (const v of ["ergaenzen","buch","termine"]) { await klick("gehe", v); await p.waitForTimeout(200); await pruefe(`Depot „${titel}“ ${v}`); }
     } catch (e) { melde(`Depot „${titel}“: Abbruch: ${e.message.split("\n")[0]}`); }
     await c.close();
