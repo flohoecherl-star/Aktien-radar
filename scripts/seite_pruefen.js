@@ -39,9 +39,10 @@ const server = http.createServer((q, r) => { let x = lies(decodeURIComponent(q.u
   if (x && q.url.startsWith("/dividenden.json")) { const d = JSON.parse(x); d.sp = {...d.sp, [key(S)]:[[tag(10), 10]]}; x = JSON.stringify(d); } if (!x) { r.writeHead(404); return r.end(); }
   const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
 
-async function fenster(browser, breite, farbe, speicher){
+async function fenster(browser, breite, farbe, speicher, tageVor=0){
   const c = await browser.newContext({viewport:{width:breite, height:844}, colorScheme:farbe}), p = await c.newPage(), name = `${breite} ${farbe}`;
   p.setDefaultTimeout(9000);
+  if (tageVor) await p.clock.install({time:new Date(Date.now()+tageVor*864e5)});
   p.on("pageerror", e => melde(`${name}: Skriptfehler: ${e.message}`));
   p.on("console", m => { if (m.type()==="error" && !/Failed to load resource/.test(m.text())) melde(`${name}: Konsole: ${m.text().slice(0,160)}`); });
   await p.route(u => !u.href.startsWith(`http://localhost:${server.address().port}/`), r => r.fulfill({body:""}));
@@ -79,6 +80,13 @@ async function seltsameDepots(browser){
     } catch (e) { melde(`Depot „${titel}“: Abbruch: ${e.message.split("\n")[0]}`); }
     await c.close();
   }
+}
+// Uhr vorgestellt: Mit alten Daten darf nicht grün „Nichts zu tun“ stehen
+async function alteDaten(browser){
+  const {p, c, pruefe} = await fenster(browser, 390, "light", {_kriterien:SPEICHER._kriterien}, 40);
+  try { await pruefe("Heute mit alten Daten"); if (!/Die Daten sind alt/.test(await p.innerText("#v-heute"))) melde("Kurse sind 40 Tage alt, aber „Heute“ warnt nicht"); }
+  catch (e) { melde(`Alte Daten: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close();
 }
 async function rundgang(browser, breite, farbe, speicher, aktien, firmen){
   const {p, c, pruefe, klick, reiter, name} = await fenster(browser, breite, farbe, speicher);
@@ -213,7 +221,7 @@ server.listen(0, async () => {
   let browser; try { browser = await chromium.launch(); } catch (e) { try { browser = await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); } catch (e2) { console.log("Nicht geprüft: Browser startet nicht."); process.exit(2); } }
   const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
-  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), alteDaten(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3))]);  // ganz ohne private Daten

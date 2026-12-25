@@ -2343,11 +2343,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <p class="note">Bleibt privat und ändert sich nicht von selbst. In der Rückschau lag ein breiter ETF im mittleren Fall vor zwölf Einzelaktien. <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur Rechnung</button></p></div>`;
   }
   // Vorabpauschale auf ETFs (§ 18 InvStG): Jahr → [Basiszins in %, Tag der Abbuchung]. Das BMF gibt den Basiszins jedes Jahr im Januar bekannt: hier ergänzen
-  const BASISZINS = {2026:[3.2,"4. Januar 2027"]};
-  function vorab(etf, jahr){ const b = BASISZINS[jahr]; if (!b || !(etf>0)) return null; const pflichtig = etf*b[0]/100*.7*.7; return {jahr, tag:b[1], pflichtig, steuer:pflichtig*.26375}; }  // 70 % des Basiszinses, bei Aktien-ETFs 30 % steuerfrei
+  const BASISZINS = {2026:[3.2,"4. Januar 2027","2027-01-04"]};
+  function vorab(etf, jahr){ const b = BASISZINS[jahr]; if (!b || !(etf>0)) return null; const pflichtig = etf*b[0]/100*.7*.7; return {jahr, tag:b[1], vorbei:heute()>b[2], pflichtig, steuer:pflichtig*.26375}; }  // 70 % des Basiszinses, bei Aktien-ETFs 30 % steuerfrei
   function vorabBox(){
     const [j,m] = heute().split("-").map(Number), v = vorab(PLAN.etf, m===1 ? j-1 : j); if (!v) return ""; const frei = v.pflichtig<=FREI;
-    return `<div class="r-card" id="vorab"><h3>Steuer auf deine ETFs im Januar</h3><p>Hast du ETFs, die nichts ausschütten, bucht die Bank am ${v.tag} die Vorabpauschale für ${v.jahr} ab: höchstens rund <b>${eur(v.steuer)}</b>.</p>
+    return `<div class="r-card" id="vorab"><h3>Steuer auf deine ETFs im Januar</h3><p>Hast du ETFs, die nichts ausschütten, ${v.vorbei ? `war am ${v.tag} die Vorabpauschale für ${v.jahr} fällig. Die Bank bucht sie meist im Januar ab` : `bucht die Bank ab dem ${v.tag} die Vorabpauschale für ${v.jahr} ab`}: höchstens rund <b>${eur(v.steuer)}</b>.</p>
       <ul class="fw"><li>${ic(frei?"ok":"warn")}<span>${frei ? `Mit einem Freistellungsauftrag, der für ${v.jahr+1} noch frei ist, zahlst du nichts. Verbraucht werden davon höchstens ${eur(v.pflichtig)}.` : `Der Freibetrag von ${eur(FREI)} deckt das nicht ganz: Steuerpflichtig sind höchstens ${eur(v.pflichtig)}.`}</span></li><li>${ic("info")}<span>Lass Anfang Januar etwas Geld auf dem Verrechnungskonto. Sonst rutscht es ins Minus.</span></li><li>${ic("info")}<span>Du zahlst nichts doppelt: Beim Verkauf wird die Vorabpauschale vom Gewinn abgezogen.</span></li></ul>
       <p class="note">Rechnung: ETF-Geld × ${num(BASISZINS[v.jahr][0],1)} % Basiszins × 0,7, davon 30 % steuerfrei, dann 26,375 %. Es ist weniger, wenn du erst im Lauf des Jahres gekauft hast, der ETF weniger gestiegen ist oder etwas ausschüttet. Gerechnet mit deinem heutigen ETF-Betrag. Keine Steuerberatung.</p></div>`;
   }
@@ -2935,6 +2935,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <p class="note">Seit ${datum(out[0].d)}. Ohne Kosten, Steuern und Dividenden bei den Aktien; der ETF enthält Dividenden.${out.length<27?" Unter einem halben Jahr ist das Zufall, kein Ergebnis.":""}${fehlt?` ${fehlt}-mal fehlte ein Kurs; diese Aktie zählt dann nicht mit, das kann das Bild schönen.`:""}</p></div>`;
   }
 
+  // Wie alt sind die Daten? Tage seit dem letzten Abruf überhaupt und seit dem letzten Wochenlauf. „Nichts zu tun“ gilt nur mit frischen Daten
+  const tageAlt = d => d ? Math.floor((Date.now()-new Date(d.slice(0,10)+"T12:00:00"))/864e5) : 0;
+  function ruheKarte(){
+    const kurs = Math.min(tageAlt(kzStand), TAG?.d ? tageAlt(TAG.d) : 1e4), lauf = tageAlt(kzStand);
+    if (kurs>6 || lauf>12) return `<div class="r-card ruhe"><h3>${ic("warn")} Die Daten sind alt</h3><p>${kurs>6 ? `Der letzte Kurs ist ${kurs} Tage alt.` : `Der letzte Wochenlauf ist ${lauf} Tage her, Kennzahlen und Warnungen sind von damals.`} Es ist nichts ausgelöst, aber darauf kannst du dich gerade nicht verlassen. Sieh im Broker nach und prüfe in Claude, ob die geplanten Aufgaben noch laufen.</p></div>`;
+    return `<div class="r-card ruhe"><h3>${ic("ok")} Nichts zu tun</h3><p>Keine Kaufzone erreicht, keine Verkaufsregel ausgelöst, keine neue Warnung, keine wichtige Meldung.</p></div>`;
+  }
   // Welcher Kurs gilt für wen? Fehlt der Tagesstand mehrere Tage, sagt die Seite das
   function tagText2(){
     const mein = eigene(), da = mein.filter(r => r.kt), neu = da.map(r => r.kt).sort().pop(), woche = `Kurse vom ${datum(kzStand)}`;
@@ -3006,7 +3013,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const wohin = [ZEHN?.rows?.length && ["zehn","Tenbagger",`${ZEHN.rows.length} Firmen mit den Merkmalen früherer Verzehnfacher`], HOLDS?.length && a.an ? ["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"] : ["treffer","Suche","Alle Aktien nach eigenen Werten filtern"], ["lehren","Was die Daten sagen","Alle Rückschauen in kurzen Sätzen"], hatPflicht() && ["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"]].filter(Boolean);
     const top3 = a.an && a.top.length ? `<div class="r-card"><div class="r-kopf"><h3>Deine ersten drei</h3><button type="button" class="linkbtn inl" data-gehe="top">Ganze Top 10</button></div><ul class="zl">${a.top.slice(0,3).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:true})).join("")}</ul>${(() => { const w = wechsel(); return w && w.neu.length ? `<p class="note">Neu in den Top 10: ${w.neu.map(x => esc(x.r.n)).join(", ")}.</p>` : ""; })()}</div>` : "";
     $("v-heute").innerHTML = `<div class="kopf"><h1 class="gt">Heute</h1><p>${tagText2()}</p></div>
-      ${HOLDS===null ? `<p class="note">Deine Daten werden geladen …</p>` : tun || steuerHeute() || kaufplan()?.dran ? "" : `<div class="r-card ruhe"><h3>${ic("ok")} Nichts zu tun</h3><p>Keine Kaufzone erreicht, keine Verkaufsregel ausgelöst, keine neue Warnung, keine wichtige Meldung.</p></div>`}
+      ${HOLDS===null ? `<p class="note">Deine Daten werden geladen …</p>` : tun || steuerHeute() || kaufplan()?.dran ? "" : ruheKarte()}
       ${tun ? `<div class="hneu">${karte("Kaufzone erreicht", zonen)}${karte("Wichtige Meldungen", mel)}${karte("Im Depot prüfen", depot)}${karte("Neue Warnungen", neuW)}</div>` : ""}
       ${steuerHeute()}
       ${(() => { const p = kaufplan(); return p?.dran ? `<div class="r-card"><div class="r-kopf"><h3>Kaufplan</h3><button type="button" class="linkbtn inl" data-gehe="ergaenzen">Ansehen</button></div><p>Der nächste Kauf ist dran. Bis zu deinem Ziel fehlen noch ${p.offen}.</p></div>` : ""; })()}
