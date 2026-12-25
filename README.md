@@ -182,7 +182,8 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - Unter „Mehr“, „Megatrends“: zehn Trends mit Fakten, Gegenargumenten und den Aktien des Radars. Die Pflicht-Kriterien kommen aus dem privaten Speicher und werden nur im Browser geprüft.
 - `src/aktien_radar/megatrends.json` enthält nur Gepflegtes: Fakten mit Quelle und Datum (`ok: 0` = nicht am Original gelesen, die Seite sagt es dazu) und die Einordnung der Firmen (`kern`, `teil`, `rand`, `last`). Wachstum, KGV und Kurs rechnet die Seite jede Woche neu aus `ranking.json`.
-- Nach fünf Monaten ohne Pflege warnt die Seite, dass die Fakten alt sind. Beim Erneuern jede Zahl an der Quelle nachlesen und `stand` setzen.
+- „Interessante Branchen“ steht in derselben Datei (Feld `branchen`): sieben Branchen aus einem Vergleich aller Branchen im Radar und einer Recherche, je Branche alle Firmen und darunter einige ausgesuchte (`fokus`) mit Grund, Hauptrisiko und Quelle. Die Seite warnt nach vier Monaten.
+- Nach fünf Monaten ohne Pflege warnt die Seite, dass die Fakten zu den Trends alt sind. Beim Erneuern jede Zahl an der Quelle nachlesen und `stand` setzen.
 - `scripts/studie_themen.py` rechnet nach, was 77 Themen-ETFs nach dem Start brachten (Feld `themen` in `rueckschau.json`). Danach `rueckschau_kurz.py` starten.
 
 ## Übernahmen
