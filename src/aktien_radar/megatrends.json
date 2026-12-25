@@ -1156,5 +1156,2230 @@
     ]
    ]
   }
- ]
+ ],
+ "branchen": {
+  "stand": "2026-12-25",
+  "warnung": {
+   "t": "Die Branche auszusuchen brachte im Schnitt wenig: Nur 9 % der Themenfonds gab es nach 15 Jahren noch und sie waren zugleich besser als der Weltmarkt.",
+   "q": "Funds Europe über Morningstar",
+   "url": "https://funds-europe.com/thematic-funds-see-correction-with-number-of-closures-rising/",
+   "d": "2024",
+   "ok": 0
+  },
+  "regeln": [
+   {
+    "t": "Wachstum ist nicht Rendite: Eisenbahnen schrumpften in den USA von 63 % des Börsenwerts im Jahr 1900 auf unter 1 %, und ihre Aktien liefen trotzdem besser als der Markt.",
+    "q": "UBS Global Investment Returns Yearbook 2026",
+    "url": "https://www.ubs.com/content/dam/assets/wm/static/cio/documents/giry2026-summary-public.pdf",
+    "d": "2026-03",
+    "ok": 0
+   },
+   {
+    "t": "Einzelne Aktien sind riskant: Nur rund 41 % der US-Aktien brachten seit 1926 mehr als sichere, kurzfristige Staatspapiere.",
+    "q": "Morningstar über Bessembinder",
+    "url": "https://www.morningstar.com/stocks/why-most-stocks-arent-worth-owning",
+    "d": "2026",
+    "ok": 0
+   },
+   {
+    "t": "Vieles ist dieselbe Wette: Chips, Kühlung, Stromnetze und ein Teil des Baus hängen am Bau von Rechenzentren. Die EZB warnt, dass die Kurse von KI-Firmen auf sehr ehrgeizigen Erwartungen beruhen.",
+    "q": "Europäische Zentralbank",
+    "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr261118~83c5c60158.en.html",
+    "d": "2026-11-18",
+    "ok": 0
+   },
+   {
+    "t": "Prognosen für ein einzelnes Jahr taugen wenig: Die der Wall Street lagen von 2000 bis 2024 im Schnitt rund 14 Prozentpunkte daneben.",
+    "q": "Nasdaq.com über Bespoke",
+    "url": "https://www.nasdaq.com/articles/wall-streets-2027-stock-market-forecasts-are-heres-why-im-ignoring-them",
+    "d": "2026-12",
+    "ok": 0
+   }
+  ],
+  "auswahl": "Zuerst wurden 114 Branchen nach Wachstum, Kapitalrendite, Preis und Schätzungen verglichen, dann sieben Gruppen recherchiert. Banken und Versicherer fehlen, weil sich ihre Kapitalrendite so nicht messen lässt. Pharma steht unter „Megatrends“.",
+  "liste": [
+   {
+    "id": "b-software",
+    "n": "Software",
+    "kurz": "Programme für Firmen, von der Buchhaltung bis zur Konstruktion",
+    "lage": "gemischt",
+    "warum": "Die Kunden bleiben, kaufen aber weniger dazu. Ob KI hilft oder schadet, ist offen.",
+    "fakten": [
+     {
+      "t": "Bei Workday blieben zuletzt 97 % des Umsatzes mit bestehenden Kunden erhalten. Eine Kündigungswelle ist nicht zu sehen.",
+      "q": "Benzinga, Gespräch zu den Quartalszahlen",
+      "url": "https://www.benzinga.com/content/63612143/workday-q3-2027-earnings-call-transcript",
+      "d": "2026-11-24",
+      "ok": 0
+     },
+     {
+      "t": "Gartner erwartet, dass die Ausgaben für Software 2027 um 14,6 % steigen, auch durch höhere Preise.",
+      "q": "SaaStr über Gartner",
+      "url": "https://saastr.com/gartner-sees-software-growing-14-6-to-1-68-trillion-in-2027-models-at-117-ai-app-platforms-at-39-and-price-increases-doing-a-lot-of-the-work",
+      "d": "2026-10",
+      "ok": 0
+     }
+    ],
+    "gegen": [
+     {
+      "t": "Gartner schätzt, dass KI-Helfer bis 2030 bis zu 234 Mrd. $ an Ausgaben für Firmenprogramme gefährden.",
+      "q": "Gartner",
+      "url": "https://www.gartner.com/en/newsroom/press-releases/2026-07-01-gartner-says-us-dollars-234-billion-in-enterprise-application-software-spend-is-at-risk-from-agentic-artificial-intelligence",
+      "d": "2026-07-01",
+      "ok": 0
+     },
+     {
+      "t": "HubSpot gewann im dritten Quartal 2026 netto nur 5.300 neue Kunden. Ein Jahr zuvor waren es 10.900.",
+      "q": "StockStory",
+      "url": "https://stockstory.org/us/stocks/nyse/hubs/news/earnings-call/hubs-q3-2026-deep-dive-ai-driven-transformation-faces-slower-customer-growth-and-cautious-outlook",
+      "d": "2026-11",
+      "ok": 0
+     },
+     {
+      "t": "Claude stammt von Anthropic, und dessen KI gilt als ein Auslöser des Kurssturzes bei Software. Lies diesen Teil deshalb besonders kritisch.",
+      "q": "24/7 Wall St",
+      "url": "https://247wallst.com/investing/2026/12/23/cadence-stock-just-had-its-worst-day-since-december-2008/",
+      "d": "2026-12-23",
+      "ok": 0
+     }
+    ],
+    "firmen": [
+     [
+      "EU:SGE.L",
+      "fokus",
+      "Buchhaltung und Lohnabrechnung sind schwer zu ersetzen, der Umsatz wuchs aus eigener Kraft um 10 %.",
+      "KI-Angebote für kleine Firmen und 100 Mio. £ Umbaukosten.",
+      {
+       "q": "Sage",
+       "url": "https://www.sage.com/investors/investor-downloads/press-releases/2026/11/full-year-2026-results-19-november-2026/",
+       "d": "2026-11-19",
+       "ok": 0
+      }
+     ],
+     [
+      "US:ADSK",
+      "fokus",
+      "Programme zum Konstruieren und Bauen, der Umsatz wuchs ohne Währungseffekte um 14 %.",
+      "Zeichnet KI mit, brauchen Kunden vielleicht weniger Lizenzen.",
+      {
+       "q": "Investing News, Meldung von Autodesk",
+       "url": "https://investingnews.com/autodesk-inc-announces-fiscal-2027-third-quarter-results/",
+       "d": "2026-11-24",
+       "ok": 0
+      }
+     ],
+     [
+      "INT:CSU.TO",
+      "fokus",
+      "Kauft viele kleine Spezialprogramme und wuchs so um 19 %.",
+      "Aus eigener Kraft kamen nur 2 % dazu, ohne Zukäufe wächst sie also kaum.",
+      {
+       "q": "Constellation Software",
+       "url": "https://www.mfn.se/one/a/constellation-software/constellation-software-inc-announces-results-for-the-third-quarter-ended-september-30-2026-and-declares-quarterly-dividend-eae60fcc",
+       "d": "2026-11-06",
+       "ok": 0
+      }
+     ],
+     [
+      "DE:AOF",
+      "fokus",
+      "Planung von Arbeitszeiten, das Cloud-Geschäft wuchs in neun Monaten um 26 %.",
+      "Der Umsatz erreicht 2026 wohl nur das untere Ende der Prognose.",
+      {
+       "q": "EQS, Meldung von Atoss",
+       "url": "https://live.deutsche-boerse.com/nachrichten/EQS-News-ATOSS-Software-SE-Umsatzwachstum-und-hohe-Profitabilitaet-im-dritten-Quartal-stellen-Weichen-fuer-weiteren-Rekordabschluss-dd94d01b-3c93-47e1-a69c-5894edfd10e4",
+       "d": "2026-10-23",
+       "ok": 0
+      }
+     ],
+     [
+      "US:MSFT",
+      "fokus",
+      "Das Cloud-Geschäft Azure wuchs zuletzt um 48 %.",
+      "Hohe Ausgaben für Rechenzentren drücken das freie Geld. Lohnt sich KI nicht, trifft es Microsoft doppelt.",
+      {
+       "q": "Redmond Magazine",
+       "url": "https://redmondmag.com/articles/2026/10/30/microsoft-revenue-jumps-as-azure-and-ai-demand--fuel-growth.aspx",
+       "d": "2026-10-30",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:ACP.WA",
+      "kern",
+      ""
+     ],
+     [
+      "US:ADBE",
+      "kern",
+      ""
+     ],
+     [
+      "US:ADP",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ADYEN.AS",
+      "kern",
+      ""
+     ],
+     [
+      "US:AKAM",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:ALFA.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:ANT",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:BYIT.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:CDNS",
+      "kern",
+      ""
+     ],
+     [
+      "US:CPAY",
+      "kern",
+      ""
+     ],
+     [
+      "US:CRM",
+      "kern",
+      ""
+     ],
+     [
+      "US:CRWD",
+      "kern",
+      ""
+     ],
+     [
+      "US:DDOG",
+      "kern",
+      ""
+     ],
+     [
+      "EU:DSY.PA",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:EWG.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:FFIV",
+      "kern",
+      ""
+     ],
+     [
+      "US:FICO",
+      "kern",
+      ""
+     ],
+     [
+      "US:FTNT",
+      "kern",
+      ""
+     ],
+     [
+      "US:GDDY",
+      "kern",
+      ""
+     ],
+     [
+      "US:GEN",
+      "kern",
+      ""
+     ],
+     [
+      "US:INTU",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:KNOS.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:MSTR",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:NCC.L",
+      "kern",
+      ""
+     ],
+     [
+      "DE:NEM",
+      "kern",
+      ""
+     ],
+     [
+      "EU:NEXI.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:NOW",
+      "kern",
+      ""
+     ],
+     [
+      "US:NTAP",
+      "kern",
+      ""
+     ],
+     [
+      "EU:OCTV-SDB.ST",
+      "kern",
+      ""
+     ],
+     [
+      "US:OKTA",
+      "kern",
+      ""
+     ],
+     [
+      "US:ORCL",
+      "kern",
+      ""
+     ],
+     [
+      "INT:OTEX.TO",
+      "kern",
+      ""
+     ],
+     [
+      "US:PANW",
+      "kern",
+      ""
+     ],
+     [
+      "US:PAYX",
+      "kern",
+      ""
+     ],
+     [
+      "US:PLTR",
+      "kern",
+      ""
+     ],
+     [
+      "US:PTC",
+      "kern",
+      ""
+     ],
+     [
+      "US:ROP",
+      "kern",
+      ""
+     ],
+     [
+      "DE:SAP",
+      "kern",
+      ""
+     ],
+     [
+      "US:SHOP",
+      "kern",
+      ""
+     ],
+     [
+      "INT:SHOP.TO",
+      "kern",
+      ""
+     ],
+     [
+      "US:SNPS",
+      "kern",
+      ""
+     ],
+     [
+      "EU:TEMN.SW",
+      "kern",
+      ""
+     ],
+     [
+      "DE:TMV",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:TRST.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:TWLO",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:TXT.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:TYL",
+      "kern",
+      ""
+     ],
+     [
+      "US:UBER",
+      "kern",
+      ""
+     ],
+     [
+      "US:VRSN",
+      "kern",
+      ""
+     ],
+     [
+      "DE:VRV",
+      "kern",
+      ""
+     ],
+     [
+      "US:WDAY",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:WIIT.MI",
+      "kern",
+      ""
+     ],
+     [
+      "INT:XRO.AX",
+      "kern",
+      ""
+     ],
+     [
+      "US:XYZ",
+      "kern",
+      ""
+     ],
+     [
+      "DE:YSN",
+      "kern",
+      ""
+     ]
+    ]
+   },
+   {
+    "id": "b-gesundheit",
+    "n": "Medizintechnik und Pharmahandel",
+    "kurz": "Geräte für Kranke, dazu Großhändler für Arzneimittel",
+    "lage": "gemischt",
+    "warum": "Die Nachfrage wächst sicher. Die mittlere Gerätefirma ist aber teurer als andere Aktien und verdient nicht mehr.",
+    "fakten": [
+     {
+      "t": "Die Zahl der Erwachsenen mit Diabetes soll von 589 Millionen im Jahr 2024 auf 853 Millionen im Jahr 2050 steigen.",
+      "q": "Internationale Diabetes-Föderation",
+      "url": "https://idf.org/about-diabetes/diabetes-facts-figures/",
+      "d": "2025",
+      "ok": 0
+     },
+     {
+      "t": "Abnehmspritzen haben den Schlafapnoe-Spezialisten ResMed bisher nicht erkennbar gebremst: Der Umsatz stieg zuletzt um 6 %.",
+      "q": "Finviz, Meldung von ResMed",
+      "url": "https://finviz.com/news/412009/resmed-inc-announces-results-for-the-first-quarter-of-fiscal-year-2027",
+      "d": "2026-10",
+      "ok": 0
+     }
+    ],
+    "gegen": [
+     {
+      "t": "Die US-Krankenversicherung Medicare will Zuckersensoren nur für einen Teil der Diabetiker ohne Insulin bezahlen. Dexcom verlor am selben Tag rund 15 %.",
+      "q": "MD+DI",
+      "url": "https://www.mddionline.com/diabetes/medicare-s-narrow-cgm-proposal-sends-dexcom-abbott-shares-tumbling",
+      "d": "2026-12",
+      "ok": 0
+     },
+     {
+      "t": "Boston Scientific senkte 2026 dreimal die Prognose, von mindestens 10,5 % auf 4,25 % Wachstum.",
+      "q": "MedTech Dive",
+      "url": "https://www.medtechdive.com/news/boston-scientific-cuts-2026-guidance-for-third-time-this-year/873037/",
+      "d": "2026-10",
+      "ok": 0
+     }
+    ],
+    "firmen": [
+     [
+      "US:MCK",
+      "fokus",
+      "Einer der drei großen US-Pharmagroßhändler, der Gewinn je Aktie stieg bereinigt um 18 %.",
+      "Sinkende Arzneipreise in den USA. Die Gewinnmarge ist sehr dünn.",
+      {
+       "q": "Finviz, Meldung von McKesson",
+       "url": "https://finviz.com/news/416008/mckesson-reports-fiscal-2027-second-quarter-results-and-raises-full-year-adjusted-eps-guidance",
+       "d": "2026-11-04",
+       "ok": 0
+      }
+     ],
+     [
+      "US:RMD",
+      "fokus",
+      "Geräte gegen Schlafapnoe, mehr Geld als Schulden und 5 bis 7 % erwartetes Wachstum.",
+      "Abnehmmittel könnten auf lange Sicht Patienten kosten.",
+      {
+       "q": "Finviz, Meldung von ResMed",
+       "url": "https://finviz.com/news/412009/resmed-inc-announces-results-for-the-first-quarter-of-fiscal-year-2027",
+       "d": "2026-10",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:UCB.BR",
+      "fokus",
+      "Der Umsatz mit dem Hautmittel Bimzelx stieg im ersten Halbjahr um 91 %.",
+      "Sehr viel hängt an diesem einen Mittel.",
+      {
+       "q": "UCB",
+       "url": "https://www.ucb.com/newsroom/press-releases/article/ucb-delivers-strong-results-raises-2026-guidance-and-positions-for-next-growth-phase",
+       "d": "2026-07-30",
+       "ok": 0
+      }
+     ],
+     [
+      "US:DXCM",
+      "fokus",
+      "Zuckersensoren, der Umsatz wuchs im dritten Quartal um 11 %.",
+      "Zwei offene Medicare-Entscheidungen über Kunden und Preise.",
+      {
+       "q": "Morningstar, Meldung von Dexcom",
+       "url": "https://www.morningstar.com/news/business-wire/20261029820206/dexcom-reports-third-quarter-2026-financial-results",
+       "d": "2026-10-29",
+       "ok": 0
+      }
+     ],
+     [
+      "US:PODD",
+      "fokus",
+      "Insulinpumpen ohne Schlauch, der Umsatz wuchs um 19 %, die Aktie hat sich in einem Jahr etwa halbiert.",
+      "Drei neue schlauchlose Pumpen der Konkurrenz.",
+      {
+       "q": "BioSpace, Meldung von Insulet",
+       "url": "https://biospace.com/press-releases/insulet-reports-third-quarter-2026-results",
+       "d": "2026-11-04",
+       "ok": 0
+      }
+     ],
+     [
+      "INT:1099.HK",
+      "kern",
+      ""
+     ],
+     [
+      "DE:1SXP",
+      "kern",
+      ""
+     ],
+     [
+      "US:ABT",
+      "kern",
+      ""
+     ],
+     [
+      "DE:AFX",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ALC.SW",
+      "kern",
+      ""
+     ],
+     [
+      "US:ALGN",
+      "kern",
+      ""
+     ],
+     [
+      "US:BAX",
+      "kern",
+      ""
+     ],
+     [
+      "US:BDX",
+      "kern",
+      ""
+     ],
+     [
+      "US:BSX",
+      "kern",
+      ""
+     ],
+     [
+      "US:CAH",
+      "kern",
+      ""
+     ],
+     [
+      "INT:COH.AX",
+      "kern",
+      ""
+     ],
+     [
+      "EU:COLO-B.CO",
+      "kern",
+      ""
+     ],
+     [
+      "US:COO",
+      "kern",
+      ""
+     ],
+     [
+      "US:COR",
+      "kern",
+      ""
+     ],
+     [
+      "EU:CTEC.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:DEMANT.CO",
+      "kern",
+      ""
+     ],
+     [
+      "EU:DIM.PA",
+      "kern",
+      ""
+     ],
+     [
+      "DE:DRW3",
+      "kern",
+      ""
+     ],
+     [
+      "EU:EL.PA",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:ELN.MI",
+      "kern",
+      ""
+     ],
+     [
+      "DE:EUZ",
+      "kern",
+      ""
+     ],
+     [
+      "US:EW",
+      "kern",
+      ""
+     ],
+     [
+      "INT:FPH.AX",
+      "kern",
+      ""
+     ],
+     [
+      "EU:GALE.SW",
+      "kern",
+      ""
+     ],
+     [
+      "US:GEHC",
+      "kern",
+      ""
+     ],
+     [
+      "EU:GETI-B.ST",
+      "kern",
+      ""
+     ],
+     [
+      "DE:GXI",
+      "kern",
+      ""
+     ],
+     [
+      "US:HSIC",
+      "kern",
+      ""
+     ],
+     [
+      "DE:ILM1",
+      "kern",
+      ""
+     ],
+     [
+      "US:ISRG",
+      "kern",
+      ""
+     ],
+     [
+      "US:MDLN",
+      "kern",
+      ""
+     ],
+     [
+      "US:MDT",
+      "kern",
+      ""
+     ],
+     [
+      "EU:PHIA.AS",
+      "kern",
+      ""
+     ],
+     [
+      "DE:SBS",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SECT-B.ST",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:SFL.MI",
+      "kern",
+      ""
+     ],
+     [
+      "DE:SHL",
+      "kern",
+      ""
+     ],
+     [
+      "INT:SIG.AX",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SN.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:SOLV",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SOON.SW",
+      "kern",
+      ""
+     ],
+     [
+      "US:STE",
+      "kern",
+      ""
+     ],
+     [
+      "EU:STMN.SW",
+      "kern",
+      ""
+     ],
+     [
+      "US:SYK",
+      "kern",
+      ""
+     ],
+     [
+      "US:WST",
+      "kern",
+      ""
+     ],
+     [
+      "US:ZBH",
+      "kern",
+      ""
+     ]
+    ]
+   },
+   {
+    "id": "b-finanz",
+    "n": "Zahlungsnetze, Broker und Vermögensverwalter",
+    "kurz": "Firmen, die an Zahlungen, Handel und verwaltetem Geld verdienen",
+    "lage": "stark",
+    "warum": "Hohe Gewinne und gutes Wachstum. Das größte Risiko sind neue Gesetze und ein Börsenrückgang.",
+    "fakten": [
+     {
+      "t": "Visa steigerte den Umsatz im Geschäftsjahr 2026 um 15 % auf rund 46 Mrd. $.",
+      "q": "Business Today",
+      "url": "https://www.businesstoday.com.my/2026/10/28/visa-posts-record-us46-billion-revenue-for-fiscal-2026/",
+      "d": "2026-10-28",
+      "ok": 0
+     },
+     {
+      "t": "Interactive Brokers hatte im November 2026 35 % mehr Kundenkonten als ein Jahr zuvor.",
+      "q": "Finviz, Meldung von Interactive Brokers",
+      "url": "https://finviz.com/news/428699/interactive-brokers-group-reports-brokerage-metrics-and-other-financial-information-for-november-2026-includes-reg-nms-execution-statistics",
+      "d": "2026-12-01",
+      "ok": 0
+     },
+     {
+      "t": "Echte Zahlungen mit digitalen Dollar-Münzen machten 2025 nur rund 0,02 % der weltweiten Zahlungsströme aus. Sie bedrohen die Kartennetze also bisher kaum.",
+      "q": "CoinDesk mit Zahlen von McKinsey",
+      "url": "https://www.coindesk.com/research/the-float-is-the-business",
+      "d": "2026",
+      "ok": 0
+     }
+    ],
+    "gegen": [
+     {
+      "t": "Visas Rabatte an Banken stiegen zuletzt um 21 %, der Umsatz nur um 13 %.",
+      "q": "Business Today",
+      "url": "https://www.businesstoday.com.my/2026/10/28/visa-posts-record-us46-billion-revenue-for-fiscal-2026/",
+      "d": "2026-10-28",
+      "ok": 0
+     },
+     {
+      "t": "Die EU einigte sich im Dezember 2026 vorläufig auf Regeln für den digitalen Euro. Die meisten Händler müssten ihn annehmen.",
+      "q": "Brussels Signal",
+      "url": "https://brusselssignal.eu/2026/12/eu-agrees-digital-euro-with-holding-cap-and-mandatory-acceptance-for-most-businesses/",
+      "d": "2026-12",
+      "ok": 0
+     }
+    ],
+    "firmen": [
+     [
+      "US:V",
+      "fokus",
+      "Verdient an jeder Zahlung über das eigene Netz mit und wächst zweistellig.",
+      "Neue Gesetze in den USA und Europa, dazu steigende Rabatte an Banken.",
+      {
+       "q": "Business Today",
+       "url": "https://www.businesstoday.com.my/2026/10/28/visa-posts-record-us46-billion-revenue-for-fiscal-2026/",
+       "d": "2026-10-28",
+       "ok": 0
+      }
+     ],
+     [
+      "US:IBKR",
+      "fokus",
+      "Sehr starkes Kundenwachstum bei hoher Gewinnmarge.",
+      "Rund 60 % der Einnahmen hängen an den Zinsen (eigene Rechnung).",
+      {
+       "q": "Finviz, Meldung von Interactive Brokers",
+       "url": "https://finviz.com/news/403263/interactive-brokers-group-announces-3q2026-results",
+       "d": "2026-10-15",
+       "ok": 0
+      }
+     ],
+     [
+      "NEB:AJB.L",
+      "fokus",
+      "Britische Geldanlage-Plattform, 22 % mehr Kunden und 20 % mehr Umsatz.",
+      "Für 2027 ist eine niedrigere Gewinnmarge geplant.",
+      {
+       "q": "AJ Bell",
+       "url": "https://www.ajbell.co.uk/group/investor-relations/market-announcements/final-results-5",
+       "d": "2026-12-03",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:VZN.SW",
+      "fokus",
+      "Schweizer Vermögensverwalter, der Gewinn stieg im ersten Halbjahr um 17,7 %.",
+      "Fällt die Börse, sinken die Gebühren mit.",
+      {
+       "q": "cash.ch",
+       "url": "https://www.cash.ch/news/top-news/vz-gruppe-steigert-gewinn-im-ersten-halbjahr-erneut-deutlich-960998",
+       "d": "2026-08-14",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:ABDN.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ALLFG.AS",
+      "kern",
+      ""
+     ],
+     [
+      "US:AMP",
+      "kern",
+      ""
+     ],
+     [
+      "EU:AMUN.PA",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:ANIM.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:APO",
+      "kern",
+      ""
+     ],
+     [
+      "US:ARES",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:ASHM.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:AXP",
+      "kern",
+      ""
+     ],
+     [
+      "EU:AZM.MI",
+      "kern",
+      ""
+     ],
+     [
+      "EU:BAER.SW",
+      "kern",
+      ""
+     ],
+     [
+      "INT:BAM.TO",
+      "kern",
+      ""
+     ],
+     [
+      "US:BEN",
+      "kern",
+      ""
+     ],
+     [
+      "US:BLK",
+      "kern",
+      ""
+     ],
+     [
+      "INT:BN.TO",
+      "kern",
+      ""
+     ],
+     [
+      "EU:BPT.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:BX",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:CMCX.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:COF",
+      "kern",
+      ""
+     ],
+     [
+      "INT:CPU.AX",
+      "kern",
+      ""
+     ],
+     [
+      "EU:CVC.AS",
+      "kern",
+      ""
+     ],
+     [
+      "DE:DBAN",
+      "kern",
+      ""
+     ],
+     [
+      "EU:EDEN.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:EMG.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:EQT.ST",
+      "kern",
+      ""
+     ],
+     [
+      "EU:EXO.AS",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:FCH.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:FLOW.AS",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:FSG.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:GBLB.BR",
+      "kern",
+      ""
+     ],
+     [
+      "DE:GLJ",
+      "kern",
+      ""
+     ],
+     [
+      "US:GS",
+      "kern",
+      ""
+     ],
+     [
+      "US:HOOD",
+      "kern",
+      ""
+     ],
+     [
+      "DE:HYQ",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ICG.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:IGG.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:IHP.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:III.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:INDU-C.ST",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:INPP.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:INVE-B.ST",
+      "kern",
+      ""
+     ],
+     [
+      "EU:INVP.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:IPO.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:IVZ",
+      "kern",
+      ""
+     ],
+     [
+      "EU:KBCA.BR",
+      "kern",
+      ""
+     ],
+     [
+      "US:KKR",
+      "kern",
+      ""
+     ],
+     [
+      "EU:LGEN.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:MA",
+      "kern",
+      ""
+     ],
+     [
+      "DE:MLP",
+      "kern",
+      ""
+     ],
+     [
+      "EU:MNG.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:MOL.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:MS",
+      "kern",
+      ""
+     ],
+     [
+      "DE:MUX",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:N91.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:NTRS",
+      "kern",
+      ""
+     ],
+     [
+      "US:PFG",
+      "kern",
+      ""
+     ],
+     [
+      "EU:PGHN.SW",
+      "kern",
+      ""
+     ],
+     [
+      "EU:PLUS.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:POLN.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:PYPL",
+      "kern",
+      ""
+     ],
+     [
+      "EU:QLT.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:RAT.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:RJF",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ROSE.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SAVE.ST",
+      "kern",
+      ""
+     ],
+     [
+      "US:SCHW",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SOF.BR",
+      "kern",
+      ""
+     ],
+     [
+      "INT:SOL.AX",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SQN.SW",
+      "kern",
+      ""
+     ],
+     [
+      "EU:STJ.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:STT",
+      "kern",
+      ""
+     ],
+     [
+      "US:SYF",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:SYNC.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:TCAP.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:TIP.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:TROW",
+      "kern",
+      ""
+     ],
+     [
+      "EU:VONN.SW",
+      "kern",
+      ""
+     ],
+     [
+      "EU:XTB.WA",
+      "kern",
+      ""
+     ]
+    ]
+   },
+   {
+    "id": "b-chips",
+    "n": "Chips und Chipmaschinen",
+    "kurz": "Chips, die Maschinen dafür und die Bauteile drumherum",
+    "lage": "wette",
+    "warum": "Zuletzt wuchs der Umsatz vieler Firmen rasant. Solche Phasen endeten früher oft mit einem tiefen Abschwung.",
+    "ki": "Hängt stark am Bau von Rechenzentren",
+    "fakten": [
+     {
+      "t": "Der Branchenverband SEMI erwartet, dass der Verkauf von Chipmaschinen von 182 Mrd. $ im Jahr 2026 auf 240 Mrd. $ im Jahr 2027 steigt.",
+      "q": "SEMI",
+      "url": "https://www.semi.org/en/semi-press-release/global-semiconductor-equipment-sales-projected-to-reach-a-record-of-279-billion-dollars-in-2028-semi-reports",
+      "d": "2026-12",
+      "ok": 0
+     },
+     {
+      "t": "ASML kann nach eigener Aussage 2027 und 2028 nicht alle Kundenwünsche erfüllen.",
+      "q": "investingLive",
+      "url": "https://investinglive.com/stocks/asml-says-2027-and-2028-supply-will-fall-short-of-demand-as-q3-sales-hit-a-record/",
+      "d": "2026-10",
+      "ok": 0
+     }
+    ],
+    "gegen": [
+     {
+      "t": "Die Branche schwankt extrem: 2009 brach der Verkauf von Chipmaschinen um 46 % ein.",
+      "q": "Evertiq über SEMI",
+      "url": "https://evertiq.com/news/16409",
+      "d": "2010-03-11",
+      "ok": 0
+     },
+     {
+      "t": "Der Chip-ETF SOXX lag am 10. Dezember 2026 rund 41 % unter seinem Hoch vom Juni.",
+      "q": "Trefis",
+      "url": "https://www.trefis.com/stock/soxx/articles/634233/soxx-etf-fell-hard-what-happened-after-past-drops/2026-12-11",
+      "d": "2026-12-11",
+      "ok": 0
+     },
+     {
+      "t": "Der US-Kongress beschloss im Dezember 2026 strengere Regeln für Chips und Chipmaschinen nach China. Die Unterschrift des Präsidenten stand am 22. Dezember noch aus.",
+      "q": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/22/chip-export-controls-china.html",
+      "d": "2026-12-22",
+      "ok": 0
+     }
+    ],
+    "firmen": [
+     [
+      "EU:ASML.AS",
+      "fokus",
+      "Baut als einzige Firma die EUV-Maschinen für die modernsten Chips.",
+      "China bringt rund 20 % des Umsatzes und könnte wegfallen.",
+      {
+       "q": "The Star, Reuters",
+       "url": "https://www.thestar.com.my/tech/tech-news/2026/09/14/analysis-asml-extends-chipmaking-dominance-as-customers-embrace-high-na",
+       "d": "2026-09-14",
+       "ok": 0
+      }
+     ],
+     [
+      "US:KLAC",
+      "fokus",
+      "Führend bei Geräten, die Fehler auf Chips finden, mit 46 % Gewinnmarge vor Zinsen und Steuern.",
+      "Im nächsten Abschwung bestellen die Kunden weniger.",
+      {
+       "q": "MarketBeat, Gespräch zu den Quartalszahlen",
+       "url": "https://marketbeat.com/instant-alerts/transcript-kla-q1-earnings-call-highlights-2026-10-28/",
+       "d": "2026-10-28",
+       "ok": 0
+      }
+     ],
+     [
+      "US:AMAT",
+      "fokus",
+      "Breiter Hersteller von Chipmaschinen, der Umsatz stieg zuletzt um 53 %.",
+      "Ein Drittel des Maschinengeschäfts hängt an Speicherchips, deren Preise stark schwanken.",
+      {
+       "q": "Applied Materials",
+       "url": "https://www.appliedmaterials.com/us/en/newsroom/press-releases/111226-applied-materials-announces-fourth-qtr-fiscal-year-end-2026-results.html",
+       "d": "2026-11-12",
+       "ok": 0
+      }
+     ],
+     [
+      "US:APH",
+      "fokus",
+      "Stecker und Kabel, bekam zuletzt mehr Aufträge als Umsatz: 12,2 gegen 10,2 Mrd. $.",
+      "Fast die Hälfte des Umsatzes hängt an Rechenzentren und Computertechnik.",
+      {
+       "q": "Finviz, Meldung von Amphenol",
+       "url": "https://finviz.com/news/409950/amphenol-reports-record-third-quarter-2026-results-and-announces-dividend-increase-and-new-stock-repurchase-program",
+       "d": "2026-10-28",
+       "ok": 0
+      }
+     ],
+     [
+      "US:NVDA",
+      "fokus",
+      "Der Umsatz hat sich in einem Jahr auf 115,8 Mrd. $ im Quartal verdoppelt.",
+      "Sinkende KI-Ausgaben der Kunden. Dazu Unruhe um den Chef, der im November zurücktrat und kurz darauf zurückkam.",
+      {
+       "q": "Jon Peddie Research",
+       "url": "https://www.jonpeddie.com/news/nvidia-third-quarter-revenue-doubles-to-115-8-billion/",
+       "d": "2026-11",
+       "ok": 0
+      }
+     ],
+     [
+      "INT:0285.HK",
+      "kern",
+      ""
+     ],
+     [
+      "INT:0981.HK",
+      "kern",
+      ""
+     ],
+     [
+      "INT:2382.HK",
+      "kern",
+      ""
+     ],
+     [
+      "US:ADI",
+      "kern",
+      ""
+     ],
+     [
+      "DE:AIXA",
+      "kern",
+      ""
+     ],
+     [
+      "US:ALAB",
+      "kern",
+      ""
+     ],
+     [
+      "US:AMD",
+      "kern",
+      ""
+     ],
+     [
+      "US:ARM",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ASM.AS",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ATS.VI",
+      "kern",
+      ""
+     ],
+     [
+      "US:AVGO",
+      "kern",
+      ""
+     ],
+     [
+      "EU:BESI.AS",
+      "kern",
+      ""
+     ],
+     [
+      "INT:CLS.TO",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:CRL.MI",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:DSCV.L",
+      "kern",
+      ""
+     ],
+     [
+      "DE:ELG",
+      "kern",
+      ""
+     ],
+     [
+      "US:FLEX",
+      "kern",
+      ""
+     ],
+     [
+      "US:GLW",
+      "kern",
+      ""
+     ],
+     [
+      "DE:IFX",
+      "kern",
+      ""
+     ],
+     [
+      "US:INTC",
+      "kern",
+      ""
+     ],
+     [
+      "US:JBL",
+      "kern",
+      ""
+     ],
+     [
+      "DE:JEN",
+      "kern",
+      ""
+     ],
+     [
+      "US:LRCX",
+      "kern",
+      ""
+     ],
+     [
+      "US:MCHP",
+      "kern",
+      ""
+     ],
+     [
+      "US:MPWR",
+      "kern",
+      ""
+     ],
+     [
+      "US:MRVL",
+      "kern",
+      ""
+     ],
+     [
+      "US:MU",
+      "kern",
+      ""
+     ],
+     [
+      "EU:NOD.OL",
+      "kern",
+      ""
+     ],
+     [
+      "US:NXPI",
+      "kern",
+      ""
+     ],
+     [
+      "US:ON",
+      "kern",
+      ""
+     ],
+     [
+      "US:Q",
+      "kern",
+      ""
+     ],
+     [
+      "US:QCOM",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:RPI.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SOI.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:STMMI.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:SWKS",
+      "kern",
+      ""
+     ],
+     [
+      "US:TEL",
+      "kern",
+      ""
+     ],
+     [
+      "US:TER",
+      "kern",
+      ""
+     ],
+     [
+      "DE:TPE",
+      "kern",
+      ""
+     ],
+     [
+      "EU:TPRO.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:TXN",
+      "kern",
+      ""
+     ],
+     [
+      "DE:WAF",
+      "kern",
+      ""
+     ]
+    ]
+   },
+   {
+    "id": "b-bau",
+    "n": "Bau, Gebäudetechnik und Maschinenverleih",
+    "kurz": "Firmen, die bauen, einbauen und Baumaschinen vermieten",
+    "lage": "gemischt",
+    "warum": "Die Auftragsbücher sind voll wie nie. Die Gewinnmargen sind dünn, und viel hängt an Rechenzentren.",
+    "ki": "Hängt teilweise am Bau von Rechenzentren",
+    "fakten": [
+     {
+      "t": "Emcor hat offene Aufträge über 18,6 Mrd. $, 47 % mehr als vor einem Jahr.",
+      "q": "Business Wire, Meldung von Emcor",
+      "url": "https://www.financialcontent.com/article/bizwire-2026-10-29-emcor-group-inc-reports-record-third-quarter-2026-results",
+      "d": "2026-10-29",
+      "ok": 0
+     },
+     {
+      "t": "In Deutschland lagen die Aufträge im Tiefbau im Oktober 2026 13 % über dem Vorjahr.",
+      "q": "Statistisches Bundesamt",
+      "url": "https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/12/PD26_456_441.html",
+      "d": "2026-12-23",
+      "ok": 0
+     }
+    ],
+    "gegen": [
+     {
+      "t": "Fast die Hälfte der offenen Aufträge von Emcor sind Rechenzentren.",
+      "q": "Zacks",
+      "url": "https://www.zacks.com/stock/news/3034550/will-emcor-s-8-74b-data-center-rpo-pipeline-keep-powering-growth",
+      "d": "2026-11",
+      "ok": 0
+     },
+     {
+      "t": "Wenige Projekte können ein Jahr ruinieren: Hochtief machte 2011 wegen zweier Großprojekte Verlust.",
+      "q": "KHL",
+      "url": "https://www.khl.com/news/hochtief-confirms-full-year-loss/1071578.article",
+      "d": "2012",
+      "ok": 0
+     },
+     {
+      "t": "In der Krise 2009 brach der Mietumsatz von United Rentals um 27 % ein.",
+      "q": "RER",
+      "url": "https://www.rermag.com/news-analysis/headline-news/article/20943087/united-rentals-posts-expected-rental-revenue-decreases-in-q4-and-full-year-2009",
+      "d": "2010",
+      "ok": 0
+     }
+    ],
+    "firmen": [
+     [
+      "NEB:MGNS.L",
+      "fokus",
+      "Britischer Baukonzern mit mehr Geld als Schulden, hob die Gewinnziele mehrfach an.",
+      "Der Ausbau von Büros bringt über die Hälfte des Gewinns.",
+      {
+       "q": "Construction Enquirer",
+       "url": "https://www.constructionenquirer.com/2026/11/05/morgan-sindall-to-beat-profit-targets-again/",
+       "d": "2026-11-05",
+       "ok": 0
+      }
+     ],
+     [
+      "US:URI",
+      "fokus",
+      "Vermietet Maschinen an viele Branchen und hob die Jahresziele an.",
+      "Ein Bauabschwung trifft den Verleih sofort.",
+      {
+       "q": "Finviz, Meldung von United Rentals",
+       "url": "https://finviz.com/news/405922/united-rentals-announces-record-third-quarter-results-and-raises-full-year-2026-guidance",
+       "d": "2026-10-21",
+       "ok": 0
+      }
+     ],
+     [
+      "US:EME",
+      "fokus",
+      "Baut Elektrik und Kühlung ein, sehr volle Auftragsbücher und mehr Geld als Schulden.",
+      "Bremst der KI-Ausbau, fehlt fast die Hälfte der neuen Aufträge.",
+      {
+       "q": "Business Wire, Meldung von Emcor",
+       "url": "https://www.financialcontent.com/article/bizwire-2026-10-29-emcor-group-inc-reports-record-third-quarter-2026-results",
+       "d": "2026-10-29",
+       "ok": 0
+      }
+     ],
+     [
+      "DE:HOT",
+      "fokus",
+      "Baut über die US-Tochter Rechenzentren und könnte von deutscher Infrastruktur profitieren.",
+      "Dünne Gewinnmargen und viel Rechenzentrum. Gehört zu gut drei Vierteln ACS.",
+      {
+       "q": "Börsen-Zeitung",
+       "url": "https://www.boersen-zeitung.de/news/bz-all-rss/unternehmen-branchen/hochtief-profitiert-vom-ki-boom",
+       "d": "2026-11",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:ACKB.BR",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ACS.MC",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ANA.MC",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ARCAD.AS",
+      "kern",
+      ""
+     ],
+     [
+      "EU:AYV.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:BAMNB.AS",
+      "kern",
+      ""
+     ],
+     [
+      "EU:BBY.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:COST.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:DG.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:EN.PA",
+      "kern",
+      ""
+     ],
+     [
+      "US:FER",
+      "kern",
+      ""
+     ],
+     [
+      "EU:FER.MC",
+      "kern",
+      ""
+     ],
+     [
+      "EU:FGR.PA",
+      "kern",
+      ""
+     ],
+     [
+      "US:FIX",
+      "kern",
+      ""
+     ],
+     [
+      "DE:GBF",
+      "kern",
+      ""
+     ],
+     [
+      "EU:GEKTERNA.AT",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:GFRD.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:HILS.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:ICOP.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:J",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:KLR.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:MAIRE.MI",
+      "kern",
+      ""
+     ],
+     [
+      "US:PWR",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SCYR.MC",
+      "kern",
+      ""
+     ],
+     [
+      "DE:SIX2",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SKA-B.ST",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SPIE.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SWEC-B.ST",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:WBD.MI",
+      "kern",
+      ""
+     ],
+     [
+      "INT:WSP.TO",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:ZIG.L",
+      "kern",
+      ""
+     ]
+    ]
+   },
+   {
+    "id": "b-luftfahrt",
+    "n": "Luftfahrt und Rüstung",
+    "kurz": "Flugzeuge, Triebwerke, Schiffe und Verteidigung",
+    "lage": "gemischt",
+    "warum": "Aufträge für viele Jahre, aber ein hoher Preis: Die mittlere Aktie ist deutlich teurer als im übrigen Radar.",
+    "fakten": [
+     {
+      "t": "Weltweit sind über 18.000 Flugzeuge bestellt und noch nicht geliefert. Der Stau löst sich wohl erst Mitte der 2030er-Jahre auf.",
+      "q": "Astana Times über den Luftfahrtverband IATA",
+      "url": "https://astanatimes.com/2026/12/airline-profits-to-shrink-in-2027-as-fuel-bill-hits-record-iata-says/",
+      "d": "2026-12",
+      "ok": 0
+     },
+     {
+      "t": "Europa und Kanada geben 2026 etwa 2,5 % ihrer Wirtschaftsleistung für den Kern der Verteidigung aus. Bis 2035 sollen es 3,5 % sein.",
+      "q": "ICDS",
+      "url": "https://icds.ee/en/defence-spending-who-is-doing-what-july-2026/",
+      "d": "2026-07-09",
+      "ok": 0
+     }
+    ],
+    "gegen": [
+     {
+      "t": "Rheinmetall senkte im November 2026 sein Umsatzziel für 2030 von rund 45 auf 33 bis 37 Mrd. €.",
+      "q": "Cash-Online",
+      "url": "https://www.cash-online.de/a/rheinmetall-aktie-prognose-konzern-kappt-umsatzziel-fuer-2030-731945/",
+      "d": "2026-11-27",
+      "ok": 0
+     },
+     {
+      "t": "Fluggesellschaften verdienen 2027 voraussichtlich nur 1,1 Cent je Dollar Umsatz, weil Treibstoff so teuer ist wie nie.",
+      "q": "Travel Extra über IATA",
+      "url": "https://www.travelextra.ie/iata-forecasts-airline-margins-squeezed-in-2027-as-fuel-costs-reach-record-438bn/",
+      "d": "2026-12",
+      "ok": 0
+     }
+    ],
+    "firmen": [
+     [
+      "US:GD",
+      "fokus",
+      "U-Boote, Panzer und Geschäftsflugzeuge, Aufträge für viele Jahre.",
+      "Verzögerungen in den Werften.",
+      {
+       "q": "USNI News",
+       "url": "https://news.usni.org/2026/07/29/navy-awards-76-6b-for-9-virginia-5-columbia-subs-to-general-dynamics-hii",
+       "d": "2026-07-29",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:LDO.MI",
+      "fokus",
+      "Der Betriebsgewinn stieg in neun Monaten um 38 %, der Auftragsbestand erreichte 60 Mrd. €.",
+      "Schulden nach einem Zukauf und ein Kurs nahe dem Rekord.",
+      {
+       "q": "Airforce Technology",
+       "url": "https://www.airforce-technology.com/news/leonardo-2026-result-nine-months/",
+       "d": "2026-11",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:RR.L",
+      "fokus",
+      "Verdient an jeder Flugstunde seiner Triebwerke mit.",
+      "Ein hohes KGV. Fliegen die Leute weniger, fällt der Gewinn schnell.",
+      {
+       "q": "Rolls-Royce",
+       "url": "https://www.rolls-royce.com/media/press-releases/2026/12-11-2026-rr-holdings-plc-trading-update.aspx",
+       "d": "2026-11-12",
+       "ok": 0
+      }
+     ],
+     [
+      "DE:AIR",
+      "kern",
+      ""
+     ],
+     [
+      "EU:AIR.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:AM.PA",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:AVON.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:AXON",
+      "kern",
+      ""
+     ],
+     [
+      "US:BA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:BA.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:BAB.L",
+      "kern",
+      ""
+     ],
+     [
+      "INT:CAE.TO",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:CHG.L",
+      "kern",
+      ""
+     ],
+     [
+      "EU:CSG.AS",
+      "kern",
+      ""
+     ],
+     [
+      "US:GE",
+      "kern",
+      ""
+     ],
+     [
+      "DE:HAG",
+      "kern",
+      ""
+     ],
+     [
+      "US:HII",
+      "kern",
+      ""
+     ],
+     [
+      "EU:HO.PA",
+      "kern",
+      ""
+     ],
+     [
+      "US:HONA",
+      "kern",
+      ""
+     ],
+     [
+      "US:HWM",
+      "kern",
+      ""
+     ],
+     [
+      "EU:KOG.OL",
+      "kern",
+      ""
+     ],
+     [
+      "US:LHX",
+      "kern",
+      ""
+     ],
+     [
+      "US:LMT",
+      "kern",
+      ""
+     ],
+     [
+      "DE:MTX",
+      "kern",
+      ""
+     ],
+     [
+      "US:NOC",
+      "kern",
+      ""
+     ],
+     [
+      "EU:QQ.L",
+      "kern",
+      ""
+     ],
+     [
+      "DE:RHM",
+      "kern",
+      ""
+     ],
+     [
+      "US:RKLB",
+      "kern",
+      ""
+     ],
+     [
+      "US:RTX",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SAAB-B.ST",
+      "kern",
+      ""
+     ],
+     [
+      "EU:SAF.PA",
+      "kern",
+      ""
+     ],
+     [
+      "US:SPCX",
+      "kern",
+      ""
+     ],
+     [
+      "US:TDG",
+      "kern",
+      ""
+     ],
+     [
+      "US:TXT",
+      "kern",
+      ""
+     ]
+    ]
+   },
+   {
+    "id": "b-reisen",
+    "n": "Reisen",
+    "kurz": "Buchungsportale, Hotels, Kreuzfahrten und Flughäfen",
+    "lage": "gemischt",
+    "warum": "Gute Geschäfte einzelner Firmen, aber die Branche hängt an Konjunktur, Treibstoff und der Frage, wer künftig bucht.",
+    "fakten": [
+     {
+      "t": "Airbnb steigerte die gebuchten Nächte im dritten Quartal 2026 um 16 %.",
+      "q": "Airbnb",
+      "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+      "d": "2026-11",
+      "ok": 0
+     },
+     {
+      "t": "In der Rezession 2009 gab es weltweit nur 4 % weniger Auslandsreisen. In der Pandemie 2020 waren es allerdings 74 %.",
+      "q": "UN Tourism",
+      "url": "https://unwto.org/news/2020-worst-year-in-tourism-history-with-1-billion-fewer-international-arrivals",
+      "d": "2021-01",
+      "ok": 0
+     }
+    ],
+    "gegen": [
+     {
+      "t": "Die Zahl der Auslandsreisen wuchs von Januar bis September 2026 nur um 1,3 %.",
+      "q": "UN Tourism",
+      "url": "https://www.untourism.int/news/international-tourism-grew-1-in-Jan-Sep-2026",
+      "d": "2026-12-07",
+      "ok": 0
+     },
+     {
+      "t": "Am 23. September 2026 fielen Expedia um rund 7 % und Airbnb um rund 6 %. Anleger fürchten, dass KI-Assistenten Reisen künftig selbst buchen.",
+      "q": "24/7 Wall St",
+      "url": "https://247wallst.com/investing/2026/09/23/travel-booking-stocks-tumble-as-muse-threatens-to-bypass-them-expedia-falls-7-airbnb-drops-6-booking-holdings-sinks-5/",
+      "d": "2026-09-23",
+      "ok": 0
+     }
+    ],
+    "firmen": [
+     [
+      "US:ABNB",
+      "fokus",
+      "Wächst am schnellsten in dieser Gruppe.",
+      "Strengere Regeln für Ferienwohnungen in der EU und ein hohes KGV.",
+      {
+       "q": "Airbnb",
+       "url": "https://news.airbnb.com/airbnb-q3-2026-financial-results",
+       "d": "2026-11",
+       "ok": 0
+      }
+     ],
+     [
+      "US:MAR",
+      "fokus",
+      "Verdient an Gebühren für seine Marken statt an eigenen Hotels.",
+      "Ein Abschwung bei hohem KGV.",
+      {
+       "q": "Hotel Management",
+       "url": "https://www.hotelmanagement.net/data-trends/following-strong-q3-marriott-raises-2026-full-year-guidance",
+       "d": "2026-11",
+       "ok": 0
+      }
+     ],
+     [
+      "EU:AMS.MC",
+      "fokus",
+      "Technik, die Fluggesellschaften und Hotels jeden Tag brauchen.",
+      "Schwaches Wachstum: 2026 reicht es wohl nur für das untere Ende der Prognose.",
+      {
+       "q": "Amadeus",
+       "url": "https://amadeus.com/en/newsroom/press-releases/amadeus-q3-2026-solid-growth-ai-partnerships",
+       "d": "2026-11",
+       "ok": 0
+      }
+     ],
+     [
+      "US:EXPE",
+      "fokus",
+      "Niedriges KGV und zuletzt 12 % mehr Umsatz.",
+      "KI-Dienste könnten die Kunden abfangen.",
+      {
+       "q": "StockStory",
+       "url": "https://stockstory.org/us/stocks/nasdaq/expe/news/earnings/expedia-nasdaqexpe-posts-better-than-expected-sales-in-q3-2026-but-stock-drops",
+       "d": "2026-11",
+       "ok": 0
+      }
+     ],
+     [
+      "INT:9961.HK",
+      "kern",
+      ""
+     ],
+     [
+      "EU:AC.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:ADP.PA",
+      "kern",
+      ""
+     ],
+     [
+      "EU:AENA.MC",
+      "kern",
+      ""
+     ],
+     [
+      "US:BKNG",
+      "kern",
+      ""
+     ],
+     [
+      "US:CCL",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:ENAV.MI",
+      "kern",
+      ""
+     ],
+     [
+      "EU:FHZN.SW",
+      "kern",
+      ""
+     ],
+     [
+      "DE:FRA",
+      "kern",
+      ""
+     ],
+     [
+      "US:HLT",
+      "kern",
+      ""
+     ],
+     [
+      "EU:IHG.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:NCLH",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:PPH.L",
+      "kern",
+      ""
+     ],
+     [
+      "US:RCL",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:SAGA.L",
+      "kern",
+      ""
+     ],
+     [
+      "NEB:TRN.L",
+      "kern",
+      ""
+     ],
+     [
+      "DE:TUI1",
+      "kern",
+      ""
+     ],
+     [
+      "EU:WTB.L",
+      "kern",
+      ""
+     ]
+    ]
+   }
+  ]
+ }
 }
