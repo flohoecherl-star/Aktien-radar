@@ -178,6 +178,13 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Das KGV im Verlauf ist Kurs durch Gewinn des letzten damals veröffentlichten Geschäftsjahres. Passt Kurs × Aktienzahl nicht zum Börsenwert (mehrere Aktiengattungen), gibt es keinen Verlauf.
 - „Was im Kurs schon steckt“ rechnet aus, wie stark der Gewinn 10 Jahre lang wachsen müsste, und vergleicht das mit der Häufigkeit aus der eigenen Rückschau. Rendite und KGV am Ende sind einstellbare Annahmen.
 
+## Megatrends
+
+- Unter „Mehr“, „Megatrends“: zehn Trends mit Fakten, Gegenargumenten und den Aktien des Radars. Die Pflicht-Kriterien kommen aus dem privaten Speicher und werden nur im Browser geprüft.
+- `src/aktien_radar/megatrends.json` enthält nur Gepflegtes: Fakten mit Quelle und Datum (`ok: 0` = nicht am Original gelesen, die Seite sagt es dazu) und die Einordnung der Firmen (`kern`, `teil`, `rand`, `last`). Wachstum, KGV und Kurs rechnet die Seite jede Woche neu aus `ranking.json`.
+- Nach fünf Monaten ohne Pflege warnt die Seite, dass die Fakten alt sind. Beim Erneuern jede Zahl an der Quelle nachlesen und `stand` setzen.
+- `scripts/studie_themen.py` rechnet nach, was 77 Themen-ETFs nach dem Start brachten (Feld `themen` in `rueckschau.json`). Danach `rueckschau_kurz.py` starten.
+
 ## Übernahmen
 
 - Der Wochenlauf erkennt am Kurs, wenn ein fester Kaufpreis wahrscheinlich ist: kaum Bewegung seit 20 Handelstagen, meist nach einem Sprung (`meine.fester_preis`, Feld `fp`). Am 24.12.2026 traf das 13 von 1.564 Aktien, zu allen fand die Recherche ein Übernahmeangebot.
