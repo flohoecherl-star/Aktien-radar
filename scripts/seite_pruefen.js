@@ -55,7 +55,7 @@ async function fenster(browser, breite, farbe, speicher){
   await p.waitForFunction(() => document.getElementById("v-heute")?.innerText.length > 120, null, {timeout:20000}).catch(() => melde(`${name}: Startseite bleibt leer`));
   await p.waitForTimeout(400);
   const pruefe = async wo => { const [quer, wort] = await p.evaluate(() => [document.documentElement.scrollWidth-innerWidth,
-    (document.querySelector("main,body").innerText.match(/.{0,40}(\bundefined\b|\bNaN\b|\[object |\bInfinity\b|(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,30}/) || [])[0]]);
+    (document.querySelector("main,body").innerText.match(/.{0,40}(\bundefined\b|\bNaN\b|\[object |\bInfinity\b|∞|(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,30}/) || [])[0]]);
     // Zweispaltenraster: Ein drittes Element rutscht in die falsche Spalte und lässt sie leer
     const raster = await p.evaluate(() => [...document.querySelectorAll(".det,.hgrid")].filter(e => e.offsetParent && e.children.length!==2).length); if (raster) melde(`${name}, ${wo}: Spalten falsch belegt`);
     if (quer>0) (quer>ZU_BREIT ? fehler : hinweise).add(`${name}, ${wo}: Seite ist ${quer} Pixel zu breit`); if (wort) melde(`${name}, ${wo}: Text „${wort.trim()}“`); };
@@ -65,6 +65,21 @@ async function fenster(browser, breite, farbe, speicher){
   return {p, c, name, pruefe, klick, reiter};
 }
 
+// Ungewöhnliche Depots: Kaufkurs 0, unbekannte Aktie, dieselbe dreimal, winzige Stücke, viele Aktien, halb leere Einträge
+async function seltsameDepots(browser){
+  const kauf = (r, o={}) => ({k:key(r), name:r.n, stk:2, kurs:r.k*.9, datum:tag(80), ...o}), viele = mitKurs.filter((_, i) => i%Math.ceil(mitKurs.length/14)===0), basis = {_regeln:SPEICHER._regeln, _kriterien:SPEICHER._kriterien};
+  const faelle = {"nur Kaufkurs 0":{...basis, a:kauf(A, {kurs:0})}, "auch Kaufkurs 0":{...basis, a:kauf(A, {kurs:0}), b:kauf(B)}, "unbekannte Aktie":{...basis, a:{k:"US:GIBTSNICHT", name:"Unbekannt", stk:3, kurs:10, datum:tag(80)}}, "dreimal dieselbe":{...basis, a:kauf(A), b:kauf(A, {stk:.0001}), c:kauf(A, {datum:tag(900)})},
+    "viele Aktien":{...basis, ...Object.fromEntries(viele.map((r, i) => ["v"+i, kauf(r, {stk:i+1})]))}, "halb leere Einträge":{...basis, a:{k:key(A), name:null, stk:"zwei", kurs:null}, b:{}, c:kauf(B)}};
+  for (const [titel, sp] of Object.entries(faelle)) {
+    const {p, c, pruefe, klick, reiter} = await fenster(browser, 390, "light", sp);
+    try {
+      await pruefe(`Depot „${titel}“ Heute`); await p.click('#views [data-v="mein"]');
+      for (const t of ["k","p","e"]) { await reiter(t); await p.waitForTimeout(t==="p" ? 700 : 150); await pruefe(`Depot „${titel}“ ${t}`); }
+      for (const v of ["ergaenzen","buch","termine"]) { await klick("gehe", v); await p.waitForTimeout(200); await pruefe(`Depot „${titel}“ ${v}`); }
+    } catch (e) { melde(`Depot „${titel}“: Abbruch: ${e.message.split("\n")[0]}`); }
+    await c.close();
+  }
+}
 async function rundgang(browser, breite, farbe, speicher, aktien, firmen){
   const {p, c, pruefe, klick, reiter, name} = await fenster(browser, breite, farbe, speicher);
   try {
@@ -184,7 +199,7 @@ async function jedeAktie(browser, nr, teile, schluessel){
       const [gesehen, funde] = await p.evaluate(async liste => {
         const klick = (n, v) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, out = []; let n = 0;
         for (const k of liste) { klick("aktie", k); for (const t of [...document.querySelectorAll("#v-aktie [data-at]")].map(b => b.dataset.at)) { klick("at", t); await new Promise(r => setTimeout(r, 8)); n++;
-          const v = document.getElementById("v-aktie"), quer = document.documentElement.scrollWidth-innerWidth, w = v.innerText.match(/.{0,30}(\bundefined\b|\bNaN\b|\bInfinity\b|\[object |(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,20}/);
+          const v = document.getElementById("v-aktie"), quer = document.documentElement.scrollWidth-innerWidth, w = v.innerText.match(/.{0,30}(\bundefined\b|\bNaN\b|\bInfinity\b|∞|\[object |(^|[^a-zäöü] ?)\bnull\b(?! ))[^\n]{0,20}/);
           if (quer>0) out.push([quer, `${k} ${t}: Seite ist ${quer} Pixel zu breit`]); if (w) out.push([1e4, `${k} ${t}: Text „${w[0].trim()}“`]); if (v.innerText.trim().length<40) out.push([1e4, `${k} ${t}: fast leer`]); } }
         return [n, out]; }, meine.slice(i, i+25));
       n += gesehen; funde.forEach(([q, t]) => (q>ZU_BREIT ? fehler : hinweise).add(t));
@@ -198,7 +213,7 @@ server.listen(0, async () => {
   let browser; try { browser = await chromium.launch(); } catch (e) { try { browser = await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); } catch (e2) { console.log("Nicht geprüft: Browser startet nicht."); process.exit(2); } }
   const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
-  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3))]);  // ganz ohne private Daten

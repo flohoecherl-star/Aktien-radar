@@ -1634,7 +1634,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     "Communication Services":"Kommunikation"};
   const GES = "_gesamt", SLOTS = 8, WIN = {"1M":"1 Monat","3M":"3 Monate","1J":"1 Jahr"};
   function sname(s){ return s===GES ? "Alle Aktien" : (SEKTOR_DE[s] || s || ""); }
-  const pct = (v, d=2) => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,d)} %</span>`;
+  const pct = (v, d=2) => v==null || !isFinite(v) ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${v>0?"+":""}${num(v,d)} %</span>`;
   const pctTxt = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v,d)} %`;
   const sekM = () => S && S.maerkte ? S.maerkte[st.m] : null;
   function reihe(m, win, s, g=st.sg, c=st.sc){
@@ -1792,7 +1792,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   let DEP = null;
   const PNAME = {defensiv:"Defensiv", ausgewogen:"Ausgewogen", offensiv:"Offensiv"};
   const pctF = (v, d=1) => v==null ? "–" : `${v>0?"+":""}${num(v*100, d)} %`;
-  const pctS = (v, d=1) => v==null ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${pctF(v, d)}</span>`;
+  const pctS = (v, d=1) => v==null || !isFinite(v) ? "–" : `<span class="${v<0?"neg":v>0?"pos":""}">${pctF(v, d)}</span>`;
   const datKurz = t => new Date(t+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"short"});
   const datLang = t => new Date(t+"T12:00:00").toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
   const eur = v => v==null ? "–" : `${num(v, 0)} €`;
@@ -2396,7 +2396,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const je = {}; l.forEach(x => { if (x.c && x.c!=="EUR") je[x.c] = (je[x.c]||0)+x.w/sum; }); const C = Object.entries(je).sort((a,b) => b[1]-a[1]), fremd = C.reduce((a,x) => a+x[1], 0), mit = C.filter(([c]) => W.r[c]);
     const wirk = mit.length ? W.t.map((t,i) => ({t, v:mit.reduce((a,[c,w]) => a+w*W.r[c][i], 0)})).sort((a,b) => a.v-b.v) : [], q = p => wirk[Math.round((wirk.length-1)*p)].v, z = v => `${v>0?"+":v<0?"−":""}${num(Math.abs(v),1)} %`;
     const K = W.krisen, mal = x => ["nie","einmal","zweimal","dreimal","viermal"][x], schwach = mit.filter(([c,w]) => w>=.1 && c!=="USD" && W.krise?.[c] && W.krise[c].filter(v => v<0).length>=3);
-    box.innerHTML = `<div class="r-card"><h3>Was Währungen ausmachen</h3>${C.length ? `<p><b>${num(fremd*100,0)} %</b> deines Aktiengelds notieren ${C.length===1 ? WDAT[C[0][0]]||C[0][0] : `nicht in Euro: ${C.slice(0,4).map(([c,w]) => `${num(w*100,0)} % ${WDAT[c]||c}`).join(", ")}${C.length>4?" und weitere":""}`}.</p>` : `<p>Alle deine Aktien notieren in Euro.</p>`}
+    box.innerHTML = `<div class="r-card"><h3>Was Währungen ausmachen</h3>${C.length ? `<p><b>${num(fremd*100,0)} %</b> deines Aktiengelds notieren ${C.length===1 ? WDAT[C[0][0]]||C[0][0] : `nicht in Euro: ${C.slice(0,4).map(([c,w]) => `${w<.005 ? "unter 1" : num(w*100,0)} % ${WDAT[c]||c}`).join(", ")}${C.length>4?" und weitere":""}`}.</p>` : `<p>Alle deine Aktien notieren in Euro.</p>`}
       ${wirk.length ? `<div class="zz2"><div><b>${z(q(.05))} bis ${z(q(.95))}</b><span>so stark änderten Wechselkurse den Wert deiner Mischung meist in einem Jahr</span></div><div><b>${z(wirk[0].v)}</b><span>im schlechtesten Jahr (bis ${wirk[0].t.slice(5)}/${wirk[0].t.slice(0,4)})</span></div></div>` : ""}
       <details class="zd"><summary>Lohnt sich eine Absicherung?</summary><p>Beim Dollar sprechen die Zahlen eher dagegen. In vier Abstürzen verlor der S&amp;P 500:</p><table class="r-tab"><thead><tr><th>Absturz</th><th>in Dollar</th><th>in Euro</th></tr></thead><tbody>${Object.entries(K).map(([n,[a,b]]) => `<tr><td>${n}</td><td class="nb">${z(a)}</td><td class="nb"><b>${z(b)}</b></td></tr>`).join("")}</tbody></table>
         <p>Der Dollar hat Verluste also ${mal(Object.values(K).filter(([a,b]) => b-a>1).length)} gedämpft und ${mal(Object.values(K).filter(([a,b]) => b-a<-1).length)} verstärkt. Über zehn Jahre machte er ${z(W.zehn[0])} bis ${z(W.zehn[1])} im Jahr aus. Der Index schwankte in Euro ${W.vol[1]<W.vol[0]?"etwas weniger":"etwas mehr"} als in Dollar (${num(W.vol[1],1)} statt ${num(W.vol[0],1)} % im Jahr). Eine Absicherung kostet außerdem Gebühren.</p>${schwach.map(([c]) => `<p><b>Geld ${WDAT[c]} war kein solcher Puffer:</b> In denselben vier Abstürzen änderte sich die Währung zum Euro um ${W.krise[c].map(z).join(", ")}. Das kam zum Kursverlust dazu.</p>`).join("")}</details>
