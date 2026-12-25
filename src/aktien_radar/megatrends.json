@@ -1,0 +1,1160 @@
+{
+ "stand": "2026-12-25",
+ "trends": [
+  {
+   "id": "geothermie",
+   "n": "Geothermie",
+   "kurz": "Strom und Wärme aus heißem Gestein tief unter der Erde, rund um die Uhr",
+   "reife": "frueh",
+   "warum": "Die neue Technik liefert erst seit Herbst 2026 Strom in größerem Maßstab.",
+   "fakten": [
+    {
+     "t": "Erdwärme könnte bis 2050 bis zu 15 % des zusätzlichen Strombedarfs der Welt decken, wenn die Kosten weiter fallen. Heute deckt sie rund 1 % des Bedarfs.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/the-future-of-geothermal-energy/executive-summary",
+     "d": "2024-12",
+     "ok": 0
+    },
+    {
+     "t": "Das erste große Kraftwerk mit künstlich geöffnetem Gestein, Cape Station von Fervo in den USA, läuft seit Herbst 2026 im regulären Betrieb.",
+     "q": "Fervo Energy",
+     "url": "https://ir.fervoenergy.com/news-releases/news-release-details/fervo-energy-declares-commercial-operation-cape-station-ahead",
+     "d": "2026-10-01",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Bis zu 80 % der nötigen Investitionen nutzen Können der Öl- und Gasindustrie. Verdienen könnten also zuerst große Ölausrüster, bei denen Erdwärme kaum ins Gewicht fällt.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/the-future-of-geothermal-energy/executive-summary",
+     "d": "2024-12",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:BKR",
+     "rand",
+     "Turbinen und Bohrtechnik, auch für Erdwärme"
+    ],
+    [
+     "US:SLB",
+     "rand",
+     "Bohrdienste, eigene Sparte für Erdwärme"
+    ],
+    [
+     "US:HAL",
+     "rand",
+     "Bohrdienste, auch für Erdwärme"
+    ],
+    [
+     "EU:ENEL.MI",
+     "rand",
+     "Betreibt unter anderem Erdwärme-Kraftwerke in Italien"
+    ],
+    [
+     "EU:NIBE-B.ST",
+     "teil",
+     "Wärmepumpen, auch für oberflächennahe Erdwärme"
+    ]
+   ],
+   "draussen": [
+    [
+     "Ormat Technologies",
+     "USA",
+     "baut und betreibt Erdwärme-Kraftwerke, das Hauptgeschäft"
+    ],
+    [
+     "Fervo Energy",
+     "USA",
+     "neue Technik, noch fast ohne Umsatz"
+    ],
+    [
+     "Contact Energy",
+     "Neuseeland",
+     "Versorger mit viel Erdwärme"
+    ]
+   ]
+  },
+  {
+   "id": "energie",
+   "n": "Neue Energie",
+   "kurz": "Sonne, Wind, Wasserstoff und Brennstoffzellen",
+   "reife": "waechst",
+   "warum": "Es wird sehr viel gebaut, aber der Wettbewerb drückt die Gewinne.",
+   "fakten": [
+    {
+     "t": "Bis 2031 sollen weltweit fast 4.800 Gigawatt an erneuerbarer Leistung dazukommen, drei Viertel davon Solar.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/renewables-2026/executive-summary",
+     "d": "2026-11",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "2026 wird erstmals nach 21 Rekordjahren weniger gebaut: 11 % weniger als im Vorjahr, vor allem wegen China.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/renewables-2026/executive-summary",
+     "d": "2026-11",
+     "ok": 0
+    },
+    {
+     "t": "Weltweit warten weit entwickelte Projekte mit rund 3.000 Gigawatt auf einen Netzanschluss.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/renewables-2026/executive-summary",
+     "d": "2026-11",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:FSLR",
+     "kern",
+     "Solarmodule"
+    ],
+    [
+     "EU:VWS.CO",
+     "kern",
+     "Windräder"
+    ],
+    [
+     "DE:NDX1",
+     "kern",
+     "Windräder"
+    ],
+    [
+     "DE:S92",
+     "kern",
+     "Wechselrichter für Solaranlagen"
+    ],
+    [
+     "INT:0968.HK",
+     "kern",
+     "Glas für Solarmodule"
+    ],
+    [
+     "EU:EDPR.LS",
+     "kern",
+     "Betreibt Wind- und Solarparks"
+    ],
+    [
+     "EU:ORSTED.CO",
+     "kern",
+     "Baut und betreibt Windparks auf See"
+    ],
+    [
+     "NEB:ERG.MI",
+     "kern",
+     "Betreibt Wind- und Solarparks"
+    ],
+    [
+     "DE:EKT",
+     "kern",
+     "Plant und betreibt Windparks"
+    ],
+    [
+     "DE:PNE3",
+     "kern",
+     "Plant und betreibt Windparks"
+    ],
+    [
+     "EU:VER.VI",
+     "kern",
+     "Strom vor allem aus Wasserkraft"
+    ],
+    [
+     "US:BE",
+     "kern",
+     "Brennstoffzellen für Strom vor Ort"
+    ],
+    [
+     "NEB:CWR.L",
+     "kern",
+     "Technik für Brennstoffzellen und Wasserstoff"
+    ],
+    [
+     "DE:RWE",
+     "teil",
+     "Stromerzeuger, baut Wind und Solar aus"
+    ],
+    [
+     "EU:IBE.MC",
+     "teil",
+     "Versorger mit viel Windkraft und Netzen"
+    ],
+    [
+     "US:NEE",
+     "teil",
+     "Großer Betreiber von Wind und Solar, dazu ein Versorger in Florida"
+    ],
+    [
+     "EU:ANA.MC",
+     "teil",
+     "Baukonzern mit Mehrheit an einem Ökostrom-Betreiber"
+    ],
+    [
+     "EU:SSE.L",
+     "teil",
+     "Versorger mit Netzen und Windparks"
+    ],
+    [
+     "DE:ENR",
+     "teil",
+     "Windräder über Gamesa, dazu Netze und Gasturbinen"
+    ],
+    [
+     "US:TSLA",
+     "rand",
+     "Große Batteriespeicher neben den Autos"
+    ]
+   ],
+   "draussen": [
+    [
+     "Enphase Energy",
+     "USA",
+     "Wechselrichter für Hausdächer"
+    ],
+    [
+     "Nextpower (früher Nextracker)",
+     "USA",
+     "Gestelle, die Solarmodule der Sonne nachführen"
+    ],
+    [
+     "Fluence Energy",
+     "USA",
+     "große Batteriespeicher"
+    ]
+   ]
+  },
+  {
+   "id": "kernkraft",
+   "n": "Kernkraft",
+   "kurz": "Neue Reaktoren, längere Laufzeiten und der Brennstoff Uran",
+   "reife": "waechst",
+   "warum": "Reaktoren werden gebaut, meist in China. Kleine Baukastenreaktoren sind noch die Ausnahme.",
+   "fakten": [
+    {
+     "t": "Mitte 2026 waren weltweit 73 Reaktoren im Bau.",
+     "q": "World Nuclear Industry Status Report, eher kernkraftkritisch",
+     "url": "https://www.worldnuclearreport.org/IMG/pdf/wnisr2026-v1.pdf",
+     "d": "2026-09",
+     "ok": 1
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Von diesen 73 sind mindestens 25 im Verzug. Und keiner der 16 Reaktoren, die 2023 bis 2025 ans Netz gingen, wurde pünktlich fertig.",
+     "q": "World Nuclear Industry Status Report, eher kernkraftkritisch",
+     "url": "https://www.worldnuclearreport.org/IMG/pdf/wnisr2026-v1.pdf",
+     "d": "2026-09",
+     "ok": 1
+    }
+   ],
+   "firmen": [
+    [
+     "INT:CCO.TO",
+     "kern",
+     "Fördert Uran, Miteigentümer des Reaktorbauers Westinghouse"
+    ],
+    [
+     "US:CEG",
+     "kern",
+     "Größter Betreiber von Kernkraftwerken in den USA"
+    ],
+    [
+     "US:VST",
+     "teil",
+     "Stromerzeuger mit mehreren Kernkraftwerken"
+    ],
+    [
+     "US:PEG",
+     "teil",
+     "Versorger mit Kernkraftwerken"
+    ],
+    [
+     "US:SO",
+     "teil",
+     "Versorger, nahm zuletzt zwei neue Reaktoren in Betrieb"
+    ],
+    [
+     "US:DUK",
+     "teil",
+     "Versorger mit mehreren Kernkraftwerken"
+    ],
+    [
+     "EU:FORTUM.HE",
+     "teil",
+     "Strom aus Kern- und Wasserkraft in Finnland und Schweden"
+    ],
+    [
+     "US:GEV",
+     "rand",
+     "Entwickelt einen kleinen Reaktor, verdient vor allem mit Gasturbinen und Netzen"
+    ],
+    [
+     "EU:RR.L",
+     "rand",
+     "Entwickelt kleine Reaktoren, verdient vor allem mit Flugzeugtriebwerken"
+    ]
+   ],
+   "draussen": [
+    [
+     "BWX Technologies",
+     "USA",
+     "Reaktorteile, vor allem für die Marine"
+    ],
+    [
+     "Kazatomprom",
+     "Kasachstan",
+     "größter Uranförderer der Welt"
+    ],
+    [
+     "Centrus Energy",
+     "USA",
+     "reichert Uran an"
+    ],
+    [
+     "Oklo",
+     "USA",
+     "entwickelt kleine Reaktoren, noch ohne nennenswerten Umsatz"
+    ]
+   ]
+  },
+  {
+   "id": "wasser",
+   "n": "Reinstwasser und PFAS",
+   "kurz": "Wasser für Chipfabriken und das Herausfiltern langlebiger Chemikalien",
+   "reife": "waechst",
+   "warum": "Grenzwerte und neue Chipfabriken schaffen echte Aufträge. Das Tempo hängt an der Politik.",
+   "fakten": [
+    {
+     "t": "In der EU gelten seit 12. Januar 2026 Grenzwerte für PFAS im Trinkwasser.",
+     "q": "Europäischer Rechnungshof",
+     "url": "https://www.eca.europa.eu/ECAPublications/SR-2026-31/SR-2026-31_EN.pdf",
+     "d": "2026",
+     "ok": 1
+    },
+    {
+     "t": "In den USA müssten Versorger 2029 rund 14,4 Mrd. $ in neue Filter stecken, um die Grenzwerte einzuhalten.",
+     "q": "Wissenschaftlicher Dienst des US-Kongresses",
+     "url": "https://www.everycrsreport.com/files/2026-06-23_R49007_1cb70f69691fce50917aea54370b14a169211ab3.html",
+     "d": "2026-06-23",
+     "ok": 1
+    },
+    {
+     "t": "Ecolab vereinbarte im August 2025, das Reinstwasser-Geschäft von Ovivo für Chipfabriken für rund 1,8 Mrd. $ zu kaufen.",
+     "q": "Manufacturing Dive",
+     "url": "https://www.manufacturingdive.com/news/ecolab-acquire-ovivo-electronics-ultra-pure-water-business-chips-production/758141/",
+     "d": "2025-08",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Die US-Umweltbehörde schlug im Mai 2026 vor, einen Teil der Grenzwerte zu streichen und die Frist um zwei Jahre auf 2031 zu verschieben.",
+     "q": "Wissenschaftlicher Dienst des US-Kongresses",
+     "url": "https://www.everycrsreport.com/files/2026-06-23_R49007_1cb70f69691fce50917aea54370b14a169211ab3.html",
+     "d": "2026-06-23",
+     "ok": 1
+    },
+    {
+     "t": "In der EU hielt zuletzt fast das ganze geprüfte Trinkwasser die Grenzwerte ein. Eine Studie für die EU-Kommission rechnet 2030 mit nur 264 Mio. € Zusatzkosten für die Aufbereitung.",
+     "q": "Europäischer Rechnungshof",
+     "url": "https://www.eca.europa.eu/ECAPublications/SR-2026-31/SR-2026-31_EN.pdf",
+     "d": "2026",
+     "ok": 1
+    }
+   ],
+   "firmen": [
+    [
+     "US:XYL",
+     "kern",
+     "Pumpen und Messtechnik für Wasser"
+    ],
+    [
+     "US:VLTO",
+     "kern",
+     "Messung und Aufbereitung von Wasser"
+    ],
+    [
+     "EU:GF.SW",
+     "kern",
+     "Rohre und Ventile, auch für Reinstwasser in Chipfabriken"
+    ],
+    [
+     "EU:VIE.PA",
+     "teil",
+     "Wasser und Abfall, baut Reinstwasser- und PFAS-Anlagen"
+    ],
+    [
+     "US:ECL",
+     "teil",
+     "Wasserchemie, dazu Reinstwasser für Chipfabriken"
+    ],
+    [
+     "US:PNR",
+     "teil",
+     "Filter und Pumpen für Haus und Gewerbe"
+    ],
+    [
+     "US:DD",
+     "teil",
+     "Membranen und Harze zum Filtern, selbst mit PFAS-Altlasten"
+    ],
+    [
+     "US:AWK",
+     "teil",
+     "Versorger, muss PFAS herausfiltern und legt Kosten meist um"
+    ],
+    [
+     "US:AOS",
+     "rand",
+     "Wasserfilter neben Warmwassergeräten"
+    ],
+    [
+     "EU:ERF.PA",
+     "rand",
+     "Labore, die auch PFAS messen"
+    ],
+    [
+     "US:A",
+     "rand",
+     "Messgeräte, auch für PFAS"
+    ],
+    [
+     "US:WAT",
+     "rand",
+     "Messgeräte, auch für PFAS"
+    ],
+    [
+     "US:MMM",
+     "last",
+     "Früherer PFAS-Hersteller, zahlt für Altlasten"
+    ]
+   ],
+   "draussen": [
+    [
+     "Kurita Water",
+     "Japan",
+     "Reinstwasser für Chipfabriken"
+    ],
+    [
+     "Organo",
+     "Japan",
+     "Reinstwasser für Chipfabriken"
+    ],
+    [
+     "Badger Meter",
+     "USA",
+     "Wasserzähler und Messtechnik"
+    ],
+    [
+     "Energy Recovery",
+     "USA",
+     "Technik für Entsalzung"
+    ]
+   ]
+  },
+  {
+   "id": "kuehlung",
+   "n": "Hochleistungskühlung",
+   "kurz": "Kühlung für Rechenzentren, in denen KI-Chips sehr viel Wärme abgeben",
+   "reife": "waechst",
+   "warum": "Die Aufträge wachsen stark. Sie hängen aber an wenigen großen Kunden.",
+   "fakten": [
+    {
+     "t": "Der Stromverbrauch von Rechenzentren soll sich bis 2030 auf rund 945 Terawattstunden mehr als verdoppeln.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/energy-and-ai/executive-summary",
+     "d": "2025-04",
+     "ok": 0
+    },
+    {
+     "t": "Beim Kühl- und Stromspezialisten Vertiv stieg der Umsatz im dritten Quartal 2026 um 61 %, die Bestellungen haben sich mehr als verdoppelt.",
+     "q": "Vertiv, Gespräch zu den Quartalszahlen",
+     "url": "https://www.fool.com/earnings/call-transcripts/2026/10/28/vertiv-vrt-q3-2026-earnings-call-transcript/",
+     "d": "2026-10-28",
+     "ok": 1
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Vertiv veröffentlicht seine Bestellungen nicht regelmäßig und will dabei bleiben. Lässt der Boom nach, sieht man es also erst spät am Umsatz.",
+     "q": "Vertiv, Gespräch zu den Quartalszahlen",
+     "url": "https://www.fool.com/earnings/call-transcripts/2026/10/28/vertiv-vrt-q3-2026-earnings-call-transcript/",
+     "d": "2026-10-28",
+     "ok": 1
+    }
+   ],
+   "firmen": [
+    [
+     "US:VRT",
+     "kern",
+     "Kühlung und Strom für Rechenzentren"
+    ],
+    [
+     "EU:SU.PA",
+     "teil",
+     "Strom und Kühlung für Rechenzentren"
+    ],
+    [
+     "US:TT",
+     "teil",
+     "Große Kältemaschinen, auch für Rechenzentren"
+    ],
+    [
+     "US:CARR",
+     "teil",
+     "Klimatechnik, auch für Rechenzentren"
+    ],
+    [
+     "US:JCI",
+     "teil",
+     "Gebäudetechnik und Kältemaschinen"
+    ],
+    [
+     "US:ETN",
+     "teil",
+     "Strom für Rechenzentren, dazu Flüssigkühlung"
+    ],
+    [
+     "US:FIX",
+     "teil",
+     "Baut Kühlung und Elektrik in Rechenzentren ein"
+    ],
+    [
+     "US:EME",
+     "teil",
+     "Baut Kühlung und Elektrik in Rechenzentren ein"
+    ],
+    [
+     "EU:ALFA.ST",
+     "teil",
+     "Wärmetauscher für Industrie und Rechenzentren"
+    ],
+    [
+     "DE:G1A",
+     "rand",
+     "Industriekälte neben Lebensmitteltechnik"
+    ],
+    [
+     "EU:BEIJ-B.ST",
+     "rand",
+     "Großhandel für Kältetechnik"
+    ],
+    [
+     "US:LII",
+     "rand",
+     "Klimaanlagen, vor allem für Wohnhäuser"
+    ]
+   ],
+   "draussen": [
+    [
+     "Modine",
+     "USA",
+     "Wärmetauscher und Kühlung für Rechenzentren"
+    ],
+    [
+     "nVent Electric",
+     "USA",
+     "Schaltschränke und Flüssigkühlung"
+    ],
+    [
+     "Munters",
+     "Schweden",
+     "Kühlung und Entfeuchtung, auch für Rechenzentren"
+    ],
+    [
+     "Daikin",
+     "Japan",
+     "größter Hersteller von Klimaanlagen"
+    ]
+   ]
+  },
+  {
+   "id": "netz",
+   "n": "Netzhärtung und Stromnetze",
+   "kurz": "Leitungen, Kabel und Umspannwerke, die mehr Strom tragen und Stürme aushalten",
+   "reife": "etabliert",
+   "warum": "Hier fließt schon viel Geld, und die Auftragsbücher sind oft auf Jahre gefüllt.",
+   "fakten": [
+    {
+     "t": "Weltweit sollen 2026 fast 550 Mrd. $ in Stromnetze fließen, rund ein Fünftel mehr als im Vorjahr.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/world-energy-investment-2026/executive-summary",
+     "d": "2026-06",
+     "ok": 0
+    },
+    {
+     "t": "Der kalifornische Versorger PG&E plant, von 2028 bis 2037 rund 8.000 Kilometer Leitungen unter die Erde zu legen. Das kostet etwa 1 Mrd. $ im Jahr.",
+     "q": "T&D World",
+     "url": "https://www.tdworld.com/utility-business/news/55373420/pge-prepping-filing-outlining-5000-undergrounding-miles-by-2037",
+     "d": "2026-04-24",
+     "ok": 1
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Die Aufsicht entscheidet mit: Schon 2022 wollte PG&E viel mehr Leitungen vergraben, ein Kompromiss mit der Behörde kürzte den Plan.",
+     "q": "T&D World",
+     "url": "https://www.tdworld.com/utility-business/news/55373420/pge-prepping-filing-outlining-5000-undergrounding-miles-by-2037",
+     "d": "2026-04-24",
+     "ok": 1
+    }
+   ],
+   "firmen": [
+    [
+     "EU:PRY.MI",
+     "kern",
+     "Kabel, vom Haus bis zum Seekabel"
+    ],
+    [
+     "EU:NEX.PA",
+     "kern",
+     "Stromkabel"
+    ],
+    [
+     "EU:NKT.CO",
+     "kern",
+     "Hochspannungskabel"
+    ],
+    [
+     "US:HUBB",
+     "kern",
+     "Bauteile für Stromleitungen und Umspannwerke"
+    ],
+    [
+     "US:PWR",
+     "kern",
+     "Baut und repariert Stromnetze"
+    ],
+    [
+     "US:ETN",
+     "kern",
+     "Schalt- und Verteiltechnik"
+    ],
+    [
+     "EU:NG.L",
+     "kern",
+     "Netzbetreiber in Großbritannien und den USA"
+    ],
+    [
+     "EU:TRN.MI",
+     "kern",
+     "Netzbetreiber in Italien"
+    ],
+    [
+     "EU:RED.MC",
+     "kern",
+     "Netzbetreiber in Spanien"
+    ],
+    [
+     "EU:ELI.BR",
+     "kern",
+     "Netzbetreiber in Belgien und Ostdeutschland"
+    ],
+    [
+     "DE:EOAN",
+     "kern",
+     "Stromnetze in Deutschland und Europa"
+    ],
+    [
+     "DE:ENR",
+     "teil",
+     "Transformatoren und Netztechnik, dazu Gasturbinen und Windräder"
+    ],
+    [
+     "US:GEV",
+     "teil",
+     "Netztechnik neben Gasturbinen und Windrädern"
+    ],
+    [
+     "EU:ABBN.SW",
+     "teil",
+     "Schalttechnik und Elektrifizierung"
+    ],
+    [
+     "EU:SU.PA",
+     "teil",
+     "Schalttechnik und Netzsteuerung"
+    ],
+    [
+     "EU:SPIE.PA",
+     "teil",
+     "Baut und wartet Netze und Gebäudetechnik"
+    ],
+    [
+     "US:GNRC",
+     "teil",
+     "Notstromgeräte für Haus und Gewerbe"
+    ],
+    [
+     "EU:HILS.L",
+     "teil",
+     "Verzinkter Stahl und Bauteile, auch für Stromnetze"
+    ],
+    [
+     "US:PCG",
+     "teil",
+     "Versorger, muss Leitungen gegen Waldbrände sichern"
+    ]
+   ],
+   "draussen": [
+    [
+     "Powell Industries",
+     "USA",
+     "Schaltanlagen"
+    ],
+    [
+     "Itron",
+     "USA",
+     "schlaue Zähler und Netzsteuerung"
+    ],
+    [
+     "Hitachi",
+     "Japan",
+     "große Transformatoren"
+    ],
+    [
+     "MYR Group",
+     "USA",
+     "baut Stromleitungen"
+    ]
+   ]
+  },
+  {
+   "id": "katastrophen",
+   "n": "Katastrophen und Risikoanalytik",
+   "kurz": "Firmen, die Schäden berechnen, versichern oder davor schützen",
+   "reife": "etabliert",
+   "warum": "Ein bestehendes Geschäft, das mit den Schäden wächst und in ruhigen Jahren billiger wird.",
+   "fakten": [
+    {
+     "t": "Versicherte Schäden aus Naturkatastrophen wachsen auf lange Sicht um 5 bis 7 % im Jahr.",
+     "q": "Swiss Re",
+     "url": "https://www.swissre.com/press-release/Wildfires-storms-floods-contribute-to-record-92-of-global-insured-losses-in-2025-says-Swiss-Re-Institute/7b39b1a5-b878-4a55-a5ff-bf5aa561a675",
+     "d": "2026-03-19",
+     "ok": 1
+    }
+   ],
+   "gegen": [
+    {
+     "t": "2026 war ein ruhiges Jahr: Die versicherten Schäden sanken auf rund 90 Mrd. $, zum ersten Mal seit sieben Jahren unter 100 Mrd. $.",
+     "q": "Swiss Re",
+     "url": "https://www.swissre.com/press-release/Global-insured-natural-catastrophe-losses-in-2026-fall-below-USD-100-billion-for-first-time-in-seven-years/d46ec198-1fd7-43d6-91e9-ece88dc58fde",
+     "d": "2026-12-16",
+     "ok": 1
+    },
+    {
+     "t": "Nach ruhigen Jahren wird Schutz billiger: Zum 1. Januar 2027 erwarten Fachleute, dass die Preise für Katastrophenschutz bei Rückversicherern um 15 bis 20 % fallen.",
+     "q": "Artemis, nach einem Bericht von KBW",
+     "url": "https://www.artemis.bm/news/catastrophe-rates-to-decline-15-20-at-jan-1-with-retro-broadly-following-suit-kbw/",
+     "d": "2026-12-21",
+     "ok": 1
+    }
+   ],
+   "firmen": [
+    [
+     "US:VRSK",
+     "kern",
+     "Daten und Schadenmodelle für Versicherer"
+    ],
+    [
+     "NEB:LRE.L",
+     "kern",
+     "Versichert Großrisiken und Katastrophen"
+    ],
+    [
+     "DE:MUV2",
+     "teil",
+     "Rückversicherer, trägt große Schäden anderer Versicherer"
+    ],
+    [
+     "DE:HNR1",
+     "teil",
+     "Rückversicherer"
+    ],
+    [
+     "EU:SREN.SW",
+     "teil",
+     "Rückversicherer"
+    ],
+    [
+     "EU:SCR.PA",
+     "teil",
+     "Rückversicherer"
+    ],
+    [
+     "US:EG",
+     "teil",
+     "Rück- und Erstversicherer"
+    ],
+    [
+     "US:ACGL",
+     "teil",
+     "Rück- und Erstversicherer"
+    ],
+    [
+     "US:AON",
+     "teil",
+     "Makler für Rückversicherung, mit eigenen Schadenmodellen"
+    ],
+    [
+     "US:MRSH",
+     "teil",
+     "Makler für Rückversicherung und Risikoberatung"
+    ],
+    [
+     "US:MCO",
+     "teil",
+     "Ratings, dazu Katastrophenmodelle für Versicherer"
+    ],
+    [
+     "NEB:FUR.AS",
+     "teil",
+     "Vermisst Boden und Meer, auch für Küstenschutz"
+    ],
+    [
+     "EU:ARCAD.AS",
+     "rand",
+     "Planer, auch für Hochwasserschutz"
+    ],
+    [
+     "EU:SWEC-B.ST",
+     "rand",
+     "Planer, auch für Wasser und Klimaanpassung"
+    ],
+    [
+     "US:J",
+     "rand",
+     "Planer für Wasser und Infrastruktur"
+    ],
+    [
+     "INT:WSP.TO",
+     "rand",
+     "Planer für Umwelt und Infrastruktur"
+    ]
+   ],
+   "draussen": [
+    [
+     "RenaissanceRe",
+     "Bermuda",
+     "Rückversicherer für Katastrophen"
+    ],
+    [
+     "Tetra Tech",
+     "USA",
+     "Planer für Wasser und Katastrophenhilfe"
+    ],
+    [
+     "Guidewire",
+     "USA",
+     "Software für Versicherer"
+    ]
+   ]
+  },
+  {
+   "id": "pharma",
+   "n": "Neue Medikamente",
+   "kurz": "Abnehmspritzen und -pillen, Gentherapien, mRNA und neue Antikörper",
+   "reife": "etabliert",
+   "warum": "Abnehmmittel bringen schon sehr viel Umsatz. Andere Ansätze sind ein Wagnis mit offenem Ausgang.",
+   "fakten": [
+    {
+     "t": "Eli Lilly steigerte den Umsatz im dritten Quartal 2026 um 39 % auf 24,4 Mrd. $, vor allem mit Mounjaro und Zepbound.",
+     "q": "Eli Lilly",
+     "url": "https://investor.lilly.com/node/55191/pdf",
+     "d": "2026-10-29",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Die Preise fallen: Lilly verkaufte 53 % mehr, bekam aber im Schnitt 15 % weniger je Packung.",
+     "q": "Eli Lilly",
+     "url": "https://investor.lilly.com/node/55191/pdf",
+     "d": "2026-10-29",
+     "ok": 0
+    },
+    {
+     "t": "Lillys neue Abnehmpille brachte im dritten Quartal nur 184 Mio. $. Ein neues Mittel ist nicht automatisch ein Verkaufsschlager.",
+     "q": "Eli Lilly",
+     "url": "https://investor.lilly.com/node/55191/pdf",
+     "d": "2026-10-29",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:LLY",
+     "kern",
+     "Abnehm- und Diabetesmittel"
+    ],
+    [
+     "EU:NOVO-B.CO",
+     "kern",
+     "Abnehm- und Diabetesmittel"
+    ],
+    [
+     "EU:ZEAL.CO",
+     "kern",
+     "Entwickelt Abnehmmittel, noch in der Prüfung"
+    ],
+    [
+     "EU:ARGX.BR",
+     "kern",
+     "Antikörper gegen seltene Krankheiten"
+    ],
+    [
+     "EU:GMAB.CO",
+     "kern",
+     "Antikörper gegen Krebs"
+    ],
+    [
+     "US:MRNA",
+     "kern",
+     "Impfstoffe und Mittel mit mRNA"
+    ],
+    [
+     "US:VRTX",
+     "teil",
+     "Mukoviszidose, dazu eine Gentherapie und ein Schmerzmittel"
+    ],
+    [
+     "US:REGN",
+     "teil",
+     "Antikörper gegen Augen- und Hautkrankheiten"
+    ],
+    [
+     "US:AMGN",
+     "teil",
+     "Breiter Hersteller mit Abnehmmittel in der Prüfung"
+    ],
+    [
+     "EU:ROP.SW",
+     "teil",
+     "Krebs, Nerven und Diagnostik"
+    ],
+    [
+     "EU:AZN.L",
+     "teil",
+     "Krebsmittel und neue Antikörper"
+    ],
+    [
+     "EU:LONN.SW",
+     "teil",
+     "Stellt Wirkstoffe für andere her"
+    ],
+    [
+     "US:WST",
+     "teil",
+     "Verschlüsse und Bauteile für Spritzen"
+    ],
+    [
+     "DE:GXI",
+     "teil",
+     "Spritzen und Fläschchen aus Glas"
+    ]
+   ],
+   "draussen": [
+    [
+     "BioNTech",
+     "Deutschland",
+     "mRNA und Krebsmittel"
+    ],
+    [
+     "Alnylam",
+     "USA",
+     "Mittel, die einzelne Gene stummschalten"
+    ],
+    [
+     "Bachem",
+     "Schweiz",
+     "stellt Wirkstoffe für Abnehmmittel her"
+    ],
+    [
+     "Ypsomed",
+     "Schweiz",
+     "Spritzen zum Selbstanwenden"
+    ]
+   ]
+  },
+  {
+   "id": "cyber",
+   "n": "Cybersicherheit",
+   "kurz": "Schutz von Computern, Netzen und Daten vor Angriffen",
+   "reife": "etabliert",
+   "warum": "Firmen müssen dafür zahlen, auch in schlechten Zeiten. Das wissen alle, und die Kurse sind hoch.",
+   "fakten": [
+    {
+     "t": "Die weltweiten Ausgaben für Informationssicherheit sollen 2026 um 11,6 % auf 244 Mrd. $ steigen, Wechselkurse herausgerechnet.",
+     "q": "Gartner",
+     "url": "https://www.gartner.com/en/documents/7408930",
+     "d": "2026-02-05",
+     "ok": 0
+    }
+   ],
+   "gegen": [],
+   "firmen": [
+    [
+     "US:PANW",
+     "kern",
+     "Schutz für Netze und Rechenzentren"
+    ],
+    [
+     "US:CRWD",
+     "kern",
+     "Schutz für Computer und Server"
+    ],
+    [
+     "US:FTNT",
+     "kern",
+     "Firewalls"
+    ],
+    [
+     "US:OKTA",
+     "kern",
+     "Anmeldung und Zugriffsrechte"
+    ],
+    [
+     "US:GEN",
+     "kern",
+     "Virenschutz für Privatleute"
+    ],
+    [
+     "DE:YSN",
+     "kern",
+     "Verschlüsselung für Behörden"
+    ],
+    [
+     "US:FFIV",
+     "teil",
+     "Schutz und Steuerung von Anwendungen"
+    ],
+    [
+     "US:AKAM",
+     "teil",
+     "Auslieferung von Webseiten, dazu Schutz vor Angriffen"
+    ],
+    [
+     "US:CSCO",
+     "rand",
+     "Netzwerktechnik, dazu Sicherheit"
+    ]
+   ],
+   "draussen": [
+    [
+     "Zscaler",
+     "USA",
+     "Schutz für Zugriffe über das Internet"
+    ],
+    [
+     "Check Point",
+     "Israel",
+     "Firewalls"
+    ],
+    [
+     "SentinelOne",
+     "USA",
+     "Schutz für Computer und Server"
+    ]
+   ]
+  },
+  {
+   "id": "roboter",
+   "n": "Roboter und Automatisierung",
+   "kurz": "Maschinen, die Arbeit übernehmen, von der Fabrik bis zum Operationssaal",
+   "reife": "waechst",
+   "warum": "Fabrikroboter sind ein reifes Geschäft. Menschenähnliche Roboter sind noch Zukunft.",
+   "fakten": [
+    {
+     "t": "2025 wurden weltweit 603.307 Industrieroboter installiert, 11 % mehr als im Vorjahr.",
+     "q": "Weltverband der Robotik (IFR)",
+     "url": "https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf",
+     "d": "2026-09",
+     "ok": 1
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Rund 59 % davon gingen nach China, und mehr als die Hälfte davon kam von chinesischen Herstellern. In Europa sank die Zahl um 14 %.",
+     "q": "Weltverband der Robotik (IFR)",
+     "url": "https://ifr.org/img/worldrobotics/Executive_Summary_WR_2026_-_Industrial_Robots.pdf",
+     "d": "2026-09",
+     "ok": 1
+    }
+   ],
+   "firmen": [
+    [
+     "US:ISRG",
+     "kern",
+     "Roboter für Operationen"
+    ],
+    [
+     "US:ROK",
+     "kern",
+     "Steuerungen für Fabriken"
+    ],
+    [
+     "DE:KGX",
+     "kern",
+     "Gabelstapler und automatische Lager"
+    ],
+    [
+     "US:ZBRA",
+     "teil",
+     "Scanner und Lagertechnik"
+    ],
+    [
+     "DE:JUN3",
+     "teil",
+     "Gabelstapler und automatische Lager"
+    ],
+    [
+     "DE:SIE",
+     "teil",
+     "Fabriksoftware und Steuerungen"
+    ],
+    [
+     "US:EMR",
+     "teil",
+     "Steuerungen für Fabriken und Anlagen"
+    ],
+    [
+     "EU:HEXA-B.ST",
+     "teil",
+     "Messtechnik für Fabriken"
+    ],
+    [
+     "US:TER",
+     "rand",
+     "Prüfgeräte für Chips, dazu kleine Roboterarme"
+    ]
+   ],
+   "draussen": [
+    [
+     "Fanuc",
+     "Japan",
+     "Industrieroboter"
+    ],
+    [
+     "Yaskawa",
+     "Japan",
+     "Industrieroboter und Antriebe"
+    ],
+    [
+     "Symbotic",
+     "USA",
+     "Roboter für Warenlager"
+    ],
+    [
+     "Keyence",
+     "Japan",
+     "Sensoren für Fabriken"
+    ]
+   ]
+  }
+ ]
+}
