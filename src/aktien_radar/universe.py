@@ -25,6 +25,7 @@ import re
 import sys
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -95,6 +96,7 @@ STAND_PATH = ROOT / "config" / "universum_stand.txt"  # Tag der letzten Erneueru
 
 KEINE_AKTIE = {"VAS.AX"}  # steht in der Wikipedia-Liste des ASX 50, ist aber ein Indexfonds
 
+TREND_PATH = Path(__file__).with_name("trendfirmen.csv")  # Firmen der Megatrends, die in keinem der Indizes stehen
 LOOKUP_PATH = ROOT / "config" / "ticker_lookup.csv"
 SYMBOL_COL = re.compile(r"^(symbol|ticker|ticker symbol|kürzel)$", re.I)
 NAME_COL = re.compile(r"^(security|company|name|unternehmen)$", re.I)
@@ -210,7 +212,18 @@ def load_universe() -> list[dict]:
         if neu != r["ticker"] and {(m, neu) for m in (r["market"], "EU")} & gibt:
             continue
         out.append({**r, "ticker": neu})
-    return out
+    return mit_trendfirmen(out)
+
+
+def mit_trendfirmen(rows: list[dict]) -> list[dict]:
+    """Ergänzt die Firmen aus trendfirmen.csv, damit auch sie Kurse, Kennzahlen und die eigenen Kriterien bekommen.
+    Kommt eine davon später in einen Index, gilt der Eintrag aus dem Index."""
+    if not rows:
+        return rows
+    gibt = {r["ticker"] for r in rows}
+    with open(TREND_PATH, newline="", encoding="utf-8") as f:
+        neu = [{**r, "indices": "Megatrend"} for r in csv.DictReader(f) if r["ticker"] not in gibt]
+    return rows + neu
 
 
 def save_universe(rows: list[dict]) -> None:

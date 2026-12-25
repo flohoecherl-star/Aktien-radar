@@ -34,6 +34,24 @@
    ],
    "firmen": [
     [
+     "US:ORA",
+     "kern",
+     "Baut und betreibt Erdwärme-Kraftwerke",
+     "Ormat Technologies"
+    ],
+    [
+     "US:FRVO",
+     "kern",
+     "Neue Technik mit künstlich geöffnetem Gestein, noch fast ohne Umsatz",
+     "Fervo Energy"
+    ],
+    [
+     "INT:CEN.NZ",
+     "teil",
+     "Neuseeländischer Versorger mit viel Erdwärme",
+     "Contact Energy"
+    ],
+    [
      "US:BKR",
      "rand",
      "Turbinen und Bohrtechnik, auch für Erdwärme"
@@ -59,23 +77,7 @@
      "Wärmepumpen, auch für oberflächennahe Erdwärme"
     ]
    ],
-   "draussen": [
-    [
-     "Ormat Technologies",
-     "USA",
-     "baut und betreibt Erdwärme-Kraftwerke, das Hauptgeschäft"
-    ],
-    [
-     "Fervo Energy",
-     "USA",
-     "neue Technik, noch fast ohne Umsatz"
-    ],
-    [
-     "Contact Energy",
-     "Neuseeland",
-     "Versorger mit viel Erdwärme"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "energie",
@@ -109,6 +111,18 @@
     }
    ],
    "firmen": [
+    [
+     "US:ENPH",
+     "kern",
+     "Wechselrichter für Hausdächer",
+     "Enphase Energy"
+    ],
+    [
+     "US:NXT",
+     "kern",
+     "Gestelle, die Solarmodule der Sonne nachführen",
+     "Nextpower"
+    ],
     [
      "US:FSLR",
      "kern",
@@ -210,23 +224,7 @@
      "Große Batteriespeicher neben den Autos"
     ]
    ],
-   "draussen": [
-    [
-     "Enphase Energy",
-     "USA",
-     "Wechselrichter für Hausdächer"
-    ],
-    [
-     "Nextpower (früher Nextracker)",
-     "USA",
-     "Gestelle, die Solarmodule der Sonne nachführen"
-    ],
-    [
-     "Fluence Energy",
-     "USA",
-     "große Batteriespeicher"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "kernkraft",
@@ -253,6 +251,24 @@
     }
    ],
    "firmen": [
+    [
+     "US:BWXT",
+     "kern",
+     "Reaktorteile, vor allem für die US-Marine",
+     "BWX Technologies"
+    ],
+    [
+     "US:LEU",
+     "kern",
+     "Reichert Uran an",
+     "Centrus Energy"
+    ],
+    [
+     "US:OKLO",
+     "kern",
+     "Entwickelt kleine Reaktoren, noch ohne nennenswerten Umsatz",
+     "Oklo"
+    ],
     [
      "INT:CCO.TO",
      "kern",
@@ -301,24 +317,9 @@
    ],
    "draussen": [
     [
-     "BWX Technologies",
-     "USA",
-     "Reaktorteile, vor allem für die Marine"
-    ],
-    [
      "Kazatomprom",
      "Kasachstan",
      "größter Uranförderer der Welt"
-    ],
-    [
-     "Centrus Energy",
-     "USA",
-     "reichert Uran an"
-    ],
-    [
-     "Oklo",
-     "USA",
-     "entwickelt kleine Reaktoren, noch ohne nennenswerten Umsatz"
     ]
    ]
   },
@@ -368,6 +369,30 @@
     }
    ],
    "firmen": [
+    [
+     "INT:6370.T",
+     "kern",
+     "Reinstwasser für Chipfabriken",
+     "Kurita Water Industries"
+    ],
+    [
+     "INT:6368.T",
+     "kern",
+     "Reinstwasser für Chipfabriken",
+     "Organo"
+    ],
+    [
+     "US:BMI",
+     "kern",
+     "Wasserzähler und Messtechnik",
+     "Badger Meter"
+    ],
+    [
+     "US:ERII",
+     "kern",
+     "Technik für Entsalzung",
+     "Energy Recovery"
+    ],
     [
      "US:XYL",
      "kern",
@@ -434,28 +459,7 @@
      "Früherer PFAS-Hersteller, zahlt für Altlasten"
     ]
    ],
-   "draussen": [
-    [
-     "Kurita Water",
-     "Japan",
-     "Reinstwasser für Chipfabriken"
-    ],
-    [
-     "Organo",
-     "Japan",
-     "Reinstwasser für Chipfabriken"
-    ],
-    [
-     "Badger Meter",
-     "USA",
-     "Wasserzähler und Messtechnik"
-    ],
-    [
-     "Energy Recovery",
-     "USA",
-     "Technik für Entsalzung"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "kuehlung",
@@ -489,6 +493,30 @@
     }
    ],
    "firmen": [
+    [
+     "US:MOD",
+     "kern",
+     "Wärmetauscher und Kühlung für Rechenzentren",
+     "Modexus Solutions (früher Modine)"
+    ],
+    [
+     "US:NVT",
+     "teil",
+     "Schaltschränke und Flüssigkühlung",
+     "nVent Electric"
+    ],
+    [
+     "NEB:MTRS.ST",
+     "kern",
+     "Kühlung und Entfeuchtung, auch für Rechenzentren",
+     "Munters Group"
+    ],
+    [
+     "INT:6367.T",
+     "teil",
+     "Größter Hersteller von Klimaanlagen",
+     "Daikin Industries"
+    ],
     [
      "US:VRT",
      "kern",
@@ -550,28 +578,7 @@
      "Klimaanlagen, vor allem für Wohnhäuser"
     ]
    ],
-   "draussen": [
-    [
-     "Modine",
-     "USA",
-     "Wärmetauscher und Kühlung für Rechenzentren"
-    ],
-    [
-     "nVent Electric",
-     "USA",
-     "Schaltschränke und Flüssigkühlung"
-    ],
-    [
-     "Munters",
-     "Schweden",
-     "Kühlung und Entfeuchtung, auch für Rechenzentren"
-    ],
-    [
-     "Daikin",
-     "Japan",
-     "größter Hersteller von Klimaanlagen"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "netz",
@@ -605,6 +612,30 @@
     }
    ],
    "firmen": [
+    [
+     "US:POWL",
+     "kern",
+     "Schaltanlagen",
+     "Powell Industries"
+    ],
+    [
+     "US:ITRI",
+     "kern",
+     "Schlaue Zähler und Netzsteuerung",
+     "Itron"
+    ],
+    [
+     "INT:6501.T",
+     "teil",
+     "Große Transformatoren neben vielen anderen Geschäften",
+     "Hitachi"
+    ],
+    [
+     "US:MYRG",
+     "kern",
+     "Baut Stromleitungen",
+     "MYR Group"
+    ],
     [
      "EU:PRY.MI",
      "kern",
@@ -701,28 +732,7 @@
      "Versorger, muss Leitungen gegen Waldbrände sichern"
     ]
    ],
-   "draussen": [
-    [
-     "Powell Industries",
-     "USA",
-     "Schaltanlagen"
-    ],
-    [
-     "Itron",
-     "USA",
-     "schlaue Zähler und Netzsteuerung"
-    ],
-    [
-     "Hitachi",
-     "Japan",
-     "große Transformatoren"
-    ],
-    [
-     "MYR Group",
-     "USA",
-     "baut Stromleitungen"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "katastrophen",
@@ -756,6 +766,24 @@
     }
    ],
    "firmen": [
+    [
+     "US:RNR",
+     "kern",
+     "Rückversicherer für Katastrophen",
+     "RenaissanceRe"
+    ],
+    [
+     "US:TTEK",
+     "teil",
+     "Planer für Wasser und Katastrophenhilfe",
+     "Tetra Tech"
+    ],
+    [
+     "US:GWRE",
+     "teil",
+     "Software für Versicherer",
+     "Guidewire Software"
+    ],
     [
      "US:VRSK",
      "kern",
@@ -837,23 +865,7 @@
      "Planer für Umwelt und Infrastruktur"
     ]
    ],
-   "draussen": [
-    [
-     "RenaissanceRe",
-     "Bermuda",
-     "Rückversicherer für Katastrophen"
-    ],
-    [
-     "Tetra Tech",
-     "USA",
-     "Planer für Wasser und Katastrophenhilfe"
-    ],
-    [
-     "Guidewire",
-     "USA",
-     "Software für Versicherer"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "pharma",
@@ -887,6 +899,30 @@
     }
    ],
    "firmen": [
+    [
+     "US:BNTX",
+     "kern",
+     "mRNA und Krebsmittel",
+     "BioNTech"
+    ],
+    [
+     "US:ALNY",
+     "kern",
+     "Mittel, die einzelne Gene stummschalten",
+     "Alnylam Pharmaceuticals"
+    ],
+    [
+     "NEB:BANB.SW",
+     "kern",
+     "Stellt Wirkstoffe her, auch für Abnehmmittel",
+     "Bachem"
+    ],
+    [
+     "NEB:YPSN.SW",
+     "teil",
+     "Spritzen zum Selbstanwenden",
+     "Ypsomed"
+    ],
     [
      "US:LLY",
      "kern",
@@ -958,28 +994,7 @@
      "Spritzen und Fläschchen aus Glas"
     ]
    ],
-   "draussen": [
-    [
-     "BioNTech",
-     "Deutschland",
-     "mRNA und Krebsmittel"
-    ],
-    [
-     "Alnylam",
-     "USA",
-     "Mittel, die einzelne Gene stummschalten"
-    ],
-    [
-     "Bachem",
-     "Schweiz",
-     "stellt Wirkstoffe für Abnehmmittel her"
-    ],
-    [
-     "Ypsomed",
-     "Schweiz",
-     "Spritzen zum Selbstanwenden"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "cyber",
@@ -998,6 +1013,24 @@
    ],
    "gegen": [],
    "firmen": [
+    [
+     "US:ZS",
+     "kern",
+     "Schutz für Zugriffe über das Internet",
+     "Zscaler"
+    ],
+    [
+     "US:CHKP",
+     "kern",
+     "Firewalls",
+     "Check Point Software"
+    ],
+    [
+     "US:S",
+     "kern",
+     "Schutz für Computer und Server",
+     "SentinelOne"
+    ],
     [
      "US:PANW",
      "kern",
@@ -1044,23 +1077,7 @@
      "Netzwerktechnik, dazu Sicherheit"
     ]
    ],
-   "draussen": [
-    [
-     "Zscaler",
-     "USA",
-     "Schutz für Zugriffe über das Internet"
-    ],
-    [
-     "Check Point",
-     "Israel",
-     "Firewalls"
-    ],
-    [
-     "SentinelOne",
-     "USA",
-     "Schutz für Computer und Server"
-    ]
-   ]
+   "draussen": []
   },
   {
    "id": "roboter",
@@ -1087,6 +1104,30 @@
     }
    ],
    "firmen": [
+    [
+     "INT:6954.T",
+     "kern",
+     "Industrieroboter",
+     "Fanuc"
+    ],
+    [
+     "INT:6506.T",
+     "kern",
+     "Industrieroboter und Antriebe",
+     "Yaskawa Electric"
+    ],
+    [
+     "US:SYM",
+     "kern",
+     "Roboter für Warenlager",
+     "Symbotic"
+    ],
+    [
+     "INT:6861.T",
+     "teil",
+     "Sensoren für Fabriken",
+     "Keyence"
+    ],
     [
      "US:ISRG",
      "kern",
@@ -1133,28 +1174,529 @@
      "Prüfgeräte für Chips, dazu kleine Roboterarme"
     ]
    ],
-   "draussen": [
+   "draussen": []
+  },
+  {
+   "id": "speicher",
+   "n": "Batteriespeicher",
+   "kurz": "Große Batterien, die Strom von Sonne und Wind für später aufheben",
+   "reife": "waechst",
+   "warum": "Die Nachfrage steigt sehr schnell. Fallende Preise sind gut für Käufer und schlecht für Hersteller.",
+   "fakten": [
+    {
+     "t": "2026 sollen weltweit 188 Gigawatt neue Speicher ans Netz gehen, 45 % mehr als im Vorjahr.",
+     "q": "Energy Storage News über BloombergNEF",
+     "url": "https://www.energy-storage.news/global-energy-storage-deployments-will-see-45-year-on-year-growth-surge-in-2026-bloombergnef/",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Batteriefabriken können mehr bauen, als gebraucht wird. Die Preise fertiger Speicher fielen 2025 um fast ein Drittel.",
+     "q": "BloombergNEF",
+     "url": "https://about.bnef.com/insights/clean-energy/energy-storage-enters-the-100-gigawatt-era-three-things-to-know/",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "firmen": [
     [
-     "Fanuc",
-     "Japan",
-     "Industrieroboter"
+     "US:FLNC",
+     "kern",
+     "Baut große Batteriespeicher, zuletzt mit Verlust",
+     "Fluence Energy"
     ],
     [
-     "Yaskawa",
-     "Japan",
-     "Industrieroboter und Antriebe"
+     "INT:006400.KS",
+     "kern",
+     "Batterien für Speicher und Autos",
+     "Samsung SDI"
     ],
     [
-     "Symbotic",
-     "USA",
-     "Roboter für Warenlager"
+     "US:TSLA",
+     "rand",
+     "Große Speicher neben den Autos"
     ],
     [
-     "Keyence",
-     "Japan",
-     "Sensoren für Fabriken"
+     "US:ALB",
+     "teil",
+     "Fördert Lithium für Batterien"
+    ],
+    [
+     "US:SQM",
+     "teil",
+     "Fördert Lithium für Batterien",
+     "SQM"
+    ],
+    [
+     "DE:S92",
+     "teil",
+     "Wechselrichter, auch für Speicher"
     ]
-   ]
+   ],
+   "draussen": [],
+   "idee": 1
+  },
+  {
+   "id": "rohstoffe",
+   "n": "Kupfer und seltene Rohstoffe",
+   "kurz": "Metalle, ohne die es keine Netze, Motoren und Chips gibt",
+   "reife": "etabliert",
+   "warum": "Der Bedarf steigt sicher, der Preis schwankt aber stark. Minenaktien folgen dem Metallpreis, nicht dem Trend.",
+   "fakten": [
+    {
+     "t": "Mit den heutigen Plänen fehlen 2035 rund 25 % des nötigen Kupfers aus Minen.",
+     "q": "Mining.com über die Internationale Energieagentur",
+     "url": "https://www.mining.com/?p=1210690",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Die Lücke schrumpft schon: Ein Jahr zuvor waren es noch 30 %, weil jetzt neue Minen in Afrika dazukommen.",
+     "q": "Internationale Energieagentur",
+     "url": "https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:FCX",
+     "kern",
+     "Einer der größten Kupferförderer"
+    ],
+    [
+     "US:SCCO",
+     "kern",
+     "Kupferminen in Peru und Mexiko",
+     "Southern Copper"
+    ],
+    [
+     "EU:ANTO.L",
+     "kern",
+     "Kupferminen in Chile"
+    ],
+    [
+     "INT:IVN.TO",
+     "kern",
+     "Neue Kupfermine im Kongo",
+     "Ivanhoe Mines"
+    ],
+    [
+     "EU:BOL.ST",
+     "teil",
+     "Kupfer, Zink und Hütten in Nordeuropa"
+    ],
+    [
+     "INT:TECK-B.TO",
+     "teil",
+     "Kupfer und Zink"
+    ],
+    [
+     "DE:NDA",
+     "teil",
+     "Kupferhütte und Recycling"
+    ],
+    [
+     "US:MP",
+     "kern",
+     "Seltene Erden in den USA",
+     "MP Materials"
+    ],
+    [
+     "INT:LYC.AX",
+     "kern",
+     "Seltene Erden außerhalb Chinas"
+    ],
+    [
+     "EU:UMI.BR",
+     "teil",
+     "Gewinnt Metalle aus Schrott zurück"
+    ]
+   ],
+   "draussen": [],
+   "idee": 1
+  },
+  {
+   "id": "weltraum",
+   "n": "Weltraum",
+   "kurz": "Raketen, Satelliten und Daten aus dem All",
+   "reife": "frueh",
+   "warum": "Seit dem Börsengang von SpaceX fließt viel Geld in die Branche. Die meisten kleinen Firmen machen Verlust.",
+   "fakten": [
+    {
+     "t": "Im ersten Quartal 2026 floss mit fast 8 Mrd. $ so viel Geld in Raumfahrtfirmen wie nie zuvor.",
+     "q": "The Next Web über Seraphim Space",
+     "url": "https://thenextweb.com/news/spacex-ipo-space-startup-wave-funding-boom",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Ein Anbieter beherrscht den Markt: Rund die Hälfte aller Starts flog 2026 mit Raketen von SpaceX.",
+     "q": "Il Sole 24 Ore",
+     "url": "https://en.ilsole24ore.com/art/spacex-ipo-boom-100-billion-in-space-investments-AJ8KIsiB",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:RKLB",
+     "kern",
+     "Kleine Raketen und Satellitenbau, noch mit Verlust"
+    ],
+    [
+     "DE:OHB",
+     "kern",
+     "Baut Satelliten in Bremen",
+     "OHB"
+    ],
+    [
+     "US:IRDM",
+     "kern",
+     "Satellitennetz für Telefon und Daten",
+     "Iridium Communications"
+    ],
+    [
+     "US:PL",
+     "kern",
+     "Satellitenbilder der ganzen Erde, noch mit Verlust",
+     "Planet Labs"
+    ],
+    [
+     "EU:AIR.PA",
+     "rand",
+     "Satelliten neben den Flugzeugen"
+    ]
+   ],
+   "draussen": [],
+   "idee": 1
+  },
+  {
+   "id": "quanten",
+   "n": "Quantencomputer",
+   "kurz": "Rechner, die manche Aufgaben ganz anders lösen als heutige Computer",
+   "reife": "frueh",
+   "warum": "Noch reine Forschung mit ersten Aufträgen. Hier ist ein Totalverlust möglich.",
+   "fakten": [
+    {
+     "t": "IonQ hatte im Herbst 2026 Aufträge über 1,2 Mrd. $ in den Büchern.",
+     "q": "Quantum Computing Report",
+     "url": "https://quantumcomputingreport.com/ionq-announces-record-q3-2026-revenues-of-173-8m-and-raises-fy-2026-guidance-to-over-505m-as-backlog-reaches-1-2b/",
+     "d": "2026-11",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Bei 174 Mio. $ Umsatz im Quartal machte IonQ 433 Mio. $ Betriebsverlust. Fast die Hälfte des Umsatzes kam zudem aus einem Zukauf.",
+     "q": "Quartr",
+     "url": "https://quartr.com/events/ionq-inc-ionq-q3-2026_ojhJFZkr",
+     "d": "2026-11",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:IONQ",
+     "kern",
+     "Baut Quantencomputer, hohe Verluste",
+     "IonQ"
+    ],
+    [
+     "US:QBTS",
+     "kern",
+     "Quantencomputer für Planungsaufgaben, hohe Verluste",
+     "D-Wave Quantum"
+    ],
+    [
+     "US:RGTI",
+     "kern",
+     "Quantencomputer, hohe Verluste",
+     "Rigetti Computing"
+    ],
+    [
+     "US:IBM",
+     "rand",
+     "Forscht seit Jahren daran, verdient mit Software und Beratung"
+    ],
+    [
+     "US:GOOG",
+     "rand",
+     "Forscht daran, verdient mit Werbung und Cloud"
+    ]
+   ],
+   "draussen": [],
+   "idee": 1
+  },
+  {
+   "id": "photonik",
+   "n": "Licht statt Kabel (Photonik)",
+   "kurz": "Datenleitungen aus Licht, die in Rechenzentren Kupferkabel ersetzen",
+   "reife": "waechst",
+   "warum": "Die Aufträge wachsen sehr schnell. Sie hängen aber fast ganz am KI-Ausbau.",
+   "fakten": [
+    {
+     "t": "Coherent steigerte das Geschäft mit Rechenzentren zuletzt um 36 %, die Bestellungen reichen bis ins Jahr 2027.",
+     "q": "Futurum",
+     "url": "https://futurumgroup.com/insights/coherent-q2-fy-2026-ai-datacenter-demand-lifts-revenue-and-margins/",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Wenige Kunden bestimmen alles: Coherent und Lumentum hängen an mehrjährigen Verträgen mit Nvidia.",
+     "q": "Yahoo Finance",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/coherent-advances-16-lumentum-climbs-164337686.html",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:COHR",
+     "kern",
+     "Laser und optische Bauteile"
+    ],
+    [
+     "US:LITE",
+     "kern",
+     "Laser für Datenleitungen"
+    ],
+    [
+     "US:CIEN",
+     "kern",
+     "Technik für Glasfasernetze"
+    ],
+    [
+     "US:FN",
+     "kern",
+     "Fertigt optische Bauteile für andere",
+     "Fabrinet"
+    ],
+    [
+     "US:GLW",
+     "teil",
+     "Glasfasern und Spezialglas"
+    ],
+    [
+     "INT:6965.T",
+     "kern",
+     "Lichtsensoren für Medizin und Industrie",
+     "Hamamatsu Photonics"
+    ]
+   ],
+   "draussen": [],
+   "idee": 1
+  },
+  {
+   "id": "drohnen",
+   "n": "Drohnen und Drohnenabwehr",
+   "kurz": "Unbemannte Flugzeuge und die Technik, sie zu stoppen",
+   "reife": "waechst",
+   "warum": "Der Bedarf ist seit dem Krieg in der Ukraine belegt. Die Kurse der reinen Drohnenfirmen fielen 2026 trotzdem stark.",
+   "fakten": [
+    {
+     "t": "DroneShield erwartet für 2026 einen Umsatz von 250 bis 270 Mio. australischen Dollar, 15 bis 25 % mehr als im Vorjahr.",
+     "q": "Proactive Investors",
+     "url": "https://www.proactiveinvestors.com.au/companies/news/1096109/droneshield-secures-a-23-2-million-european-defence-contracts-as-first-half-revenue-surges-74-1096109.html",
+     "d": "2026-07",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Wie groß der Markt wird, weiß niemand: Eine Marktstudie nennt für Europa 4 Mrd. $ bis 2030, der Chef von DroneShield weltweit 60 Mrd. $.",
+     "q": "MarketsandMarkets",
+     "url": "https://www.marketsandmarkets.com/PressReleases/europe-anti-drone.asp",
+     "d": "2026",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "INT:DRO.AX",
+     "kern",
+     "Spürt Drohnen auf und stört sie",
+     "DroneShield"
+    ],
+    [
+     "US:AVAV",
+     "kern",
+     "Kleine Drohnen für das Militär",
+     "AeroVironment"
+    ],
+    [
+     "US:KTOS",
+     "teil",
+     "Drohnen und Ziele für das Militär",
+     "Kratos Defense & Security"
+    ],
+    [
+     "DE:RHM",
+     "rand",
+     "Flugabwehr gegen Drohnen neben Panzern und Munition"
+    ],
+    [
+     "DE:HAG",
+     "teil",
+     "Radare, auch gegen Drohnen"
+    ],
+    [
+     "EU:SAAB-B.ST",
+     "rand",
+     "Radare und Abwehr neben Kampfflugzeugen"
+    ]
+   ],
+   "draussen": [],
+   "idee": 1
+  },
+  {
+   "id": "alter",
+   "n": "Alternde Gesellschaft",
+   "kurz": "Hörgeräte, Zahnersatz und Brillen für immer mehr ältere Menschen",
+   "reife": "etabliert",
+   "warum": "Der sicherste Trend von allen: Wer 2050 alt ist, lebt heute schon. Die Kurse zahlen das oft schon mit.",
+   "fakten": [
+    {
+     "t": "Im Jahr 2050 werden voraussichtlich 2,1 Milliarden Menschen 60 Jahre oder älter sein. 2019 war es 1 Milliarde.",
+     "q": "Weltgesundheitsorganisation",
+     "url": "https://www.who.int/health-topics/ageing",
+     "d": "2026",
+     "ok": 0
+    },
+    {
+     "t": "Sonova verkaufte im letzten Halbjahr 9 % mehr Hörgeräte, Wechselkurse herausgerechnet.",
+     "q": "Hearing Health & Technology Matters",
+     "url": "https://hearinghealthmatters.org/hearing-news-watch/2026/sonova-growth-hearing-aid-sales/",
+     "d": "2026-11",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Staaten drücken die Preise: In China bremsen neue Einkaufsregeln den Verkauf von Hörimplantaten.",
+     "q": "Hearing Health & Technology Matters",
+     "url": "https://hearinghealthmatters.org/hearing-news-watch/2026/sonova-growth-hearing-aid-sales/",
+     "d": "2026-11",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "EU:SOON.SW",
+     "kern",
+     "Größter Hersteller von Hörgeräten"
+    ],
+    [
+     "EU:DEMANT.CO",
+     "kern",
+     "Hörgeräte und Hörläden"
+    ],
+    [
+     "INT:COH.AX",
+     "kern",
+     "Hörimplantate"
+    ],
+    [
+     "EU:STMN.SW",
+     "kern",
+     "Zahnimplantate"
+    ],
+    [
+     "EU:EL.PA",
+     "teil",
+     "Brillen und Gläser"
+    ],
+    [
+     "EU:SN.L",
+     "teil",
+     "Künstliche Knie und Hüften"
+    ],
+    [
+     "US:ZBH",
+     "kern",
+     "Künstliche Knie und Hüften"
+    ],
+    [
+     "DE:AFX",
+     "teil",
+     "Geräte für Augenoperationen"
+    ]
+   ],
+   "draussen": [],
+   "idee": 1
+  },
+  {
+   "id": "kreislauf",
+   "n": "Recycling und Müll",
+   "kurz": "Müllabfuhr, Sortiertechnik und Rohstoffe aus Abfall",
+   "reife": "etabliert",
+   "warum": "Ein ruhiges Geschäft mit langen Verträgen. Aufregend wächst es nicht, und ein hohes KGV ist normal.",
+   "fakten": [
+    {
+     "t": "Nur 6,9 % der weltweit genutzten Rohstoffe stammen aus Recycling. Der Spielraum ist also groß.",
+     "q": "Circular Online über den Circularity Gap Report 2025",
+     "url": "https://www.circularonline.co.uk/news/6-9-of-106bn-tonnes-of-global-materials-come-from-recycled-sources",
+     "d": "2025",
+     "ok": 0
+    }
+   ],
+   "gegen": [
+    {
+     "t": "Der Anteil sank sogar, von 7,2 auf 6,9 %. Gute Absichten allein bringen also keinen Umsatz.",
+     "q": "Circle Economy",
+     "url": "https://circularity-gap.world/updates-collection/global-circularity-rate-fell-to-6-9---despite-growing-recycling",
+     "d": "2025",
+     "ok": 0
+    }
+   ],
+   "firmen": [
+    [
+     "US:WM",
+     "kern",
+     "Größte Müllabfuhr der USA"
+    ],
+    [
+     "US:RSG",
+     "kern",
+     "Müllabfuhr in den USA"
+    ],
+    [
+     "INT:WCN.TO",
+     "kern",
+     "Müllabfuhr in kleineren Orten Nordamerikas"
+    ],
+    [
+     "US:CWST",
+     "kern",
+     "Müllabfuhr im Nordosten der USA",
+     "Casella Waste Systems"
+    ],
+    [
+     "EU:TOM.OL",
+     "kern",
+     "Pfandautomaten und Sortiermaschinen"
+    ],
+    [
+     "EU:VIE.PA",
+     "teil",
+     "Abfall und Wasser weltweit"
+    ],
+    [
+     "EU:UMI.BR",
+     "teil",
+     "Gewinnt Metalle aus Schrott zurück"
+    ]
+   ],
+   "draussen": [],
+   "idee": 1
   }
  ],
  "branchen": {
