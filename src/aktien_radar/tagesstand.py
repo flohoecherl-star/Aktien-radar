@@ -67,11 +67,25 @@ def tagesstand(liste: dict[str, dict], kurse: dict[str, list[tuple[date, float]]
             "m": [m for m in alt.get("m", []) if m.get("d", "") >= ab and m.get("k") in liste]}
 
 
+def neue_kuerzel(liste: dict[str, dict], rows: dict[str, dict]) -> dict[str, dict]:
+    """Firmen wechseln ihr Börsenkürzel (Air France-KLM: AF.AS, dann AF.PA). Wer nicht mehr in der Rangliste steht, gilt unter dem Kürzel
+    weiter, das dort jetzt denselben Namen trägt. Nur bei genau einem Treffer; die Seite macht es genauso (kuerzelAngleichen)."""
+    namen: dict[str, list[str]] = {}
+    for k, r in rows.items():
+        namen.setdefault(r.get("n", ""), []).append(k)
+    out = {}
+    for s, a in liste.items():
+        treffer = namen.get(a["name"], []) if s not in rows else []
+        out[treffer[0] if len(treffer) == 1 and treffer[0] not in liste else s] = a
+    return out
+
+
 def main(speicher: str, ranking: str, heute: date | None = None) -> int:
     heute = heute or date.today()
     docs = json.loads(Path(speicher).read_text(encoding="utf-8"))
     rows = {f"{r['m']}:{r['t']}": r for r in json.loads(Path(ranking).read_text(encoding="utf-8"))["rows"]}
     liste = aktien(docs.get("_favoriten", {}).get("f", {}), [d for n, d in docs.items() if not n.startswith("_")])
+    liste = neue_kuerzel(liste, rows)
     if not liste:
         print("Keine Favoriten und keine Käufe eingetragen.")
         return 0

@@ -37,3 +37,10 @@ def test_umrechnung_pence_und_waehrung():
                           holen=lambda s: preise, holen_fx=lambda c, ab: fx)
     assert [round(v, 2) for _, v in out["EU:ABC.L"]] == [20.0, 25.0]
     assert [round(v, 2) for _, v in out["US:XYZ"]] == [10.0, 20.0]
+
+
+def test_neues_kuerzel_nur_bei_eindeutigem_namen():
+    rows = {"NEB:NEU.PA": {"n": "Beispiel AG"}, "US:X": {"n": "Doppelt"}, "DE:X": {"n": "Doppelt"}, "US:DA": {"n": "Bleibt"}, "US:C": {"n": "Schon da"}}
+    a = lambda n: {"name": n}
+    liste = {"NEB:ALT.AS": a("Beispiel AG"), "EU:X": a("Doppelt"), "US:DA": a("Bleibt"), "US:WEG": a("Unbekannt"), "US:C": a("Schon da"), "US:C1": a("Schon da")}
+    assert list(k.neue_kuerzel(liste, rows)) == ["NEB:NEU.PA", "EU:X", "US:DA", "US:WEG", "US:C", "US:C1"]
