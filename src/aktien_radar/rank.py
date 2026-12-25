@@ -95,7 +95,9 @@ UEBERNAHME = [*(m for m, (saeule, _) in METRICS.items() if saeule in ("bewertung
 KURSWERTE = ("market_cap", "kgv_erwartet", "kgv_laufend", "kgv_letzte12")
 REVISIONEN = ("rev_90t", "rev_breite")  # kommen aus derselben Schnittstelle
 KURSSPANNE = (0.6, 1.6)  # größere Sprünge sind eher ein Aktiensplit als eine echte Bewegung: dann bleibt die Lücke
-ALT_TAGE = 14  # so alt dürfen Kennzahlen höchstens sein (ab dem Tag ihres Abrufs)
+# So alt dürfen Kennzahlen höchstens sein (ab dem Tag ihres Abrufs). Vier Wochen: Sperrt Yahoo an drei Montagen nacheinander, bliebe die
+# Seite mit 14 Tagen ganz ohne Kennzahlen und Top 10. Börsenwert und KGV folgen dem Kurs, der Rest ändert sich nur mit neuen Abschlüssen
+ALT_TAGE = 28
 
 
 def unvollstaendig(r) -> bool:

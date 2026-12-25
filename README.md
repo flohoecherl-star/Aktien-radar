@@ -1,7 +1,7 @@
 # Aktien-Radar
 
-Persönliches KI-Werkzeug zur Aktienanalyse: Nachrichten sammeln, von Claude bewerten lassen, im Browser-Dashboard ansehen.
-Später kommen Fundamental-Screener, Charttechnik mit Backtest und Ranglisten-Profile dazu.
+Persönliches Werkzeug zur Aktienanalyse: Ein Wochenlauf prüft rund 1.600 Aktien, eine private Seite zeigt die Top 10 nach eigenen Kriterien,
+das eigene Depot und was Rückschauen über Kaufen, Halten und Verkaufen sagen. Käufe, Kriterien und Regeln liegen nur im privaten Speicher der Seite.
 
 > Nur für die eigene Nutzung. Keine Anlageberatung. Die KI-Bewertungen gelten als ungeprüft, bis ihre Trefferquote gemessen ist.
 
@@ -25,9 +25,9 @@ Später kommen Fundamental-Screener, Charttechnik mit Backtest und Ranglisten-Pr
 
 Fehler landen in `data/logs/collect.log`.
 
-## Tägliches Ranking und Morgenbriefing
+## Wochenlauf und Briefing
 
-`python -m aktien_radar.daily` erledigt alles in einem Lauf: Universum auffrischen, Themen ergänzen, Faktor-Ranking für alle Aktien, News für die besten 30, Briefing-Datei unter `data/briefings/`. In der Cloud läuft das jeden Morgen als geplante Aufgabe.
+`python -m aktien_radar.daily` erledigt alles in einem Lauf: Universum auffrischen, Themen ergänzen, Faktor-Ranking für alle Aktien, News für die besten 30, Briefing-Datei unter `data/briefings/`. In der Cloud läuft das jeden Montag als geplante Aufgabe (`docs/tageslauf.md`, gestartet mit `scripts/tageslauf.sh`). Werktags abends holt eine zweite Aufgabe nur Kurse und Meldungen für Depot und Favoriten (`docs/tagespruefung.md`).
 
 Es gibt drei Anlageprofile. Im Dashboard schaltest du frei um, das Morgenbriefing nutzt `RADAR_PROFIL` in der `.env` (Standard `ausgewogen`) und zeigt die beiden anderen als Kurzliste:
 
@@ -124,7 +124,7 @@ Die Yahoo-Webseite `finance.yahoo.com` ist in der Cloud gesperrt. Termin, Schät
 
 ## Strategie-Screens aus Driftwerk
 
-Zusätzlich zum Faktor-Score laufen jeden Morgen feste Strategie-Regeln aus dem Projekt Driftwerk über das ganze Universum (`python -m aktien_radar.strategien_lauf`, im Tageslauf automatisch). Sie ändern **keinen Rang**, sondern erscheinen als eigene Listen im Briefing, im Reiter „Strategien“ der Seite (aus `data/web/strategien.json`, das ETF-Labor aus `labor.json`) und als Markierung `sg` je Aktie in `ranking.json`. Jeder Tag wird in der Tabelle `strategie_treffer` gespeichert, damit sich später messen lässt, was die Listen taugten.
+Zusätzlich zum Faktor-Score laufen im Wochenlauf feste Strategie-Regeln aus dem Projekt Driftwerk über das ganze Universum (`python -m aktien_radar.strategien_lauf`, im Tageslauf automatisch). Sie ändern **keinen Rang**, sondern erscheinen als eigene Listen im Briefing, im Reiter „Strategien“ der Seite (aus `data/web/strategien.json`, das ETF-Labor aus `labor.json`) und als Markierung `sg` je Aktie in `ranking.json`. Jeder Tag wird in der Tabelle `strategie_treffer` gespeichert, damit sich später messen lässt, was die Listen taugten.
 
 | Strategie | Regel in Kurzform | Belegstärke |
 |---|---|---|
@@ -209,9 +209,10 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 ## Wenn Yahoo sperrt
 
 - Vor der Abfrage aller Aktien fragt der Lauf drei zur Probe. Kommt nichts, wartet er bis zu drei Mal (2, 10 und 20 Minuten).
-- Bleibt die Sperre, nutzt er die Kennzahlen des letzten Laufs (höchstens 14 Tage alt). KGV und Börsenwert rechnet er auf den neuen Kurs um.
+- Bleibt die Sperre, nutzt er die Kennzahlen des letzten Laufs (höchstens 28 Tage alt). KGV und Börsenwert rechnet er auf den neuen Kurs um.
 - Fehlen sogar die Kurse, bricht er nach dem Warten ab. Die Seite vom letzten Mal bleibt stehen.
-- Die Seite zeigt bei diesen Aktien „Zahlen vom …“, und der Datenstand meldet es.
+- Die Seite zeigt bei einzelnen Aktien „Zahlen vom …“. Betrifft es mehr als 30 % der Aktien, steht der Hinweis einmal oben auf „Heute“ und in der Top 10. Der Datenstand meldet es ebenfalls.
+- Sind die Kurse älter als sechs Tage oder der Wochenlauf älter als zwölf, warnt „Heute“ mit „Die Daten sind alt“ statt „Nichts zu tun“.
 
 ## Regel-Check: laufen lassen
 
@@ -220,7 +221,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Was die Daten sagen
 
-- Fasst alle Rückschauen in acht Sätzen zusammen, mit „belegt“ oder „nicht belegt“. Die Sätze richten sich nach den Zahlen in `rueckschau.json` und `tenbagger.json`.
+- Fasst alle Rückschauen in je einem Satz zusammen, mit „belegt“ oder „nicht belegt“. Die Sätze richten sich nach den Zahlen in `rueckschau.json` und `tenbagger.json`.
 
 ## Besondere Lagen
 
@@ -289,8 +290,19 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Kauf-Check
 
-- Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, naher Zahlentermin, Depot-Regeln, Kaufzone.
+- Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, Risikomerkmale, Einmalgewinn, naher Zahlentermin, Depot-Regeln, Kaufzone.
 - Jeder verfehlte Punkt zählt einzeln. Der Seitentest rechnet die Zahl nach.
+
+## Absturz-Check
+
+- Sechs Risikomerkmale (`STURZM` in `web/index.html`, gleich in `scripts/studie_sturz.py`): Verlust, Schulden über 4 EBITDA, mindestens 5 % mehr Aktien, kein freies Geld über drei Jahre, unter 2 Mrd., Kurs um 30 % gefallen.
+- Mit drei oder mehr halbierte sich der Kurs in der Rückschau bei rund 11 von 100 Firmen binnen eines Jahres, ohne Merkmal bei 2. Die mittlere Rendite war nicht schlechter: Die Merkmale zeigen Wagnis.
+- Zu sehen bei jeder Aktie, im Vergleich, als Filter in der Suche und unter „Depot“, „Planung“ für das ganze Depot. Machte eine Firma seit ihrem Verlustjahr vier Quartale zusammen Gewinn, steht das daneben.
+
+## Depot-Planung
+
+- Karten für ETF-Kern, Freibetrag, Vorabpauschale, Dividenden nach Steuer, Verteilung, Wagnis, Währungen, echte Abstürze und Gleichlauf. Eine Sprungleiste (`SPRUNG`) führt zu ihnen; sie zeigt nur, was gerade da ist.
+- Wechselt eine Firma ihr Börsenkürzel, finden Seite und Tagesstand Käufe und Favoriten über den gespeicherten Namen wieder (`kuerzelAngleichen`, `neue_kuerzel`), nur bei genau einem Treffer.
 
 ## Depot ergänzen
 
@@ -310,7 +322,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Ergebnis: Nur ein sinkender Umsatz hebt sich belegbar ab. Ein Kurssturz allein nicht.
 - `scripts/studie_linie.py` misst dasselbe für die 200-Tage-Linie und den Abstand zum Zweijahreshoch, mit den Wochenkursen des Radars (Feld `linie`). Ergebnis: ein schwaches Zeichen.
 - `scripts/studie_halten.py` rechnet ein ganzes Depot aus zwölf guten Firmen mit Steuer und Gebühren (Feld `halten`). Ergebnis: Die Verkaufsregel macht kaum einen Unterschied, die Auswahl einen großen.
-- Reihenfolge nach einem neuen `rueckschau_regeln.py`: `studie_verkauf.py`, `studie_note.py`, `studie_halten.py`, `studie_warnung.py`, `studie_rueckkauf.py`, `studie_linie.py`, `studie_sonderlagen.py`.
+- Reihenfolge nach einem neuen `rueckschau_regeln.py`: `studie_verkauf.py`, `studie_note.py`, `studie_halten.py`, `studie_warnung.py`, `studie_rueckkauf.py`, `studie_linie.py`, `studie_sonderlagen.py`, `studie_einmal.py`, `studie_sturz.py`, `studie_kgv.py`, zuletzt immer `rueckschau_kurz.py`.
 
 ## Ladezeit
 
@@ -330,7 +342,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Seitentest
 
-`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Mit `kurz` als zweiter Angabe nur Stichproben. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
 
 ## Tenbagger-Bereich
 
@@ -353,7 +365,7 @@ Unter „Mehr“ rechnet die Seite aus, was die eigenen Pflicht-Kriterien an US-
 
 ## Wenn Yahoo keine Kennzahlen liefert
 
-Liefert Yahoo für eine Aktie weder Sektor noch Bilanzquoten (auch bei halben Antworten), fragt der Lauf zweimal nach. Danach gelten die letzten echten Werte aus den Verlaufsdateien, höchstens 14 Tage alt; die Seite zeigt „Zahlen vom …“. Gibt es keine, kommt die Aktie nicht in die Top 10 oder „Beste je Sektor“. In der Verlaufsdatei bleiben übernommene Werte leer.
+Liefert Yahoo für eine Aktie weder Sektor noch Bilanzquoten (auch bei halben Antworten), fragt der Lauf zweimal nach. Danach gelten die letzten echten Werte aus den Verlaufsdateien, höchstens 28 Tage alt; die Seite zeigt „Zahlen vom …“. Gibt es keine, kommt die Aktie nicht in die Top 10 oder „Beste je Sektor“. In der Verlaufsdatei bleiben übernommene Werte leer.
 
 ## Aussehen, Kerzen und Schalter „Warnung“
 

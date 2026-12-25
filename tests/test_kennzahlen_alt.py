@@ -31,12 +31,12 @@ def test_halbe_antwort_wird_erkannt():
 def test_uebernahme_mit_altersgrenze(tmp_path):
     gut = {"sector": "Tech", "roa": 0.2, "gross_margin": 0.4, "earnings_yield": 0.01}
     _datei(tmp_path, 5, [_zeile("A", **gut)])
-    _datei(tmp_path, 14, [_zeile("B", **gut)])
-    _datei(tmp_path, 15, [_zeile("C", **gut)])
+    _datei(tmp_path, rank.ALT_TAGE, [_zeile("B", **gut)])
+    _datei(tmp_path, rank.ALT_TAGE + 1, [_zeile("C", **gut)])
     _datei(tmp_path, 1, [_zeile("A", sector="Unbekannt"), _zeile("D", sector="Unbekannt")])  # zweimal leer
     jetzt = pd.DataFrame([_zeile(t, earnings_yield=0.09) for t in "ABCD"] + [_zeile("E", sector="Tech", roa=0.3)])
     out = rank.kennzahlen_ergaenzen(jetzt, HEUTE, tmp_path, {("A", "US"): ("Tech", "Software")}).set_index("ticker")
-    assert out.kennzahlen_vom["A"] == "2026-06-25" and out.kennzahlen_vom["B"] == "2026-06-16"
+    assert out.kennzahlen_vom["A"] == "2026-06-25" and out.kennzahlen_vom["B"] == (HEUTE - timedelta(days=rank.ALT_TAGE)).isoformat()
     assert out.kennzahlen_vom["C"] == out.kennzahlen_vom["D"] == "fehlt"
     assert pd.isna(out.kennzahlen_vom["E"]) and out.roa["E"] == 0.3
     # ganzer alter Satz, nicht mit dem neuen Teil vermischt
@@ -44,8 +44,17 @@ def test_uebernahme_mit_altersgrenze(tmp_path):
     assert out.earnings_yield["C"] == 0.09
 
 
+def test_drei_montage_gesperrt_und_trotzdem_kennzahlen(tmp_path):
+    echt = HEUTE - timedelta(days=19)  # Mittwoch vor dem ersten von drei gesperrten Montagen
+    _datei(tmp_path, 19, [_zeile("A", sector="Tech", roa=0.2)])
+    for alter in (14, 7):
+        _datei(tmp_path, alter, [{**_zeile("A", sector="Tech"), "kennzahlen_vom": echt.isoformat()}])
+    out = rank.kennzahlen_ergaenzen(pd.DataFrame([_zeile("A")]), HEUTE, tmp_path)
+    assert out.kennzahlen_vom[0] == echt.isoformat() and out.roa[0] == 0.2
+
+
 def test_uebernommenes_verlaengert_die_frist_nicht(tmp_path):
-    _datei(tmp_path, 20, [_zeile("A", sector="Tech", roa=0.2)])
+    _datei(tmp_path, rank.ALT_TAGE + 1, [_zeile("A", sector="Tech", roa=0.2)])
     _datei(tmp_path, 7, [{**_zeile("A", sector="Tech"), "kennzahlen_vom": "2026-06-10"}])  # so steht es im Verlauf
     out = rank.kennzahlen_ergaenzen(pd.DataFrame([_zeile("A")]), HEUTE, tmp_path)
     assert out.kennzahlen_vom[0] == "fehlt"
