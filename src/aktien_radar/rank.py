@@ -6,7 +6,7 @@ import logging
 import math
 import sys
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -51,7 +51,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
     rows = []
     antwortet, leer, sperren = yahoo_antwortet(list(symbols)), 0, 0
     for i, (sym, u) in enumerate(reihenfolge(symbols, heute, ordner), 1):
-        info = yahoo.fetch_info(sym) if antwortet else {}
+        info = split_bereinigt(yahoo.fetch_info(sym), heute) if antwortet else {}
         leer = 0 if info else leer + 1
         if antwortet and leer >= LEER_IN_FOLGE:  # die Lücken holt danach retry_missing_info
             sperren, leer = sperren + 1, 0
@@ -275,6 +275,21 @@ def kgv_in_einer_waehrung(kgv: float, kurs: float | None, erwartet: float | None
     return neu
 
 
+def split_bereinigt(info: dict, heute: date) -> dict:
+    """Nach einem Aktiensplit steht der erwartete Gewinn je Aktie bei Yahoo manchmal noch auf dem alten Stand (Keyence nach 5:1:
+    KGV 8 statt 41). Korrigiert wird nur, wenn er sich vom Gewinn des laufenden Jahres (sonst der letzten zwölf Monate)
+    ungefähr um den Split-Faktor unterscheidet."""
+    try:
+        a, b = (float(x) for x in str(info.get("lastSplitFactor")).split(":"))
+        faktor, tag = a / b, datetime.fromtimestamp(info["lastSplitDate"], timezone.utc).date()
+        verhaeltnis = float(info["forwardEps"]) / float(info.get("epsCurrentYear") or info["trailingEps"])
+        if (heute - tag).days > 400 or abs(math.log(faktor)) < 0.6 or abs(math.log(verhaeltnis / faktor)) > 0.35:
+            return info
+        return {**info, "forwardEps": info["forwardEps"] / faktor, "forwardPE": info["forwardPE"] * faktor}
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return info
+
+
 def _kgv(info: dict) -> dict:
     """Kurs-Gewinn-Verhältnisse für den Kriterien-Check: auf das nächste, das laufende Geschäftsjahr und die
     letzten zwölf Monate. Nur Anzeige und Prüfung, sie gehen nicht in den Score."""
@@ -336,7 +351,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
                 log.warning("Nachladen abgebrochen: %d leere Antworten in Folge", leer)
                 return
             r = rows[i]
-            info = yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])])
+            info = split_bereinigt(yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])]), date.today())
             leer = 0 if info else leer + 1
             neu = _fundamentals(info) if info else {}
             # eine wieder nur halbe Antwort ersetzt nichts, außer es gab noch gar nichts

@@ -135,3 +135,18 @@ def test_umsatz_im_letzten_geschaeftsjahr():
     assert eignung.web(_fin(revenue=[80.0, 100.0, 95.0], net=[5.0] * 3), False)["u1"] == -5.0
     assert "u1" not in eignung.web(_fin(revenue=[80.0, 100.0, 95.0], net=[5.0] * 3), True)  # Bank oder Versicherer
     assert "u1" not in eignung.web(_fin(revenue=[80.0, 100.0, -20.0], net=[5.0] * 3), False)  # Beteiligungsfirma mit negativem „Umsatz“
+
+
+def test_erwarteter_gewinn_nach_aktiensplit():
+    from datetime import date, datetime, timezone
+    from aktien_radar.rank import split_bereinigt
+    heute = date(2026, 12, 25)
+    tag = datetime(2026, 11, 19, tzinfo=timezone.utc).timestamp()
+    alt = {"lastSplitFactor": "5:1", "lastSplitDate": tag, "forwardEps": 100.0, "forwardPE": 8.0, "trailingEps": 24.0}
+    neu = split_bereinigt(alt, heute)
+    assert (neu["forwardEps"], neu["forwardPE"]) == (20.0, 40.0)
+    # schon richtig, kein Split, langer her, Gewinn unbekannt oder null: nichts ändern
+    for aenderung in ({"forwardEps": 26.0}, {"epsCurrentYear": 90.0}, {"lastSplitFactor": None}, {"lastSplitFactor": "1272:1000"},
+                      {"lastSplitDate": tag - 500 * 86400}, {"trailingEps": None}, {"trailingEps": 0}, {"trailingEps": -3.0}):
+        fall = {**alt, **aenderung}
+        assert split_bereinigt(fall, heute) == fall, aenderung
