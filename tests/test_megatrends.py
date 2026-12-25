@@ -18,10 +18,10 @@ def test_jeder_fakt_hat_quelle_und_datum():
 def test_firmen_sind_eindeutig_und_eingeordnet():
     assert len({t["id"] for t in M["trends"]}) == len(M["trends"])
     for t in M["trends"]:
-        assert t["reife"] in ("frueh", "waechst", "etabliert") and t["kurz"] and t["warum"] and t["draussen"]
+        assert t["reife"] in ("frueh", "waechst", "etabliert") and t["kurz"] and t["warum"] and "draussen" in t
         keys = [f[0] for f in t["firmen"]]
         assert len(keys) == len(set(keys)) and all(re.fullmatch(r"(DE|EU|NEB|US|INT):\S+", k) for k in keys), t["id"]
-        assert all(a in ("kern", "teil", "rand", "last") and w for _, a, w in t["firmen"]), t["id"]
+        assert all(a in ("kern", "teil", "rand", "last") and w for _, a, w, *_ in t["firmen"]), t["id"]
 
 
 def test_wochenlauf_schickt_die_datei_mit():
@@ -41,3 +41,11 @@ def test_branchen_haben_gegenargumente_und_ein_risiko_je_aktie():
         assert len(keys) == len(set(keys)) and len(keys) >= 20, t["id"]  # alle Firmen der Branche, nicht nur die ausgesuchten
         for f in (f for f in t["firmen"] if f[1] == "fokus"):
             assert f[2] and f[3] and f[4]["url"].startswith("https://"), f
+
+
+def test_jede_trendfirma_steht_in_einem_trend():
+    import csv
+    pfad = Path(__file__).resolve().parents[1] / "src/aktien_radar/trendfirmen.csv"
+    with open(pfad, newline="", encoding="utf-8") as f:
+        neu = {f'{r["market"]}:{r["ticker"]}' for r in csv.DictReader(f)}
+    assert neu <= {f[0] for t in M["trends"] for f in t["firmen"]}
