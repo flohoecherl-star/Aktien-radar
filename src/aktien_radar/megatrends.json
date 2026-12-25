@@ -321,7 +321,8 @@
      "Kasachstan",
      "größter Uranförderer der Welt"
     ]
-   ]
+   ],
+   "idee": 1
   },
   {
    "id": "wasser",
@@ -1077,7 +1078,8 @@
      "Netzwerktechnik, dazu Sicherheit"
     ]
    ],
-   "draussen": []
+   "draussen": [],
+   "idee": 1
   },
   {
    "id": "roboter",
@@ -1174,7 +1176,8 @@
      "Prüfgeräte für Chips, dazu kleine Roboterarme"
     ]
    ],
-   "draussen": []
+   "draussen": [],
+   "idee": 1
   },
   {
    "id": "speicher",
