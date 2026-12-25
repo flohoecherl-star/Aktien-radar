@@ -1426,7 +1426,16 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 
   const TABS = {ueber:["Überblick",tabUeber], krit:["Kriterien",tabKrit], chart:["Chart",tabChart], zahlen:["Zahlen",tabZahlen], ki:["Pro & Contra",tabKi]};
   // Wechselt eine Aktie den Markt (etwa aus den Nebenwerten in den großen Index), findet der alte Schlüssel sie über das Kürzel weiter
-  let IDX = null; const byId = k => { if (!k || !D.length) return undefined; if (IDX?.d!==D) { IDX = {d:D, m:new Map()}; D.forEach(r => { if (r.t.includes(".")) IDX.m.set("*"+r.t, r); }); D.forEach(r => IDX.m.set(id(r), r)); } return IDX.m.get(k) || IDX.m.get("*"+k.slice(k.indexOf(":")+1)); };
+  let IDX = null; const byId = k => { if (!k || !D.length) return undefined; if (IDX?.d!==D) { IDX = {d:D, m:new Map()}; D.forEach(r => { if (r.t.includes(".")) IDX.m.set("*"+r.t, r); }); D.forEach(r => IDX.m.set(id(r), r)); } return IDX.m.get(k) || IDX.m.get("*"+k.slice(k.indexOf(":")+1)) || umbenannt(k); };
+  // Firmen wechseln ihr Börsenkürzel (Air France-KLM: AF.AS, dann AF.PA). Eigene Käufe und Favoriten finden sie dann über den gespeicherten
+  // Namen wieder, aber nur bei genau einem Treffer. Gespeichert wird dadurch nichts
+  const NAMEN = {};
+  function umbenannt(k){ const n = NAMEN[k]; if (!n) return undefined; if (!IDX.n) { IDX.n = new Map(); D.forEach(r => IDX.n.set(r.n, IDX.n.has(r.n) ? null : r)); } return IDX.n.get(n) || undefined; }
+  function kuerzelAngleichen(){
+    if (!D.length) return; (HOLDS||[]).forEach(h => { if (h.name) NAMEN[h.k] = h.name; }); Object.entries(FAV).forEach(([k,f]) => { if (f?.n) NAMEN[k] = f.n; }); if (!byId(id(D[0]))) return;
+    (HOLDS||[]).forEach(h => { const r = IDX.m.has(h.k) ? null : umbenannt(h.k); if (r) h.k = id(r); });
+    const f = Object.keys(FAV).filter(k => !IDX.m.has(k)).map(k => [k, umbenannt(k)]).filter(([,r]) => r && !FAV[id(r)]); if (f.length) { FAV = {...FAV}; f.forEach(([k,r]) => { FAV[id(r)] = FAV[k]; delete FAV[k]; }); }
+  }
 
   function renderDrawer(resetScroll){
     const r = st.open && byId(st.open);
@@ -2200,11 +2209,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const box = (cls, t) => out.push(`<div class="flag ${cls}">${esc(t)}</div>`);
     if (R.ziel_von!=null || R.ziel_bis!=null) {
       const drin = (R.ziel_von==null || firmen.size>=R.ziel_von) && (R.ziel_bis==null || firmen.size<=R.ziel_bis);
-      box(drin ? "ok" : "beob", `${firmen.size} Aktien, dein Ziel: ${R.ziel_von!=null && R.ziel_bis!=null ? `${R.ziel_von} bis ${R.ziel_bis}` : R.ziel_von!=null ? `ab ${R.ziel_von}` : `bis ${R.ziel_bis}`}.`);
+      box(drin ? "ok" : "beob", `${firmen.size} ${firmen.size===1?"Aktie":"Aktien"}, dein Ziel: ${R.ziel_von!=null && R.ziel_bis!=null ? `${R.ziel_von} bis ${R.ziel_bis}` : R.ziel_von!=null ? `ab ${R.ziel_von}` : `bis ${R.ziel_bis}`}.`);
     }
     if (R.aktien==null) box("np", "Zahl der Aktien: Regel ausgeschaltet.");
     else if (firmen.size > R.aktien) box("", `Prüfen: Du hältst ${firmen.size} verschiedene Aktien, deine Obergrenze ist ${R.aktien}.`);
-    else box("ok", `${firmen.size} verschiedene Aktien, innerhalb deiner Obergrenze ${R.aktien}.`);
+    else box("ok", `${firmen.size===1?"Eine Aktie":`${firmen.size} verschiedene Aktien`}, innerhalb deiner Obergrenze ${R.aktien}.`);
     if (R.sektor==null) box("np", "Aktien je Sektor: Regel ausgeschaltet.");
     else {
       const zuviel = Object.entries(je).filter(([,c]) => c > R.sektor);
@@ -4408,7 +4417,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   const EXTRA = ["rang","start","sek","strat","dep","lab"]; let extra = null, extraDa = false;
   const extraLaden = () => extra ??= Promise.all([charts(), sekDaten(), depDaten(), stratDaten(), laborDaten()]).then(([c,s,d,t,l]) => { C = c.charts || {}; S = s; DEP = d; T = t; L = l; extraDa = true; });
   function render(){
-    tray();
+    kuerzelAngleichen(); tray();
     tagLegen(); merke();
     if (EXTRA.includes(st.view) && !extraDa) { $("laden").hidden = false; extraLaden().then(() => { $("laden").hidden = true; sync(); render(); }); return; }
     if (st.view==="heute") { renderHeute(); return; }
