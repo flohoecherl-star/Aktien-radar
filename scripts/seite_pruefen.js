@@ -46,7 +46,7 @@ async function fenster(browser, breite, farbe, speicher, tageVor=0){
   p.on("pageerror", e => melde(`${name}: Skriptfehler: ${e.message}`));
   p.on("console", m => { if (m.type()==="error" && !/Failed to load resource/.test(m.text())) melde(`${name}: Konsole: ${m.text().slice(0,160)}`); });
   await p.route(u => !u.href.startsWith(`http://localhost:${server.address().port}/`), r => r.fulfill({body:""}));
-  await p.addInitScript(st => { const cbs = []; window.__schreibt = []; window.__st = st; const snap = () => cbs.forEach(cb => cb({docs:Object.entries(st).map(([id,d]) => ({id, data:() => JSON.parse(JSON.stringify(d))}))}));
+  await p.addInitScript(st => { const cbs = []; window.__schreibt = []; window.__st = st; const snap = window.__neu = () => cbs.forEach(cb => cb({docs:Object.entries(st).map(([id,d]) => ({id, data:() => JSON.parse(JSON.stringify(d))}))}));
     const col = {onSnapshot:f => { cbs.push(f); setTimeout(snap, 40); return () => {}; }, doc:id => ({set:async v => { if (window.__kaputt) throw new Error("kein Netz"); window.__schreibt.push(id); st[id] = v; setTimeout(snap, 20); }, delete:async () => { window.__schreibt.push("-"+id); delete st[id]; setTimeout(snap, 20); }}), add:async v => { if (window.__kaputt) throw new Error("kein Netz"); window.__schreibt.push("+"); st["n"+Date.now()] = v; setTimeout(snap, 20); }};
     // nachgestelltes Claude: ein guter Satz, einer ohne Quelle, einer mit gefährlicher Adresse, einer mit Code im Text
     const frag = (x, o) => { (window.__ki ??= []).push({x, netz:!!o?.webSearch}); }, ki = async (x, o) => { frag(x, o); o.onText?.({text:"Teil", delta:"Teil"}); return {text:"Erfundene Antwort <b>x</b>", sources:[{url:"https://example.com/q", title:"Beispielquelle"}, {url:"javascript:alert(1)", title:"böse"}]}; };
@@ -91,6 +91,18 @@ async function ohneNetz(browser){
     await klick("fav", key(A)); await p.waitForTimeout(250); soll(await p.isVisible("#ngs"), "Merken meldet den Fehler nicht"); soll(await p.inputValue('form.notiz textarea')==="Erfundener Entwurf", "Notiz-Entwurf ist nach „Merken“ weg");
     await p.click('#views [data-v="mein"]'); await reiter("p"); const f = p.locator('.kern input[name="etf"]'); await p.evaluate(() => document.querySelectorAll(".kern details").forEach(d => d.open = true)); await f.fill("4321"); await p.click('.kern [type="submit"]'); await p.waitForTimeout(250); soll(await f.inputValue()==="4321", "ETF-Betrag ist nach dem Fehler weg");
   } catch (e) { melde(`Ohne Netz: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close();
+}
+// Neue Daten treffen ein, während getippt wird: Eingabe und Cursor bleiben
+async function mittenImTippen(browser){
+  const {p, c, klick, reiter} = await fenster(browser, 390, "light", JSON.parse(JSON.stringify(SPEICHER)));
+  const tippe = async (sel, text, was) => { await p.evaluate(() => document.querySelectorAll("details").forEach(d => { if (d.offsetParent) d.open = true; })); const f = p.locator(sel).first(); await f.click(); await f.fill(text); await p.evaluate(() => window.__neu()); await p.waitForTimeout(200);
+    if (await f.inputValue()!==text) melde(`Beim Tippen verloren: ${was}`); else if (!await f.evaluate(e => e===document.activeElement)) melde(`Beim Tippen springt der Cursor weg: ${was}`); };
+  try {
+    await klick("gehe", "mein"); await p.waitForTimeout(300); await p.click('#holds [data-hakt="vk"][data-hid="k2"]'); await p.waitForTimeout(100); await tippe('form.buch [name="kurs"]', "99", "Verkaufskurs");
+    await reiter("p"); await tippe('.kern input[name="etf"]', "4321", "ETF-Betrag"); await klick("gehe", "ergaenzen"); await p.waitForTimeout(200); if (await p.locator('form.plan input[name="kbetrag"]').count()) await tippe('form.plan input[name="kbetrag"]', "777", "Kaufplan");
+    await klick("aktie", key(A)); await p.waitForTimeout(200); await tippe("form.notiz textarea", "Halbfertig", "Notiz");
+  } catch (e) { melde(`Mitten im Tippen: Abbruch: ${e.message.split("\n")[0]}`); }
   await c.close();
 }
 // Uhr vorgestellt: Mit alten Daten darf nicht grün „Nichts zu tun“ stehen
@@ -233,7 +245,7 @@ server.listen(0, async () => {
   let browser; try { browser = await chromium.launch(); } catch (e) { try { browser = await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); } catch (e2) { console.log("Nicht geprüft: Browser startet nicht."); process.exit(2); } }
   const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
-  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), mittenImTippen(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3))]);  // ganz ohne private Daten

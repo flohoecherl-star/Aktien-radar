@@ -2593,7 +2593,22 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   function depTab(t){ if (t) st.dt = t; const a = ["k","p","e"].includes(st.dt) ? st.dt : "k", zeig = HOLDS && !HOLDS.length && !ROH.length && !t && !st.dt ? "e" : a; document.querySelectorAll("#v-mein [data-dt]").forEach(e => e.classList.toggle("dtaus", e.dataset.dt!==zeig)); document.querySelectorAll("[data-dtab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dtab===zeig)); }
   document.addEventListener("click", e => { const b = e.target.closest?.("[data-so]"); if (b) { st.so = b.dataset.so; save(); renderSonder(); } });
   document.addEventListener("click", e => { const b = e.target.closest?.("[data-dtab]"); if (b) { depTab(b.dataset.dtab); save(); renderMein(); } });  // neu zeichnen: Bilder im verborgenen Bereich hatten keine Breite
-  function renderMein(){
+  // Neue Daten (Abendabruf, zweites Gerät) zeichnen die Ansicht neu. Was gerade getippt wird, bleibt dabei stehen, samt Cursor.
+  // Formulare mit id stehen fest im Dokument und brauchen das nicht. Beim Absenden und wenn das Formular verschwindet, wird vergessen
+  const TIPP = new Map(), formId = f => f.className+"|"+JSON.stringify({...f.dataset}), tippKey = e => e?.form && e.name && !e.form.id && !/^(checkbox|radio|submit|button)$/.test(e.type) ? formId(e.form)+"|"+e.name : null;
+  document.addEventListener("input", e => { const k = tippKey(e.target); if (k) TIPP.set(k, e.target.value); });
+  document.addEventListener("submit", e => { for (const x of e.target.elements) { const k = tippKey(x); if (k) TIPP.delete(k); } }, true);
+  let innen = false;
+  function mitEingaben(zeichne){
+    if (innen) return zeichne(); const a = document.activeElement, ak = tippKey(a), aid = !ak && a?.id && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a.id : null; let von = null, bis = null; try { von = a.selectionStart; bis = a.selectionEnd; } catch(e) {}
+    innen = true; try { zeichne(); } finally { innen = false; }
+    let ziel = aid ? $(aid) : null; const da = new Set();
+    if (TIPP.size || ak) document.querySelectorAll("form:not([id])").forEach(f => { for (const x of f.elements) { const k = tippKey(x); if (!k) continue; if (k===ak) ziel = x; if (TIPP.has(k)) { da.add(k); if (x.value!==TIPP.get(k)) x.value = TIPP.get(k); const d = x.closest("details"); if (d) d.open = true; } } });
+    [...TIPP.keys()].forEach(k => { if (!da.has(k)) TIPP.delete(k); });
+    if (ziel && ziel!==a && ziel.offsetParent && (document.activeElement===document.body || !document.activeElement)) { ziel.focus({preventScroll:true}); try { if (von!=null) ziel.setSelectionRange(von, bis); } catch(e) {} }
+  }
+  function renderMein(){ mitEingaben(renderMeinRoh); }
+  function renderMeinRoh(){
     depTab();
     $("hliste").innerHTML = D.map(r => `<option value="${esc(r.n)} (${esc(r.t)}, ${esc(MARKT[r.m])})"></option>`).join("");
     $("holdstore").textContent = HOLDS==null ? "Speicher wird geladen …" : hlokal ? "Gespeichert nur in diesem Browser auf diesem Gerät." : "Gespeichert im privaten Bereich dieser Seite. Die Daten stehen nicht auf GitHub.";
@@ -3985,7 +4000,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     try { if (hcol) await hcol.doc("_plan").set(PLAN); else localStorage.setItem("ar-plan", JSON.stringify(PLAN)); }
     catch(x) {
       PLAN = alt; neuZeichnen(); nichtGespeichert();
-      const f = [...document.querySelectorAll("form.plan")].find(f => getippt.every(([n]) => f.elements[n])); if (f) getippt.forEach(([n,v]) => { f.elements[n].value = v; });  // Eingabe bleibt stehen
+      const f = [...document.querySelectorAll("form.plan")].find(f => getippt.every(([n]) => f.elements[n])); if (f) getippt.forEach(([n,v]) => { f.elements[n].value = v; f.elements[n].dispatchEvent(new Event("input", {bubbles:true})); });  // Eingabe bleibt stehen
     }
   });
   document.addEventListener("submit", async e => {
@@ -4427,7 +4442,8 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   // Daten, die nur die älteren Ansichten und die Einzelheiten brauchen (rund 1,8 MB), kommen erst beim ersten Öffnen
   const EXTRA = ["rang","start","sek","strat","dep","lab"]; let extra = null, extraDa = false;
   const extraLaden = () => extra ??= Promise.all([charts(), sekDaten(), depDaten(), stratDaten(), laborDaten()]).then(([c,s,d,t,l]) => { C = c.charts || {}; S = s; DEP = d; T = t; L = l; extraDa = true; });
-  function render(){
+  function render(){ mitEingaben(renderRoh); }
+  function renderRoh(){
     kuerzelAngleichen(); tray();
     tagLegen(); merke();
     if (EXTRA.includes(st.view) && !extraDa) { $("laden").hidden = false; extraLaden().then(() => { $("laden").hidden = true; sync(); render(); }); return; }
