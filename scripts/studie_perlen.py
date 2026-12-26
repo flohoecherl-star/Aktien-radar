@@ -88,6 +88,22 @@ def sortiert(d: pd.DataFrame) -> dict:
     return {"n": len(x)} | {str(n): {"note": note_messen(x, "neu", n), "perlen": note_messen(x, "zuerst", n)} for n in (10, 20, 30)}
 
 
+def halten(d: pd.DataFrame, n: pd.Series) -> dict:
+    """Einmal gekaufte Perlen liegen lassen: Vorsprung im ersten bis fünften Jahr danach. Dazu: Wie lief es, wenn eine Perle Zeichen verlor?"""
+    d = d.assign(p=n).sort_values(["cik", "j"])
+    x, p = (d.pivot_table(index="cik", columns="j", values=v) for v in ("x", "p"))
+    jahre = []
+    for h in range(5):
+        je = pd.Series({j: x[j + h].reindex(p.index[p[j] >= 7]).mean() * 100 for j in p if j + h in x})
+        jahre.append({"u": round(float(je.mean()), 1), "besser": int((je > 0).sum()), "jahre": len(je),
+                      "erste": round(float(je[je.index <= HAELFTE - 1].mean()), 1), "zweite": round(float(je[je.index > HAELFTE - 1].mean()), 1)})
+    g = d.groupby("cik")
+    war = (g.p.shift(1) >= 7) & (g.j.shift(1) == d.j - 1)
+    folge = lambda m: {"n": int(m.sum()), "u": round(float(d.x[m].mean()) * 100, 1), "halb": round(float((d.f[m] <= 0.5).mean()) * 100, 1)}
+    return {"jahre": jahre, "bleibt": folge(war & (d.p >= 7)), "verliert": folge(war & (d.p <= 6)),
+            "quote": round(float((d.p[war] >= 7).mean()) * 100)}
+
+
 def main(ordner: str) -> int:
     d, rueckschau, index = firmenjahre(ordner)
     with Pool(4) as pool:
@@ -102,7 +118,7 @@ def main(ordner: str) -> int:
     ohne = alle.drop(columns="forschung").sum(axis=1)
     aus = {"stand": date.today().isoformat(), "faelle": len(d), "firmen": int(d.cik.nunique()), "von": int(d.j.min()), "bis": int(d.j.max()) + 1,
            "stufen": {k: messen(d[n.between(*v)], index) for k, v in STUFEN.items()}, "ohne_forschung": messen(d[ohne == 7], index),
-           "sortiert": sortiert(d),
+           "sortiert": sortiert(d), "halten": halten(d, n),
            "falle": {"mit": messen(d[falle(d)], index), "sprung": messen(d[(d.kg > KGV_FALLE) & (d.pk >= SPRUNG)], index),
                      "billig": messen(d[(d.kg > 0) & (d.kg <= KGV_FALLE) & ~falle(d)], index)},
            "bremst": messen(d[(alle.drop(columns="wachstum").sum(axis=1) + (d.ug >= 5) >= 7) & (d.w1 < 5)], index),
