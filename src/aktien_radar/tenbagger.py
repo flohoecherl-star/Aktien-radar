@@ -163,7 +163,7 @@ def weitere_us(bekannt: set[int], heute: date, holen=None) -> list[dict]:
         d = r.json()
         kuerzel = [t for t, b in zip(d.get("tickers") or [], d.get("exchanges") or []) if b in BOERSEN]
         if kuerzel:
-            name = str(d["name"]).strip()
+            name = re.sub(r"\s*/\w+/?$", "", str(d["name"]).strip())  # „ARM HOLDINGS PLC /UK“
             out.append({"t": kuerzel[0].replace(".", "-"), "n": name.title() if name.isupper() else name, "s": _branche(d.get("sic")),
                         "u": d.get("sicDescription") or None, "i": "US gesamt", "cik": c})
     return out
