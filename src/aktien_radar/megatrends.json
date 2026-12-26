@@ -3926,5 +3926,120 @@
     ]
    }
   ]
+ },
+ "einstieg": {
+  "stand": "2026-12-26",
+  "lehren": [
+   {
+    "n": "Neuer Trend heißt nicht guter Fonds",
+    "f": {
+     "t": "Weniger als einer von zehn Themenfonds überlebte auf lange Sicht und schlug zugleich den Weltmarkt.",
+     "q": "Morningstar, Themenfonds-Bericht 2025",
+     "url": "https://www.morningstar.com/lp/global-thematic-fund-landscape",
+     "d": "2025-11",
+     "ok": 0
+    }
+   },
+   {
+    "n": "Die meisten kaufen zu spät",
+    "f": {
+     "t": "Themenfonds brachten in fünf Jahren 7,3 % im Jahr, ihre Anleger nur 2,4 %. Sie kauften nach dem Anstieg und verkauften nach dem Fall.",
+     "q": "Morningstar, The Big Shortfall",
+     "url": "https://www.morningstar.com/lp/thematic-mind-the-gap",
+     "d": "2023-11",
+     "ok": 0
+    }
+   },
+   {
+    "n": "Steile Anstiege enden oft im Absturz",
+    "f": {
+     "t": "Lief eine Branche in zwei Jahren 100 Punkte besser als der Markt, fiel sie in rund 53 % der Fälle danach um mindestens 40 %. Im Schnitt kam die Spitze aber erst gut fünf Monate später, das genaue Ende trifft niemand.",
+     "q": "Greenwood, Shleifer und You, Bubbles for Fama",
+     "url": "https://www.nber.org/system/files/working_papers/w23191/w23191.pdf",
+     "d": "2017",
+     "ok": 0
+    }
+   },
+   {
+    "n": "Winzige Firmen enttäuschen am häufigsten",
+    "f": {
+     "t": "Börsengänge mit weniger als 100 Mio. $ Umsatz blieben in drei Jahren rund 34 Punkte hinter dem Markt, größere nur rund 3 Punkte.",
+     "q": "Schwab nach Daten von Jay Ritter, 1980 bis 2024",
+     "url": "https://www.schwab.com/learn/story/are-initial-public-offerings-ipos-worth-it",
+     "d": "2025",
+     "ok": 0
+    }
+   },
+   {
+    "n": "Richtiger Trend, falscher Preis",
+    "f": {
+     "t": "Das Internet kam, und Cisco lieferte die Technik dafür. Wer im März 2000 kaufte, sah den alten Kurs trotzdem erst im Dezember 2025 wieder.",
+     "q": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2025-12-10/cisco-shares-finally-top-dot-com-record-after-more-than-25-years",
+     "d": "2025-12-10",
+     "ok": 0
+    }
+   },
+   {
+    "n": "Alte Branchen können gewinnen",
+    "f": {
+     "t": "Eisenbahnen schrumpften seit 1900 als Branche. Ihre Aktien liefen trotzdem besser als der US-Markt und als Straße und Luftfahrt.",
+     "q": "Dimson, Marsh und Staunton, Jahrbuch 2015 und 2026",
+     "url": "https://www.london.edu/think/industrial-revolution",
+     "d": "2026",
+     "ok": 0
+    }
+   },
+   {
+    "n": "Wenige Aktien machen fast alles aus",
+    "f": {
+     "t": "Von rund 30.000 US-Aktien seit 1926 schlugen nur gut 41 % sichere Staatsanleihen. 46 Aktien schufen die Hälfte des ganzen Gewinns.",
+     "q": "Morningstar nach Hendrik Bessembinder",
+     "url": "https://www.morningstar.com/stocks/why-most-stocks-arent-worth-owning",
+     "d": "2026",
+     "ok": 0
+    }
+   }
+  ],
+  "wege": [
+   {
+    "n": "Breit über den Welt-ETF",
+    "gut": "Künftige Sieger wachsen von selbst hinein, ohne dass du sie erraten musst.",
+    "schlecht": "Ein einzelner Trend macht nur wenig aus.",
+    "wann": "Immer möglich, auch ganz ohne Meinung."
+   },
+   {
+    "n": "Zulieferer",
+    "gut": "Verdienen an mehreren Siegern, zum Beispiel Kabel, Pumpen oder Messgeräte.",
+    "schlecht": "Bestellungen brechen ein, wenn die Kunden zu viel gebaut haben. Siehe Cisco.",
+    "wann": "Wenn viel gebaut wird, aber offen ist, wer gewinnt."
+   },
+   {
+    "n": "Etablierte Firma mit Gewinn",
+    "gut": "Du siehst in den Zahlen, ob der Trend ankommt.",
+    "schlecht": "Oft schon teuer, und der Trend ist nur ein Teil des Umsatzes.",
+    "wann": "Wenn Umsatz und Gewinn schon wachsen und der Preis passt."
+   },
+   {
+    "n": "Themen-ETF",
+    "gut": "Ein Kauf, viele Firmen.",
+    "schlecht": "Kommt oft erst auf den Markt, wenn das Thema schon teuer ist, und kostet mehr.",
+    "wann": "Selten. Nur wenn das Thema gerade niemanden interessiert, und auch das half in der Rückschau nicht belegbar."
+   },
+   {
+    "n": "Früh in kleine Firmen",
+    "gut": "Die größte Chance.",
+    "schlecht": "Die meisten verdienen nie Geld, viele geben ständig neue Aktien aus.",
+    "wann": "Nur mit Geld, das ganz weg sein darf, und auf mehrere verteilt."
+   }
+  ],
+  "fragen": [
+   "Zahlen Kunden schon dafür, oder nur Staaten und Geldgeber?",
+   "Wächst der Gewinn mit, oder nur der Umsatz?",
+   "Kommt das Geld aus dem Geschäft oder aus neuen Aktien?",
+   "Was kostet die Firma, wenn das Wachstum nur halb so hoch ausfällt?",
+   "Bauen gerade alle gleichzeitig aus? Dann drohen Überangebot und fallende Preise.",
+   "Woran merkst du, dass du falsch liegst? Schreib es vor dem Kauf auf."
+  ]
  }
 }
