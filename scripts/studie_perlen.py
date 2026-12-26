@@ -29,6 +29,7 @@ from aktien_radar import secdaten as sec
 
 STUFEN = {"0": (0, 2), "3": (3, 4), "5": (5, 6), "7": (7, 8)}
 SOLL, KGV_ENDE, SPIELRAUM, HAELFTE = 8, 16, 3, 2017  # wie erwartung() in web/index.html
+KGV_FALLE, SPRUNG = 15, 5
 D = date.fromisoformat
 
 
@@ -45,10 +46,23 @@ def zusatz(datei: str) -> list[dict]:
     return out
 
 
+def gipfel(d: pd.DataFrame) -> pd.Series:
+    """Operative Marge geteilt durch den Schnitt der bis zu vier Vorjahre (wie „pk“ in fundamente.py), 999 ohne Gewinn davor."""
+    d = d.sort_values(["cik", "j"])
+    vor = pd.concat([d.groupby("cik").om.shift(k).where(d.groupby("cik").j.shift(k) >= d.j - 4) for k in range(1, 5)], axis=1)
+    schnitt = vor.mean(axis=1)
+    return (d.om / schnitt).where(schnitt > 0, 999.0).where((vor.notna().sum(axis=1) >= 2) & d.om.notna())
+
+
+def falle(d: pd.DataFrame) -> pd.Series:
+    """Billig nur durch einen Gewinnsprung: KGV bis 15 und Marge mindestens 5-mal so hoch wie früher. Wie billigSchein() in web/index.html"""
+    return (d.kg > 0) & (d.kg <= KGV_FALLE) & (d.pk >= SPRUNG)
+
+
 def zeichen(d: pd.DataFrame) -> pd.DataFrame:
     noetig = ((1 + SOLL / 100) * (d.kg.clip(lower=1, upper=400) / KGV_ENDE) ** 0.1 - 1) * 100
     return pd.DataFrame({"forschung": d.fe >= 0.08, "brutto": d.ba >= 0.3, "rendite": d.ro >= 12, "wachstum": d.ug >= 5, "aktien": d.ak <= 1,
-                         "luft": (d.kg > 0) & (d.ug - noetig >= -SPIELRAUM), "sicher": merkmale(d).sum(axis=1) == 0, "schulden": d.nd <= 2.5})
+                         "luft": (d.kg > 0) & (d.ug - noetig >= -SPIELRAUM) & ~falle(d), "sicher": merkmale(d).sum(axis=1) == 0, "schulden": d.nd <= 2.5})
 
 
 def messen(t: pd.DataFrame, index: dict) -> dict:
@@ -79,6 +93,7 @@ def main(ordner: str) -> int:
     with Pool(4) as pool:
         z = pd.DataFrame([x for l in pool.imap_unordered(zusatz, [str(f) for f in Path(ordner).glob("*.json") if f.stem.isdigit()], chunksize=50) for x in l])
     d = d.merge(z, on=["cik", "j"], how="left")
+    d["pk"] = gipfel(d)
     d = d[d.f.notna()].copy()
     d["r"] = d.f.clip(upper=DECKEL) - 1
     d["x"] = d.r - d.groupby("j").r.transform("mean")
@@ -88,6 +103,8 @@ def main(ordner: str) -> int:
     aus = {"stand": date.today().isoformat(), "faelle": len(d), "firmen": int(d.cik.nunique()), "von": int(d.j.min()), "bis": int(d.j.max()) + 1,
            "stufen": {k: messen(d[n.between(*v)], index) for k, v in STUFEN.items()}, "ohne_forschung": messen(d[ohne == 7], index),
            "sortiert": sortiert(d),
+           "falle": {"mit": messen(d[falle(d)], index), "sprung": messen(d[(d.kg > KGV_FALLE) & (d.pk >= SPRUNG)], index),
+                     "billig": messen(d[(d.kg > 0) & (d.kg <= KGV_FALLE) & ~falle(d)], index)},
            "einzeln": {k: {"mit": round(float(d.x[alle[k]].mean()) * 100, 1), "ohne": round(float(d.x[~alle[k]].mean()) * 100, 1)} for k in alle}}
     ZIEL.write_text(json.dumps({**rueckschau, "perlen": aus}, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(aus, ensure_ascii=False))
