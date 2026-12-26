@@ -650,6 +650,33 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
 
   .cht .seg{width:100%;display:flex}.cht .seg button{flex:1}
 }
+/* Einfach / Genau, Urteil, aufklappbare Karten */
+body.einfach .gn,body:not(.einfach) .ne{display:none!important}
+.headr{display:flex;align-items:center;gap:14px}.modus{flex:none}.top .modus button{min-height:32px;padding:4px 12px;font-size:13px}
+details.r-card{display:block}.klpg{align-content:start}.det>.klpg{gap:12px}
+.klp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:44px;margin:-10px 0;font-weight:500}.klp>summary::-webkit-details-marker{display:none}
+.klp>summary>span:first-child{flex:none;max-width:70%}.klp>summary>small{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:14px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.klp>summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;flex:none;margin-left:auto}.klp>summary>small+*{margin-left:0}.klp[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.klp[open]>summary{margin-bottom:6px}.kin{display:grid;gap:12px;min-width:0;font-size:16px}.kin>*{min-width:0}.kin p{margin:0}.kin h4{margin:4px 0 0;font-size:15px;font-weight:500}.kin .zone{margin-top:0}.kin .zone>h3,.kin .brok>h3{display:none}.kin .brok{background:none;padding:0}.kin .fw{font-size:16px}.kin>.linkbtn{justify-self:start}
+#kcheck:empty,#akmega:empty{display:none}
+.urt{border-left:6px solid var(--muted);gap:12px;padding:16px}.urt.gut{border-color:var(--good)}.urt.pruefen{border-color:var(--warn)}.urt.nein{border-color:var(--bad)}
+.ukopf{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:start}.ukopf>.ic{width:28px;height:28px;color:var(--panel);background:var(--muted);border-radius:50%;font-size:15px}.gut .ukopf>.ic{background:var(--good)}.pruefen .ukopf>.ic{background:var(--warn)}.nein .ukopf>.ic{background:var(--bad)}
+.ukopf h2{font:500 21px/28px var(--f-display);margin:0}.ukopf p{margin:2px 0 0;font-size:15px;line-height:1.3}.un{text-align:right}.un b{display:block;font:300 28px/28px var(--f-display);font-variant-numeric:tabular-nums}.un span{font-size:13px;color:var(--muted)}
+.ulamp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ul{font:inherit;color:inherit;text-align:left;background:var(--bg);border:0;border-radius:12px;padding:8px 10px;cursor:pointer;display:grid;gap:0;align-content:start;min-width:0}.ul[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.uf{font-size:13px;line-height:18px;display:flex;gap:4px;align-items:center;white-space:nowrap}.uf .ic{width:15px;height:18px;font-size:13px}.ul b{font-size:19px;line-height:24px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.ul small{font-size:13px;line-height:17px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#uerk{background:var(--bg);border-radius:12px;padding:12px 14px;display:grid;gap:8px}#uerk[hidden]{display:none}#uerk p{margin:0;font-size:15px}#uerk .fw{font-size:15px;gap:8px}#uerk .fw small{display:block;color:var(--muted);font-size:13px}#uerk .r-kopf{gap:8px;flex-wrap:nowrap}
+.ugr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}.urt .ugr h3{font-size:15px;margin:0 0 4px}.ugr h3 small{color:var(--muted);font-weight:400;font-size:13px}.ugr .fw{font-size:15px;line-height:20px;gap:3px}.ugr .fw li{gap:6px}.ugr .note{font-size:15px}
+.ut{display:flex!important;gap:4px;align-items:baseline;font-size:13px;line-height:18px;color:var(--ink)!important;min-width:0}.ut .ic{width:14px;height:auto;font-size:12px;display:inline-block;text-align:center}.ut>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ut b,.ze small.ut b{font-weight:500;font-size:13px;display:inline;overflow:visible;white-space:nowrap}.ut.gut b{color:var(--good)}.ut.pruefen b{color:var(--warn)}.ut.nein b{color:var(--bad)}.ut.na b{color:var(--muted)}td .ut{max-width:19rem}.cards .kr{min-width:0;max-width:100%}.cards button>*{min-width:0}
+.ze small.ku{white-space:nowrap}.ku [data-chg]:not(:empty){display:inline!important;margin-left:8px!important}
+.ahead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:baseline}.ahead h1{font:300 30px/1.15 var(--f-display);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}.ahead>b{font:400 22px/1.2 var(--f-display);font-variant-numeric:tabular-nums;white-space:nowrap}.ahead p{margin:0;color:var(--muted);font-size:14px}.ahead small{color:var(--muted);font-size:13px;text-align:right}
+.wasist{margin:0;font-size:15px;color:var(--muted)}.wasist b{color:var(--ink);font-weight:500}
+@media(min-width:701px){#kopfzur{display:none}}
+.det>.klpg .menge.klp{margin:0;padding:20px}
+@media(max-width:700px){.det{gap:12px}.nurbreit{display:none}.top .headr{width:100%;justify-content:space-between}#kopfzur{min-height:32px;padding:0;font-size:16px}body.aktie #stand{display:none}.top .modus{width:auto;display:inline-flex}
+  .ulamp{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ugr{grid-template-columns:minmax(0,1fr);gap:8px}.urt{padding:12px 12px 12px 10px;gap:9px}body.aktie .wrap{gap:12px;padding-top:4px}#v-aktie{gap:14px}.ahead h1{font-size:26px}.akt2.band{margin-top:0}
+  #mliste,#mfund{gap:20px}:is(#mliste,#mfund,#v-neu) .mgr{gap:0;background:var(--panel);border-radius:18px;overflow:hidden}:is(#mliste,#mfund,#v-neu) .mk{border-radius:0;min-height:56px;padding:9px 18px}:is(#mliste,#mfund,#v-neu) .mk+.mk{border-top:1px solid var(--line)}#mliste .mk small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #v-heute{gap:14px}.hgrid,.hgrid>div,.hneu{gap:14px}#v-heute .r-card{padding:16px 18px}#v-heute .kopf p{font-size:15px}.ruhe{gap:2px!important}.zl .ze{padding:9px 0}.ze .pl~* .vwo,.ze .vwo{font-size:0}.ze .vwo::after{content:"4 Wo.";font-size:13px}}
+@media(max-width:359px){.ul small{white-space:normal}.ul b{font-size:17px}.uf{font-size:12px;gap:2px}.ul{padding:8px}.ahead h1{font-size:23px}.ugr .fw{font-size:14px}.top #stand{font-size:12px}.top .modus button{padding:4px 8px}}
 </style>
 
 <div class="top"><div class="in">
@@ -663,7 +690,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       </svg>
       <h1>Aktien-Radar</h1>
     </span>
-    <span class="headr"><span class="stand" id="stand">Daten werden geladen …</span></span>
+    <span class="headr"><button type="button" class="linkbtn" id="kopfzur" data-zurueck hidden>← Zurück</button><span class="stand" id="stand">Daten werden geladen …</span><span class="seg modus" role="group" aria-label="Wie viel zeigen?"><button type="button" data-genau="0" aria-pressed="true">Einfach</button><button type="button" data-genau="1" aria-pressed="false">Genau</button></span></span>
   </header>
   <nav class="bn" id="views" aria-label="Bereiche"><button type="button" data-v="heute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>Heute</button><button type="button" data-v="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20v-7M12 20V4M18 20v-10"/></svg>Top 10</button><button type="button" data-v="treffer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>Suche</button><button type="button" data-v="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10.5C4 6.5 6 5 8 5c1.8 0 3.2 1 4 2.4C12.8 6 14.2 5 16 5c2 0 4 1.500 4 4.500C20 15.200 12 20 12 20z"/></svg>Favoriten</button><button type="button" data-v="mein"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3"/></svg>Depot</button><button type="button" data-v="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></svg>Mehr</button></nav>
 </div></div>
@@ -1061,7 +1088,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", NEB:"Nebenwerte", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
-    view:"top", tm:"top", warn:false, rng:"5", vwap:true, cht:"linie", at:"ueber", pr:8, pm:18, vgl:[], ak:"", von:"top", vony:0, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
+    view:"top", tm:"top", warn:false, rng:"5", vwap:true, cht:"linie", at:"ueber", pr:8, pm:18, vgl:[], ak:"", von:"top", vony:0, genau:false, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   st.view = "heute"; st.zk = ""; if (st.tm==="fav") st.tm = "top";  // beim Öffnen immer „Heute“
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
@@ -1169,11 +1196,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (x.alle) return `<b>Erfüllt alle ${x.n} deiner Pflicht-Kriterien.</b>${hin} Das ist eine Vorauswahl, kein Kaufsignal.`;
     return `<b>Erfüllt ${x.gut} von ${x.n} deiner Kriterien.</b>${x.fehlt.length?` Verfehlt: ${esc(l(x.fehlt))}.`:""}${x.offen.length?` Nicht prüfbar: ${esc(l(x.offen))}.`:""}${hin}`;
   }
-  function kritChip(r, lang){
-    const x = krit(r); if (!x) return "";
-    const tip = [...x.hin.map(y => `Hinweis: ${y.n} ${y.t}`), ...x.fehlt.map(y => `${y.n}: ${y.t}`), ...x.offen.map(y => `${y.n}: nicht prüfbar`)].join(" · ");
-    return `<span class="chip ${x.alle?"good":x.n-x.gut===1?"fast":"miss"}" title="${esc(tip)}">${x.alle?`✓ erfüllt alle${lang?" Kriterien":""}${x.hin.length?` · ⚠ ${x.hin.length}`:""}`:`✗ ${x.gut} von ${x.n}${lang?" Kriterien":""}`}</span>`;
-  }
+  const kritChip = r => krit(r) ? uZeile(r) : "";
   // Dieselbe Firma unter zwei Kürzeln (r.dl, meine.py) steht in Trefferlisten nur einmal
   const firma = r => r.dl || id(r);
   const ohneDoppel = list => { const da = new Set(); return list.filter(r => !da.has(firma(r)) && da.add(firma(r))); };
@@ -2449,8 +2472,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   async function sturzBox(r){
     const box = $("aksturz"), m = sturzMerkmale(r); if (!box || !m) return; await rueckHolen();
     const S = RUECK?.sturz?.stufen?.alle; if (!S || !$("aksturz") || $("aksturz")!==box) return; const g = S[Math.min(3, m.n)], o = S["0"], da = m.l.filter(x => x.ja), un = m.l.filter(x => x.ja===null);
-    box.innerHTML = `<div class="r-card"><h3>Absturz-Check</h3><p><b>${m.n===0 ? "Kein Risikomerkmal" : `${m.n} von 6 Risikomerkmalen`}</b>${un.length ? ` (${un.length} nicht prüfbar)` : ""}. ${m.n===0 ? `Von 100 solchen Firmen halbierte sich der Kurs bei rund ${num(g.halb,0)} binnen eines Jahres.` : `Von 100 Firmen mit ${m.n>=3?"drei oder mehr":m.n===1?"einem Merkmal":"zwei Merkmalen"}${m.n>=3?" Merkmalen":""} halbierte sich der Kurs bei rund ${num(g.halb,0)} binnen eines Jahres, ohne Merkmal bei ${num(o.halb,0)}.`}</p>
-      ${da.length ? `<ul class="fw">${da.map(x => `<li>${ic("warn")}<span>${x.t}</span></li>`).join("")}</ul>` : ""}<p class="note">Rückschau mit US-Firmen seit 2011, eine Wahrscheinlichkeit, keine Vorhersage. <button type="button" class="linkbtn inl" ${zielAttr("note::sturzst")}>Zur Rechnung</button></p></div>`;
+    box.innerHTML = `<p><b>${m.n===0 ? "Kein Risikomerkmal" : `${m.n} von 6 Risikomerkmalen`}</b>${un.length ? ` (${un.length} nicht prüfbar)` : ""}. ${m.n===0 ? `Von 100 solchen Firmen halbierte sich der Kurs bei rund ${num(g.halb,0)} binnen eines Jahres.` : `Von 100 Firmen mit ${m.n>=3?"drei oder mehr":m.n===1?"einem Merkmal":"zwei Merkmalen"}${m.n>=3?" Merkmalen":""} halbierte sich der Kurs bei rund ${num(g.halb,0)} binnen eines Jahres, ohne Merkmal bei ${num(o.halb,0)}.`}</p>
+      ${da.length ? `<ul class="fw">${da.map(x => `<li>${ic("warn")}<span>${x.t}</span></li>`).join("")}</ul>` : ""}<p class="note">Rückschau mit US-Firmen seit 2011, eine Wahrscheinlichkeit, keine Vorhersage. <button type="button" class="linkbtn inl" ${zielAttr("note::sturzst")}>Zur Rechnung</button></p>`;
     // Der Jahresabschluss kann überholt sein: Machte die Firma in den letzten vier Quartalen zusammen Gewinn, gehört das daneben
     wiederGewinn(r).then(g => { const ul = g && box.isConnected && box.querySelector(".fw"); if (ul) ul.insertAdjacentHTML("afterend", `<p class="sneu">${ic("ok")}<span>Seit dem Jahresabschluss hat sich etwas getan: In den letzten vier Quartalen (bis ${g.bis}) machte die Firma zusammen <b>${g.text}</b> Gewinn. Die Merkmale zählen den Jahresabschluss, wie in der Rückschau.</span></p>`); });
   }
@@ -2495,7 +2518,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const A = depotAktien().filter(x => firma(x)!==firma(r)); const leer = t => { const e = $("akgleich")?.querySelector("p"); if (e && st.ak===id(r)) e.textContent = t; };
     const w = await wochenDaten(r); if (!w) return leer("Zu dieser Aktie gibt es zu wenige Wochenkurse."); const P = (await Promise.all(A.map(async x => { const v = await wochenDaten(x), c = v ? korrelation(w, v) : null; return c==null ? null : {x, c}; }))).filter(Boolean).sort((a,b) => b.c-a.c);
     const el = $("akgleich"); if (!P.length) return leer("Zu wenige gemeinsame Wochenkurse."); if (!el || st.ak!==id(r)) return;
-    el.innerHTML = `<summary>Passt sie zu deinem Depot?</summary><p>Am ähnlichsten läuft sie zu ${esc(P[0].x.n)}: <b>${gleichWort(P[0].c)}</b> (${num(P[0].c,2)}).${P[0].c>=.5?" Zusammen streuen die beiden wenig.":""}</p><p class="note">1 heißt immer gleich, 0 unabhängig. Wochenkurse der letzten drei Jahre.</p>`;
+    el.innerHTML = `<p>Am ähnlichsten läuft sie zu ${esc(P[0].x.n)}: <b>${gleichWort(P[0].c)}</b> (${num(P[0].c,2)}).${P[0].c>=.5?" Zusammen streuen die beiden wenig.":""}</p><p class="note">1 heißt immer gleich, 0 unabhängig. Wochenkurse der letzten drei Jahre.</p>`;
   }
   // Was ergänzt dein Depot? Die Top 10, geprüft an den eigenen Depot-Regeln und an der Schwankung mit und ohne die Aktie
   function schwankung(M){  // gleiche Teile, Jahresschwankung aus gemeinsamen Wochen
@@ -2514,7 +2537,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const zi = (art, t, k="") => `<li${k?` data-erg="${k}"`:""}>${ic(art)}<span>${t}</span></li>`;
     box.innerHTML = kopf+`<div class="r-card"><p>${A.length ? `Du hast <b>${firmen.size} ${firmen.size===1?"Aktie":"Aktien"}</b>${ziel!=null?`, dein Ziel ist ${platz!=null && platz!==ziel?`${ziel} bis ${platz}`:`ab ${ziel}`}`:""}.` : "Du hast noch keine Käufe eingetragen. Ohne Depot lässt sich nur der Sektor zeigen."}${voll?` <b>Deine Obergrenze ist erreicht.</b>`:""}</p>${A.length?`<p id="ergs" class="note">Die Schwankung wird gerechnet …</p>`:""}</div>
       ${planBox(L)}
-      <ul class="ergl">${L.map(r => `<li class="r-card"><button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button><span class="erp">Platz ${a.platz.get(id(r))} · Note ${round(note(r))}</span><ul class="fw">${zi(...sek(r).map(esc))}${A.length?zi("info","Schwankung wird gerechnet …",esc(id(r))):""}${r.et && r.et>=heute() && r.et<=bald ? zi("info",`Zahlen am ${datum(r.et)}: Der Kurs kann dann stark springen`) : ""}</ul></li>`).join("")}</ul>
+      <ul class="ergl">${L.map(r => `<li class="r-card"><button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button><span class="erp">Platz ${a.platz.get(id(r))} · Note ${round(note(r))}</span>${uZeile(r)}<ul class="fw">${zi(...sek(r).map(esc))}${A.length?zi("info","Schwankung wird gerechnet …",esc(id(r))):""}${r.et && r.et>=heute() && r.et<=bald ? zi("info",`Zahlen am ${datum(r.et)}: Der Kurs kann dann stark springen`) : ""}</ul></li>`).join("")}</ul>
       <div id="erganz"></div>
       <div class="r-card"><h3>So liest du das</h3><ul class="zg"><li>Die Reihenfolge ist die deiner Top 10. Hier wird nichts neu bewertet.</li><li><b>Schwankung</b> heißt: So stark bewegte sich ein Depot aus gleichen Teilen pro Jahr, gerechnet aus Wochenkursen der letzten drei Jahre in der Heimatwährung.</li><li>Fast jede weitere Aktie senkt die Schwankung eines kleinen Depots. Wichtig ist der Vergleich zwischen den Aktien, nicht die Zahl allein.</li><li>Weniger Schwankung heißt nicht mehr Gewinn. Keine Anlageberatung.</li></ul></div>`;
     const anzahl = () => { const h = RUECK?.halten, e = $("erganz"); if (!h?.anzahl || !e || lauf!==ergLauf) return; const l = Object.entries(h.anzahl).map(([n,x]) => ({n:+n, ...x})), lo = Math.min(...l.map(x => x.pech)), hi = Math.max(...l.map(x => x.glueck)), X = w => ((w-lo)/(hi-lo)*100).toFixed(1), z = l.find(x => x.n===12) || l[0], w = l[0];
@@ -2612,6 +2635,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   function renderMein(){ mitEingaben(renderMeinRoh); }
   function renderMeinRoh(){
+    uCache.clear();
     depTab();
     $("hliste").innerHTML = D.map(r => `<option value="${esc(r.n)} (${esc(r.t)}, ${esc(MARKT[r.m])})"></option>`).join("");
     $("holdstore").textContent = HOLDS==null ? "Speicher wird geladen …" : hlokal ? "Gespeichert nur in diesem Browser auf diesem Gerät." : "Gespeichert im privaten Bereich dieser Seite. Die Daten stehen nicht auf GitHub.";
@@ -2632,13 +2656,13 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       <div class="nums"><div><span>Seit Kauf</span><b>${x.rendite==null?"–":pctS(x.rendite,1)}</b></div>
         <div><span>Welt-ETF</span><b>${x.welt==null?"–":pctS(x.welt,1)}</b></div>
         <div><span>Wert</span><b>${x.wert==null?"–":eur(x.wert)}</b></div></div>
-      ${x.r ? spk(x.r, 1) : ""}
+      ${x.r ? spk(x.r, 1)+uZeile(x.r, "Nachkauf: ") : ""}
       ${x.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}${x.beob.map(t => `<div class="flag beob">Beobachten: ${esc(t)}${/200-Tage-Linie/.test(t) ? ` <button type="button" class="linkbtn inl" data-gehe="verkauf">Wie viel das aussagt</button>` : ""}</div>`).join("")}${x.r?.kz?.u1<0 && REGELN?.umsatzjahr==null?`<div class="flag beob">Beobachten: Umsatz im letzten Geschäftsjahr${x.r.kz.gj?` (bis ${datum(x.r.kz.gj)})`:""} um ${num(-x.r.kz.u1,1)} % gesunken. Früher liefen solche Aktien danach im Schnitt etwas schlechter.${x.r.kz.uq!=null?` Im neuesten Quartal: ${pz(x.r.kz.uq)} zum Vorjahr.`:""} <button type="button" class="linkbtn inl" data-gehe="verkauf">Zur Rückschau</button> <button type="button" class="linkbtn inl" data-umregel>Als Prüfregel einschalten</button></div>`:""}
       <details class="plain" data-hoffen="${esc(h.id)}"${hOffen.has(h.id)?" open":""}><summary>Einzelheiten</summary><div class="hdet">${regelBlock(h, x)}
       ${neinText(x)}
       ${x.r?.isin ? broker(x.r) : ""}
       <p class="note">Nächste Quartalszahlen: ${esc(terminText(x.r))}.</p>
-      ${x.r && krit(x.r) ? `<div>${kritChip(x.r)} <span class="note">deiner Kriterien heute${h.krit?`, beim Kauf ${h.krit.gut} von ${h.krit.n}`:""}</span></div>` : ""}
+      ${x.r && krit(x.r) ? `<p class="note">Pflicht-Kriterien heute ${krit(x.r).gut} von ${krit(x.r).n}${h.krit?`, beim Kauf ${h.krit.gut} von ${h.krit.n}`:""}.</p>` : ""}
       <p>${esc(h.these)}</p>
       ${h.spl?.length?`<p class="note">Aktiensplit ${h.spl.map(([d,f]) => `am ${datum(d)}: aus ${f>=1?1:num(1/f,1)} ${f>=1?"wurden":"wurde"} ${f>=1?num(f,Number.isInteger(f)?0:2):1}`).join(", ")}. Stückzahl und Kaufkurs sind umgerechnet.</p>`:""}
       <p class="note">${h.stk<h.stk0?`Noch ${stkT(h.stk)} von ${stkT(h.stk0)} Stück. `:""}${h.dv?.length?`Dividenden bisher ${num(divSumme(h),2)} €. `:""}${x.wert==null ? "" : `Wert ${eur(x.wert)}. Verkauf heute kostet rund ${eur(x.steuer+1)} (Steuer auf den Gewinn ohne Sparerpauschbetrag, 1 € Order). `}Regel: Rang über ${h.rang||"–"}${h.verlust?`, Verlust über ${h.verlust} %`:""}.</p></div></details>
@@ -2799,11 +2823,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       const m = (await LINIEN)?.[el.dataset.spk], eins = el.dataset.j==="1", linie = m?.[eins?2:0];
       if (linie) { if (!el.isConnected) return; const vier = (v, d) => pctS(v/100, d);
         el.innerHTML = sparkSvg([...linie].map((c,i) => [i, ZIFFERN.indexOf(c)]), !!el.closest(".ze"));
-        const chg = el.parentElement.querySelector("[data-chg]"); if (chg) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":""}${vier(m[4], 1)} in 4 Wochen`;
+        const chg = el.parentElement.querySelector("[data-chg]"); if (chg) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":""}${vier(m[4], 1)} <span class="vwo">in 4 Wochen</span>`;
         const info = el.nextElementSibling; if (info?.dataset.spkinfo!=null) info.innerHTML = `<span>${el.dataset.j} Jahre</span><span>${vier(m[eins?3:1], 0)}</span>`; return; }
       const r = byId(el.dataset.spk), k = r && await kursVon(r); if (!k || !el.isConnected) return;
       const p = reihe2(k, +el.dataset.j); el.innerHTML = sparkSvg(p, !!el.closest(".ze"));
-      const chg = el.parentElement.querySelector("[data-chg]"); if (chg && k.dc?.length>21) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":""}${pctS(k.dc[k.dc.length-1]/k.dc[k.dc.length-22]-1, 1)} in 4 Wochen`;
+      const chg = el.parentElement.querySelector("[data-chg]"); if (chg && k.dc?.length>21) chg.innerHTML = `${el.closest(".held")?"5 Jahre · ":""}${pctS(k.dc[k.dc.length-1]/k.dc[k.dc.length-22]-1, 1)} <span class="vwo">in 4 Wochen</span>`;
       const info = el.nextElementSibling; if (info?.dataset.spkinfo!=null && p.length>1) info.innerHTML = `<span>${el.dataset.j} Jahre</span><span>${pctS(p[p.length-1][1]/p[0][1]-1, 0)}</span>`;
     });
   }
@@ -2877,29 +2901,10 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   const fwLi = (a, t) => `<li>${ic(a, a==="ok"?"Dafür":"Dagegen")}<span>${esc(t)}</span></li>`;
   // Für und Wider nur aus den Radar-Daten; Schwellen ausschließlich über die eigenen Kriterien
   const hdt = v => Math.min(99, round(v));  // „besser als 100 %“ gibt es nicht
-  function fuerWider(r){
-    const x = krit(r), z = r.kz || {}, f = [], w = [], ok = k => x?.zeilen.find(y => y.k===k)?.ok===true;
-    if (z.u1<0) w.push(`Umsatz im letzten Geschäftsjahr gesunken: ${pz(z.u1)}${z.uq!=null?`, im neuesten Quartal ${pz(z.uq)}`:""}`);  // laut Rückschau das brauchbarste Warnzeichen
-    if (z.eg) w.push(`Wirkt nur günstig: KGV ${num(z.ka,1)} auf den letzten Gewinn, aber ${num(z.kn,0)} auf den erwarteten (Einmalgewinn oder Gewinneinbruch)`);
-    if (x) x.fehlt.forEach(y => w.push(`${y.n}: ${y.t}, deine Schwelle: ${y.soll}`));
-    if (x) x.hin.forEach(y => w.push(`${y.n}: ${y.t}`));
-    if (r.q>=70) f.push(`Qualität besser als bei ${hdt(r.q)} % der Branche${z.mg<0 ? ", obwohl die Firma zuletzt Verlust machte: Es zählen Bruttomarge, Rendite und wenig Schulden" : ""}`); else if (r.q!=null && r.q<=30) w.push(`Qualität nur besser als bei ${hdt(r.q)} % der Branche`);
-    if (r.b>=70) { if (!z.eg) f.push(`Günstiger als ${hdt(r.b)} % der Branche`); } else if (r.b!=null && r.b<=30) w.push(`Teuer: nur günstiger als ${hdt(r.b)} % der Branche`);
-    if (r.mo>=70) f.push(`Kurstrend stärker als bei ${hdt(r.mo)} %`); else if (r.mo!=null && r.mo<=30) w.push(`Kurstrend schwächer als bei ${hdt(100-r.mo)} %`);
-    const eigen = z.om!=null && !z.fin && z.mg>z.om+3;  // Gewinn stammt spürbar aus anderen Posten als dem laufenden Geschäft
-    if (eigen && z.om<=0) w.push("Gewinn nur dank anderer Posten: Das laufende Geschäft macht keinen");
-    else if (ok("mg")) f.push(`Von 100 € Umsatz bleiben ${num(z.mg,0)} € Gewinn${eigen?`, aus dem laufenden Geschäft ${num(z.om,0)} €`:""}`);
-    if (rueckkauf(r)) f.push(`Kauft eigene Aktien zurück: ${num(-r.ak,1)} % weniger als vor einem Jahr`);
-    if (ok("ug")) f.push(`Wächst: ${pz(z.ug)} Umsatz pro Jahr`);
-    if (r.ri>=70 && r.v!=null) f.push(`Eher ruhig: schwankt rund ${num(r.v*100,0)} % im Jahr`);
-    return {f:f.slice(0,5), w:w.slice(0,6)};
-  }
-  const wLi = fw => fw.w.length ? fw.w.map(t=>fwLi("warn",t)).join("") : `<li class="nix">${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
+  const wLi = w => w.length ? w.map(t=>fwLi("warn",t)).join("") : `<li class="nix">${ic("info")}<span>In den Daten fällt nichts Auffälliges auf. Das heißt nicht, dass es kein Risiko gibt.</span></li>`;
   // Eine Aktie als Zeile: Platz, Name, Kurslinie, Note. o: ohne Platz
   const egText = r => r.kz?.eg ? "Wirkt nur günstig: letzter Gewinn mindestens doppelt so hoch wie der erwartete" : "";  // warnt nur, schließt nichts aus
-  const warnListe = r => { const x = krit(r); return [lkText(r), kzWarn(r), egText(r), ...(x ? x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`) : [])].filter(Boolean); };
-  const zeile = (r, o={}) => { const w = o.hin ? warnListe(r) : [];
-    return `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small>${esc(o.sub ?? sname(r.s))}</small><small class="ku">${r.k!=null?`${num(r.k,2)} €`:""}<span data-chg="${esc(id(r))}"></span></small>${o.seit?`<small class="seit">${o.seit}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button>${w.length?`<button type="button" class="wchip" data-wchip aria-expanded="false" aria-label="${w.length} Warnungen zeigen">⚠ ${w.length}</button><p class="wtext" hidden>${esc(w.join(" · "))}</p>`:""}</li>`; };
+  const zeile = (r, o={}) => `<li><button type="button" class="ze${o.platz?"":" o"}" data-aktie="${esc(id(r))}">${o.platz?`<span class="pl">${o.platz}</span>`:""}<span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small class="ku">${r.k!=null?`${num(r.k,2)} €`:""}<span data-chg="${esc(id(r))}"></span></small><small class="gn">${esc(o.sub ?? sname(r.s))}</small>${uZeile(r)}${o.seit?`<small class="seit">${o.seit}</small>`:""}</span>${spk(r)}<span class="nt">${note(r)!=null?round(note(r)):"–"}</span></button></li>`;
   const zkopf = `<div class="zk" aria-hidden="true"><span></span><span>5 Jahre</span><span>Note</span></div>`;
   const wertungHtml = r => `<div class="wertung"><b>${round(note(r))}</b><span>Note</span></div>`;
   const vglBtn = r => `<button type="button" class="r-btn" data-cmp="${esc(id(r))}" aria-pressed="${vwahl.includes(id(r))}">${vwahl.includes(id(r))?"✓ Gewählt":"Vergleichen"}</button>`;
@@ -2910,8 +2915,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   // Note als Zahl, darunter woraus sie besteht: drei gleich gewichtete Balken
   const balken = r => `<span class="nbal">${[["q","Qualität"],["mo","Kurstrend"],["b","Preis"]].map(([k,n]) => `<span><span>${n}</span><i><i style="width:${Math.max(0, Math.min(100, r[k]??0))}%"></i></i><b>${round(r[k])}</b></span>`).join("")}</span>`;
   const noteBox = r => `<div class="r-card nbox"><div class="ngr"><b>${round(note(r))}</b><span>Note von 100</span></div>${balken(r)}</div>`;
-  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${warnText(r)?`<small class="hw">${esc(warnText(r))}</small>`:""}</button>`;
-  const warnText = r => { const x = krit(r); return [lkText(r).replace(/\.$/,""), kzWarn(r), egText(r), x && x.hin.length ? "Warnung: " + x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ") : ""].filter(Boolean).join(". "); };
+  const held = r => `<button type="button" class="held" data-aktie="${esc(id(r))}"><span class="hk"><span><span class="hp">Platz 1 · ${esc(sname(r.s))}</span><span class="hn">${esc(r.n)}</span><span class="hp">${r.k!=null?`${num(r.k,2)} €`:""}</span></span><span class="ngr"><b>${round(note(r))}</b><span>Note</span></span></span><span class="hc">${spk(r)}<small data-chg="${esc(id(r))}"></small></span>${balken(r)}${uZeile(r)}</button>`;
   // Herkunft der Kennzahlen: nur anzeigen, wenn sie nicht vom aktuellen Lauf sind
   // Hat Yahoo im letzten Lauf gesperrt, stammen fast alle Kennzahlen von davor. Dann steht das einmal oben, nicht als Warnung an jeder Aktie
   const kzAlt = () => { if (kzAlt.D!==D) { const l = D.filter(r => r.kzv && r.kzv!=="fehlt"), n = {}; l.forEach(r => n[r.kzv] = (n[r.kzv]||0)+1); kzAlt.D = D; kzAlt.v = l.length>D.length*.3 ? Object.entries(n).sort((a,b) => b[1]-a[1])[0][0] : ""; } return kzAlt.v; };
@@ -2927,9 +2931,9 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       const y = !r && zehnVon(k);
       if (y) { const a = aktie(k); return `<li><button type="button" class="ze o" data-zehn="${esc(k)}"><span><b>${esc(y.n)} <span class="hz" aria-label="Favorit">♥</span></b><small>Tenbagger-Bereich</small><small class="ku">${a.k!=null?`${num(a.k,2)} €`:""}</small><small class="seit">Gemerkt am ${datum(f.d)}${f.k && a.k ? ` · damals ${num(f.k,2)} €, seitdem ${pctS(a.k/f.k-1,1)}`:""}${f.z?`<br><span${inZone(f.z,a.k)?' class="drin"':""}>Kaufzone ${zoneText(f.z)} · ${zoneLage(f.z,a.k)}</span>`:""}</small></span>${zehnLinie(y)}<span class="nt">–</span></button></li>`; }
       if (!r) return `<li class="weg"><span><b>${esc(f.n||k)}</b><small>Nicht mehr im Radar</small></span>${herz(k, true)}</li>`;
-      const seit = f.k && r.k ? ` · damals ${num(f.k,2)} €, seitdem ${pctS(r.k/f.k-1, 1)}` : "", w = warnText(r);
+      const seit = f.k && r.k ? `<span class="gn"> · damals ${num(f.k,2)} €, seitdem</span> ${pctS(r.k/f.k-1, 1)}` : "";
       const zone = f.z ? `<br><span${inZone(f.z, r.k)?' class="drin"':""}>Kaufzone ${zoneText(f.z)} · ${zoneLage(f.z, r.k)}</span>` : "";
-      return zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`, hin:w, seit:`Gemerkt am ${datum(f.d)}${seit}${zone}`}); }).join("")}</ul>
+      return zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`, seit:`<span class="gn">Gemerkt am ${datum(f.d)}</span><span class="ne">Seit ${datum(f.d)}</span>${seit}${zone}`}); }).join("")}</ul>
       <p class="note">„Seitdem“ ist die Kursänderung in Euro ohne Dividenden. Ein Favorit ist nur gemerkt, kein Kauf und keine Empfehlung.</p>`;
   }
   // Messung: je Datenstand einmal die eigene Top 10 mit Kursen festhalten (privat, ein Dokument je Woche)
@@ -2988,7 +2992,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   function ruheKarte(){
     const kurs = Math.min(tageAlt(kzStand), TAG?.d ? tageAlt(TAG.d) : 1e4), lauf = tageAlt(kzStand);
     if (kurs>6 || lauf>12) return `<div class="r-card ruhe"><h3>${ic("warn")} Die Daten sind alt</h3><p>${kurs>6 ? `Der letzte Kurs ist ${kurs} Tage alt.` : `Der letzte Wochenlauf ist ${lauf} Tage her, Kennzahlen und Warnungen sind von damals.`} Es ist nichts ausgelöst, aber darauf kannst du dich gerade nicht verlassen. Sieh im Broker nach und prüfe in Claude, ob die geplanten Aufgaben noch laufen.</p></div>`;
-    return `<div class="r-card ruhe"><h3>${ic("ok")} Nichts zu tun</h3><p>Keine Kaufzone erreicht, keine Verkaufsregel ausgelöst, keine neue Warnung, keine wichtige Meldung.</p></div>`;
+    return `<div class="r-card ruhe"><h3>${ic("ok")} Nichts zu tun</h3><p class="note">Keine Kaufzone, keine Verkaufsregel, keine neue Warnung.</p></div>`;
   }
   // Welcher Kurs gilt für wen? Fehlt der Tagesstand mehrere Tage, sagt die Seite das
   function tagText2(){
@@ -2997,6 +3001,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const spaet = alt>4 ? ` Der tägliche Abruf ist seit ${alt} Tagen ausgefallen.` : "";
     if (!da.length) return woche+(spaet?"."+spaet:"");
     if (neu===kzStand && da.length===mein.length) return woche+(spaet?"."+spaet:"");
+    if (!st.genau) return `Kurse vom ${datum(neu)}${spaet?"."+spaet:""}`;
     return `Deine Aktien: Schlusskurs vom ${datum(neu)}. Alle anderen: ${datum(kzStand)}.${da.length<mein.length?` Bei ${mein.length-da.length} deiner Aktien fehlt der neue Kurs.`:""}${spaet}`;
   }
   // Depot und Favoriten auf einen Blick: Kurs, Änderung zum Vortag (nur aus dem Tagesstand) und seit dem Kauf
@@ -3016,7 +3021,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const rzeile = risk ? `Größtes Risiko: ${esc(risk.n)}, ${teil(risk)} deines Aktiengelds bei ${sturzMerkmale(risk.r).n} von 6 Risikomerkmalen.` : klump ? `Größter Klumpen: ${esc(klump.n)} macht ${teil(klump)} deines Aktiengelds aus.` : "";
     return (voll.length ? `<div class="r-card"><h3>Dein Depot</h3><div class="zz2"><div><b>${eur(wert)}</b><span>${heuteV!=null?`${eurS(wert-davor)} zum Vortag`:"Wert"}</span></div><div><b>${pctS(wert/einsatz-1, 1)}</b><span>seit Kauf (${eurS(wert-einsatz)})</span></div></div>
         <ul class="heu">${dep.map(a => zeile(a.k, a.r, a.n, vs(a.k, a.r)+spalte(a.ok ? a.wert/a.einsatz-1 : null, "seit Kauf"))).join("")}</ul>${voll.length<dep.length?`<p class="note">Aktien ohne Kurs fehlen in der Summe.</p>`:""}${rzeile ? `<p class="hris">${ic("warn")}<span>${rzeile} <button type="button" class="linkbtn inl" ${zielAttr("mein:p:wagnis")}>Ansehen</button></span></p>` : ""}</div>` : "")
-      + (fav.length ? `<div class="r-card"><h3>Deine Favoriten</h3><ul class="heu">${fav.map(x => zeile(x.k, x.r, x.r.n, vs(x.k, x.r))).join("")}</ul></div>` : "");
+      + (fav.length ? klapp("hfav", "Favoriten", (() => { const g = fav.map(x => [x.r.n, tagV(x.k, x.r)]).filter(x => x[1]!=null).sort((a,b) => Math.abs(b[1])-Math.abs(a[1]))[0]; return g ? `${esc(g[0])} ${pctS(g[1],1)}` : `${fav.length}`; })(), `<ul class="heu">${fav.map(x => zeile(x.k, x.r, x.r.n, vs(x.k, x.r))).join("")}</ul>`, st.genau) : "");
   }
   // Ampel nach Quartalszahlen: neuestes Quartal gegen dasselbe Quartal im Vorjahr (zahlen/NN.json)
   function quartalsAmpel(z){
@@ -3035,7 +3040,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const l = (await Promise.all(R2.map(async r => { const a = quartalsAmpel(await zahlenVon(r).catch(() => null)); return {r, a:a || {art:"na", t:"keine Quartalszahlen, zum Beispiel nur Halbjahresberichte"}}; })));
     if (lauf!==ampelLauf || !$("ampel") || st.view!=="heute") return;
     const rang = {bad:0, warn:1, info:2, ok:3, na:4}; l.sort((x,y) => rang[x.a.art]-rang[y.a.art]); const neu = x => x.a.e && GELESEN[id(x.r)]!==x.a.e, n = l.filter(neu);
-    $("ampel").innerHTML = `<div class="r-card"><div class="r-kopf"><h3>Neueste Quartalszahlen</h3>${n.length ? `<button type="button" class="linkbtn inl" data-gelesen="${esc(JSON.stringify(Object.fromEntries(l.filter(x => x.a.e).map(x => [id(x.r), x.a.e]))))}">Gelesen</button>` : ""}</div><ul class="heu amp">${l.map(x => `<li><button type="button" class="hz-z" data-aktie="${esc(id(x.r))}"><b>${ic(x.a.art, ampelWort(x.a))} ${esc(x.r.n)}${neu(x)?` <span class="chip fast">neu</span>`:""}</b><small>${esc(x.a.t)}</small><small>${x.a.e ? `Quartal bis ${x.a.e.slice(5)}/${x.a.e.slice(0,4)}, gegen Vorjahr · ` : ""}${ampelWort(x.a)}</small></button></li>`).join("")}</ul><p class="note">Kommt mit dem Wochenlauf, also bis zu einer Woche nach der Meldung. Ein schwaches Quartal heißt nachsehen, nicht verkaufen.</p></div>`;
+    const schlecht = l.filter(x => x.a.art==="bad" || x.a.art==="warn").length, geprueft = l.filter(x => x.a.art!=="na").length;
+    $("ampel").innerHTML = klapp("hquartal", `Quartalszahlen${n.length?` <span class="chip fast">${n.length} neu</span>`:""}`, geprueft ? schlecht ? `<span class="neg">${schlecht} schwächer</span>` : `<span class="pos">alle besser</span>` : "", `${n.length ? `<button type="button" class="linkbtn inl" data-gelesen="${esc(JSON.stringify(Object.fromEntries(l.filter(x => x.a.e).map(x => [id(x.r), x.a.e]))))}">Alle als gelesen markieren</button>` : ""}<ul class="heu amp">${l.map(x => `<li><button type="button" class="hz-z" data-aktie="${esc(id(x.r))}"><b>${ic(x.a.art, ampelWort(x.a))} ${esc(x.r.n)}${neu(x)?` <span class="chip fast">neu</span>`:""}</b><small>${esc(x.a.t)}</small><small>${x.a.e ? `Quartal bis ${x.a.e.slice(5)}/${x.a.e.slice(0,4)}, gegen Vorjahr · ` : ""}${ampelWort(x.a)}</small></button></li>`).join("")}</ul><p class="note">Kommt mit dem Wochenlauf, also bis zu einer Woche nach der Meldung. Ein schwaches Quartal heißt nachsehen, nicht verkaufen.</p>`, st.genau || n.some(x => x.a.art==="bad"));
     if (n.some(x => x.a.art==="bad")) document.querySelector("#v-heute .ruhe")?.remove();  // „Nichts zu tun“ wäre dann falsch
   }
   async function insiderFuellen(top){  // Kauf-Cluster von Führungskräften bei Depot, Favoriten und Top 10; ohne Treffer keine Karte
@@ -3056,18 +3062,18 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     // Markt in einer Zeile und die nächsten Termine aus Depot, Favoriten und Top 10
     const lebt = D.filter(r => r.tr!=null && r.lk==null), auf = lebt.length ? lebt.filter(r => r.tr>0).length/lebt.length*100 : null, w = welt?.k, wm = w?.length>21 ? w[w.length-1]/w[w.length-22]-1 : null, wj = w?.length>252 ? w[w.length-1]/w[w.length-253]-1 : null;
     const eig = new Set(eigene().map(id)), kommt = [...new Map([...eigene(), ...a.top].map(r => [id(r), r])).values()].filter(r => r.et && r.et>=heute()).sort((x,y) => x.et.localeCompare(y.et)).slice(0,4);
-    const markt = auf==null ? "" : `<div class="r-card"><div class="r-kopf"><h3>Markt</h3><button type="button" class="linkbtn inl" data-gehe="markt">Mehr</button></div><div class="nums n3"><div><span>Aktien im Aufwärts&shy;trend</span><b>${num(auf,0)} %</b></div>${wm!=null?`<div><span>Welt-ETF 1 Monat</span><b>${pctS(wm,1)}</b></div>`:""}${wj!=null?`<div><span>Welt-ETF 1 Jahr</span><b>${pctS(wj,1)}</b></div>`:""}</div></div>`;
-    const termine = kommt.length ? `<div class="r-card"><div class="r-kopf"><h3>Nächste Quartalszahlen</h3><button type="button" class="linkbtn inl" data-gehe="termine">Alle</button></div><ul class="heu tz">${kommt.map(r => `<li><button type="button" class="hz-z" data-aktie="${esc(id(r))}"><b>${esc(r.n)}</b><span>${datum(r.et)}</span><small>${eig.has(id(r))?"Depot oder Favorit":"Top 10"}${r.ee?", geschätzt":""}</small></button></li>`).join("")}</ul></div>` : "";
+    const markt = auf==null ? "" : klapp("hmarkt", "Markt", `${num(auf,0)} % der Aktien steigen im Trend`, `<div class="nums n3"><div><span>Aktien im Aufwärts&shy;trend</span><b>${num(auf,0)} %</b></div>${wm!=null?`<div><span>Welt-ETF 1 Monat</span><b>${pctS(wm,1)}</b></div>`:""}${wj!=null?`<div><span>Welt-ETF 1 Jahr</span><b>${pctS(wj,1)}</b></div>`:""}</div><button type="button" class="linkbtn inl" data-gehe="markt">Mehr zur Marktlage</button>`, st.genau);
+    const termine = kommt.length ? klapp("htermin", "Nächste Zahlen", `${esc(kommt[0].n)}, ${datum(kommt[0].et).slice(0,6)}`, `<ul class="heu tz">${kommt.map(r => `<li><button type="button" class="hz-z" data-aktie="${esc(id(r))}"><b>${esc(r.n)}</b><span>${datum(r.et)}</span><small>${eig.has(id(r))?"Depot oder Favorit":"Top 10"}${r.ee?", geschätzt":""}</small></button></li>`).join("")}</ul><button type="button" class="linkbtn inl" data-gehe="termine">Alle Termine</button>`, st.genau) : "";
     const wohin = [ZEHN?.rows?.length && ["zehn","Tenbagger",`${ZEHN.rows.length} Firmen mit den Merkmalen früherer Verzehnfacher`], HOLDS?.length && a.an ? ["ergaenzen","Was ergänzt dein Depot?","Deine Top 10 neben deinen Aktien"] : ["treffer","Suche","Alle Aktien nach eigenen Werten filtern"], ["lehren","Was die Daten sagen","Alle Rückschauen in kurzen Sätzen"], hatPflicht() && ["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"]].filter(Boolean);
-    const top3 = a.an && a.top.length ? `<div class="r-card"><div class="r-kopf"><h3>Deine ersten drei</h3><button type="button" class="linkbtn inl" data-gehe="top">Ganze Top 10</button></div><ul class="zl">${a.top.slice(0,3).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:true})).join("")}</ul>${(() => { const w = wechsel(); return w && w.neu.length ? `<p class="note">Neu in den Top 10: ${w.neu.map(x => esc(x.r.n)).join(", ")}.</p>` : ""; })()}</div>` : "";
+    const top3 = a.an && a.top.length ? `<div class="r-card"><div class="r-kopf"><h3>Beste Kandidaten</h3><button type="button" class="linkbtn inl" data-gehe="top">Ganze Top 10</button></div><ul class="zl">${a.top.slice(0,3).map(r => zeile(r, {platz:a.platz.get(id(r))})).join("")}</ul>${(() => { const w = wechsel(); return w && w.neu.length ? `<p class="note">Neu in den Top 10: ${w.neu.map(x => esc(x.r.n)).join(", ")}.</p>` : ""; })()}</div>` : "";
     $("v-heute").innerHTML = `<div class="kopf"><h1 class="gt">Heute</h1><p>${tagText2()}${kzSatz() ? (tagText2().endsWith(".") ? "" : ".")+kzSatz() : ""}</p></div>
       ${HOLDS===null ? `<p class="note">Deine Daten werden geladen …</p>` : tun || steuerHeute() || kaufplan()?.dran ? "" : ruheKarte()}
       ${tun ? `<div class="hneu">${karte("Kaufzone erreicht", zonen)}${karte("Wichtige Meldungen", mel)}${karte("Im Depot prüfen", depot)}${karte("Neue Warnungen", neuW)}</div>` : ""}
       ${steuerHeute()}
       ${(() => { const p = kaufplan(); return p?.dran ? `<div class="r-card"><div class="r-kopf"><h3>Kaufplan</h3><button type="button" class="linkbtn inl" data-gehe="ergaenzen">Ansehen</button></div><p>Der nächste Kauf ist dran. Bis zu deinem Ziel fehlen noch ${p.offen}.</p></div>` : ""; })()}
-      <div class="hgrid"><div>${HOLDS===null?"":heuteKurse()}<div id="ampel"></div>${messBox()}</div><div>${top3}<div id="hinsider"></div>${termine}${markt}</div></div>
+      <div class="hgrid"><div>${HOLDS===null?"":heuteKurse()}</div><div>${top3}<div id="ampel"></div><div id="hinsider"></div>${termine}${markt}<div class="gn">${messBox()}</div></div></div>
       ${st.neu!==NEUES[0][0] ? `<button type="button" class="mk" id="neuhin" data-gehe="neu"><b>Neu auf dieser Seite</b><small>${NEUES[0][1].length} neue ${NEUES[0][1].length===1?"Funktion":"Funktionen"} seit dem ${datum(NEUES[0][0])}, zum Beispiel ${[0,2].map(i => NEUES[0][1][i]?.[0]).filter(Boolean).map(esc).join(" und ")}</small></button>` : ""}
-      <div class="sec"><h2>Weiter</h2><div class="mgr">${wohin.map(([v,n,x]) => `<button type="button" class="mk" data-gehe="${v}"><b>${n}</b><small>${x}</small></button>`).join("")}</div></div>
+      <div class="sec gn"><h2>Weiter</h2><div class="mgr">${wohin.map(([v,n,x]) => `<button type="button" class="mk" data-gehe="${v}"><b>${n}</b><small>${x}</small></button>`).join("")}</div></div>
       ${Object.keys(FAV).length ? "" : `<p class="note">Tippe bei einer Aktie auf „♡ Merken“, dann erscheinen hier ihre Kaufzone, Warnungen und Termine.</p>`}`;
     sparks($("v-heute")); ampelFuellen(); insiderFuellen(a.top);
     // Höchstkurs-Regel braucht die Kursverläufe
@@ -3116,41 +3122,156 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     if (b.dataset.buchweg!=null) { const i = +b.dataset.buchweg; if (buchWeg!==i) { buchWeg = i; return renderBuch(); } buchWeg = null; if (!await buchSichern(BUCH.filter((_,j) => j!==i)) && $("buchm")) $("buchm").textContent = "Nicht gelöscht. Bitte noch einmal."; return; }
     if (b.dataset.gelesen!=null) { const alt = GELESEN; GELESEN = {...GELESEN, ...JSON.parse(b.dataset.gelesen)}; ampelFuellen(); try { if (hcol) await hcol.doc("_gesehen").set({q:GELESEN}); else localStorage.setItem("ar-gesehen", JSON.stringify({q:GELESEN})); } catch(x) { GELESEN = alt; ampelFuellen(); nichtGespeichert(); } return; }
     if (HOLDS===null) return; const {id:_, ...bisher} = REGELN||{}, altR = REGELN; REGELN = {...bisher, umsatzjahr:0, stand:heute()}; regelFuellen(); renderMein(); try { if (hcol) await hcol.doc(RDOC).set(REGELN); else localStorage.setItem(RKEY, JSON.stringify(REGELN)); } catch(x) { REGELN = altR; regelFuellen(); renderMein(); nichtGespeichert(); } });
-  // Kauf-Check: alles, was vor einem Kauf zu prüfen ist, an einer Stelle. Nur eigene Regeln und Fakten, keine Empfehlung
-  function kaufCheck(r){
-    if (!KRIT || HOLDS===null || r.k==null) return "";
-    const x = krit(r), z = r.kz || {}, R = REGELN || {}, P = [], pkt = (art, t, n=1) => P.push([art, t, n]);  // n: so viele Einwände stecken darin
+  // ---------- Urteil: eine Stelle für alle Ansichten ----------
+  // Kauf-Check: alles, was vor einem Kauf zu prüfen ist. Nur eigene Regeln und Messwerte, keine Empfehlung.
+  // Punkt: a = ok | warn | info, t = ganzer Satz, n = so viele Einwände stecken darin, k = kurze Einwände, d = betrifft das Depot
+  let uCache = new Map();
+  function pruefPunkte(r){
+    if (!KRIT || HOLDS===null || r.k==null) return null;
+    const x = krit(r), z = r.kz || {}, R = REGELN || {}, P = [], pkt = (a, t, o={}) => P.push({a, t, n:o.n??1, k:o.k||[], d:o.d});
     if (!x) pkt("info", "Deine Kriterien sind bei dieser Aktie nicht prüfbar");
-    else if (z.fin) pkt("warn", "Bank oder Versicherer: Deine Kriterien passen hier nicht");
+    else if (z.fin) pkt("warn", "Bank oder Versicherer: Deine Kriterien passen hier nicht", {k:["Bank oder Versicherer: Kriterien passen nicht"]});
     else if (x.alle) pkt("ok", `Erfüllt alle ${x.n} Pflicht-Kriterien`);
-    else pkt("warn", `Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, es fehlen: ${[...x.fehlt, ...x.offen].map(y => y.n).join(", ")}`, x.n-x.gut);
-    if (r.lk!=null) pkt("warn", lkText(r).replace(/\.$/,""));
-    if (x) x.hin.length ? pkt("warn", `${x.hin.length} ${x.hin.length===1?"Hinweis":"Hinweise"}: ${x.hin.map(y => y.n).join(", ")}`, x.hin.length) : pkt("ok", "Kein Hinweis ausgelöst");
-    if (z.u1!=null) z.u1<0 ? pkt("warn", `Umsatz im letzten Geschäftsjahr gesunken (${pz(z.u1)})`) : pkt("ok", `Umsatz im letzten Geschäftsjahr gestiegen (${pz(z.u1)})`);
-    if (z.eg) pkt("warn", egText(r));
-    const sm = sturzMerkmale(r); if (sm) sm.n>=3 ? pkt("warn", `${sm.n} von 6 Risikomerkmalen: Solche Firmen halbierten sich früher deutlich öfter`) : sm.n ? pkt("info", `${sm.n} von 6 Risikomerkmalen: ${sm.l.filter(y => y.ja).map(y => y.t).join(", ")}`) : pkt("ok", "Kein Risikomerkmal für einen Absturz");
-    const tage = r.et && r.et>=heute() ? Math.round((new Date(r.et)-new Date(heute()))/864e5) : null;
-    if (tage==null) pkt("info", "Nächste Quartalszahlen: Termin nicht bekannt"); else if (tage<=14) pkt("warn", `Quartalszahlen ${tage===0?"heute":tage===1?"morgen":`in ${tage} Tagen`} (${datum(r.et)}${r.ee?", geschätzt":""}): Der Kurs kann stark springen`); else pkt("ok", `Quartalszahlen erst am ${datum(r.et)}${r.ee?" (geschätzt)":""}`);
-    const {firmen, je} = depotRegeln(HOLDS), hat = firmen.has(firma(r)), s = sektorVon(r), n = s ? je[s]||0 : null;
-    if (hat) {
-      const W = HOLDS.map(h => ({y:byId(h.k), stk:h.stk})).filter(h => h.y?.k>0 && h.stk>0), ges = W.reduce((a,h) => a+h.y.k*h.stk, 0), teil = ges ? W.filter(h => firma(h.y)===firma(r)).reduce((a,h) => a+h.y.k*h.stk, 0)/ges*100 : 0;
-      pkt("info", `Liegt schon in deinem Depot, das wäre ein Nachkauf${teil ? `. Sie macht ${num(teil,0)} % deines Aktiengelds aus, ein Nachkauf erhöht den Anteil` : ""}`);
-    }
+    else pkt("warn", `Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, es fehlen: ${[...x.fehlt, ...x.offen].map(y => y.n).join(", ")}`, {n:x.n-x.gut, k:x.offen.length ? [`Nicht prüfbar: ${x.offen.map(kurzName).join(", ")}`] : []});
+    if (r.lk!=null) pkt("warn", lkText(r).replace(/\.$/,""), {k:["Kein Kurs mehr"]});
+    if (kzWarn(r)) pkt("warn", kzWarn(r), {k:[r.kzv==="fehlt" ? "Kennzahlen fehlen" : `Alte ${kzWarn(r)}`]});
+    if (x) x.hin.length ? pkt("warn", `${x.hin.length} ${x.hin.length===1?"Hinweis":"Hinweise"}: ${x.hin.map(y => y.n).join(", ")}`, {n:x.hin.length, k:x.hin.map(y => einwand(y))}) : pkt("ok", "Kein Hinweis ausgelöst");
+    if (z.u1!=null) z.u1<0 ? pkt("warn", `Umsatz im letzten Geschäftsjahr gesunken (${pz(z.u1)})`, {k:[`Jahresumsatz gesunken: ${pz(z.u1)}`]}) : pkt("ok", `Umsatz im letzten Geschäftsjahr gestiegen (${pz(z.u1)})`);
+    if (z.eg) pkt("warn", egText(r), {k:["Wirkt nur günstig, wegen Einmalgewinn"]});
+    const sm = sturzMerkmale(r); if (sm) sm.n>=3 ? pkt("warn", `${sm.n} von 6 Risikomerkmalen: Solche Firmen halbierten sich früher deutlich öfter`, {k:[`${sm.n} von 6 Merkmalen für einen Absturz`]}) : sm.n ? pkt("info", `${sm.n} von 6 Risikomerkmalen: ${sm.l.filter(y => y.ja).map(y => y.t).join(", ")}`) : pkt("ok", "Kein Risikomerkmal für einen Absturz");
+    const tage = r.et && r.et>=heute() ? Math.round((new Date(r.et)-new Date(heute()))/864e5) : null, wann = tage===0?"heute":tage===1?"morgen":`in ${tage} Tagen`;
+    if (tage==null) pkt("info", "Nächste Quartalszahlen: Termin nicht bekannt"); else if (tage<=14) pkt("warn", `Quartalszahlen ${wann} (${datum(r.et)}${r.ee?", geschätzt":""}): Der Kurs kann stark springen`, {k:[`Quartalszahlen ${wann}, Kurs kann springen`]}); else pkt("ok", `Quartalszahlen erst am ${datum(r.et)}${r.ee?" (geschätzt)":""}`);
+    const L = depotLage(r);
+    if (L.hat) pkt("info", `Liegt schon in deinem Depot, das wäre ein Nachkauf${L.teil ? `. Sie macht ${num(L.teil,0)} % deines Aktiengelds aus, ein Nachkauf erhöht den Anteil` : ""}`, {d:1});
     else {
-      if (R.aktien!=null) firmen.size+1>R.aktien ? pkt("warn", `Wäre Aktie Nummer ${firmen.size+1}, deine Obergrenze ist ${R.aktien}`) : pkt("ok", `Wäre Aktie Nummer ${firmen.size+1} von höchstens ${R.aktien}`);
-      if (R.sektor!=null) n==null ? pkt("info", "Sektor unbekannt, Sektor-Regel nicht prüfbar") : n+1>R.sektor ? pkt("warn", `Wäre Nummer ${n+1} aus dem Sektor ${sname(s)}, deine Obergrenze ist ${R.sektor}`) : pkt("ok", `Sektor ${sname(s)}: Nummer ${n+1} von höchstens ${R.sektor}`);
+      if (R.aktien!=null) L.nr>R.aktien ? pkt("warn", `Wäre Aktie Nummer ${L.nr}, deine Obergrenze ist ${R.aktien}`, {d:1, k:[`Depot voll: Du willst höchstens ${R.aktien} Aktien`]}) : pkt("ok", `Wäre Aktie Nummer ${L.nr} von höchstens ${R.aktien}`, {d:1});
+      if (R.sektor!=null) L.sek==null ? pkt("info", "Sektor unbekannt, Sektor-Regel nicht prüfbar", {d:1}) : L.sek>R.sektor ? pkt("warn", `Wäre Nummer ${L.sek} aus dem Sektor ${sname(L.s)}, deine Obergrenze ist ${R.sektor}`, {d:1, k:[`Sektor ${sname(L.s)} ist in deinem Depot voll`]}) : pkt("ok", `Sektor ${sname(L.s)}: Nummer ${L.sek} von höchstens ${R.sektor}`, {d:1});
     }
-    const f = FAV[id(r)]?.z; if (f) inZone(f, r.k) ? pkt("ok", `Kurs liegt in deiner Kaufzone (${zoneText(f)})`) : pkt("warn", `Kurs liegt nicht in deiner Kaufzone (${zoneText(f)})`);
+    const f = FAV[id(r)]?.z; if (f) inZone(f, r.k) ? pkt("ok", `Kurs liegt in deiner Kaufzone (${zoneText(f)})`) : pkt("warn", `Kurs liegt nicht in deiner Kaufzone (${zoneText(f)})`, {k:[r.k>f.o ? `Kurs noch ${num((r.k/f.o-1)*100,1)} % über deiner Kaufzone` : "Kurs unter deiner Kaufzone gefallen"]});
     if (!r.isin) pkt("info", "ISIN nicht sicher bekannt: im Broker nach Name und Kürzel suchen");
-    const w = P.reduce((a,p) => a+(p[0]==="warn" ? p[2] : 0), 0);
-    return `<div class="r-card" id="kcheck"><h3>${hat?"Nachkauf-Check":"Kauf-Check"}</h3><p class="kcs ${w?"h":"g"}">${w ? `${w} ${w===1?"Einwand":"Einwände"} nach deinen Regeln und den Daten` : "Kein Einwand nach deinen Regeln"}</p><ul class="fw">${P.sort((a,b) => (b[0]==="warn")-(a[0]==="warn")).map(([a,t]) => `<li>${ic(a, a==="ok"?"In Ordnung":a==="warn"?"Achtung":"Info")}<span>${esc(t)}</span></li>`).join("")}</ul><p class="note">Prüft nur, was in den Daten und deinen Regeln steht. Keine Empfehlung.</p>${tagebuchForm(r)}</div>`;
+    return {P, w:P.reduce((a,p) => a+(p.a==="warn" ? p.n : 0), 0), x, L};
   }
+  // Wo stünde die Aktie im eigenen Depot? nr: wievielte Aktie, sek: wievielte im Sektor, teil: heutiger Anteil in %
+  function depotLage(r){
+    const {firmen, je} = depotRegeln(HOLDS||[]), hat = firmen.has(firma(r)), s = sektorVon(r);
+    const W = hat ? HOLDS.map(h => ({y:byId(h.k), stk:h.stk})).filter(h => h.y?.k>0 && h.stk>0) : [], ges = W.reduce((a,h) => a+h.y.k*h.stk, 0);
+    return {hat, s, nr:firmen.size+(hat?0:1), sek:s ? (je[s]||0)+(hat?0:1) : null, teil:ges ? W.filter(h => firma(h.y)===firma(r)).reduce((a,h) => a+h.y.k*h.stk, 0)/ges*100 : 0};
+  }
+  // Kurze Namen und kurze Einwände: Jeder passt am Handy in eine Zeile
+  const KNAMEN = {ug:"Wachstum", uq:"letztes Quartal", gw:"Gewinnwachstum", gp:"Gewinn und Geld", ni3:"Gewinn", fcfsumme:"freies Geld", roic:"Kapitalrendite", mg:"Marge", nd:"Schulden", kgv:"KGV", mc:"Größe", akmax:"neue Aktien", fs:"Bilanz-Check", tr:"Kurstrend", rv:"Schätzungen", ak:"neue Aktien", cc:"Geldfluss", pk:"Gewinnspitze", vtop:"Schwankung", mk:"Markt", ueb:"Übernahme"};
+  const erstKlar = (a, b) => /^Nicht prüfbar/.test(a)-/^Nicht prüfbar/.test(b);  // erst, was gemessen ist, dann die Lücken
+  const kurzName = y => KNAMEN[y.k] || y.n;
+  function einwand(y){
+    if (y.ok===null) return `Nicht prüfbar: ${kurzName(y)}`;
+    const w = String(y.t).split(", ")[0], will = `, du willst ${String(y.soll||"").replace("mindestens","ab").replace("höchstens","bis")}`, minus = /^[-−]/.test(w);
+    return ({ug:() => (minus ? `Umsatz schrumpft ${w.replace(/^[-−]/,"")} im Jahr` : `Umsatz wächst nur ${w.replace("+","")}`)+will, uq:() => `Umsatz im letzten Quartal nur ${w}`, gw:() => `Gewinn: ${w}${will}`, gp:() => `Gewinn oder Geldfluss ${w}`, ni3:() => "Nicht in allen 3 Jahren Gewinn", fcfsumme:() => "Über 3 Jahre kein freies Geld",
+      roic:() => `Kapitalrendite ${w}${will}`, mg:() => `Marge ${w}${will}`, nd:() => /Verlust/.test(w) ? "Schulden bei operativem Verlust" : `Schulden ${w} Jahresgewinne${will}`, kgv:() => /Verlust/.test(w) ? "Verlust erwartet, kein KGV" : `KGV ${w}${will}`, mc:() => `Klein: ${w}${will.replace(" Mrd. €","")}`,
+      akmax:() => `${w} neue Aktien${will}`, ak:() => `${w} neue Aktien in einem Jahr`, fs:() => `Bilanz-Check ${w}${will.replace(" von 9","")}`, tr:() => `Kurs ${w.replace(/^[-−]/,"")} unter der 200-Tage-Linie`, rv:() => `Gewinnschätzungen ${w} in 90 Tagen`, cc:() => `Freies Geld: ${w} je 100 € Gewinn`,
+      pk:() => `Marge ${w} so hoch wie früher`, vtop:() => `Schwankt stark: ${w}`, mk:() => `Markt ${w} willst du nicht`, ueb:() => `Übernahme ${w}`}[y.k] || (() => `${y.n} ${y.t}`))();
+  }
+  // Gründe dafür und dagegen, die wichtigsten zuerst
+  const FINOK = ["ug","ni3","kgv","mc","akmax","mk"];  // das lässt sich auch bei Banken und Versicherern prüfen
+  const verfehltVon = r => { const x = krit(r); return x ? x.fehlt.filter(y => !r.kz?.fin || FINOK.includes(y.k)) : []; };
+  function gruende(r){
+    const z = r.kz || {}, x = krit(r), p = pruefPunkte(r), f = [], w = [], ja = (s, t) => f.push([s,t]), nein = t => w.push(t), gut = k => { const y = x?.zeilen.find(y => y.k===k); return !y || y.ok===true; };
+    const eigen = z.om!=null && !z.fin && z.mg>z.om+3, sm = sturzMerkmale(r);  // eigen: Gewinn stammt spürbar aus anderen Posten als dem laufenden Geschäft
+    verfehltVon(r).forEach(y => nein(einwand(y)));
+    if (p) p.P.filter(q => q.a==="warn").flatMap(q => q.k).sort(erstKlar).forEach(nein); else if (r.lk!=null) nein("Kein Kurs mehr");
+    if (!p) { if (z.u1<0) nein(`Jahresumsatz gesunken: ${pz(z.u1)}`); if (z.eg) nein("Wirkt nur günstig, wegen Einmalgewinn"); if (sm?.n>=3) nein(`${sm.n} von 6 Merkmalen für einen Absturz`); }
+    if (eigen && z.om<=0) nein("Laufendes Geschäft macht keinen Gewinn");
+    if (z.mg<0 && gut("mg")) nein(`Zuletzt Verlust: ${num(-z.mg,0)} € je 100 € Umsatz`);
+    if (r.q!=null && r.q<=30) nein(`Qualität schwächer als ${hdt(100-r.q)} % der Branche`);
+    if (r.b!=null && r.b<=30) nein(`Teurer als ${hdt(100-r.b)} % der Branche`);
+    if (sm && sm.n>0 && sm.n<3) nein(`Absturz-Merkmal: ${sm.l.filter(y => y.ja).map(y => ({verlust:"Verlust", schulden:"hohe Schulden", aktien:"viele neue Aktien", geld:"kein freies Geld", klein:"kleine Firma", kurs:"Kurs stark gefallen"}[y.k])).join(", ")}`);
+    if (r.mo!=null && r.mo<=30) nein(`Kurs läuft schwächer als ${hdt(100-r.mo)} % der anderen`);
+    if (r.b!=null && r.b>30 && r.b<50) nein(`Nicht günstig: teurer als ${hdt(100-r.b)} % der Branche`);
+    if (r.v!=null && !w.some(t => /^Schwankt/.test(t))) nein(`Schwankt rund ${num(r.v*100,0)} % im Jahr`);
+    if (r.q>=70 && !(z.mg<0)) ja(r.q, `Qualität besser als ${hdt(r.q)} % der Branche`);
+    if (r.b>=70 && !z.eg) ja(r.b, `Günstiger als ${hdt(r.b)} % der Branche`);
+    if (r.mo>=70) ja(r.mo-10, `Kurs läuft besser als ${hdt(r.mo)} % der anderen`);
+    if (z.ug>=5 && gut("ug") && !(z.u1<0) && !(z.ug2!=null && z.ug2<5)) ja(Math.min(94, 66+z.ug), `Umsatz wächst ${pz(z.ug).replace("+","")} im Jahr`);
+    if (z.mg>=5 && gut("mg") && !z.mgx && !(eigen && z.om<=0)) ja(Math.min(92, 58+(eigen ? z.om : z.mg)), eigen ? `${num(z.om,0)} € Gewinn aus 100 € Umsatz (laufend)` : `Von 100 € Umsatz bleiben ${num(z.mg,0)} € Gewinn`);
+    if (z.ro>=15 && gut("roic") && !z.fin) ja(Math.min(90, 60+z.ro/2), `Kapitalrendite ${z.ro>100 ? "über 100" : num(z.ro,0)} %`);
+    if (z.nd<0 && !z.fin && !z.am && !z.ev) ja(74, "Mehr Bargeld als Schulden");
+    if (rueckkauf(r)) ja(72, `Kauft eigene Aktien zurück: ${num(-r.ak,1)} % weniger`);
+    if (sm?.n===0 && !sm.offen) ja(68, "Keines von 6 Absturz-Merkmalen");
+    if (r.ri>=70 && r.v!=null) ja(r.ri-12, `Eher ruhig: schwankt ${num(r.v*100,0)} % im Jahr`);
+    if (z.ni3===1) ja(56, "Drei Jahre in Folge Gewinn");
+    return {f:f.sort((a,b) => b[0]-a[0]).map(y => y[1]), w:[...new Set(w)]};
+  }
+  // Vier Ampeln. Jedes Kriterium gehört zu genau einer; ein verfehltes Pflicht-Kriterium macht sie rot
+  const LAMPEN = [["firma","Gute Firma?"],["preis","Fairer Preis?"],["risiko","Wie riskant?"],["depot","Passt ins Depot?"]];
+  const LKRIT = {preis:["kgv"], risiko:["mc","tr","vtop","ueb"], depot:["mk"]}, lampeVon = k => Object.keys(LKRIT).find(l => LKRIT[l].includes(k)) || "firma";
+  function lampen(r){
+    const z = r.kz || {}, x = krit(r), R = REGELN || {}, sm = sturzMerkmale(r), bad = verfehltVon(r), teil = (l, k) => l.filter(y => lampeVon(y.k)===k);
+    const stand = (k, gelb, da) => { const b = teil(bad, k), o = z.fin ? [] : teil(x?.offen||[], k), h = teil((x?.hin||[]).filter(y => y.k), k);
+      return b.length ? ["bad", `verfehlt: ${kurzName(b[0])}${b.length>1?` +${b.length-1}`:""}`] : gelb ? ["warn", gelb] : o.length ? ["na", `nicht prüfbar: ${kurzName(o[0])}`] : h.length ? ["warn", `${h[0].ok===null?"nicht prüfbar":"Hinweis"}: ${kurzName(h[0])}${h.length>1?` +${h.length-1}`:""}`] : da ? ["ok", ""] : ["na", ""]; };
+    const [fa, ft] = stand("firma", z.u1<0 ? "Umsatz gesunken" : z.mg<0 ? "zuletzt Verlust" : r.q!=null && r.q<=30 ? "schwach in der Branche" : "", r.q!=null && !!r.kz);
+    const preisText = r.b==null ? "" : r.b>=50 ? `günstiger als ${hdt(r.b)} %` : `teurer als ${hdt(100-r.b)} %`;
+    const [pa, pt] = stand("preis", z.eg ? "nur scheinbar günstig" : r.b!=null && r.b<50 ? preisText : KRIT?.kgv!=null && z.kl>KRIT.kgv && z.kn>0 ? `dieses Jahr KGV ${num(z.kl,0)}` : "", r.b!=null || z.kn>0);
+    const [ra, rt] = stand("risiko", sm && sm.n>0 && sm.n<3 ? `${sm.n===1?"ein Merkmal":"zwei Merkmale"} für Absturz` : "", !!sm);
+    const L = HOLDS===null ? null : depotLage(r), S = L?.s ? sname(L.s) : "", db = teil(bad, "depot").length, d = !L ? ["na","–","wird geladen"]
+      : db ? ["bad", MARKT[r.m], "Markt nicht gewählt"]
+      : L.hat ? [R.gewicht!=null && L.teil>R.gewicht ? "warn" : "info", `${num(L.teil,0)} %`, R.gewicht!=null && L.teil>R.gewicht ? `schon da, über ${R.gewicht} %` : "schon im Depot"]
+      : R.aktien==null && R.sektor==null ? ["na", `Nr. ${L.nr}`, "keine Grenze gesetzt"]
+      : R.aktien!=null && L.nr>R.aktien ? ["bad", `Nr. ${L.nr}`, `mehr als deine ${R.aktien}`]
+      : R.sektor!=null && L.sek>R.sektor ? ["bad", `Nr. ${L.nr}`, `${S} ist voll`]
+      : ["ok", `Nr. ${L.nr}${R.aktien!=null?` von ${R.aktien}`:""}`, R.sektor!=null && L.sek ? `${L.sek}. von ${R.sektor} im Sektor` : "Platz frei"];
+    return [{k:"firma", a:fa, z:r.q!=null ? round(r.q) : "–", t:ft || (r.q!=null ? "Qualität von 100" : "keine Daten")},
+      {k:"preis", a:pa, z:z.kn>0 && !z.knx ? `KGV ${num(z.kn,0)}` : z.kn<=0 && z.kn!=null ? "Verlust" : "KGV –", t:pt || preisText || "keine Daten"},
+      {k:"risiko", a:r.lk!=null || sm?.n>=3 ? "bad" : ra, z:sm ? `${sm.n} von 6` : r.v!=null ? `${num(r.v*100,0)} %` : "–", t:r.lk!=null ? "kein Kurs mehr" : rt && !(sm?.n>=3) ? rt : sm?.n>=3 ? "Merkmale für Absturz" : sm ? r.v!=null ? `schwankt um ${num(r.v*100,0)} %` : "Merkmale für Absturz" : r.v!=null ? "Schwankung im Jahr" : "keine Daten"},
+      {k:"depot", a:d[0], z:d[1], t:d[2]}];
+  }
+  const UWORT = {gut:"Erfüllt deine Regeln", pruefen:"Erst prüfen", nein:"Passt nicht", na:"Kein Urteil"}, UIC = {gut:"ok", pruefen:"warn", nein:"bad", na:"na"};
+  // art: gut = Pflicht erfüllt und kein Einwand, pruefen = Pflicht erfüllt oder nicht ganz prüfbar, nein = Pflicht verfehlt oder nicht mehr gehandelt
+  function urteil(r){
+    const key = id(r); if (uCache.has(key)) return uCache.get(key);
+    const x = krit(r), z = r.kz || {}, p = pruefPunkte(r), bad = verfehltVon(r), namen = bad.map(kurzName), warn = p ? p.P.filter(q => q.a==="warn").flatMap(q => q.k).sort(erstKlar) : [];
+    const liste = l => l.length>3 ? `${l.slice(0,2).join(", ")} und ${l.length-2} mehr` : l.join(", ");
+    const [art, satz, kurz] = r.lk!=null ? ["nein", "Wird nicht mehr gehandelt.", "kein Kurs mehr"]
+      : HOLDS===null ? ["na", "Deine privaten Daten werden geladen.", ""]
+      : !hatPflicht() ? ["na", "Trag unter „Depot“ deine Kriterien ein, dann steht hier ein Urteil.", ""]
+      : !x || !p ? ["na", "Für diese Aktie fehlen Messwerte.", "Messwerte fehlen"]
+      : bad.length ? ["nein", `Verfehlt ${bad.length} von ${x.n} Pflicht-Punkten: ${liste(namen)}.`, `${namen.slice(0,2).join(", ")}${namen.length>2?` +${namen.length-2}`:""}`]
+      : warn.length ? ["pruefen", `${z.fin || x.offen.length ? "" : "Pflicht erfüllt, aber: "}${warn[0]}${warn.length>1 ? ` und ${warn.length-1} ${warn.length===2?"weiterer Punkt":"weitere Punkte"}` : ""}.`, `${warn[0]}${warn.length>1?` +${warn.length-1}`:""}`]
+      : ["gut", `Alle ${x.n} Pflicht-Punkte erfüllt, kein Einwand.`, ""];
+    const u = {art, satz, kurz, wort:UWORT[art], ic:UIC[art]}; uCache.set(key, u); return u;
+  }
+  // Als kleine Zeile für alle Listen; vor: ein Wort davor, etwa „Nachkauf“
+  const uZeile = (r, vor="") => { const u = urteil(r); return `<small class="ut ${u.art}">${ic(u.ic, " ")}<span>${vor}<b>${u.wort}</b>${u.kurz?`: ${esc(u.kurz)}`:""}</span></small>`; };
+  // Die Karte oben auf jeder Aktienseite
+  function urteilKarte(r, klein){
+    const u = urteil(r), g = klein ? null : gruende(r), x = krit(r), hat = HOLDS && depotLage(r).hat;
+    const liste = (l, a, leer) => l.length ? `<ul class="fw">${l.slice(0,3).map(t => `<li>${ic(a, a==="ok"?"Dafür":"Dagegen")}<span>${esc(t)}</span></li>`).join("")}</ul>` : `<p class="note">${leer}</p>`;
+    return `<div class="r-card urt ${u.art}" id="urteil"><div class="ukopf">${ic(u.ic, " ")}<div><h2>${hat?"Nachkauf: ":""}${u.wort}</h2><p>${esc(u.satz)}${hat && u.art==="nein" ? " Das ist kein Verkaufssignal." : ""}</p></div>${x?.alle && note(r)!=null ? `<div class="un"><b>${round(note(r))}</b><span>Note</span></div>` : ""}</div>
+      ${klein ? "" : `<div class="ulamp">${lampen(r).map((l,i) => `<button type="button" class="ul ${l.a}" data-lampe="${l.k}" aria-expanded="false"><span class="uf">${ic(l.a)}${LAMPEN[i][1]}</span><b>${esc(l.z)}</b><small>${esc(l.t)}</small></button>`).join("")}</div><div id="uerk" hidden></div>
+      <div class="ugr"><div><h3>Dafür</h3>${liste(g.f, "ok", "Keine besondere Stärke in den Daten.")}</div><div><h3>Dagegen${g.w.length>3?` <small>3 von ${g.w.length}</small>`:""}</h3>${liste(g.w, "warn", "Nichts Auffälliges. Risiko gibt es trotzdem.")}</div></div>`}</div>`;
+  }
+  // Antippen einer Ampel erklärt, was dahinter steckt
+  function lampeText(r, k){
+    const z = r.kz || {}, x = krit(r), l = lampen(r).find(y => y.k===k), sm = sturzMerkmale(r), p = pruefPunkte(r), S = RUECK?.sturz?.stufen?.alle;
+    const zl = (a, t, w="") => `<li>${ic(a)}<span>${esc(t)}${w?`<small>${esc(w)}</small>`:""}</span></li>`, kr = (x?.zeilen||[]).filter(y => lampeVon(y.k)===k && !(z.fin && y.muss && !FINOK.includes(y.k))).map(y => zl(y.ok===null?"na":y.ok?"ok":y.muss?"bad":"warn", `${y.n}: ${y.t}`, `${y.muss?"Pflicht":"Hinweis"}: ${y.soll}`)).join("");
+    const text = {firma:r.q!=null ? `Qualität ${round(r.q)} heißt: bei Marge, Rendite und Schulden besser als ${hdt(r.q)} % der Branche.` : "Für die Qualität fehlen Daten.",
+      preis:[z.kn>0 && !z.knx ? `KGV ${num(z.kn,0)} heißt: Du zahlst ${num(z.kn,0)} erwartete Jahresgewinne für eine Aktie.` : "Ein KGV gibt es hier nicht.", r.b!=null ? `Sie ist günstiger als ${hdt(r.b)} % der Branche.` : ""].join(" "),
+      risiko:sm ? `${sm.n} von 6 Merkmalen, die früher vor Abstürzen auffielen.${S ? ` Von 100 solchen US-Firmen halbierten sich rund ${num(S[Math.min(3,sm.n)].halb,0)} in einem Jahr, ohne Merkmal ${num(S["0"].halb,0)}.` : ""}` : "Die sechs Absturz-Merkmale passen hier nicht oder sind nicht prüfbar.",
+      depot:"Vergleicht die Aktie mit deinem Depot und deinen eigenen Grenzen."}[k];
+    const extra = k==="risiko" && sm ? sm.l.map(y => zl(y.ja===null?"na":y.ja?"warn":"ok", y.ja===false ? `Nicht: ${y.t}` : y.t)).join("") : k==="depot" && p ? p.P.filter(q => q.d).map(q => zl(q.a, q.t)).join("") : "";
+    return `<div class="r-kopf"><h3>${LAMPEN.find(y => y[0]===k)[1]} ${esc(String(l.z))}</h3><button type="button" class="linkbtn inl" data-lampe="">Schließen</button></div><p>${esc(text)}</p><ul class="fw">${extra}${kr}</ul>`;
+  }
+  function kaufCheck(r){
+    const p = pruefPunkte(r); if (!p) return ""; const {P, w, x} = p;
+    return `<p class="kcs ${w?"h":x?"g":""}">${w ? `${w} ${w===1?"Einwand":"Einwände"} nach deinen Regeln und den Daten` : x ? "Kein Einwand nach deinen Regeln" : "Nicht prüfbar"}</p><ul class="fw">${[...P].sort((a,b) => (b.a==="warn")-(a.a==="warn")).map(q => `<li>${ic(q.a, q.a==="ok"?"In Ordnung":q.a==="warn"?"Achtung":"Info")}<span>${esc(q.t)}</span></li>`).join("")}</ul><p class="note">Prüft nur, was in den Daten und deinen Regeln steht. Keine Empfehlung.</p>${tagebuchForm(r)}`;
+  }
+  // Aufklappbare Karte. Was der Nutzer selbst auf- oder zugeklappt hat, bleibt so, auch bei der nächsten Aktie
+  const AUF = new Map();
+  const klapp = (k, titel, wert, inhalt, auf) => inhalt ? `<details class="r-card klp" data-klp="${k}"${AUF.get(k) ?? auf ? " open" : ""}><summary><span>${titel}</span>${wert?`<small>${wert}</small>`:""}</summary><div class="kin">${inhalt}</div></details>` : "";
+  document.addEventListener("click", e => { const s = e.target.closest?.("details[data-klp]>summary"); if (s) AUF.set(s.parentElement.dataset.klp, !s.parentElement.open); });
 
   // Wie viel kaufen? Nur aus den eigenen Angaben: Summe, Zielzahl, Höchstanteil, Verlustgrenze
   function mengeBox(r){
     if (r.k==null || HOLDS===null) return "";
     const R = REGELN||{}, S = PLAN.summe;
-    let h = `<details class="r-card menge"${S?" open":""}><summary>Wie viel kaufen?</summary><form class="plan"><label>Geld für Einzelaktien insgesamt (€)<input name="summe" inputmode="decimal" autocomplete="off" value="${S??""}"></label><button type="submit" class="r-btn">Speichern</button></form><p class="note" role="status"></p>`;
+    let h = `<details class="r-card menge klp" data-klp="menge"${AUF.get("menge")?" open":""}><summary><span>Wie viel kaufen?</span></summary><form class="plan"><label>Geld für Einzelaktien insgesamt (€)<input name="summe" inputmode="decimal" autocomplete="off" value="${S??""}"></label><button type="submit" class="r-btn">Speichern</button></form><p class="note" role="status"></p>`;
     if (!S) return h+`<p class="note">Trag die Summe ein, die du insgesamt in einzelne Aktien stecken willst. Sie bleibt privat.</p></details>`;
     const n = R.ziel_von ?? R.ziel_bis ?? R.aktien ?? 10, {firmen, je} = depotRegeln(HOLDS), s = sektorVon(r);
     const schon = HOLDS.reduce((a,x) => { const y = byId(x.k); return y && y.k!=null && firma(y)===firma(r) ? a+y.k*x.stk : a; }, 0);
@@ -3309,7 +3430,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     return `<div class="trz"><button type="button" class="linkbtn" data-trend=""${br?` data-art="b"`:""}>← Alle ${br?"Branchen":"Megatrends"}</button></div><div class="kopf"><h1 class="gt">${esc(t.n)}</h1><p>${esc(t.kurz)}</p></div>${altSatz}
       <div class="r-card"><p><span class="stufe ${art}">${wort}</span> ${esc(t.warum)}</p>${t.ki ? `<p><b>${esc(t.ki)}.</b> Zusammen mit Kühlung, Stromnetzen und KI-Aktien ist das eher eine einzige Wette.</p>` : ""}<h3>Was dafür spricht</h3><ul class="zg">${t.fakten.map(fakt).join("")}</ul>${t.gegen.length ? `<h3>Was dagegen spricht</h3><ul class="zg">${t.gegen.map(fakt).join("")}</ul>` : ""}</div>
       ${m[0]==null ? "" : `<div class="r-card"><h3>${br?"Die Branche in Zahlen":"Kommt der Trend bei den Firmen an?"}</h3><table class="r-tab"><thead><tr><th>Mittlere Firma</th>${MWERTE.map(([n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>${[[br?"Diese Branche":"Dieser Trend",m],["Alle Aktien",alle]].map(([n,w]) => `<tr><td>${n}</td>${w.map((v,k) => `<td class="nb"><b>${v==null?"–":MWERTE[k][2](v)}</b></td>`).join("")}</tr>`).join("")}</tbody></table><p>${m[0]>alle[0]+1 ? "Diese Firmen wuchsen schneller als die mittlere Aktie." : m[0]<alle[0]-1 ? "<b>Diese Firmen wuchsen langsamer als die mittlere Aktie.</b>"+(br?"":" Der Trend ist im Umsatz bisher nicht zu sehen.") : "Diese Firmen wuchsen etwa so schnell wie die mittlere Aktie."} ${m[1]==null || alle[1]==null ? "" : m[1]>alle[1]*1.15 ? "Dafür sind sie teurer: Ein Teil der Hoffnung steckt schon im Kurs." : m[1]<alle[1]*.85 ? "Sie sind billiger als die mittlere Aktie." : "Der Preis ist ähnlich wie bei der mittleren Aktie."}</p></div>`}
-      ${!br ? "" : `<div class="r-card" id="fokus"><h3>Diese Aktien fallen auf</h3><p>Aus Messwerten und Recherche ausgewählt, keine Kaufempfehlung.</p>${t.firmen.filter(x => x[1]==="fokus").map(([k,,w,r,q]) => { const a = byId(k), z = a?.kz||{}; return !a ? "" : `<div class="bfo"><h4><button type="button" class="aname" data-aktie="${esc(k)}">${esc(a.n)}</button></h4>${an ? `<p>${gut.has(k) ? ic("ok","erfüllt deine Pflicht")+" Erfüllt deine Pflicht-Kriterien" : ic("bad","erfüllt deine Pflicht nicht")+" Erfüllt deine Pflicht-Kriterien nicht"}</p>` : ""}<ul class="zg"><li><b>Dafür:</b> ${esc(w)}</li><li><b>Risiko:</b> ${esc(r)}</li></ul>${megaQuelle(q)}</div>`; }).join("")}</div>`}
+      ${!br ? "" : `<div class="r-card" id="fokus"><h3>Diese Aktien fallen auf</h3><p>Aus Messwerten und Recherche ausgewählt, keine Kaufempfehlung.</p>${t.firmen.filter(x => x[1]==="fokus").map(([k,,w,r,q]) => { const a = byId(k), z = a?.kz||{}; return !a ? "" : `<div class="bfo"><h4><button type="button" class="aname" data-aktie="${esc(k)}">${esc(a.n)}</button></h4>${an ? uZeile(a) : ""}<ul class="zg"><li><b>Dafür:</b> ${esc(w)}</li><li><b>Risiko:</b> ${esc(r)}</li></ul>${megaQuelle(q)}</div>`; }).join("")}</div>`}
       <div class="r-card" id="trendfirmen"><h3>${an ? (br ? "Alle Firmen der Branche: Diese erfüllen deine Pflicht" : "Erfüllen deine Pflicht-Kriterien") : "Aktien im Radar"}</h3>${an ? (ja.length ? `<ul class="heu">${ja.map(zeile).join("")}</ul>` : `<p>Zurzeit keine.</p>`)+(nein.length ? `<details class="plain"><summary>${nein.length} erfüllen sie nicht</summary><ul class="heu">${nein.map(zeile).join("")}</ul></details>` : "") : `<ul class="heu">${nein.map(zeile).join("")}</ul>`}${last.length ? `<h4>Eher Verlierer des Trends</h4><ul class="heu">${last.map(zeile).join("")}</ul>` : ""}<p class="note">Prozent: Kurs in einem Jahr. ${br ? "Die Zuordnung zur Branche stammt von Yahoo." : "Wie nah eine Firma am Trend ist, hat Claude nach Geschäftsfeldern eingeschätzt. Prüfe vor einem Kauf im Geschäftsbericht, wie viel Umsatz wirklich daher kommt."}</p></div>`+(!offen.length ? "" : `
       <div class="r-card" id="trendneu"><h3>Neu dabei, Prüfung folgt</h3><p>Diese Firmen leben oft hauptsächlich vom Trend. Kurse, Kennzahlen und deine Kriterien kommen mit dem nächsten Wochenlauf.</p><ul class="zg">${offen.map(([,a,w,n]) => `<li><b>${esc(n)}</b>: ${esc(w)} <small>${NAEHE[a]}</small></li>`).join("")}</ul></div>`)+(!t.draussen?.length ? "" : `      <div class="r-card"><h3>Nicht im Radar</h3><p>Diese Firmen gehören zum Trend, werden hier aber nicht geprüft:</p><ul class="zg">${t.draussen.map(([n,o,w]) => `<li><b>${esc(n)}</b> (${esc(o)}): ${esc(w)}</li>`).join("")}</ul></div>`);
   }
@@ -3323,7 +3444,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
   }
   async function megaAktie(r){  // auf der Aktienseite nur, wenn die Firma zu einem Trend gehört
     if (!MEGA) await megaLaden(); const e = $("akmega"); if (!e || st.ak!==id(r) || !MEGA) return; const l = [...MEGA.trends.flatMap(t => t.firmen.filter(f => f[0]===id(r)).map(f => [t,f])), ...(MEGA.branchen?.liste||[]).flatMap(t => t.firmen.filter(f => f[0]===id(r) && f[1]==="fokus").map(f => [t,f,1]))];
-    e.innerHTML = l.length ? `<div class="r-card"><h3>Trends und Branchen</h3><ul class="heu">${l.map(([t,f,b]) => `<li class="vkz"><b><button type="button" class="aname" data-trend="${esc(t.id)}"${b?` data-art="b"`:""}>${esc(t.n)}</button></b><span></span><small>${NAEHE[f[1]]}: ${esc(f[2])}</small></li>`).join("")}</ul></div>` : "";
+    e.innerHTML = l.length ? klapp("mega", "Trends und Branchen", `${l.length}`, `<ul class="heu">${l.map(([t,f,b]) => `<li class="vkz"><b><button type="button" class="aname" data-trend="${esc(t.id)}"${b?` data-art="b"`:""}>${esc(t.n)}</button></b><span></span><small>${NAEHE[f[1]]}: ${esc(f[2])}</small></li>`).join("")}</ul>`) : "";
   }
   async function sonderAktie(r){  // auf der Aktienseite nur, wenn es etwas gibt
     if (!SONDER) await sonderLaden(); const e = $("aksonder"); if (!e || st.ak!==id(r) || !SONDER) return; const {a, ins} = SONDER, l = [], t = r.m==="US" ? r.t.replace(".", "-") : null;
@@ -3331,7 +3452,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const raus = t && a?.raus.find(x => x.t===t), ab = t && a?.ab.find(x => x.t===t), p = t && a?.pol?.aktien[t]; if (raus) l.push(["info", `Am ${datum(raus.d)} aus dem S&P 500 geflogen`]); if (ab) l.push(["info", `Abspaltung vom ${datum(ab.d)}`]);
     const pr = t && a?.pr?.aktien[t]; if (pr) l.push(["info", `Präsident Trump meldete seit ${datum(a.pr.ab)}: ${pr[0]}-mal gekauft, ${pr[1]}-mal verkauft`]);
     if (p) l.push(["info", `US-Abgeordnete seit ${datum(a.pol.ab)}: ${p[0]} Käufer, ${p[1]} Verkäufer. Zuletzt ${p[3].slice(0,2).map(x => `${x[1]} (${x[2]==="K"?"Kauf":"Verkauf"}, ${datum(x[0])})`).join(", ")}`]);
-    e.innerHTML = l.length ? `<div class="r-card"><h3>Besondere Lagen</h3><ul class="fw">${l.map(([i,x]) => `<li>${ic(i)}<span>${esc(x)}</span></li>`).join("")}</ul><button type="button" class="linkbtn inl" data-gehe="sonder">Was das wert ist</button></div>` : "";
+    e.innerHTML = l.length ? klapp("sonder", "Besondere Lagen", `${l.length}`, `<ul class="fw">${l.map(([i,x]) => `<li>${ic(i)}<span>${esc(x)}</span></li>`).join("")}</ul><button type="button" class="linkbtn inl" data-gehe="sonder">Was das wert ist</button>`) : "";
   }
   // Alle Rückschauen auf einen Blick: Satz, belegt oder nicht, Weg zur Rechnung. Jeder Satz richtet sich nach den Zahlen
   function renderLehren(){
@@ -3631,11 +3752,11 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     const a = auswahl(), sek = st.tm==="sek", cap = REGELN?.sektor;
     let k;
     if (!a.an) k = ohneKriterien();
-    else if (!sek) k = a.top.length ? `<div class="uh">${held(a.top[0])}<div>${zkopf}<ul class="zl">${a.top.slice(1).map(r => zeile(r, {platz:a.platz.get(id(r)), hin:warnText(r)})).join("")}</ul></div></div>` : `<p class="hin">Keine Aktie erfüllt gerade alle Pflicht-Kriterien ohne Warnung. Mit dem Schalter oben siehst du auch die mit Warnung.</p>`;
+    else if (!sek) k = a.top.length ? `<div class="uh">${held(a.top[0])}<div>${zkopf}<ul class="zl">${a.top.slice(1).map(r => zeile(r, {platz:a.platz.get(id(r))})).join("")}</ul></div></div>` : `<p class="hin">Keine Aktie erfüllt gerade alle Pflicht-Kriterien ohne Warnung. Mit dem Schalter oben siehst du auch die mit Warnung.</p>`;
     else {
       const g = {}; nachNote(a.pool).forEach(r => (g[r.s] ??= []).push(r));
       const leer = [...new Set(D.map(r => r.s).filter(s => s && s!=="Unbekannt"))].filter(s => !g[s]);
-      k = Object.entries(g).sort((x,y) => note(y[1][0])-note(x[1][0])).map(([s,l]) => `<div class="grp"><h2>${esc(sname(s))}<span>${l.length} ${l.length===1?"Aktie":"Aktien"}</span></h2><ul class="zl o">${l.slice(0,4).map(r => zeile(r, {sub:MARKT[r.m], hin:warnText(r)})).join("")}</ul></div>`).join("")
+      k = Object.entries(g).sort((x,y) => note(y[1][0])-note(x[1][0])).map(([s,l]) => `<div class="grp"><h2>${esc(sname(s))}<span>${l.length} ${l.length===1?"Aktie":"Aktien"}</span></h2><ul class="zl o">${l.slice(0,4).map(r => zeile(r, {sub:MARKT[r.m]})).join("")}</ul></div>`).join("")
         + (leer.length?`<p class="note"><b>Ohne passende Aktie:</b> ${esc(leer.map(sname).join(", "))}.</p>`:"");
     }
     $("v-top").innerHTML = `<div class="kopf"><h1 class="gt">${sek ? "Beste je Sektor" : "Top 10"}</h1>${a.an?`<p>${a.treffer.length} von ${num(D.length,0)} erfüllen deine Pflicht, ${a.rein.length} ohne Warnung.${kzSatz()}</p>`:""}</div>
@@ -3677,8 +3798,8 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
       ["Gewinnschätzung in 90 Tagen", r=>r.rv, proz, 1],["Abstand zur 200-Tage-Linie", r=>r.tr, proz, 0],["Schwankung im Jahr", r=>r.v, v=>`${num(v*100,0)} %`, -1],
       ["Rendite in einem Jahr, mit Dividenden", r=>r.l1, proz, 0],["Rendite in 10 Jahren, pro Jahr", r=>r.l10!=null && r.l10>-100 ? ((1+r.l10/100)**.1-1)*100 : null, proz, 0],["Dividendenrendite", divRendite, v=>v?`${num(v,1)} %`:"zahlt keine", 0],["Börsenwert", r=>r.kz?.mc, v=>`${num(v,v<10?1:0)} Mrd. €`, 0]];
     box.innerHTML = h + `<div class="band"><h2>${esc(titel)}</h2>${tx.map(t => `<p>${esc(t)}</p>`).join("")}</div>
-      <div class="sp" style="--n:${X.length}">${X.map(r => { const fw = fuerWider(r); return `<div class="r-card"><div class="r-zeile"><div class="leg"><i class="pkt" style="background:${FARBEN[vwahl.indexOf(id(r))]}"></i><div>${link(r)}${unter(r)}</div></div>${note(r)!=null?wertungHtml(r):""}</div>
-        <h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul><h3>Spricht dagegen</h3><ul class="fw">${wLi(fw)}</ul></div>`; }).join("")}</div>
+      <div class="sp" style="--n:${X.length}">${X.map(r => { const fw = gruende(r); return `<div class="r-card"><div class="r-zeile"><div class="leg"><i class="pkt" style="background:${FARBEN[vwahl.indexOf(id(r))]}"></i><div>${link(r)}${unter(r)}</div></div>${note(r)!=null?wertungHtml(r):""}</div>${uZeile(r)}
+        <h3>Spricht dafür</h3><ul class="fw">${fw.f.slice(0,5).map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul><h3>Spricht dagegen</h3><ul class="fw">${wLi(fw.w.slice(0,5))}</ul></div>`; }).join("")}</div>
       <div class="sec"><div class="r-kopf"><div><h2>Aus 100 wurden</h2><span class="note" id="vglsub">Alle starten bei 100, jede in ihrer Währung, ohne Dividenden.</span></div>${rngs()}</div><div class="leg" id="vglleg"></div><p class="note" id="vglgl"></p><div id="vglchart">${cbox("Kursvergleich")}</div></div>
       <div class="sec"><h2>Wer ist wo stärker?</h2><ul class="ber">${ber.map(({b,w}) => `<li><div><h3>${b[1]}</h3><span class="note">${b[2]}</span></div><div class="bs">${X.map(r => `<div><span>${esc(r.n)}</span><span class="balk"><i style="width:${r[b[0]]??0}%;background:${FARBEN[vwahl.indexOf(id(r))]}"></i></span><b>${round(r[b[0]])}${w===r?" stärker":""}</b></div>`).join("")}</div></li>`).join("")}</ul></div>
       <div class="sec"><h2>Zahlen nebeneinander</h2><div style="overflow-x:auto"><table class="r-tab"><thead><tr><th>Wert</th>${X.map(r => `<th>${esc(r.n)}</th>`).join("")}</tr></thead><tbody>${Z.map(([n,get,f,richtung]) => {
@@ -3707,10 +3828,7 @@ h1.gt,.band h1{font-weight:300;font-size:34px;letter-spacing:-.01em}
     });
   }
 
-  const trefferZeile = r => { const x = krit(r), da = x && x.alle && !r.kz.fin;
-    const hin = !x ? (HOLDS===null ? "Speicher wird geladen" : "nicht geprüft") : !da ? (r.kz.fin ? "Bank oder Versicherer, nicht in der Auswahl" : `erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien`)
-      : x.hin.map(y => `${y.n}${y.ok===null?" (nicht prüfbar)":""}`).join(", ");
-    return zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`, hin}); };
+  const trefferZeile = r => zeile(r, {sub:`${sname(r.s)} · ${MARKT[r.m]}`});
   // Suche mit freien Filtern: [Schlüssel, Name, Wert, Anzeige, übliche Richtung (1 = mindestens, -1 = höchstens), Schritt]
   const pz1 = v => `${v>0?"+":""}${num(v,1)} %`, SFELD = [
     ["note","Note",r => note(r),v => num(v,0),1,1],["ug","Umsatzwachstum pro Jahr (%)",r => r.kz?.ug,pz1,1,1],["uq","Umsatz im letzten Quartal (%)",r => r.kz?.uq,pz1,1,1],["u1","Umsatz im letzten Geschäftsjahr (%)",r => r.kz?.u1,pz1,1,1],["gg","Gewinnwachstum pro Jahr (%)",r => r.kz?.gg,pz1,1,1],
@@ -3953,31 +4071,39 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   function renderAktie(){
     const r = byId(st.ak), box = $("v-aktie");
     if (!r) { box.innerHTML = `<p class="hin">Diese Aktie ist nicht mehr im Radar.</p>`; return; }
-    const a = auswahl(), x = krit(r), fw = fuerWider(r), platz = a.platz.get(id(r)), at = AKTAB.some(([k]) => k===st.at) ? st.at : "ueber";
+    const a = auswahl(), x = krit(r), fw = gruende(r), platz = a.platz.get(id(r)), at = AKTAB.some(([k]) => k===st.at) ? st.at : "ueber";
     const zeilen = muss => x ? x.zeilen.filter(y => y.muss===muss).map(y => `<li>${ic(y.ok===null?"na":y.ok?"ok":muss?"bad":"warn")}<span>${esc(y.n)}<small>${esc(y.soll)}</small></span><b>${y.ok===null?"nicht prüfbar":esc(y.t)}</b></li>`).join("") : "";
-    box.innerHTML = `<button type="button" class="linkbtn" data-zurueck style="justify-self:start">← Zurück</button>
-      <div class="akk oben"><div class="band"><h1>${esc(r.n)}</h1><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p>${r.lk!=null?`<p class="hin">${esc(lkText(r))}</p>`:""}${ueBox(r)}${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
-        <div class="preis"><div id="akurs"><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><span>Kurs vom ${kStand(r)}</span></div>${platz?`<div><b>${platz}</b><span>Top-10-Platz</span></div>`:""}
-          <div><b>${r.et && r.et>=heute() ? datum(r.et) : "–"}</b><span>Zahlen${r.ee?" (geschätzt)":" am"}</span></div></div>
-        </div></div>
-        <div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}" aria-label="Als Kauf eintragen"><span><span class="lang">Als </span>Kauf<span class="lang"> eintragen</span></span></button></div>
-        <div class="seg voll akt-tabs" role="group" aria-label="Bereich">${AKTAB.map(([k,n]) => `<button type="button" data-at="${k}" aria-pressed="${k===at}">${n}</button>`).join("")}</div>
+    const sm = sturzMerkmale(r), pp = pruefPunkte(r), fremd = depotAktien().some(x => firma(x)!==firma(r)) && !(HOLDS||[]).some(h => h.k===id(r)), zf = FAV[id(r)]?.z, li = (l, a) => l.map(t => fwLi(a, t)).join("");
+    box.innerHTML = `<button type="button" class="linkbtn nurbreit" data-zurueck style="justify-self:start">← Zurück</button>
+      <div class="ahead"><h1>${esc(r.n)}</h1><b>${r.k!=null?`${num(r.k,2)} €`:"–"}</b><p>${esc(sname(r.s))} · ${esc(MARKT[r.m])} · ${esc(r.t)}</p><small>${kStand(r)}</small></div>
+      ${urteilKarte(r, at!=="ueber")}
+      ${r.lk!=null?`<p class="hin">${esc(lkText(r))}</p>`:""}${ueBox(r)}${r.kzv?`<p class="hin">${esc(kzHerkunft(r))}${r.kzv==="fehlt"?". Die Note ist deshalb nicht aussagekräftig, die Aktie kommt nicht in die Top 10.":""}</p>`:""}
+      <div class="akt2 band">${herz(id(r))}${vglBtn(r)}<button type="button" class="r-btn" data-kauf2="${esc(id(r))}" aria-label="Als Kauf eintragen"><span><span class="lang">Als </span>Kauf<span class="lang"> eintragen</span></span></button></div>
+      <div class="seg voll akt-tabs" role="group" aria-label="Bereich">${AKTAB.map(([k,n]) => `<button type="button" data-at="${k}" aria-pressed="${k===at}">${n}</button>`).join("")}</div>
       ${at==="zahlen" ? `<div id="akzahlen"><p class="note">Zahlen werden geladen …</p></div>`
       : at==="fakten" ? (dosBox(dosVon(id(r))) || (KI[id(r)] ? "" : `<div class="hin"><b>Noch keine geprüfte Recherche zu dieser Firma.</b> Doppelt geprüfte Fakten gibt es zu deinen Aktien und zu ausgewählten Tenbagger-Kandidaten.</div>`)) + kiBox(r) + dosBox(KI[id(r)]) + `${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}<button type="button" class="r-btn" data-details="${esc(id(r))}" style="justify-self:start">Alle Einzelheiten</button>`
       : at==="krit" ? `<div class="det"><div>${x ? `<div><h2>${x.alle?"Alle Pflicht-Kriterien erfüllt":"Nicht alle Pflicht-Kriterien erfüllt"}</h2><ul class="kr">${zeilen(true)}</ul></div>` : ohneKriterien()}</div><div>${x?`<div><h3>Hinweise: Läuft es gerade gut?</h3><ul class="kr">${zeilen(false)}</ul></div>`:""}
-        <div><h3>Stärken von 0 bis 100</h3><div>${BER.map(b => `<div class="bz" style="cursor:default"><span>${b[1]}</span><span class="balk"><i style="width:${r[b[0]]??0}%"></i></span><b>${round(r[b[0]])}</b></div>`).join("")}</div><p class="note">90 heißt: besser als 90 % der verglichenen Aktien.</p>${platz?`<p class="note">Stabil: blieb in ${a.stabil.get(id(r))} von ${GEWICHTE.length} Tests in den Top 10, wenn die Gewichte der Note anders waren.</p>`:""}</div></div></div>`
-      : `<div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div>
-          <div class="cht"><div class="seg" role="group" aria-label="Darstellung">${[["linie","Linie"],["kerzen","Kerzen"]].map(([k,n]) => `<button type="button" data-cht="${k}" aria-pressed="${(st.cht==="kerzen")===(k==="kerzen")}">${n}</button>`).join("")}</div><span class="note" id="kinfo"></span></div>
+        <div><h3>Stärken von 0 bis 100</h3><div>${BER.map(b => `<div class="bz" style="cursor:default"><span>${b[1]}</span><span class="balk"><i style="width:${r[b[0]]??0}%"></i></span><b>${round(r[b[0]])}</b></div>`).join("")}</div><p class="note">90 heißt: besser als 90 % der verglichenen Aktien.</p>${platz?`<p class="note">Platz ${platz} deiner Top 10. Stabil: blieb in ${a.stabil.get(id(r))} von ${GEWICHTE.length} Tests in den Top 10, wenn die Gewichte der Note anders waren.</p>`:""}</div></div></div>`
+      : `${r.d?`<p class="wasist"><b>Was macht die Firma?</b> ${esc(r.d)}</p>`:""}<div class="sec"><div class="r-kopf"><div><h2 id="akch">Kurs</h2><span class="note" id="aksub">ohne Dividenden</span></div>${rngs()}</div>
+          <div class="cht gn"><div class="seg" role="group" aria-label="Darstellung">${[["linie","Linie"],["kerzen","Kerzen"]].map(([k,n]) => `<button type="button" data-cht="${k}" aria-pressed="${(st.cht==="kerzen")===(k==="kerzen")}">${n}</button>`).join("")}</div><span class="note" id="kinfo"></span></div>
           <div id="akchart">${cbox("Kursverlauf "+r.n)}</div>
-          <div class="zz"><button type="button" class="r-btn" data-ziehen aria-pressed="false">Kaufzone ziehen</button><span class="note" id="zhin" hidden>Mit dem Finger im Diagramm von oben nach unten ziehen.</span></div>
-          <div class="leg"><span id="kleg"><i class="pkt" style="background:var(--ink);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
-          <p class="note" id="hotext" hidden></p><p class="note" id="vwtext" hidden></p></div>
-      <div class="det"><div>${x&&x.alle&&note(r)!=null?noteBox(r):x?`<p class="hin">Erfüllt ${x.gut} von ${x.n} Pflicht-Kriterien, deshalb keine Note. <button type="button" class="linkbtn inl" data-at="krit">Kriterien ansehen</button></p>`:""}
-        <div class="r-card"><h3>Spricht dafür</h3><ul class="fw">${fw.f.map(t=>fwLi("ok",t)).join("") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul></div>
-        <div class="r-card"><h3>Spricht dagegen</h3><ul class="fw" id="akw">${wLi(fw)}</ul></div><div id="aksturz"></div></div>
-        <div>${kaufCheck(r)}<div id="aksonder"></div><div id="akmega"></div>${r.d?`<div class="r-card"><h3>Was macht die Firma?</h3><p>${esc(r.d)}</p></div>`:""}${depotAktien().some(x => firma(x)!==firma(r)) && !(HOLDS||[]).some(h => h.k===id(r)) ? `<details class="r-card zd" id="akgleich"><summary>Passt sie zu deinem Depot?</summary><p class="note">Wird gerechnet …</p></details>` : ""}${zoneBox(id(r))}${notizBox(id(r))}${mengeBox(r)}${broker(r)}</div></div>`}`;
+          <div class="zz gn"><button type="button" class="r-btn" data-ziehen aria-pressed="false">Kaufzone ziehen</button><span class="note" id="zhin" hidden>Mit dem Finger im Diagramm von oben nach unten ziehen.</span></div>
+          <div class="leg gn"><span id="kleg"><i class="pkt" style="background:var(--ink);height:4px;width:18px"></i>Kurs</span><span><i style="width:18px;border-top:2px dashed var(--muted)"></i>200-Tage-Linie (Trend)</span><span id="vwleg" hidden></span></div>
+          <p class="note ne">Gestrichelt: Trend der letzten 200 Handelstage.</p>
+          <p class="note" id="hotext" hidden></p><p class="note gn" id="vwtext" hidden></p></div>
+      <div class="det"><div class="klpg">
+        ${klapp("gruende", "Alle Gründe", `${fw.f.length} dafür, ${fw.w.length} dagegen`, `<h4>Spricht dafür</h4><ul class="fw">${li(fw.f, "ok") || `<li><span></span><span>Keine besonderen Stärken in den Daten</span></li>`}</ul><h4>Spricht dagegen</h4><ul class="fw" id="akw">${wLi(fw.w)}</ul>`)}
+        <div id="kcheck">${klapp("kcheck", pp?.L.hat ? "Nachkauf-Check" : "Kauf-Check", pp ? !pp.x ? "nicht prüfbar" : pp.w ? `${pp.w} ${pp.w===1?"Einwand":"Einwände"}` : "kein Einwand" : "", kaufCheck(r))}</div>
+        ${sm ? klapp("sturz", "Absturz-Check", `${sm.n} von 6 Merkmalen`, `<div id="aksturz"><p class="note">Wird geladen …</p></div>`) : ""}
+        ${x?.alle && note(r)!=null ? klapp("note", "Note", `${round(note(r))} von 100`, `<div class="nbox">${balken(r)}</div><p class="note">Qualität, Kurstrend und Preis zählen gleich viel, verglichen mit anderen Aktien. Keine Prognose.</p>`) : ""}
+        ${fremd ? klapp("gleich", "Läuft sie wie dein Depot?", "", `<div id="akgleich"><p class="note">Wird gerechnet …</p></div>`) : ""}</div>
+        <div class="klpg">${mengeBox(r)}
+        ${klapp("zone", "Kaufzone", zf ? zoneText(zf) : "keine", zoneBox(id(r)))}
+        ${klapp("notiz", "Meine Notiz", NOTIZ[id(r)] ? datum(NOTIZ[id(r)].d) : "leer", notizBox(id(r)))}
+        ${klapp("broker", "Im Broker finden", r.isin || "", broker(r))}
+        <div id="aksonder"></div><div id="akmega"></div></div></div>`}`;
     const lauf = ++aktLauf;
-    $("akgleich")?.addEventListener("toggle", e => { if (e.target.open) gleichlaufAktie(r); }, {once:true});  // erst beim Aufklappen: braucht die großen Kursdateien
+    const gl = box.querySelector('[data-klp="gleich"]'); if (gl) { if (gl.open) gleichlaufAktie(r); else gl.addEventListener("toggle", () => gleichlaufAktie(r), {once:true}); }  // erst beim Aufklappen: braucht die großen Kursdateien
     if (at==="ueber") { sonderAktie(r); megaAktie(r); sturzBox(r); }
     if (at==="fakten" && kiFrei===undefined) kiHolen().then(kiNeu);
     if (at==="zahlen") { zahlenVon(r).then(z => { if (lauf===aktLauf && $("akzahlen")) renderZahlen($("akzahlen"), r, z); }); return; }
@@ -4081,7 +4207,8 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     if (d.kopie) return kopiere(b);
     if (d.aktie) return zurAktie(d.aktie);
     if (d.fav) return favToggle(d.fav);
-    if (d.wchip!=null) { const t = b.nextElementSibling; t.hidden = !t.hidden; return b.setAttribute("aria-expanded", !t.hidden); }
+    if (d.lampe!=null) { const e = $("uerk"), r = byId(st.ak), an = d.lampe && b.getAttribute("aria-expanded")!=="true"; if (!e || !r) return; document.querySelectorAll("[data-lampe][aria-expanded]").forEach(q => q.setAttribute("aria-expanded", an && q===b)); e.hidden = !an; if (an) { const z = () => { e.innerHTML = lampeText(r, d.lampe); }; z(); if (d.lampe==="risiko" && !RUECK) rueckHolen().then(() => { if (!e.hidden && e.isConnected && b.getAttribute("aria-expanded")==="true") z(); }); } return; }
+    if (d.genau!=null) { const y = scrollY; set({genau:d.genau==="1"}); return scrollTo(0, y); }
     if (d.ziehen!=null) { const c = $("akchart"), an = !c.classList.contains("ziehen"); c.classList.toggle("ziehen", an); b.setAttribute("aria-pressed", an); $("zhin").hidden = !an; return; }
     if (d.gehe) { set({view:d.gehe, zk:""}); return scrollTo(0,0); }
     if (d.zehn!=null) { const zu = !d.zehn; if (!zu) st.zy = scrollY; set({view:"zehn", zk:d.zehn}); return scrollTo(0, zu ? st.zy||0 : 0); }
@@ -4144,7 +4271,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     } catch(err) { $("kmsg").textContent = "Speichern hat nicht geklappt."; }
     $("ksave").disabled = false;
   });
-  function neuRechnen(){ kCache.clear(); auswahlCache = null; vCache = null; sync(); render(); if (st.open) renderDrawer(); holdCheck(); }
+  function neuRechnen(){ kCache.clear(); uCache.clear(); auswahlCache = null; vCache = null; sync(); render(); if (st.open) renderDrawer(); holdCheck(); }
 
   // ---------- Messlabor ----------
   let MESS = null;
@@ -4331,13 +4458,18 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     ["Listen nach festen Regeln",[["sonder","Besondere Lagen","Insider, Politik, Rückkäufe, Indexwechsel, Abspaltungen"],["rang","Rangliste","Punkte und Plätze je Markt, drei Profile"],["strat","Strategien","Sechs feste Regeln aus der Forschung"]]],
     ["Wird das je etwas?",[["dep","Test-Depot","Was die ersten fünf der Rangliste bringen würden"],["lab","Messlabor","Ob hohe Plätze später besser liefen"]]],
     ["Verstehen",[["neu","Was ist neu?","Neue Funktionen in kurzen Sätzen"],["lehren","Was die Daten sagen","Alle Rückschauen in kurzen Sätzen"],["lexikon","Lexikon","Alle Begriffe einfach erklärt"],["info","So entsteht die Top 10","Rechenweg und Grenzen"],["stand","Datenstand","Wie frisch und vollständig die Daten sind"]]]];
+  const MGENAU = ["note","sek","start","rang","strat","dep","lab","info","stand"];  // nur in der Einstellung „Genau“ in der Liste, die Suche findet sie immer
   const MEHR = MEHRG.flatMap(g => g[1].map(x => x[0]));
   function renderMehr(){
-    $("v-mehr").innerHTML = `<div class="kopf"><h1 class="gt">Mehr</h1></div><input type="search" id="mq" placeholder="Was suchst du? Zum Beispiel Steuer" aria-label="In der ganzen Seite suchen" value="${esc(mehrSuche)}"><div id="mfund" aria-live="polite"></div><div class="stack" id="mliste">${MEHRG.map(([t,l]) => `<div class="sec"><h2>${t}</h2><div class="mgr">${l.map(([v,n,x]) => `<button type="button" class="mk" data-gehe="${v}"><b>${n}</b><small>${x}</small></button>`).join("")}</div></div>`).join("")}</div>`;
+    $("v-mehr").innerHTML = `<div class="kopf"><h1 class="gt">Mehr</h1></div><input type="search" id="mq" placeholder="Was suchst du? Zum Beispiel Steuer" aria-label="In der ganzen Seite suchen" value="${esc(mehrSuche)}"><div id="mfund" aria-live="polite"></div><div class="stack" id="mliste">${MEHRG.map(([t,l]) => `<div class="sec${l.every(x => MGENAU.includes(x[0]))?" gn":""}"><h2>${t}</h2><div class="mgr">${l.map(([v,n,x]) => `<button type="button" class="mk${MGENAU.includes(v)?" gn":""}" data-gehe="${v}"><b>${n}</b><small>${x}</small></button>`).join("")}</div></div>`).join("")}<button type="button" class="linkbtn ne" data-genau="1" style="justify-self:start">${MGENAU.length} weitere Bereiche zeigen</button></div>`;
     $("mq").addEventListener("input", e => { mehrSuche = e.target.value; mehrFinden(); }); mehrFinden();
   }
   // Was ist neu? Neueste Gruppe zuerst: [Datum, [[Titel, was es bringt, Ziel wie in FUNDE]…]]. „Heute“ weist einmal darauf hin
-  const NEUES = [["2026-12-25", [
+  const NEUES = [["2026-12-26", [
+    ["Urteil auf einen Blick","Jede Aktie beginnt mit einer Karte: passt sie zu deinen Regeln, vier Ampeln, drei Gründe dafür und dagegen.","top"],
+    ["Einfach oder Genau","Oben rechts umschalten. „Einfach“ zeigt nur das Wichtigste.","heute"],
+    ["Ampel in allen Listen","Überall dasselbe Urteil, auch in Suche, Favoriten und Vergleich.","treffer"]]],
+    ["2026-12-25", [
     ["Interessante Branchen","Sieben Branchen und 30 Aktien aus Messwerten und Recherche, jede mit ihrem größten Risiko.","branchen"],
     ["Megatrends","Deine Zukunftsthemen und elf weitere Ideen, mit Quellen, Gegenargumenten und den Aktien, die deine Kriterien erfüllen.","trends"],
     ["Was brachten Themen-ETFs?","Nachgerechnet mit 77 ETFs auf Trends und Moden seit 2001.","trends::themenst"]]],
@@ -4512,6 +4644,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   const extraLaden = () => extra ??= Promise.all([charts(), sekDaten(), depDaten(), stratDaten(), laborDaten()]).then(([c,s,d,t,l]) => { C = c.charts || {}; S = s; DEP = d; T = t; L = l; extraDa = true; });
   function render(){ mitEingaben(renderRoh); }
   function renderRoh(){
+    uCache.clear(); document.body.classList.toggle("einfach", !st.genau);
     kuerzelAngleichen(); tray();
     tagLegen(); merke();
     if (EXTRA.includes(st.view) && !extraDa) { $("laden").hidden = false; extraLaden().then(() => { $("laden").hidden = true; sync(); render(); }); return; }
@@ -4549,9 +4682,10 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     document.querySelectorAll("#profile button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p===st.p));
     document.querySelectorAll("#cols button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.cols));
     $("msel").value = st.m; $("smsel").value = st.m; $("psel").value = st.p; $("sortsel").value = st.key;
-    const hier = st.view==="aktie" ? st.von : st.view, gruppe = hier==="mehr" || MEHR.includes(hier) ? "mehr" : hier==="zehn" ? "top" : hier;
+    const hier = st.view==="aktie" ? st.von : st.view, gruppe = hier==="mehr" || MEHR.includes(hier) ? "mehr" : ["zehn","aktie"].includes(hier) ? "top" : hier;
     document.querySelectorAll("#views button").forEach(b => b.dataset.v===gruppe ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
-    $("mehrnav").hidden = !MEHR.includes(st.view);
+    $("mehrnav").hidden = !MEHR.includes(st.view); $("kopfzur").hidden = st.view!=="aktie"; document.body.classList.toggle("aktie", st.view==="aktie");
+    document.querySelectorAll("[data-genau]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.genau==="1")===!!st.genau));
     ["mehr","markt","termine","stand","lexikon","rechner","verkauf","kaufen","neu","ergaenzen","note","lehren","buch","sonder","trends","branchen","heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
@@ -4685,12 +4819,12 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
       st.p = "defensiv";
     }
     const d = new Date(data.datum + "T12:00:00");
-    $("stand").textContent = `Stand ${d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})} · ${D.length} Aktien`;
+    $("stand").innerHTML = `Stand ${datum(data.datum)}<span class="nurbreit"> · ${num(D.length,0)} Aktien</span>`;
     const alter = Math.floor((Date.now() - d.getTime()) / 864e5);
     const ki = D.map(r => r.p && r.p.e).filter(Boolean).sort().pop();
     const alt = [];
     if (alter > 8) alt.push(`Die Daten sind ${alter} Tage alt. Der Wochenlauf ist offenbar ausgefallen.`);
-    if (ki && (d - new Date(ki+"T12:00:00")) / 864e5 >= 6) $("stand").textContent += ` · KI-Texte vom ${datum(ki)}`;
+    if (ki && (d - new Date(ki+"T12:00:00")) / 864e5 >= 6) $("stand").insertAdjacentHTML("beforeend", `<span class="nurbreit"> · KI-Texte vom ${datum(ki)}</span>`);
     $("stale").textContent = alt.join(" "); $("stale").hidden = !alt.length;
     const themes = [...new Set(D.flatMap(r => r.th.map(t=>t[0])))].sort((a,b)=>a.localeCompare(b,"de"));
     const sectors = [...new Set(D.map(r=>r.s).filter(Boolean))].sort();
