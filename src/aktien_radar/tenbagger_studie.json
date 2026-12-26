@@ -781,74 +781,228 @@
   "karte": {
    "klein_schwach": {
     "suche": {
-     "n": 277,
-     "firmen": 165,
-     "quote": 1.8,
-     "von": 0.7,
-     "bis": 3.3,
-     "weg": 65
+     "n": 380,
+     "firmen": 207,
+     "quote": 3.2,
+     "von": 1.6,
+     "bis": 4.9,
+     "weg": 67
     },
     "probe": {
-     "n": 230,
-     "firmen": 140,
-     "quote": 7.4,
-     "von": 3.7,
-     "bis": 11.3,
-     "weg": 58
+     "n": 239,
+     "firmen": 151,
+     "quote": 7.5,
+     "von": 4.2,
+     "bis": 10.9,
+     "weg": 55
     }
    },
    "klein_stark": {
     "suche": {
-     "n": 84,
-     "firmen": 68,
-     "quote": 6.0,
-     "von": 2.2,
-     "bis": 10.1,
-     "weg": 60
+     "n": 156,
+     "firmen": 97,
+     "quote": 6.4,
+     "von": 3.1,
+     "bis": 10.0,
+     "weg": 58
     },
     "probe": {
-     "n": 66,
-     "firmen": 39,
-     "quote": 9.1,
-     "von": 2.9,
-     "bis": 15.6,
-     "weg": 38
+     "n": 76,
+     "firmen": 46,
+     "quote": 7.9,
+     "von": 1.4,
+     "bis": 16.5,
+     "weg": 49
     }
    },
    "gross_schwach": {
     "suche": {
-     "n": 260,
-     "firmen": 105,
-     "quote": 8.1,
-     "von": 3.6,
-     "bis": 12.9,
-     "weg": 43
+     "n": 177,
+     "firmen": 85,
+     "quote": 5.6,
+     "von": 1.7,
+     "bis": 9.9,
+     "weg": 47
     },
     "probe": {
-     "n": 176,
-     "firmen": 91,
-     "quote": 15.3,
-     "von": 8.9,
-     "bis": 22.7,
+     "n": 135,
+     "firmen": 80,
+     "quote": 9.6,
+     "von": 5.1,
+     "bis": 14.6,
      "weg": 30
     }
    },
    "gross_stark": {
     "suche": {
-     "n": 73,
-     "firmen": 37,
-     "quote": 8.2,
-     "von": 1.4,
-     "bis": 17.2,
-     "weg": 41
+     "n": 251,
+     "firmen": 93,
+     "quote": 9.2,
+     "von": 4.7,
+     "bis": 14.7,
+     "weg": 42
     },
     "probe": {
-     "n": 72,
-     "firmen": 40,
-     "quote": 25.0,
-     "von": 13.4,
-     "bis": 37.7,
-     "weg": 15
+     "n": 122,
+     "firmen": 69,
+     "quote": 27.9,
+     "von": 18.7,
+     "bis": 36.4,
+     "weg": 20
+    }
+   },
+   "filter": {
+    "ak": {
+     "mit": {
+      "suche": {
+       "n": 357,
+       "firmen": 164,
+       "quote": 7.0,
+       "von": 4.1,
+       "bis": 10.4,
+       "weg": 46
+      },
+      "probe": {
+       "n": 266,
+       "firmen": 136,
+       "quote": 12.4,
+       "von": 7.5,
+       "bis": 17.1,
+       "weg": 38
+      }
+     },
+     "ohne": {
+      "suche": {
+       "n": 607,
+       "firmen": 346,
+       "quote": 4.9,
+       "von": 3.0,
+       "bis": 7.1,
+       "weg": 61
+      },
+      "probe": {
+       "n": 306,
+       "firmen": 184,
+       "quote": 12.4,
+       "von": 8.5,
+       "bis": 17.1,
+       "weg": 44
+      }
+     }
+    },
+    "wert": {
+     "mit": {
+      "suche": {
+       "n": 269,
+       "firmen": 109,
+       "quote": 9.3,
+       "von": 4.9,
+       "bis": 14.8,
+       "weg": 48
+      },
+      "probe": {
+       "n": 185,
+       "firmen": 101,
+       "quote": 17.8,
+       "von": 11.0,
+       "bis": 24.9,
+       "weg": 27
+      }
+     },
+     "ohne": {
+      "suche": {
+       "n": 695,
+       "firmen": 319,
+       "quote": 4.3,
+       "von": 2.7,
+       "bis": 6.1,
+       "weg": 58
+      },
+      "probe": {
+       "n": 387,
+       "firmen": 220,
+       "quote": 9.8,
+       "von": 6.5,
+       "bis": 13.5,
+       "weg": 48
+      }
+     }
+    },
+    "om": {
+     "mit": {
+      "suche": {
+       "n": 468,
+       "firmen": 204,
+       "quote": 7.3,
+       "von": 4.5,
+       "bis": 10.4,
+       "weg": 46
+      },
+      "probe": {
+       "n": 211,
+       "firmen": 106,
+       "quote": 15.2,
+       "von": 9.4,
+       "bis": 21.2,
+       "weg": 35
+      }
+     },
+     "ohne": {
+      "suche": {
+       "n": 496,
+       "firmen": 252,
+       "quote": 4.2,
+       "von": 2.6,
+       "bis": 6.2,
+       "weg": 64
+      },
+      "probe": {
+       "n": 361,
+       "firmen": 209,
+       "quote": 10.8,
+       "von": 7.1,
+       "bis": 14.9,
+       "weg": 45
+      }
+     }
+    },
+    "w3": {
+     "mit": {
+      "suche": {
+       "n": 181,
+       "firmen": 123,
+       "quote": 5.5,
+       "von": 2.2,
+       "bis": 9.5,
+       "weg": 56
+      },
+      "probe": {
+       "n": 172,
+       "firmen": 104,
+       "quote": 14.0,
+       "von": 8.5,
+       "bis": 19.5,
+       "weg": 34
+      }
+     },
+     "ohne": {
+      "suche": {
+       "n": 783,
+       "firmen": 351,
+       "quote": 5.7,
+       "von": 3.7,
+       "bis": 8.0,
+       "weg": 55
+      },
+      "probe": {
+       "n": 400,
+       "firmen": 219,
+       "quote": 11.8,
+       "von": 8.1,
+       "bis": 15.7,
+       "weg": 44
+      }
+     }
     }
    }
   }

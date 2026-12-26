@@ -23,7 +23,7 @@ import studie_tenbagger as t
 from aktien_radar import secdaten as sec
 from aktien_radar.tenbagger import BRUTTO_AB, FORSCHUNG_AB, VERLUST_BIS, us_firmen
 
-MIN_FIRMEN, ZUFALL, KARTE_UMSATZ = 100, 200, 500e6
+MIN_FIRMEN, ZUFALL, KARTE_UMSATZ, KARTE_GELD = 100, 200, 500e6, .15
 
 
 def laden(ordner: Path) -> tuple[list[dict], list[dict]]:
@@ -97,13 +97,18 @@ def alle_kombinationen(suche: list[dict], probe: list[dict]) -> dict:
 
 
 def karte(suche: list[dict], probe: list[dict]) -> dict:
-    """Vier Felder der Tenbagger-Karte: Umsatz ab 500 Mio. $ und 40er-Zahl ab 40, unter Firmen mit den Merkmalen und höchstens kleinem Verlust."""
+    """Vier Felder der Tenbagger-Karte: Umsatz ab 500 Mio. $ und freies Geld ab 15 % vom Umsatz, unter Firmen mit den Merkmalen und
+    höchstens kleinem Verlust. Dazu, welche einfachen Filter in dieser Gruppe halfen (mit und ohne)."""
+    kurz = lambda q: {x: q[x] for x in ("n", "firmen", "quote", "von", "bis", "weg")}
+    kern = lambda z: z["fe"] >= FORSCHUNG_AB and z["ba"] >= BRUTTO_AB and z["gm"] > VERLUST_BIS
     aus = {}
     for name, gross, stark in (("klein_schwach", 0, 0), ("klein_stark", 0, 1), ("gross_schwach", 1, 0), ("gross_stark", 1, 1)):
-        f = lambda z: (z["fe"] >= FORSCHUNG_AB and z["ba"] >= BRUTTO_AB and z["gm"] > VERLUST_BIS and z["w"] is not None
-                       and (z["m"]["umsatz"] >= KARTE_UMSATZ) == gross and (z["w"] + z["fm"] >= .4) == stark)
-        aus[name] = {k: {x: q[x] for x in ("n", "firmen", "quote", "von", "bis", "weg")}
-                     for k, q in (("suche", t.quote([z for z in suche if f(z)], 10)), ("probe", t.quote([z for z in probe if f(z)], 5)))}
+        f = lambda z: kern(z) and (z["m"]["umsatz"] >= KARTE_UMSATZ) == gross and (z["fm"] >= KARTE_GELD) == stark
+        aus[name] = {"suche": kurz(t.quote([z for z in suche if f(z)], 10)), "probe": kurz(t.quote([z for z in probe if f(z)], 5))}
+    filter_ = {"ak": lambda z: z["verw"] is not None and z["verw"] <= .05, "wert": lambda z: 2e9 <= z["wert"] < 2e10,
+               "om": lambda z: (z["m"]["operativ"] or 0) / z["m"]["umsatz"] >= .1, "w3": lambda z: z["w"] is not None and z["w"] >= .2}
+    aus["filter"] = {k: {n: {"suche": kurz(t.quote([z for z in suche if kern(z) and f(z) == ja], 10)), "probe": kurz(t.quote([z for z in probe if kern(z) and f(z) == ja], 5))}
+                         for n, ja in (("mit", True), ("ohne", False))} for k, f in filter_.items()}
     return aus
 
 
