@@ -118,6 +118,7 @@ def main(ordner: str) -> int:
     ohne = alle.drop(columns="forschung").sum(axis=1)
     aus = {"stand": date.today().isoformat(), "faelle": len(d), "firmen": int(d.cik.nunique()), "von": int(d.j.min()), "bis": int(d.j.max()) + 1,
            "stufen": {k: messen(d[n.between(*v)], index) for k, v in STUFEN.items()}, "ohne_forschung": messen(d[ohne == 7], index),
+           "jahrweise": [[int(j), round(float(r) * 100, 1), round(index[j] * 100, 1)] for j, r in d.r[n >= 7].groupby(d.j).mean().items()],
            "sortiert": sortiert(d), "halten": halten(d, n),
            "falle": {"mit": messen(d[falle(d)], index), "sprung": messen(d[(d.kg > KGV_FALLE) & (d.pk >= SPRUNG)], index),
                      "billig": messen(d[(d.kg > 0) & (d.kg <= KGV_FALLE) & ~falle(d)], index)},
