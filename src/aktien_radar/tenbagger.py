@@ -4,7 +4,8 @@ Regel (alle drei, nur aus dem letzten Jahresabschluss): Gewinn, Forschung ab 8 %
 der Bilanzsumme. Sie stammt aus der eigenen Rückschau mit SEC-Zahlen (scripts/studie_tenbagger.py, Ergebnis in
 tenbagger_studie.json) und ist fest: Änderungen nur mit neuer Rückschau. Ändert keinen Score, Rang und kein Depot.
 
-Geprüft werden alle Aktien des Radars und dazu die Firmen aus S&P 400 und S&P 600. US-Firmen mit amtlichen Zahlen
+Geprüft werden alle Aktien des Radars, die Firmen aus S&P 400 und S&P 600 und alle übrigen Firmen an NYSE und Nasdaq, die
+nach einer Vorauswahl mit den Sammelabfragen der SEC passen könnten. US-Firmen mit amtlichen Zahlen
 der SEC, alle anderen mit den Yahoo-Jahreswerten. Ausgabe: data/web/tenbagger.json
 """
 
@@ -16,6 +17,7 @@ import logging
 import math
 import re
 import sqlite3
+import time
 from datetime import date
 from pathlib import Path
 
@@ -41,6 +43,14 @@ DOSSIERS = Path(__file__).with_name("tenbagger_dossiers.json")  # recherchierte 
 ZIEL = DATA_DIR / "web" / "tenbagger.json"
 ALT_TAGE = 550  # ältere Jahresabschlüsse zählen nicht
 KURS_ALT = 10  # Tage ohne Kurs: übernommen oder von der Börse genommen, kommt nicht in die Liste
+MIN_WERT = 50e6  # $ Börsenwert, wie in der Rückschau
+BOERSEN = {"NYSE", "Nasdaq"}
+SIC = (("Health Care", ((2833, 2836), (3826, 3826), (3841, 3851), (5047, 5047), (8000, 8099), (8731, 8734))),
+       ("Information Technology", ((3570, 3579), (3661, 3699), (3825, 3825), (7370, 7379))),
+       ("Communication Services", ((2700, 2741), (4800, 4899), (7800, 7841))),
+       ("Consumer Discretionary", ((2300, 2399), (3630, 3651), (3711, 3716), (3940, 3949), (5200, 5399), (5500, 5999), (7000, 7299))),
+       ("Consumer Staples", ((100, 299), (2000, 2199), (2840, 2844), (5400, 5499))), ("Energy", ((1300, 1389), (2900, 2999))),
+       ("Materials", ((1000, 1299), (2600, 2699), (2800, 2829), (2850, 2899), (3300, 3399))), ("Financials", ((6000, 6799),)))
 MIN_GEPRUEFT = 1000  # weniger geprüfte Firmen: Quelle ausgefallen, alte Liste bleibt stehen
 _FUELL = re.compile(r"\b(the|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|plc|llc|lp|nv|sa|"
                     r"group|holdings?|trust|reit|class [abc])\b|\[\d+\]|[^a-z0-9 ]")
@@ -96,6 +106,67 @@ def us_firmen(holen=None) -> list[dict]:
                 out.append({**z, "cik": next(iter(treffer))})
     gesehen: set[str] = set()
     return [z for z in out if not (z["t"] in gesehen or gesehen.add(z["t"]))]
+
+
+def _branche(sic) -> str:
+    """Grobe Branche aus dem SIC-Schlüssel der SEC, in den Namen der S&P-Listen."""
+    n = int(sic) if str(sic).isdigit() else 0
+    for name, bereiche in SIC:
+        if any(a <= n <= b for a, b in bereiche):
+            return name
+    return "Industrials"
+
+
+def vorauswahl(holen, jahr: int) -> set[int]:
+    """SEC-Nummern aller Firmen, die die Merkmale nach den Sammelabfragen der SEC ungefähr erfüllen. Die Grenzen sind
+    absichtlich weiter: Genau gerechnet wird danach mit dem vollen Bericht."""
+    def rahmen(feld, zeit):
+        r = holen(f"https://data.sec.gov/api/xbrl/frames/us-gaap/{feld}/USD/{zeit}.json")
+        return {int(x["cik"]): float(x["val"]) for x in r.json()["data"]} if r.ok else {}
+
+    def zusammen(felder, zeiten):  # das erste vorhandene Feld zählt
+        out: dict[int, float] = {}
+        for feld in felder:
+            for zeit in zeiten:
+                for c, v in rahmen(feld, zeit).items():
+                    out.setdefault(c, v)
+        return out
+    treffer: set[int] = set()
+    for j in (jahr - 1, jahr):
+        forschung = zusammen(sec.FORSCHUNG, [f"CY{j}"])
+        umsatz, brutto, kosten = (zusammen(f, [f"CY{j}"]) for f in (sec.UMSATZ, sec.BRUTTO, sec.KOSTEN))
+        gewinn = zusammen(sec.GEWINN, [f"CY{j}"])
+        vermoegen = zusammen(sec.VERMOEGEN, [f"CY{j}Q{q}I" for q in (4, 3, 2, 1)])
+        for c, f in forschung.items():
+            u, v, g = umsatz.get(c), vermoegen.get(c), gewinn.get(c)
+            b = brutto.get(c, u - kosten[c] if u and c in kosten else None)
+            if u and u > 0 and v and v > 0 and g is not None and b is not None \
+                    and f / u >= FORSCHUNG_AB * 0.8 and b / v >= BRUTTO_AB * 0.6 and g / u > VERLUST_BIS * 1.5:
+                treffer.add(c)
+    return treffer
+
+
+def weitere_us(bekannt: set[int], heute: date, holen=None) -> list[dict]:
+    """Alle übrigen Firmen an NYSE und Nasdaq, die nach der Vorauswahl passen könnten. Die S&P-Listen nehmen nur Firmen
+    mit Gewinn neu auf, junge Firmen mit Verlust fehlen dort. Kürzel und Börse stehen in den Firmendaten der SEC."""
+    def langsam(url):
+        time.sleep(sec.ABSTAND)
+        return requests.get(url, headers=sec.KOPF, timeout=60)
+    holen, out = holen or langsam, []
+    for c in sorted(vorauswahl(holen, heute.year) - bekannt):
+        r = holen(f"https://data.sec.gov/submissions/CIK{c:010d}.json")
+        if r.status_code in (403, 429):  # Sperre nicht umgehen: mit dem weitermachen, was da ist
+            log.warning("SEC lehnt weitere Abfragen ab (%d)", r.status_code)
+            break
+        if not r.ok:
+            continue
+        d = r.json()
+        kuerzel = [t for t, b in zip(d.get("tickers") or [], d.get("exchanges") or []) if b in BOERSEN]
+        if kuerzel:
+            name = re.sub(r"\s*/\w+/?$", "", str(d["name"]).strip())  # „ARM HOLDINGS PLC /UK“
+            out.append({"t": kuerzel[0].replace(".", "-"), "n": name.title() if name.isupper() else name, "s": _branche(d.get("sic")),
+                        "u": d.get("sicDescription") or None, "i": "US gesamt", "cik": c})
+    return out
 
 
 def aus_yahoo(jahre: dict[str, dict], forschung: float | None) -> dict | None:
@@ -224,7 +295,15 @@ def run(heute: date | None = None) -> int:
     rows = json.loads((DATA_DIR / "web" / "ranking.json").read_text(encoding="utf-8"))["rows"]
     radar = {f"{r['m']}:{r['t']}": r for r in rows}
     us = us_firmen()
-    log.info("Tenbagger: %d US-Firmen, lade Jahresberichte der SEC", len(us))
+    try:
+        neu = weitere_us({u["cik"] for u in us}, heute)
+    except (requests.RequestException, ValueError, KeyError) as e:  # Zusatz: Fällt er aus, bleibt es bei den S&P-Listen
+        log.warning("Tenbagger: übrige US-Firmen nicht ladbar: %s", e)
+        neu = []
+    schon, namen = {u["t"] for u in us}, {_name(re.sub(r"\(.*?\)", "", r["n"])) for r in rows}  # ausländische Firmen stehen schon mit ihrer Heimatbörse im Radar
+    neu = [u for u in neu if u["t"] not in schon and (f"US:{u['t']}" in radar or _name(u["n"]) not in namen)]
+    us += neu
+    log.info("Tenbagger: %d US-Firmen, davon %d außerhalb der S&P-Listen, lade Jahresberichte der SEC", len(us), len(neu))
     daten = sec.laden([u["cik"] for u in us])
     with db.connect() as conn:
         zahlen.sec_ablegen(conn, {u["t"]: daten[u["cik"]] for u in us if u["cik"] in daten}, heute)
@@ -287,6 +366,8 @@ def run(heute: date | None = None) -> int:
             mc = float(s.dropna().iloc[-1]) * m["stueck"] * eur["USD"]
         if mc and eur["USD"] and mc / eur["USD"] > groesster:  # größer als jeder spätere Verzehnfacher am Start
             zu_gross += 1
+            continue
+        if u["i"] == "US gesamt" and (not mc or not eur["USD"] or mc / eur["USD"] < MIN_WERT):
             continue
         firma = _name(re.sub(r"\(.*?\)", "", u["n"]))  # zwei Aktiengattungen derselben Firma zählen einmal
         if firma in doppelt:
