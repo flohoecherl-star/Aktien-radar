@@ -317,6 +317,12 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Fünf Depots (Ruhig, Dividende, Wachstum, Zukunftstrends, Ausgewogen mit ETF-Kern), gewählt am 26.12.2026 von `scripts/muster_bauen.py` nach festen Regeln mit Grenzen je Branche, Land und Gleichlauf und höchstens zwei Wetten auf Rechenzentren. Die Liste `musterdepots.json` ist ab dem Start am 28.12.2026 eingefroren und wird nicht mehr geändert.
 - `muster.py` misst jede Woche: seit dem Start (einmal gekauft, nie verändert, in Euro mit Dividenden, ohne Kosten) gegen den Welt-ETF, und getrennt davon Schwankung, Gleichlauf und Krisen der letzten zehn Jahre. Die Rückrechnung ist geschönt, deshalb zeigt die Seite dafür keine Rendite.
 
+## Entdecken, Was wäre wenn, Depot-Baukasten
+
+- „Entdecken“: Aktien als Karten wischen, rechts merken (Favorit), links weglegen (nur in diesem Browser, zurückholbar), mit Knöpfen und Pfeiltasten als Ersatz. Stapel: eigene Treffer, Dividenden, Megatrends.
+- „Was wäre wenn?“ auf jeder Aktienseite: Gewinnwachstum und KGV in fünf Jahren einstellen, daraus Rendite im Jahr und fairer Kurs. Ohne Dividenden, keine Vorhersage.
+- „Depot-Baukasten“: vom eigenen, leeren oder einem Musterdepot aus Aktien dazunehmen; zeigt Schwankung, schlimmsten Absturz, Branchen und riskanten Anteil vorher und nachher. Speichert nichts.
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, Risikomerkmale, Einmalgewinn, naher Zahlentermin, Depot-Regeln, Kaufzone.
