@@ -38,6 +38,19 @@ def test_regel_grenzen():
         assert not t.erfuellt({**gut, **schlecht})
 
 
+def test_wette_nur_mit_kleinem_verlust():
+    m = {"umsatz": 100.0, "vermoegen": 100.0, "forschung": 10.0, "brutto": 40.0}
+    assert t.wette({**m, "gewinn": -10.0}) and not t.erfuellt({**m, "gewinn": -10.0})
+    assert not t.wette({**m, "gewinn": -20.0}) and not t.wette({**m, "gewinn": 5.0})
+    assert not t.wette({**m, "gewinn": -10.0, "forschung": 5.0}) and not t.wette({**m, "gewinn": None})
+
+
+def test_geldpolster_und_geldmarge():
+    m = {"ende": "2025-12-31", "umsatz": 200.0, "gewinn": -10.0, "forschung": 30.0, "brutto": 90.0, "vermoegen": 200.0, "fcf": -20.0, "reicht": 2.5}
+    z = t.zeile("US:X", {"n": "X", "s": "Y"}, m, 1e9, 1.0, 1.0)
+    assert z["fm"] == -10.0 and z["rj"] == 2.5
+
+
 def test_aktienfaktor_ist_unabhaengig_von_splits():
     # 2024 ein Split 1:2: Der Bericht für 2024 nennt auch 2023 schon verdoppelt
     w = {"shares": [_z("2022-01-01", "2022-12-31", 100.0, "2024-02-01"), _z("2023-01-01", "2023-12-31", 110.0, "2024-02-01"),

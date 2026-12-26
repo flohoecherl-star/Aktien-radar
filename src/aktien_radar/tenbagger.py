@@ -31,6 +31,7 @@ from .web import mit_abstand, uebernahmen
 
 log = logging.getLogger("aktien_radar")
 FORSCHUNG_AB, BRUTTO_AB = 0.08, 0.30
+VERLUST_BIS = -0.20  # „Wetten mit Verlust“: höchstens 20 % vom Umsatz (scripts/studie_kombi.py)
 LISTEN = {"S&P 500": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
           "S&P 400": "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
           "S&P 600": "https://en.wikipedia.org/wiki/List_of_S%26P_600_companies"}
@@ -45,11 +46,20 @@ _FUELL = re.compile(r"\b(the|inc|incorporated|corp|corporation|co|company|compan
                     r"group|holdings?|trust|reit|class [abc])\b|\[\d+\]|[^a-z0-9 ]")
 
 
-def erfuellt(m: dict) -> bool:
+def _forscht_und_verdient(m: dict) -> bool:
     u, v = m.get("umsatz"), m.get("vermoegen")
     if not u or u <= 0 or not v or v <= 0 or None in (m.get("gewinn"), m.get("forschung"), m.get("brutto")):
         return False
-    return m["gewinn"] > 0 and m["forschung"] / u >= FORSCHUNG_AB and m["brutto"] / v >= BRUTTO_AB
+    return m["forschung"] / u >= FORSCHUNG_AB and m["brutto"] / v >= BRUTTO_AB
+
+
+def erfuellt(m: dict) -> bool:
+    return _forscht_und_verdient(m) and m["gewinn"] > 0
+
+
+def wette(m: dict) -> bool:
+    """Dieselben Merkmale, aber mit kleinem Verlust. Große Verluste brachten in der Rückschau deutlich weniger Treffer."""
+    return _forscht_und_verdient(m) and VERLUST_BIS < m["gewinn"] / m["umsatz"] <= 0
 
 
 def _name(s: str) -> str:
@@ -117,6 +127,9 @@ def aus_sec(daten: dict) -> dict | None:
         return None
     if m["cashflow"] is not None:
         m["fcf"] = m["cashflow"] - (m["invest"] or 0)
+        bar = sec.jahreswerte(daten["g"], sec.BARGELD)
+        if m["fcf"] < 0 and m["ende"] in bar:  # so viele Jahre reicht das Bargeld beim heutigen Verbrauch
+            m["reicht"] = bar[m["ende"]][0] / -m["fcf"]
     m["verlauf"] = sec.verlauf(daten["g"])
     qw = sec.quartalswachstum(daten.get("q", {}))
     if qw and qw[0] > m["ende"]:
@@ -154,6 +167,10 @@ def zeile(k: str, u: dict, m: dict, mc_eur: float | None, in_eur, in_usd) -> dic
            "w1": p(m.get("wachstum1")),
            "w3": p(m.get("wachstum3")), "ak3": p(m.get("aktien3")), "mc": mc_eur and round(mc_eur / 1e9, 2),
            "umu": in_usd and round(um * in_usd / 1e6)}
+    if m.get("fcf") is not None:
+        out["fm"] = p(m["fcf"] / um)
+    if m.get("reicht") is not None:
+        out["rj"] = round(m["reicht"], 1)
     if m.get("steuer") is not None and m["steuer"] < 0:  # Steuergutschrift statt Steuerzahlung
         out["st"] = round(-m["steuer"] / 1e6, 1)
         out["gw"] = round(m["gewinn"] / 1e6, 1)
@@ -228,7 +245,7 @@ def run(heute: date | None = None) -> int:
         geprueft += 1
         k = f"US:{u['t']}"
         fertig.add(k)
-        if erfuellt(m):
+        if erfuellt(m) or wette(m):
             treffer[k] = (u, m, "USD")
     for k, r in radar.items():
         if k in fertig:
@@ -237,7 +254,7 @@ def run(heute: date | None = None) -> int:
         if m is None or alt(m):
             continue
         geprueft += 1
-        if erfuellt(m):
+        if erfuellt(m) or wette(m):
             w = waehrung.get((r["t"], r["m"])) or r.get("cur")
             treffer[k] = ({"n": r["n"], "s": r["s"], "i": r["i"], "w": w}, m, w)
             if r["kz"].get("uq") is not None:
@@ -246,10 +263,11 @@ def run(heute: date | None = None) -> int:
         log.error("Tenbagger: nur %d Firmen geprüft, alte Liste bleibt", geprueft)
         return 1
     try:
-        buch = json.loads(ZIEL.read_text(encoding="utf-8")).get("buch", {})
+        alt_datei = json.loads(ZIEL.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        buch = {}
-    kurse = yahoo.fetch_prices(sorted({_symbol(k) for k in {**treffer, **buch}}), period="10y", interval="1mo",
+        alt_datei = {}
+    buch, wbuch = alt_datei.get("buch", {}), alt_datei.get("wbuch", {})
+    kurse = yahoo.fetch_prices(sorted({_symbol(k) for k in {**treffer, **buch, **wbuch}}), period="10y", interval="1mo",
                                bereinigt=False)
     tage = yahoo.fetch_prices(sorted({_symbol(k) for k in treffer}), period="1y", bereinigt=False)
     weg = nicht_gehandelt(tage, {k: _symbol(k) for k in treffer}, heute)
@@ -288,12 +306,15 @@ def run(heute: date | None = None) -> int:
             liste[-1].update(d=texte[k]["d"], dq=texte[k]["q"])
         if kurs:
             liste[-1]["ke"] = round(kurs, 4)
+    wetten = [z for z in liste if not erfuellt(treffer[z["k"]][1])]
+    liste = [z for z in liste if erfuellt(treffer[z["k"]][1])]
     if not liste:
         log.error("Tenbagger: keine Treffer, alte Liste bleibt")
         return 1
     liste.sort(key=lambda z: -(z.get("w3") if z.get("w3") is not None else -99))
     ZIEL.write_text(json.dumps({"datum": heute.isoformat(), "geprueft": geprueft, "zu_gross": zu_gross, "weg": len(weg),
-                                "studie": json.loads(STUDIE.read_text(encoding="utf-8")), "buch": buch_fuehren(buch, liste, kurse, heute), "rows": liste},
+                                "studie": json.loads(STUDIE.read_text(encoding="utf-8")), "buch": buch_fuehren(buch, liste, kurse, heute), "rows": liste,
+                                "wetten": wetten, "wbuch": buch_fuehren(wbuch, wetten, kurse, heute)},
                                ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    log.info("Tenbagger: %d geprüft, %d Treffer, %d zu groß", geprueft, len(liste), zu_gross)
+    log.info("Tenbagger: %d geprüft, %d Treffer, %d Wetten mit Verlust, %d zu groß", geprueft, len(liste), len(wetten), zu_gross)
     return 0

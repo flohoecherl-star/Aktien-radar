@@ -368,6 +368,9 @@ def main(ordner: str) -> int:
         "beispiele": [{"n": pop[z["cik"]], "jahr": z["jahr"], "wert": round(z["wert"]), "faktor": round(z["faktor"], 1), "echt": bool(z.get("echt"))}
                       for z in beispiele]}
     ziel = Path(__file__).resolve().parents[1] / "src/aktien_radar/tenbagger_studie.json"
+    kombi = json.loads(ziel.read_text(encoding="utf-8")).get("kombi") if ziel.exists() else None
+    if kombi:  # kommt aus studie_kombi.py
+        out["kombi"] = kombi
     ziel.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "beispiele"}, ensure_ascii=False, indent=1))
     return 0

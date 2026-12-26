@@ -609,5 +609,174 @@
    "faktor": 10.0,
    "echt": true
   }
- ]
+ ],
+ "kombi": {
+  "stand": "2026-12-26",
+  "gruppen": {
+   "alle": {
+    "suche": {
+     "n": 11461,
+     "firmen": 3406,
+     "quote": 1.8,
+     "von": 1.5,
+     "bis": 2.2,
+     "weg": 41
+    },
+    "probe": {
+     "n": 7480,
+     "firmen": 3006,
+     "quote": 5.1,
+     "von": 4.6,
+     "bis": 5.8,
+     "weg": 35
+    }
+   },
+   "gewinn": {
+    "suche": {
+     "n": 8742,
+     "firmen": 2687,
+     "quote": 1.8,
+     "von": 1.4,
+     "bis": 2.2,
+     "weg": 36
+    },
+    "probe": {
+     "n": 5204,
+     "firmen": 2263,
+     "quote": 5.5,
+     "von": 4.8,
+     "bis": 6.3,
+     "weg": 29
+    }
+   },
+   "verlust": {
+    "suche": {
+     "n": 2719,
+     "firmen": 1482,
+     "quote": 1.9,
+     "von": 1.3,
+     "bis": 2.5,
+     "weg": 59
+    },
+    "probe": {
+     "n": 2276,
+     "firmen": 1333,
+     "quote": 4.3,
+     "von": 3.4,
+     "bis": 5.3,
+     "weg": 51
+    }
+   },
+   "kern_gewinn": {
+    "suche": {
+     "n": 709,
+     "firmen": 297,
+     "quote": 6.2,
+     "von": 4.0,
+     "bis": 8.6,
+     "weg": 51
+    },
+    "probe": {
+     "n": 362,
+     "firmen": 194,
+     "quote": 12.4,
+     "von": 8.4,
+     "bis": 16.9,
+     "weg": 38
+    }
+   },
+   "kern_verlust": {
+    "suche": {
+     "n": 255,
+     "firmen": 158,
+     "quote": 4.3,
+     "von": 2.0,
+     "bis": 6.7,
+     "weg": 67
+    },
+    "probe": {
+     "n": 210,
+     "firmen": 141,
+     "quote": 12.4,
+     "von": 7.7,
+     "bis": 17.9,
+     "weg": 47
+    }
+   },
+   "kern_grosser_verlust": {
+    "suche": {
+     "n": 159,
+     "firmen": 122,
+     "quote": 3.8,
+     "von": 1.3,
+     "bis": 6.7,
+     "weg": 68
+    },
+    "probe": {
+     "n": 189,
+     "firmen": 129,
+     "quote": 5.8,
+     "von": 3.1,
+     "bis": 9.2,
+     "weg": 55
+    }
+   },
+   "kern_40": {
+    "suche": {
+     "n": 169,
+     "firmen": 108,
+     "quote": 6.5,
+     "von": 2.8,
+     "bis": 10.8,
+     "weg": 53
+    },
+    "probe": {
+     "n": 176,
+     "firmen": 98,
+     "quote": 16.5,
+     "von": 10.5,
+     "bis": 23.4,
+     "weg": 30
+    }
+   },
+   "kern_nicht40": {
+    "suche": {
+     "n": 622,
+     "firmen": 303,
+     "quote": 4.5,
+     "von": 2.5,
+     "bis": 7.0,
+     "weg": 56
+    },
+    "probe": {
+     "n": 535,
+     "firmen": 272,
+     "quote": 9.2,
+     "von": 6.3,
+     "bis": 12.0,
+     "weg": 49
+    }
+   }
+  },
+  "danach": {
+   "langsam": {
+    "gewinn": 3.6,
+    "verlust": 2.3
+   },
+   "schnell": {
+    "gewinn": 8.5,
+    "verlust": 11.7
+   },
+   "rasant": {
+    "gewinn": 9.5,
+    "verlust": 16.5
+   }
+  },
+  "kombinationen": {
+   "n": 23328,
+   "beste": 7.9,
+   "beste_probe": 8.1,
+   "glueck": 7.0
+  }
+ }
 }
