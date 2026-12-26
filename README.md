@@ -323,6 +323,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - „Was wäre wenn?“ auf jeder Aktienseite: Gewinnwachstum und KGV in fünf Jahren einstellen, daraus Rendite im Jahr und fairer Kurs. Ohne Dividenden, keine Vorhersage.
 - „Depot-Baukasten“: vom eigenen, leeren oder einem Musterdepot aus Aktien dazunehmen; zeigt Schwankung, schlimmsten Absturz, Branchen und riskanten Anteil vorher und nachher. Speichert nichts.
 
+## Zukunftsmärkte
+
+- Ergänzt die Megatrends um das Wann und Wie: vier gemessene Zeichen je Trend (verdient Geld, wächst schneller als andere, normaler Preis, nicht heiß gelaufen), fünf Wege hinein, sieben Lehren mit Quelle, sechs Fragen vor dem Kauf.
+- Zeichen: `trendZeichen` in `web/index.html`, nur aus Firmen mit engem Bezug, unter fünf Firmen kein Ergebnis. Texte: Feld `einstieg` in `megatrends.json`. Quellen vom 26.12.2026 nur über die Websuche geprüft (`ok: 0`).
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, Risikomerkmale, Einmalgewinn, naher Zahlentermin, Depot-Regeln, Kaufzone.
