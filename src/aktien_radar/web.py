@@ -237,6 +237,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
         neueste = {}
     isins = isin.sichere()
+    try:  # Forschung in % vom Umsatz, für die Perlen-Zeichen der Seite
+        forschung = {(r["ticker"], r["market"]): r["rd_intensity"] for r in conn.execute("SELECT ticker, market, rd_intensity FROM rd_cache")}
+    except sqlite3.Error:
+        forschung = {}
     rows, weg = [], ohne_kurs(conn, datum)
     if weg:
         log.info("Ohne Kurs seit %d Läufen, nicht auf der Seite: %s", OHNE_KURS_LAEUFE, ", ".join(sorted(names.get(k, k[0]) for k in weg)))
@@ -267,7 +271,7 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             "ns": [_num(getattr(r, f"neu_score_{n}", None)) for n in PROFILES],
             "nr": [_int(getattr(r, f"neu_rang_{n}", None)) for n in PROFILES],
             "qn": _num(getattr(r, "qualitaet_neu", None)), "mn": _num(getattr(r, "momentum_neu", None)),
-            "gp": _pct(getattr(r, "gp_assets", None)), "ak": _num(_mal100(getattr(r, "aktien_aenderung", None))),
+            "fo": _num(_mal100(forschung.get(k))), "gp": _pct(getattr(r, "gp_assets", None)), "ak": _num(_mal100(getattr(r, "aktien_aenderung", None))),
             "rv": _num(_mal100(getattr(r, "rev_90t", None))), "rb": _num(getattr(r, "rev_breite", None), 2),
             "k": _num(getattr(r, "kurs_eur", None), 4), "fe": _txt(getattr(r, "datenfehler", None))})
         # Messwerte für den Kriterien-Check; die persönlichen Schwellen liegen im privaten Speicher der Seite
