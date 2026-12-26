@@ -2,7 +2,7 @@
 Börsenwert, einschließlich der verschwundenen (die zählen im letzten Jahr mit 0 %).
 
 Zeichen: Forschung ab 8 % vom Umsatz, Bruttogewinn ab 30 % der Bilanzsumme, Kapitalrendite ab 12 %, Umsatzwachstum ab 5 % im
-Jahr, höchstens 1 % neue Aktien, Wachstum mindestens so hoch, wie der Kurs verlangt (3 Punkte Spielraum), kein Risikomerkmal
+Jahr über drei Jahre und auch im letzten Jahr, höchstens 1 % neue Aktien, Wachstum mindestens so hoch, wie der Kurs verlangt (3 Punkte Spielraum), kein Risikomerkmal
 (studie_sturz.py), Schulden bis 2,5 EBITDA. Runde Grenzen. Die Zeichen wurden mit denselben Jahren ausgesucht, in denen hier
 gemessen wird: Der wahre Vorsprung ist eher kleiner. Aufruf nach rueckschau_regeln.py mit demselben Arbeitsordner:
 PYTHONPATH=src python scripts/studie_perlen.py ORDNER
@@ -61,7 +61,7 @@ def falle(d: pd.DataFrame) -> pd.Series:
 
 def zeichen(d: pd.DataFrame) -> pd.DataFrame:
     noetig = ((1 + SOLL / 100) * (d.kg.clip(lower=1, upper=400) / KGV_ENDE) ** 0.1 - 1) * 100
-    return pd.DataFrame({"forschung": d.fe >= 0.08, "brutto": d.ba >= 0.3, "rendite": d.ro >= 12, "wachstum": d.ug >= 5, "aktien": d.ak <= 1,
+    return pd.DataFrame({"forschung": d.fe >= 0.08, "brutto": d.ba >= 0.3, "rendite": d.ro >= 12, "wachstum": (d.ug >= 5) & (d.w1 >= 5), "aktien": d.ak <= 1,
                          "luft": (d.kg > 0) & (d.ug - noetig >= -SPIELRAUM) & ~falle(d), "sicher": merkmale(d).sum(axis=1) == 0, "schulden": d.nd <= 2.5})
 
 
@@ -105,6 +105,7 @@ def main(ordner: str) -> int:
            "sortiert": sortiert(d),
            "falle": {"mit": messen(d[falle(d)], index), "sprung": messen(d[(d.kg > KGV_FALLE) & (d.pk >= SPRUNG)], index),
                      "billig": messen(d[(d.kg > 0) & (d.kg <= KGV_FALLE) & ~falle(d)], index)},
+           "bremst": messen(d[(alle.drop(columns="wachstum").sum(axis=1) + (d.ug >= 5) >= 7) & (d.w1 < 5)], index),
            "einzeln": {k: {"mit": round(float(d.x[alle[k]].mean()) * 100, 1), "ohne": round(float(d.x[~alle[k]].mean()) * 100, 1)} for k in alle}}
     ZIEL.write_text(json.dumps({**rueckschau, "perlen": aus}, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(aus, ensure_ascii=False))
