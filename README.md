@@ -297,6 +297,14 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Umsatz im Geschäftsjahr** als Prüfregel (`umsatzjahr`), ausgeschaltet, bis man sie einschaltet.
 - **Tagebuch** (`_buch`): merkt auch geprüfte und nicht gekaufte Aktien und vergleicht beide Gruppen mit dem Welt-ETF.
 
+## Urteil, Ampeln, Einfach und Genau
+
+- Jede Aktienseite beginnt mit einer Karte: Urteil („Erfüllt deine Regeln“, „Erst prüfen“, „Passt nicht“), vier Ampeln (Gute Firma? Fairer Preis? Wie riskant? Passt ins Depot?) und je drei Gründe dafür und dagegen. Keine Empfehlung.
+- Alles kommt aus `urteil(r)` in `web/index.html`; Listen, Vergleich, Depot und Kauf-Check nutzen dieselbe Funktion. Jedes Kriterium gehört zu genau einer Ampel (`LKRIT`, sonst „Gute Firma?“).
+- „Passt nicht“: ein Pflicht-Kriterium ist verfehlt oder die Aktie wird nicht mehr gehandelt. „Erst prüfen“: Hinweis, Depot-Grenze, Kaufzone, naher Zahlentermin, Bank oder fehlende Werte. Fehlen alle Messwerte, gibt es kein Urteil.
+- „Einfach | Genau“ oben rechts: Klasse `gn` erscheint nur in „Genau“, `ne` nur in „Einfach“. Neue Karten auf der Aktienseite mit `klapp()` bauen.
+- `scripts/seite_pruefen.js` prüft bei jeder Aktie, dass sich Urteil, Ampeln und Kauf-Check nicht widersprechen.
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, Risikomerkmale, Einmalgewinn, naher Zahlentermin, Depot-Regeln, Kaufzone.
