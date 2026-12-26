@@ -192,6 +192,19 @@ def ohne_kurs(conn, datum: str) -> set[tuple[str, str]]:
     return {(r[0], r[1]) for r in zeilen}
 
 
+def frueherer_stand(conn, datum: str) -> tuple[str | None, dict[tuple[str, str], list[float]]]:
+    """(Tag, {Aktie: [Preis, Qualität]}) des letzten Laufs vor mindestens fünf Tagen, für die Bewegung auf der Karte."""
+    try:
+        zeile = conn.execute("""SELECT datum FROM rankings WHERE datum <= date(?, '-5 days') GROUP BY datum
+                                HAVING COUNT(*) >= 1000 ORDER BY datum DESC LIMIT 1""", (datum,)).fetchone()
+        if not zeile:
+            return None, {}
+        werte = conn.execute("SELECT ticker, market, bewertung, qualitaet FROM rankings WHERE datum=?", (zeile[0],)).fetchall()
+    except sqlite3.Error:
+        return None, {}
+    return zeile[0], {(w[0], w[1]): [round(w[2], 1), round(w[3], 1)] for w in werte if w[2] is not None and w[3] is not None}
+
+
 def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     today = pd.read_sql_query("SELECT * FROM rankings WHERE datum=?", conn, params=(datum,))
     themes = pd.read_sql_query(
@@ -295,10 +308,14 @@ def export(datum: str, chart_daten: dict[str, dict] | None = None, auswahl: list
     with db.connect() as conn:
         rows = ranking_rows(conn, datum, names, indices)
         freitage, _ = meine.laden(conn, datum)
+        vorher, damals = frueherer_stand(conn, datum)
+        for r in rows:
+            if (r["t"], r["m"]) in damals:
+                r["v0"] = damals[r["t"], r["m"]]
         regime = meine.marktlinie(conn, datum)
     WEB_DIR.mkdir(parents=True, exist_ok=True)
     (WEB_DIR / "ranking.json").write_text(
-        json.dumps({"datum": datum, "freitage": freitage, "regime": regime, "rows": rows}, ensure_ascii=False,
+        json.dumps({"datum": datum, "freitage": freitage, "regime": regime, "vorher": vorher, "rows": rows}, ensure_ascii=False,
                    separators=(",", ":")), encoding="utf-8")
     if chart_daten is not None:
         chart_daten = charts_ergaenzen(chart_daten, auswahl, WEB_DIR / "charts.json", datum)
