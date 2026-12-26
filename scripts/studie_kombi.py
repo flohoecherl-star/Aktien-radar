@@ -23,7 +23,7 @@ import studie_tenbagger as t
 from aktien_radar import secdaten as sec
 from aktien_radar.tenbagger import BRUTTO_AB, FORSCHUNG_AB, VERLUST_BIS, us_firmen
 
-MIN_FIRMEN, ZUFALL = 100, 200
+MIN_FIRMEN, ZUFALL, KARTE_UMSATZ = 100, 200, 500e6
 
 
 def laden(ordner: Path) -> tuple[list[dict], list[dict]]:
@@ -96,6 +96,17 @@ def alle_kombinationen(suche: list[dict], probe: list[dict]) -> dict:
             "glueck": round(100 * float(np.quantile(p.max(0), .95)), 1)}
 
 
+def karte(suche: list[dict], probe: list[dict]) -> dict:
+    """Vier Felder der Tenbagger-Karte: Umsatz ab 500 Mio. $ und 40er-Zahl ab 40, unter Firmen mit den Merkmalen und höchstens kleinem Verlust."""
+    aus = {}
+    for name, gross, stark in (("klein_schwach", 0, 0), ("klein_stark", 0, 1), ("gross_schwach", 1, 0), ("gross_stark", 1, 1)):
+        f = lambda z: (z["fe"] >= FORSCHUNG_AB and z["ba"] >= BRUTTO_AB and z["gm"] > VERLUST_BIS and z["w"] is not None
+                       and (z["m"]["umsatz"] >= KARTE_UMSATZ) == gross and (z["w"] + z["fm"] >= .4) == stark)
+        aus[name] = {k: {x: q[x] for x in ("n", "firmen", "quote", "von", "bis", "weg")}
+                     for k, q in (("suche", t.quote([z for z in suche if f(z)], 10)), ("probe", t.quote([z for z in probe if f(z)], 5)))}
+    return aus
+
+
 def main(ordner: str) -> int:
     suche, probe = laden(Path(ordner))
     kern = lambda z: z["fe"] >= FORSCHUNG_AB and z["ba"] >= BRUTTO_AB
@@ -112,7 +123,7 @@ def main(ordner: str) -> int:
             danach.setdefault(name, {})[g] = round(100 * statistics.median(w), 1)
     out = {"stand": date.today().isoformat(), "gruppen": {k: {"suche": kurz(t.quote([z for z in suche if f(z)], 10)),
            "probe": kurz(t.quote([z for z in probe if f(z)], 5))} for k, f in gruppen.items()},
-           "danach": danach, "kombinationen": alle_kombinationen(suche, probe)}
+           "danach": danach, "karte": karte(suche, probe), "kombinationen": alle_kombinationen(suche, probe)}
     ziel = Path(__file__).resolve().parents[1] / "src/aktien_radar/tenbagger_studie.json"
     studie = json.loads(ziel.read_text(encoding="utf-8")) | {"kombi": out}
     ziel.write_text(json.dumps(studie, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
