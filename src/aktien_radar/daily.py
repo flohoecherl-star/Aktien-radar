@@ -29,10 +29,10 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, datenpruefung, db, depot, dossier, fundamente, insider_de, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k, sonderlagen,
+from . import (briefing, collect, datenpruefung, db, depot, dividenden, dossier, fundamente, insider_de, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k, sonderlagen,
                strategien_lauf, tenbagger, themes, universe, web, zahlen)
 from .collect import setup_logging
-from .config import MARKETS, load_settings
+from .config import DATA_DIR, MARKETS, load_settings
 from .factors import PROFILES
 from .usage import DAILY_BUDGET_EUR, EUR_PER_USD, RESERVEN_EUR, TRACKER, VERSCHOBEN
 
@@ -138,6 +138,11 @@ def run() -> int:
         web.export(datum)  # mit den Aktienzahlen aus den neuesten SEC-Quartalsberichten
     except Exception as e:
         log.error("Zahlen für die Aktienseite fehlgeschlagen: %s", e)
+
+    try:  # Sicherheit der Dividenden: rechnet nur mit den schon geschriebenen Dateien der Seite
+        log.info("Dividenden: Sicherheit für %d Aktien", dividenden.sicherheit_schreiben(DATA_DIR / "web", date.today()))
+    except Exception as e:
+        log.error("Sicherheit der Dividenden fehlgeschlagen: %s", e)
 
     try:  # ISINs nur für Neues, Unsicheres und Altes; nach allen Kursabrufen, damit eine Yahoo-Sperre nichts trifft
         from .universe import load_universe
