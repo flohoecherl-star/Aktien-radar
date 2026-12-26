@@ -136,3 +136,29 @@ def test_nicht_mehr_gehandelte_aktien_fallen_heraus():
     alle = {k: k for k in tage} | {"C": "C"}
     assert t.nicht_gehandelt(tage, alle, date(2026, 6, 30)) == {"B", "C"}
     assert t.nicht_gehandelt(tage[["A"]], alle, date(2026, 6, 30)) == set()  # fast alle fehlen: Ausfall der Quelle
+
+
+class _Antwort:
+    def __init__(self, daten=None, code=200):
+        self.daten, self.status_code, self.ok = daten, code, code == 200
+
+    def json(self):
+        return self.daten
+
+
+def test_weitere_us_firmen_nur_passende_und_gelistete():
+    werte = {"ResearchAndDevelopmentExpense": {1: 20, 2: 20, 3: 1, 4: 20, 5: 20}, "Revenues": {c: 100 for c in range(1, 6)},
+             "GrossProfit": {c: 50 for c in range(1, 6)}, "Assets": {c: 100 for c in range(1, 6)},
+             "NetIncomeLoss": {1: -10, 2: 5, 3: 5, 4: -90, 5: 5}}
+    firmen = {1: {"name": "NEUE FIRMA INC", "tickers": ["NEU"], "exchanges": ["Nasdaq"], "sic": "7372", "sicDescription": "Software"},
+              2: {"name": "Freihandel", "tickers": ["FREI"], "exchanges": ["OTC"], "sic": "2834"}}
+
+    def holen(url):
+        if "/frames/" in url:
+            feld, zeit = url.split("/")[-3], url.split("/")[-1]
+            return _Antwort({"data": [{"cik": c, "val": v} for c, v in werte.get(feld, {}).items()] if zeit.startswith("CY2025") else []})
+        return _Antwort(firmen[int(url[-15:-5])])
+    assert t.vorauswahl(holen, 2026) == {1, 2, 5}  # 3 forscht zu wenig, 4 verliert zu viel
+    neu = t.weitere_us({5}, date(2026, 12, 26), holen)
+    assert [(u["t"], u["n"], u["s"], u["cik"]) for u in neu] == [("NEU", "Neue Firma Inc", "Information Technology", 1)]
+    assert t.weitere_us({5}, date(2026, 12, 26), lambda u: holen(u) if "/frames/" in u else _Antwort(code=403)) == []
