@@ -777,6 +777,80 @@
    "beste": 7.9,
    "beste_probe": 8.1,
    "glueck": 7.0
+  },
+  "karte": {
+   "klein_schwach": {
+    "suche": {
+     "n": 277,
+     "firmen": 165,
+     "quote": 1.8,
+     "von": 0.7,
+     "bis": 3.3,
+     "weg": 65
+    },
+    "probe": {
+     "n": 230,
+     "firmen": 140,
+     "quote": 7.4,
+     "von": 3.7,
+     "bis": 11.3,
+     "weg": 58
+    }
+   },
+   "klein_stark": {
+    "suche": {
+     "n": 84,
+     "firmen": 68,
+     "quote": 6.0,
+     "von": 2.2,
+     "bis": 10.1,
+     "weg": 60
+    },
+    "probe": {
+     "n": 66,
+     "firmen": 39,
+     "quote": 9.1,
+     "von": 2.9,
+     "bis": 15.6,
+     "weg": 38
+    }
+   },
+   "gross_schwach": {
+    "suche": {
+     "n": 260,
+     "firmen": 105,
+     "quote": 8.1,
+     "von": 3.6,
+     "bis": 12.9,
+     "weg": 43
+    },
+    "probe": {
+     "n": 176,
+     "firmen": 91,
+     "quote": 15.3,
+     "von": 8.9,
+     "bis": 22.7,
+     "weg": 30
+    }
+   },
+   "gross_stark": {
+    "suche": {
+     "n": 73,
+     "firmen": 37,
+     "quote": 8.2,
+     "von": 1.4,
+     "bis": 17.2,
+     "weg": 41
+    },
+    "probe": {
+     "n": 72,
+     "firmen": 40,
+     "quote": 25.0,
+     "von": 13.4,
+     "bis": 37.7,
+     "weg": 15
+    }
+   }
   }
  }
 }
