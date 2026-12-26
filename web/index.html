@@ -718,7 +718,7 @@ body{font-size:16px}h1.gt,.band h1,.ahead h1,.wk .ahead h2{font-weight:700;lette
 .ze .ut>span:last-child{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .ze{column-gap:10px}
 @media(min-width:900px){.hero .zz2{grid-template-columns:max-content max-content;gap:40px}.hero .zz2 div+div b{font-size:42px;line-height:1}.hero .zz2{min-height:88px}.hero .heu{margin-top:14px}}
-.hold .ut{border-radius:12px;padding:4px 10px 4px 6px}.hold .ut>span:last-child{white-space:normal}.hpz{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}
+.hold .ut{border-radius:12px;padding:4px 10px 4px 6px}.hold .ut>span:last-child{white-space:normal}.upz{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-align:left}.upz span:last-child{color:var(--accent);text-decoration:underline;text-underline-offset:3px}[data-klp="perle"]{scroll-margin-top:74px}.hpz{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px}
 :root{--ton:11%}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ton:22%}}:root[data-theme="dark"]{--ton:22%}
 .mst{height:8px}.mka{border-top:5px solid var(--accent)}.mka:nth-child(1){border-color:#0b7285}.mka:nth-child(2){border-color:#0b7a43}.mka:nth-child(3){border-color:#d6246e}.mka:nth-child(5){border-color:#b34700}
 @media(max-width:700px){.wrap{padding-inline:16px}.wst{margin-inline:-16px;padding-inline:16px}.fertig{margin-inline:-16px;padding-inline:16px}
@@ -3441,7 +3441,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     const u = urteil(r), g = klein ? null : gruende(r), x = krit(r), hat = HOLDS && depotLage(r).hat;
     const liste = (l, a, leer) => l.length ? `<ul class="fw">${l.slice(0,3).map(t => `<li>${ic(a, a==="ok"?"Dafür":"Dagegen")}<span>${esc(t)}</span></li>`).join("")}</ul>` : `<p class="note">${leer}</p>`;
     return `<div class="r-card urt ${u.art}" id="${kennung}" data-uk="${esc(id(r))}"><div class="ukopf">${ic(u.ic, " ")}<div><h2>${hat?"Nachkauf: ":""}${u.wort}</h2><p>${esc(u.satz)}${hat && u.art==="nein" ? " Das ist kein Verkaufssignal." : ""}</p></div>${x?.alle && note(r)!=null ? `<div class="un" style="--n:${round(note(r))}"><b>${round(note(r))}</b><span>Note</span></div>` : ""}</div>
-      ${klein ? "" : `<div class="ulamp">${lampen(r).map((l,i) => `<button type="button" class="ul ${l.a}" data-lampe="${l.k}" aria-expanded="false"><span class="uf">${ic(l.a)}${LAMPEN[i][1]}</span><b>${esc(l.z)}</b><small>${esc(l.t)}</small></button>`).join("")}</div><div class="uerk"${kennung==="urteil"?' id="uerk"':""} hidden></div>
+      ${klein ? "" : `<div class="ulamp">${lampen(r).map((l,i) => `<button type="button" class="ul ${l.a}" data-lampe="${l.k}" aria-expanded="false"><span class="uf">${ic(l.a)}${LAMPEN[i][1]}</span><b>${esc(l.z)}</b><small>${esc(l.t)}</small></button>`).join("")}</div><div class="uerk"${kennung==="urteil"?' id="uerk"':""} hidden></div>${perle(r) ? `<button type="button" class="upz" ${kennung==="urteil" ? "data-pauf" : 'data-gehe="perlen"'}>${pPunkte(perle(r))}<span>${perle(r).n} von 8 Perlen-Zeichen</span></button>` : ""}
       <div class="ugr"><div><h3>Dafür</h3>${liste(g.f, "ok", "Keine besondere Stärke in den Daten.")}</div><div><h3>Dagegen${g.w.length>3?` <small>3 von ${g.w.length}</small>`:""}</h3>${liste(g.w, "warn", "Nichts Auffälliges. Risiko gibt es trotzdem.")}</div></div>`}</div>`;
   }
   // Antippen einer Ampel erklärt, was dahinter steckt
@@ -4353,6 +4353,8 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     sparks($("v-top"));
   }
 
+  // „8 von 8 Perlen-Zeichen“ oben auf der Aktienseite öffnet die Liste weiter unten
+  document.addEventListener("click", e => { if (!e.target.closest?.("[data-pauf]")) return; AUF.set("perle", true); if (st.at!=="ueber") set({at:"ueber"}); const d = document.querySelector('#v-aktie [data-klp="perle"]'); if (d) { d.open = true; d.scrollIntoView({block:"start"}); } });
   function renderVgl(){
     const a = auswahl(), X = vwahl.map(byId).filter(Boolean);
     const gruppen = {}; D.forEach(r => (gruppen[r.s || "Unbekannt"] ??= []).push(r));
@@ -4367,9 +4369,10 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     const ber = BER.map(b => { const s = [...X].filter(r => r[b[0]]!=null).sort((p,q) => q[b[0]]-p[b[0]]); return {b, w: s.length>1 && s[0][b[0]]-s[1][b[0]]>=5 ? s[0] : null}; });
     const erfuellt = r => { const x = krit(r); return x && x.alle; };
     const gut = a.an ? nachNote(X.filter(r => erfuellt(r) && !krit(r).hin.length && note(r)!=null)) : [];
-    const v = gut[0], knapp = gut[1] && note(v)-note(gut[1])<3;
+    const v = gut[0], pz = r => perle(r)?.n, gleichP = gut[1] && pz(v)===pz(gut[1]), knapp = gleichP && note(v)-note(gut[1])<3;
     const titel = !a.an ? "Ohne eigene Kriterien gibt es kein Urteil" : !v ? "Keine der Aktien erfüllt alles ohne Hinweis" : knapp ? `${v.n} und ${gut[1].n} liegen fast gleichauf` : `${v.n} passt am besten zu deinen Regeln`;
     const tx = [];
+    if (gut.length>1 && !gleichP) tx.push(`Perlen-Zeichen: ${gut.map(r => `${pz(r) ?? "keine Wertung"}${pz(r)!=null?" von 8":""} für ${r.n}`).join(", ")}. Sie zählen zuerst, die Note erst bei Gleichstand.`);
     if (gut.length>1) tx.push(`Note ${gut.map(r => `${round(note(r))} für ${r.n}`).join(", ")}.${knapp?" Unter 3 Punkten Abstand ist das praktisch gleich.":""}`);
     if (a.an) X.filter(r => !gut.includes(r)).forEach(r => { const x = krit(r); tx.push(!x ? `${r.n}: keine Messwerte.` : x.alle ? `${r.n} erfüllt die Pflicht, hat aber Hinweise: ${x.hin.map(y => y.n).join(", ")}.` : `${r.n} erfüllt nicht alle Pflicht-Kriterien.`); });
     X.forEach(r => { const s = ber.filter(y => y.w===r).map(y => y.b[1]); if (s.length) tx.push(`${r.n} ist stärker bei: ${s.join(", ")}.`); });
@@ -4377,7 +4380,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     tx.push(doppelt.length ? `Achtung: ${doppelt.map(s => `${X.filter(r => r.s===s).map(r => r.n).join(" und ")}: derselbe Sektor (${sname(s)})`).join("; ")}.` : "Alle aus verschiedenen Sektoren.");
     if (HOLDS?.length && REGELN?.sektor!=null) { const je = depotRegeln(HOLDS).je; [...new Set(sk)].filter(s => je[s]).forEach(s => tx.push(`${sname(s)} hast du schon ${je[s]} Mal im Depot, dein Höchstwert ist ${REGELN.sektor}.`)); }
     const proz = v => v==null ? null : `${v>0?"+":""}${num(v,1)} %`;
-    const Z = [["Umsatzwachstum pro Jahr", r=>r.kz?.ug, proz, 1],["Umsatz letztes Geschäftsjahr", r=>r.kz?.u1, proz, 1],["Umsatz letztes Quartal", r=>r.kz?.uq, proz, 1],["Marge", r=>r.kz?.mg, v=>`${num(v,1)} %`, 1],
+    const Z = [["Perlen-Zeichen (von 8)", r=>perle(r)?.n, v=>num(v,0), 1],["Umsatzwachstum pro Jahr", r=>r.kz?.ug, proz, 1],["Umsatz letztes Geschäftsjahr", r=>r.kz?.u1, proz, 1],["Umsatz letztes Quartal", r=>r.kz?.uq, proz, 1],["Marge", r=>r.kz?.mg, v=>`${num(v,1)} %`, 1],
       ["Kapitalrendite (ROIC)", r=>r.kz?.ro, v=>v>100?"über 100 %":`${num(v,1)} %`, 1],["Freies Geld je 100 € Gewinn", r=>r.kz?.cc, v=>`${num(v,0)} €`, 0],["Bilanz-Check (F-Score, von 9)", r=>r.kz?.fs, v=>num(v,0), 1],["Risikomerkmale (von 6)", r=>sturzMerkmale(r)?.n, v=>num(v,0), -1],
       ["Schulden in Jahresgewinnen (EBITDA)", r=>r.kz?.nd, v=>v<0?"keine, Bargeld überwiegt":num(v,1), -1],["KGV auf erwarteten Gewinn", r=>r.kz?.kn, v=>v<=0?"Verlust erwartet":num(v,1), 0],
       ["Gewinnschätzung in 90 Tagen", r=>r.rv, proz, 1],["Abstand zur 200-Tage-Linie", r=>r.tr, proz, 0],["Schwankung im Jahr", r=>r.v, v=>`${num(v*100,0)} %`, -1],
@@ -5058,6 +5061,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   const NEUES = [["2026-12-26", [
     ["Perlen","Acht Zeichen für gute Aktien. Je mehr zutrafen, desto besser lief es früher.","perlen"],
     ["Neue Note","Qualität, wenige Risikomerkmale, wenig neue Aktien. In der Rückschau stürzten die Besten seltener ab.","note"],
+    ["Perlen-Zeichen überall","Auf jeder Aktienseite oben, im Depot und im Vergleich. Antippen zeigt, was fehlt.","perlen"],
     ["Wie lange Perlen halten?","Der Vorsprung hielt früher fünf Jahre ohne Umschichten.","perlen"],
     ["Perlen strenger geprüft","Der Umsatz muss auch im letzten Jahr um mindestens 5 % gewachsen sein. Damit trennten die Zeichen früher klarer.","perlen"],
     ["Warnung: billig nur durch Gewinnsprung","Niedriges KGV und Marge plötzlich mindestens 5-mal so hoch: Das ging früher oft schief.","perlen"],
