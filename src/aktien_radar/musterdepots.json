@@ -1,0 +1,480 @@
+{
+ "start": "2026-12-28",
+ "gewaehlt": "2026-12-26",
+ "daten": "2026-12-23",
+ "depots": [
+  {
+   "id": "ruhig",
+   "n": "Ruhig",
+   "idee": "Firmen, deren Kurs wenig schwankt und die jedes Jahr Geld verdienen. Ziel ist, in schlechten Jahren weniger zu verlieren und deshalb durchzuhalten.",
+   "regel": [
+    "Drei Jahre Gewinn, kein Merkmal für einen Absturz, Umsatz zuletzt nicht gesunken",
+    "Schwankung höchstens 26 % im Jahr, KGV höchstens 30",
+    "Die ruhigsten zuerst, höchstens 2 je Branche und 2 je Land (USA 5)",
+    "Zwei Aktien, die sehr ähnlich laufen (Gleichlauf über 0,5), kommen nicht zusammen hinein"
+   ],
+   "plus": [
+    "Kleinere Schwankungen, leichter durchzuhalten",
+    "Verdient auch in Flauten: Lebensmittel, Medikamente, Telefon",
+    "Viele zahlen Dividende"
+   ],
+   "minus": [
+    "Bleibt in starken Börsenjahren meist zurück",
+    "Kaum Technik, damit fehlt oft der größte Gewinner",
+    "Im Corona-Absturz 2020 fielen diese Aktien fast so tief wie der Welt-ETF"
+   ],
+   "passt": "Du willst ruhig schlafen und hältst mindestens fünf Jahre.",
+   "nicht": "Du willst den Markt schlagen.",
+   "a": [
+    [
+     "EU:TRYG.CO",
+     "Tryg",
+     7.69,
+     "Versicherer in Skandinavien"
+    ],
+    [
+     "EU:DNB.OL",
+     "DNB Bank",
+     7.69,
+     "Größte Bank Norwegens"
+    ],
+    [
+     "US:LIN",
+     "Linde plc",
+     7.69,
+     "Industriegase mit langen Verträgen"
+    ],
+    [
+     "US:SNA",
+     "Snap-on",
+     7.69,
+     "Werkzeug für Werkstätten"
+    ],
+    [
+     "US:PG",
+     "Procter & Gamble",
+     7.69,
+     "Alltagswaren wie Windeln und Waschmittel"
+    ],
+    [
+     "INT:CNR.TO",
+     "Canadian National Railway Company",
+     7.69,
+     "Güterbahn quer durch Kanada"
+    ],
+    [
+     "EU:ORK.OL",
+     "Orkla ASA",
+     7.69,
+     "Lebensmittelmarken in Nordeuropa"
+    ],
+    [
+     "US:JNJ",
+     "Johnson & Johnson",
+     7.69,
+     "Medikamente und Medizintechnik"
+    ],
+    [
+     "EU:ELISA.HE",
+     "Elisa",
+     7.69,
+     "Mobilfunk in Finnland"
+    ],
+    [
+     "INT:WES.AX",
+     "Wesfarmers",
+     7.69,
+     "Baumärkte und Kaufhäuser in Australien"
+    ],
+    [
+     "DE:SHL",
+     "Siemens Healthineers",
+     7.69,
+     "Geräte für Diagnose im Krankenhaus"
+    ],
+    [
+     "EU:NXT.L",
+     "Next plc",
+     7.69,
+     "Mode und Onlinehandel in Großbritannien"
+    ],
+    [
+     "EU:PSON.L",
+     "Pearson plc",
+     7.69,
+     "Prüfungen und Lernmaterial"
+    ]
+   ]
+  },
+  {
+   "id": "dividende",
+   "n": "Dividende",
+   "idee": "Zwölf Firmen, die ihre Dividende gut bezahlen können. Sicherheit zählt mehr als die höchste Rendite.",
+   "regel": [
+    "Sicherheit mindestens 70 von 100, Rendite 2 bis 7 %, fünf Jahre ohne Kürzung",
+    "Drei Jahre Gewinn, keine Warnung zu Gewinn, freiem Geld, Schulden oder Kürzung",
+    "Sortiert nach Sicherheit und dem, was nach Steuer ankommt",
+    "Höchstens 2 je Branche, 3 je Land (USA 5), nie zwei aus derselben Branche und demselben Land"
+   ],
+   "plus": [
+    "Regelmäßiges Geld, verteilt auf viele Monate",
+    "Kürzungen sind seltener, weil Gewinn und freies Geld reichen",
+    "Zwölf Firmen aus acht Branchen"
+   ],
+   "minus": [
+    "In der eigenen Rückschau brachten Dividendenaktien nicht mehr Rendite als andere",
+    "Fiel im Corona-Absturz 2020 tiefer als der Welt-ETF",
+    "Jede Ausschüttung wird sofort versteuert, garantiert ist keine"
+   ],
+   "passt": "Du willst laufende Einnahmen und nutzt deinen Sparerpauschbetrag.",
+   "nicht": "Du willst nur Vermögen aufbauen: Dann bremst die Steuer auf Dividenden.",
+   "a": [
+    [
+     "EU:DRX.L",
+     "Drax Group",
+     8.33,
+     "Stromerzeuger, hängt an britischer Förderung"
+    ],
+    [
+     "US:PFE",
+     "Pfizer",
+     8.33,
+     "Medikamente, hohe Rendite wegen auslaufender Patente"
+    ],
+    [
+     "EU:SAN.PA",
+     "Sanofi",
+     8.33,
+     "Medikamente und Impfstoffe"
+    ],
+    [
+     "US:CVX",
+     "Chevron Corporation",
+     8.33,
+     "Öl und Gas, schwankt mit dem Ölpreis"
+    ],
+    [
+     "EU:BNZL.L",
+     "Bunzl",
+     8.33,
+     "Verpackung und Hygiene für Firmen"
+    ],
+    [
+     "US:PPG",
+     "PPG Industries",
+     8.33,
+     "Farben und Lacke"
+    ],
+    [
+     "US:SNA",
+     "Snap-on",
+     8.33,
+     "Werkzeug für Werkstätten"
+    ],
+    [
+     "EU:RBREW.CO",
+     "Royal Unibrew",
+     8.33,
+     "Bier und Limonade"
+    ],
+    [
+     "US:RF",
+     "Regions Financial Corporation",
+     8.33,
+     "Regionalbank im Süden der USA"
+    ],
+    [
+     "DE:HEI",
+     "Heidelberg Materials",
+     8.33,
+     "Zement und Beton"
+    ],
+    [
+     "INT:CM.TO",
+     "Canadian Imperial Bank of Commerce",
+     8.33,
+     "Bank in Kanada"
+    ],
+    [
+     "DE:DTE",
+     "Deutsche Telekom",
+     8.33,
+     "Telefon und Internet, viel Gewinn aus den USA"
+    ]
+   ]
+  },
+  {
+   "id": "wachstum",
+   "n": "Wachstum",
+   "idee": "Profitable Firmen, die seit Jahren deutlich mehr verkaufen. Der Kurs folgt auf Dauer dem Gewinn, wenn das Wachstum hält.",
+   "regel": [
+    "Umsatz mindestens 14 % mehr im Jahr, auch zuletzt noch mindestens 8 %",
+    "Gewinn wächst mindestens 10 % im Jahr, drei Jahre Gewinn, KGV höchstens 50",
+    "Keine Rohstoff-Firmen: Dort wächst der Preis, nicht die Firma",
+    "Höchstens 3 je Branche und 2, die stark an Rechenzentren hängen"
+   ],
+   "plus": [
+    "Größte Chance auf hohe Gewinne",
+    "Alle verdienen schon Geld",
+    "Nur zwei Firmen hängen stark an Rechenzentren"
+   ],
+   "minus": [
+    "Starke Schwankungen, tiefe Rückgänge sind normal",
+    "Lässt das Wachstum nach, fallen Gewinn und KGV zugleich",
+    "Sechs von zehn Firmen sitzen in den USA"
+   ],
+   "passt": "Du hast zehn Jahre Zeit und hältst ein Minus von 40 % aus.",
+   "nicht": "Du brauchst das Geld in den nächsten Jahren.",
+   "a": [
+    [
+     "EU:MYCR.ST",
+     "Mycronic",
+     10.0,
+     "Maschinen für die Elektronikfertigung"
+    ],
+    [
+     "US:NVDA",
+     "Nvidia",
+     10.0,
+     "Chips für künstliche Intelligenz"
+    ],
+    [
+     "US:VEEV",
+     "Veeva Systems",
+     10.0,
+     "Software für Pharmafirmen"
+    ],
+    [
+     "EU:SCT.L",
+     "Softcat",
+     10.0,
+     "Verkauft und betreut Software und Technik"
+    ],
+    [
+     "DE:NEM",
+     "Nemetschek",
+     10.0,
+     "Software für Bau und Architektur"
+    ],
+    [
+     "US:TDG",
+     "TransDigm Group",
+     10.0,
+     "Ersatzteile für Flugzeuge, hohe Schulden"
+    ],
+    [
+     "US:ISRG",
+     "Intuitive Surgical",
+     10.0,
+     "Roboter für Operationen"
+    ],
+    [
+     "EU:AENA.MC",
+     "Aena",
+     10.0,
+     "Flughäfen in Spanien"
+    ],
+    [
+     "US:DXCM",
+     "Dexcom",
+     10.0,
+     "Zuckermessung ohne Stechen"
+    ],
+    [
+     "US:BRO",
+     "Brown & Brown",
+     10.0,
+     "Versicherungsmakler"
+    ]
+   ]
+  },
+  {
+   "id": "zukunft",
+   "n": "Zukunftstrends",
+   "idee": "Je Megatrend eine Firma, die heute schon Geld verdient. So hängt nichts an einem einzigen Thema.",
+   "regel": [
+    "Aus den 18 Megatrends der Seite: je Trend höchstens eine Firma",
+    "Drei Jahre Gewinn, wachsender Umsatz, höchstens ein Merkmal für einen Absturz, KGV höchstens 50",
+    "Beste Mischung aus Qualität, Kurstrend und Preis zuerst",
+    "Höchstens 2, die stark an Rechenzentren hängen"
+   ],
+   "plus": [
+    "Elf verschiedene Trends statt einer Wette",
+    "Nur Firmen mit Gewinn, keine reinen Hoffnungen",
+    "Viele Zulieferer, die an mehreren Siegern verdienen"
+   ],
+   "minus": [
+    "Ein Trend kann stimmen und die Aktie trotzdem enttäuschen",
+    "Themen sind oft schon teuer, wenn alle darüber reden",
+    "Für sieben Trends fand sich keine passende Firma, zum Beispiel Quantencomputer"
+   ],
+   "passt": "Du glaubst an mehrere Trends und willst nicht auf einen setzen.",
+   "nicht": "Du suchst die eine Aktie, die sich verzehnfacht.",
+   "a": [
+    [
+     "US:FIX",
+     "Comfort Systems USA",
+     9.09,
+     "Baut Kühlung für Gebäude und Rechenzentren",
+     "Hochleistungskühlung"
+    ],
+    [
+     "US:ZBH",
+     "Zimmer Biomet",
+     9.09,
+     "Künstliche Hüften und Knie",
+     "Alternde Gesellschaft"
+    ],
+    [
+     "US:FFIV",
+     "F5, Inc.",
+     9.09,
+     "Schützt und verteilt Internetverkehr",
+     "Cybersicherheit"
+    ],
+    [
+     "US:AMGN",
+     "Amgen",
+     9.09,
+     "Biotech-Medikamente, auch gegen Übergewicht in Prüfung",
+     "Neue Medikamente"
+    ],
+    [
+     "US:EMR",
+     "Emerson Electric",
+     9.09,
+     "Steuerung und Automatisierung von Fabriken",
+     "Roboter und Automatisierung"
+    ],
+    [
+     "US:VLTO",
+     "Veralto",
+     9.09,
+     "Messgeräte für sauberes Wasser",
+     "Reinstwasser und PFAS"
+    ],
+    [
+     "US:FCX",
+     "Freeport-McMoRan",
+     9.09,
+     "Kupferminen",
+     "Kupfer und seltene Rohstoffe"
+    ],
+    [
+     "EU:VIE.PA",
+     "Veolia",
+     9.09,
+     "Wasser, Müll und Recycling",
+     "Recycling und Müll"
+    ],
+    [
+     "US:VRSK",
+     "Verisk Analytics",
+     9.09,
+     "Daten für Versicherer",
+     "Katastrophen und Risikoanalytik"
+    ],
+    [
+     "DE:ENR",
+     "Siemens Energy",
+     9.09,
+     "Stromnetze, Gas- und Windturbinen",
+     "Neue Energie"
+    ],
+    [
+     "INT:CCO.TO",
+     "Cameco Corporation",
+     9.09,
+     "Uran für Kernkraftwerke",
+     "Kernkraft"
+    ]
+   ]
+  },
+  {
+   "id": "ausgewogen",
+   "n": "Ausgewogen mit ETF-Kern",
+   "idee": "70 % Welt-ETF als Fundament, 30 % in neun geprüften Firmen aus neun Branchen. Ein Fehler bei einer Aktie kostet wenig.",
+   "regel": [
+    "70 % in einem Fonds auf die ganze Welt (Vanguard FTSE All-World)",
+    "30 % zu gleichen Teilen in Firmen mit guter Note, je Branche nur eine",
+    "Drei Jahre Gewinn, kein Merkmal für einen Absturz, KGV höchstens 30",
+    "Höchstens 1 Firma, die stark an Rechenzentren hängt"
+   ],
+   "plus": [
+    "Tausende Firmen in einem Fonds",
+    "Eine einzelne Aktie macht nur gut 3 % aus",
+    "Einfach zu pflegen"
+   ],
+   "minus": [
+    "Läuft fast wie der Welt-ETF, mit Glück etwas besser, mit Pech etwas schlechter",
+    "Auch der ETF besteht zu einem großen Teil aus wenigen US-Technikfirmen",
+    "Der Aktienteil macht Arbeit und bringt vielleicht nichts"
+   ],
+   "passt": "Du willst einfach anlegen und trotzdem einzelne Firmen besitzen.",
+   "nicht": "Du willst keinen Aufwand: Dann reicht der ETF allein.",
+   "a": [
+    [
+     "INT:CNQ.TO",
+     "Canadian Natural Resources Limited",
+     3.33,
+     "Öl und Gas mit niedrigen Kosten"
+    ],
+    [
+     "EU:PEO.WA",
+     "Bank Polska Kasa Opieki",
+     3.33,
+     "Zweitgrößte Bank Polens"
+    ],
+    [
+     "EU:LI.PA",
+     "Klépierre",
+     3.33,
+     "Einkaufszentren in Europa"
+    ],
+    [
+     "EU:AENA.MC",
+     "Aena",
+     3.33,
+     "Flughäfen in Spanien"
+    ],
+    [
+     "US:NUE",
+     "Nucor",
+     3.33,
+     "Stahl aus Schrott"
+    ],
+    [
+     "EU:SAN.PA",
+     "Sanofi",
+     3.33,
+     "Medikamente und Impfstoffe"
+    ],
+    [
+     "US:GRMN",
+     "Garmin",
+     3.33,
+     "Uhren und Navigation"
+    ],
+    [
+     "US:EBAY",
+     "eBay Inc.",
+     3.33,
+     "Online-Marktplatz"
+    ],
+    [
+     "EU:PSON.L",
+     "Pearson plc",
+     3.33,
+     "Prüfungen und Lernmaterial"
+    ]
+   ],
+   "etf": [
+    [
+     "VWCE.DE",
+     "Welt-ETF (Vanguard FTSE All-World)",
+     70
+    ]
+   ]
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 <meta charset="utf-8">
 <title>Aktien-Radar Rangliste</title>
+<meta name="claude:search" content="Aktien-Radar: Seite zur Aktienauswahl mit eigenen Kriterien. Zeigt je Aktie ein Urteil mit vier Ampeln, dazu Top 10, Suche, Depot, Dividenden mit Kalender und Rechner, Megatrends und Rückschauen. Schlichtes Dashboard für Handy und Rechner, auch Aktien-Screener oder Depot-Übersicht genannt.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
 <style>
@@ -677,6 +678,10 @@ details.r-card{display:block}.klpg{align-content:start}.det>.klpg{gap:12px}
   #mliste,#mfund{gap:20px}:is(#mliste,#mfund,#v-neu) .mgr{gap:0;background:var(--panel);border-radius:18px;overflow:hidden}:is(#mliste,#mfund,#v-neu) .mk{border-radius:0;min-height:56px;padding:9px 18px}:is(#mliste,#mfund,#v-neu) .mk+.mk{border-top:1px solid var(--line)}#mliste .mk small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #v-heute{gap:14px}.hgrid,.hgrid>div,.hneu{gap:14px}#v-heute .r-card{padding:16px 18px}#v-heute .kopf p{font-size:15px}.ruhe{gap:2px!important}.zl .ze{padding:9px 0}.ze .pl~* .vwo,.ze .vwo{font-size:0}.ze .vwo::after{content:"4 Wo.";font-size:13px}}
 @media(max-width:359px){.ul small{white-space:normal}.ul b{font-size:17px}.uf{font-size:12px;gap:2px}.ul{padding:8px}.ahead h1{font-size:23px}.ugr .fw{font-size:14px}.top #stand{font-size:12px}.top .modus button{padding:4px 8px}}
+/* Dividenden und Musterdepots */
+.ze.dze{grid-template-columns:minmax(0,1fr) 84px}.dze strong{font-weight:500;color:var(--ink)}.dze .hz-z,.dze small.h{white-space:normal}.dsi{text-align:right}.dsi b{display:block!important;font:400 24px/1.1 var(--f-display)!important;font-variant-numeric:tabular-nums}.dsi.ok small{color:var(--good)}.dsi.warn small{color:var(--warn)}.dsi.bad small{color:var(--bad)}
+.dfil{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.dfil select{min-height:40px}.dkal{list-style:none;margin:0;padding:0}.dkal li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.dkal li.an b{color:var(--accent)}.dkal b{font-weight:500}.dkal i{height:10px;border-radius:5px;background:linear-gradient(to right,var(--accent) var(--w),var(--soft) var(--w))}.dkal span{font-variant-numeric:tabular-nums;font-size:15px}.dkal small{grid-column:2/-1;color:var(--muted);font-size:13px}
+.mpc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.mpc{grid-template-columns:minmax(0,1fr)}}.hin .ic{display:inline-block;margin-right:4px}#v-divi .pin input{width:110px}#v-divi,#v-muster{gap:18px;width:100%;max-width:760px;justify-self:center}@media(max-width:350px){#v-divi .pin input{width:88px}}
 </style>
 
 <div class="top"><div class="in">
@@ -707,6 +712,7 @@ details.r-card{display:block}.klpg{align-content:start}.det>.klpg{gap:12px}
   <section class="stack" id="v-sonder" hidden aria-label="Besondere Lagen"></section>
   <section class="stack" id="v-trends" hidden aria-label="Megatrends"></section>
   <section class="stack" id="v-branchen" hidden aria-label="Interessante Branchen"></section>
+  <section class="stack" id="v-divi" hidden aria-label="Dividenden"></section>
   <section class="stack" id="v-buch" hidden aria-label="Tagebuch"></section>
   <section class="stack" id="v-lehren" hidden aria-label="Was die Daten sagen"></section>
   <section class="stack" id="v-note" hidden aria-label="Taugt die Note?"></section>
@@ -1088,7 +1094,7 @@ details.r-card{display:block}.klpg{align-content:start}.det>.klpg{gap:12px}
   const MAX_GAPS = 4, PAGE = 50;
   const MARKT = {DE:"Deutschland", EU:"Europa", US:"USA", INT:"Welt", NEB:"Nebenwerte", ALL:"gesamt"};
   const st = {p:"ausgewogen", m:"DE", theme:"", minstr:6, sector:"", q:"", gaps:true, chartf:"", key:"r", asc:true, open:null, all:false, cols:"ueber", tab:"ueber", strat:"momentum",
-    view:"top", tm:"top", warn:false, rng:"5", vwap:true, cht:"linie", at:"ueber", pr:8, pm:18, vgl:[], ak:"", von:"top", vony:0, genau:false, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
+    view:"top", tm:"top", warn:false, rng:"5", vwap:true, cht:"linie", at:"ueber", pr:8, pm:18, vgl:[], ak:"", von:"top", vony:0, genau:false, dv:"liste", dvab:2, dvo:"si", dvq:"p", dvb:10000, dvf:1000, neu:false, labh:"1", axes:"bm", v3:false, dm:"DE", dp:"", sw:"3M", sg:"eq", sc:"eur", sk:"3M", sasc:false, sel:null, lang:"", krit:""};
   try { Object.assign(st, JSON.parse(localStorage.getItem("ar-filter")||"{}"), {open:null, all:false}); } catch(e) {}
   st.view = "heute"; st.zk = ""; if (st.tm==="fav") st.tm = "top";  // beim Öffnen immer „Heute“
   const save = () => { try { localStorage.setItem("ar-filter", JSON.stringify(st)); } catch(e) {} };
@@ -3442,6 +3448,85 @@ details.r-card{display:block}.klpg{align-content:start}.det>.klpg{gap:12px}
       <p>Am besten nach fünf Jahren: ${S.gut.slice(0,3).map(e).join("; ")}. Am schlechtesten: ${S.schlecht.slice(0,3).map(e).join("; ")} Punkte im Jahr. Vorher wusste niemand, welcher Trend zu welcher Gruppe gehört.</p>
       <p class="note">${fest(a["10"]) ? `${knapp?"Knapp belegt":"Belegt"} ist nur der Unterschied nach zehn Jahren gegen den S&amp;P 500. ` : ""}Gegen den Weltmarkt war kein klarer Unterschied zu sehen. Geschlossene ETFs fehlen, weil es ihre Kurse nicht mehr gibt. Das echte Ergebnis dürfte also schlechter sein. In Dollar, mit Dividenden.</p></div>`;
   }
+  // ---------- Dividenden: Rangliste nach Sicherheit, Portfolio, Kalender, Rechner ----------
+  // Sicherheit, Anteile und Warnungen rechnet dividenden.py (Feld „x“); hier wird nur angezeigt
+  const DWARN = {gewinn:"zahlt mehr, als sie verdient", geld:"zahlt mehr, als an freiem Geld übrig ist", gesenkt:"wurde zuletzt gekürzt", kurs:"Kurs in einem Jahr stark gefallen", umsatz:"Umsatz gesunken", schulden:"hohe Schulden"};
+  const DMON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  const divX = r => DIV?.w[id(r)]?.x, divSi = r => divX(r)?.si ?? null, divNettoVon = r => { const y = divRendite(r), q = y>0 && divNetto(steuerLand(r).l); return q ? y*q.netto/100 : null; };
+  const siWort = s => s==null ? ["na","nicht prüfbar"] : s>=80 ? ["ok","gut gedeckt"] : s>=60 ? ["info","ordentlich"] : s>=40 ? ["warn","wacklig"] : ["bad","schwach"];
+  const DVO = {si:["Sicherheit", r => divSi(r)*100+(divNettoVon(r)??0)], y:["nach Steuer", r => divNettoVon(r)??0], g:["Wachstum", r => DIV.w[id(r)].g??-99]};
+  let dvMehr = 30;
+  const divListe = () => ohneDoppel(D.filter(r => r.lk==null && r.k>0 && divRendite(r)>0 && divX(r)));
+  function divZeile(r, falle){
+    const d = DIV.w[id(r)], x = d.x, s = siWort(x.si), n = divNettoVon(r), y = divRendite(r);
+    return `<li><button type="button" class="ze o dze" data-aktie="${esc(id(r))}"><span><b>${esc(r.n)}${FAV[id(r)]?` <span class="hz" aria-label="Favorit">♥</span>`:""}</b><small class="ku"><strong>${num(y,1)} %</strong>${n!=null?`, nach Steuer ${num(n,1)} %`:""}</small>
+      ${falle ? `<small class="h">${esc(x.w.map(w => DWARN[w]).join(", "))}</small>` : `<small>${d.o ? `${d.o}${d.o>=8?"+":""} ${d.o===1?"Jahr":"Jahre"} ungekürzt` : "letztes Jahr gekürzt"}${d.g!=null?` · ${pz(d.g)} im Jahr`:""}</small>${x.w.length?`<small class="h">${esc(x.w.map(w => DWARN[w]).join(", "))}</small>`:""}${uZeile(r)}`}</span><span class="dsi ${s[0]}"><b>${x.si ?? "–"}</b><small>${s[1]}</small></span></button></li>`;
+  }
+  const divSeg = () => `<div class="seg voll" role="group" aria-label="Bereich">${[["liste","Rangliste"],["depot","Portfolio"],["kalender","Kalender"],["rechner","Rechner"]].map(([k,n]) => `<button type="button" data-dv="${k}" aria-pressed="${st.dv===k}">${n}</button>`).join("")}</div>`;
+  const divEhrlich = () => { const G = RUECK?.dividende?.gruppen; return G ? `<p class="hin">${ic("info")} Mehr Rendite brachten Dividendenaktien früher nicht: ab 3 % Dividende ${num(G.ab3.gesamt,1)} % im Jahr, ohne Dividende ${num(G.keine.gesamt,1)} %. <button type="button" class="linkbtn inl" ${zielAttr("kaufen::divstudie")}>Zur Rechnung</button></p>` : ""; };
+  function divRegel(){
+    return klapp("dvregel", "So entstehen die Punkte", "0 bis 100", `<table class="r-tab"><tbody>${[["Anteil am Gewinn","bis 50 %: 25, bis 65 %: 18, bis 80 %: 10"],["Anteil am freien Geld","bis 60 %: 20, bis 80 %: 14, bis 100 %: 6"],["Jahre ohne Kürzung","ab 8: 20, ab 5: 14, ab 3: 8"],["Schulden","bis 1 Jahresgewinn (EBITDA): 15, bis 2,5: 11, bis 4: 5"],["Wachstum über 5 Jahre","ab 5 % im Jahr: 10, nicht gesunken: 6"],["Drei Jahre Gewinn","10"]].map(([a,b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table>
+      <p class="note">Was sich nicht prüfen lässt, zählt halb, etwa Schulden bei Banken. Fehlt zu viel, gibt es keine Punkte. Immobilienfirmen fehlen, weil ihr Gewinn hier täuscht. Kürzungen sind nur seit 2017 bekannt. Eigene Regel, keine Garantie: Auch sichere Firmen haben schon gekürzt.</p>`);
+  }
+  function divListeHtml(){
+    const alle = divListe(), ab = +st.dvab||2, l = alle.filter(r => divRendite(r)>=ab && divSi(r)!=null && !divX(r).fa).sort((a,b) => DVO[st.dvo][1](b)-DVO[st.dvo][1](a)), fallen = alle.filter(r => divX(r).fa).sort((a,b) => divRendite(b)-divRendite(a));
+    return `<div class="dfil"><div class="seg" role="group" aria-label="Mindestens so viel Dividende">${[2,3,4,5].map(x => `<button type="button" data-dvab="${x}" aria-pressed="${ab===x}">ab ${x} %</button>`).join("")}</div><label class="f">Sortiert nach <select data-dvo aria-label="Sortierung">${Object.entries(DVO).map(([k,[n]]) => `<option value="${k}"${st.dvo===k?" selected":""}>${n}</option>`).join("")}</select></label></div>
+      <p class="note" id="dvanz">${num(l.length,0)} Aktien. Rechts: Sicherheit von 0 bis 100. Darunter dein eigenes Urteil: Es prüft deine Regeln, nicht die Dividende.</p><ul class="zl o">${l.slice(0,dvMehr).map(r => divZeile(r)).join("")}</ul>${l.length>dvMehr?`<button type="button" class="r-btn" data-dvmehr style="justify-self:center">Mehr zeigen</button>`:""}
+      ${divRegel()}
+      ${klapp("dvfallen", "Dividendenfallen", `${fallen.length} Aktien`, `<p>Hohe Rendite, aber mehrere Warnzeichen. Oft ist die Rendite nur hoch, weil der Kurs gefallen ist, und die Kürzung kommt noch.</p><ul class="zl o" id="dvfl">${fallen.slice(0,25).map(r => divZeile(r, true)).join("")}</ul>${fallen.length>25?`<p class="note">Gezeigt sind die 25 mit der höchsten Rendite.</p>`:""}`)}`;
+  }
+  // Aktien mit Anteil in Prozent: Portfolio, eigenes Depot oder Favoriten
+  function divKorb(q){
+    if (q==="d") { const je = new Map(); (HOLDS||[]).forEach(h => { const r = byId(h.k); if (r?.k>0 && h.stk>0) je.set(r, (je.get(r)||0)+r.k*h.stk); }); const s = [...je.values()].reduce((a,b) => a+b, 0); return {l:[...je].map(([r,w]) => ({r, g:w/s*100})), summe:s}; }
+    if (q==="f") { const l = Object.keys(FAV).map(byId).filter(r => r?.k>0); return {l:l.map(r => ({r, g:100/l.length})), summe:null}; }
+    const m = MUSTER?.depots.find(d => d.id==="dividende"); return {l:(m?.a||[]).map(a => ({r:byId(a[0]), g:a[2], rolle:a[3]})).filter(x => x.r?.k>0), summe:null};
+  }
+  const divQuelle = () => `<div class="seg voll" role="group" aria-label="Welche Aktien?">${[["p","Portfolio"],["d","Dein Depot"],["f","Favoriten"]].map(([k,n]) => `<button type="button" data-dvq="${k}" aria-pressed="${st.dvq===k}">${n}</button>`).join("")}</div>`;
+  const divBetrag = (K) => st.dvq==="d" && K.summe ? K.summe : +st.dvb>0 ? +st.dvb : 10000;
+  function divKalender(){
+    const K = divKorb(st.dvq), B = divBetrag(K), l = K.l.filter(x => divRendite(x.r)>0), hat = l.filter(x => DIV.w[id(x.r)]?.m?.length); if (!l.length) return divQuelle()+`<p class="hin">Hier zahlt keine Aktie eine Dividende.</p>`;
+    if (!hat.length) return divQuelle()+`<p class="hin">Die Monate kommen mit dem nächsten Wochenlauf.</p>`;
+    const je = Array.from({length:12}, () => ({s:0, n:[]})); hat.forEach(x => { const m = DIV.w[id(x.r)].m, d = B*x.g/100*divRendite(x.r)/100/m.length; m.forEach(i => { je[i-1].s += d; je[i-1].n.push([x.r, d]); }); });
+    const max = Math.max(...je.map(x => x.s)), leer = je.map((x,i) => x.s ? null : DMON[i]).filter(Boolean), jetzt = new Date().getMonth();
+    return divQuelle()+`<div class="r-card"><h3>${eur(je.reduce((a,x) => a+x.s, 0))} im Jahr vor Steuer</h3><p class="note">Bei ${eur(B)}${st.dvq==="d"?" in deinem Depot":""}, wenn alle so weiterzahlen.</p><ul class="dkal">${je.map((x,i) => `<li${i===jetzt?' class="an"':""}><b>${DMON[i]}</b><i style="--w:${max?(x.s/max*100).toFixed(1):0}%"></i><span>${x.s ? eur(x.s) : "–"}</span><small>${x.n.sort((a,b) => b[1]-a[1]).map(([r]) => esc(r.n)).join(", ")}</small></li>`).join("")}</ul>
+      <p class="note">${leer.length ? `Ohne Zahlung: ${leer.join(", ")}. ` : "In jedem Monat zahlt mindestens eine Firma. "}Gezeigt ist der Monat, in dem die Aktie ohne Dividende gehandelt wird. Das Geld kommt meist Tage bis wenige Wochen später.</p></div>`;
+  }
+  // Steuer: Ausland behält e % ein, Deutschland 25 % minus Anrechnung c, darauf Soli. Der Freibetrag spart nur den deutschen Teil
+  function divSteuer(l, B, frei){
+    const z = l.map(x => { const y = divRendite(x.r)||0, q = divNetto(steuerLand(x.r).l) || {n:"unbekannt", e:30, c:0}, brutto = B*x.g/100*y/100; return {...x, y, brutto, aus:brutto*q.e/100, de:brutto*(25-q.c)*1.055/100, land:q.n}; }), s = k => z.reduce((a,x) => a+x[k], 0), brutto = s("brutto"), teil = brutto ? Math.max(0, 1-frei/brutto) : 0;
+    return {z, brutto, aus:s("aus"), de:s("de")*teil, netto:brutto-s("aus")-s("de")*teil, teil};
+  }
+  function divRechnerErg(){
+    const K = divKorb(st.dvq), l = K.l.filter(x => divRendite(x.r)>0), B = divBetrag(K), e = divSteuer(l, B, Math.max(0, +st.dvf||0)), box = $("dverg"); if (!box) return; if (!l.length) { box.innerHTML = `<p class="hin">Hier zahlt keine Aktie eine Dividende.</p>`; return; }
+    box.innerHTML = `<div class="r-card"><div class="zz2"><div><b>${eur(e.netto)}</b><span>im Jahr nach Steuer</span></div><div><b>${eur(e.netto/12)}</b><span>im Schnitt je Monat</span></div></div>
+      <ul class="heu"><li class="vkz"><b>Dividenden vor Steuer</b><span>${eur(e.brutto)}</span><small>${num(e.brutto/B*100,1)} % auf ${eur(B)}</small></li><li class="vkz"><b>Steuer im Ausland</b><span>${e.aus>=.5?"−":""}${eur(e.aus)}</span><small>Quellensteuer, gilt auch mit Freibetrag</small></li><li class="vkz"><b>Steuer in Deutschland</b><span>${e.de>=.5?"−":""}${eur(e.de)}</span><small>25 % plus Soli, abzüglich Anrechnung und Freibetrag</small></li></ul>
+      ${klapp("dvje", "Je Aktie", `${e.z.length}`, `<table class="r-tab"><thead><tr><th>Aktie</th><th>vor Steuer</th><th>nach Steuer</th></tr></thead><tbody>${e.z.sort((a,b) => b.brutto-a.brutto).map(x => `<tr><td>${link(x.r)}<br><small>${num(x.y,1)} % · ${esc(x.land.replace(/^die /,""))}</small></td><td class="nb">${eur(x.brutto)}</td><td class="nb"><b>${eur(x.brutto-x.aus-x.de*e.teil)}</b></td></tr>`).join("")}</tbody></table>`)}
+      <p class="note">Wenn die Dividenden so bleiben. Ohne Kirchensteuer, ohne Rückforderung im Ausland. Sätze: Stand ${QSTAND}. Keine Steuerberatung.</p></div>`;
+  }
+  function divRechner(){
+    const K = divKorb(st.dvq);
+    return divQuelle()+`<div class="r-card"><div class="pin"><label for="dvb">${st.dvq==="d" && K.summe ? "Wert deiner Aktien" : "Angelegter Betrag"}<span><input id="dvb" inputmode="numeric" autocomplete="off" value="${st.dvq==="d" && K.summe ? num(K.summe,0) : num(divBetrag(K),0)}"${st.dvq==="d" && K.summe?" disabled":""}> €</span></label><label for="dvf">Noch freier Steuer-Freibetrag<span><input id="dvf" inputmode="numeric" autocomplete="off" value="${num(+st.dvf||0,0)}"> €</span></label></div></div><div id="dverg" aria-live="polite"></div>`;
+  }
+  function divDepot(){
+    const m = MUSTER?.depots.find(d => d.id==="dividende"); if (!m) return `<p class="hin">Das Portfolio kommt mit dem nächsten Wochenlauf.</p>`;
+    const l = divKorb("p").l, y = l.reduce((a,x) => a+x.g*(divRendite(x.r)||0)/100, 0), n = l.reduce((a,x) => a+x.g*(divNettoVon(x.r)||0)/100, 0), si = l.filter(x => divSi(x.r)!=null);
+    return `<div class="r-card"><h3>${l.length} Firmen, die zahlen können</h3><p>${esc(m.idee)}</p><div class="nums n3"><div><span>Rendite</span><b>${num(y,1)} %</b></div><div><span>nach Steuer</span><b>${num(n,1)} %</b></div><div><span>Sicherheit</span><b>${num(si.reduce((a,x) => a+divSi(x.r), 0)/si.length,0)}</b></div></div></div>
+      <ul class="zl o">${l.map(x => divZeile(x.r)).join("")}</ul>${musterProContra(m)}${musterRegel(m)}`;
+  }
+  const musterProContra = m => `<div class="mpc"><div class="r-card"><h3>Vorteile</h3><ul class="fw">${m.plus.map(t => `<li>${ic("ok","Vorteil")}<span>${esc(t)}</span></li>`).join("")}</ul></div><div class="r-card"><h3>Nachteile</h3><ul class="fw">${m.minus.map(t => `<li>${ic("warn","Nachteil")}<span>${esc(t)}</span></li>`).join("")}</ul></div></div><div class="r-card"><p><b>Passt, wenn:</b> ${esc(m.passt)}</p><p><b>Passt nicht, wenn:</b> ${esc(m.nicht)}</p></div>`;
+  const musterRegel = m => klapp("mregel", "Nach dieser Regel gewählt", "", `<ul class="zg">${m.regel.map(t => `<li>${esc(t)}</li>`).join("")}</ul><p class="note">Ausgewählt am ${datum(MUSTER.gewaehlt)} mit den Daten vom ${datum(MUSTER.daten)}, seitdem unverändert. Deine eigenen Kriterien spielten dabei keine Rolle. Keine Kaufempfehlung.</p>`);
+  let MUSTER = null, musterHol = null; const musterLaden = () => musterHol ??= holDatei("musterdepots.json").then(j => { MUSTER = j; if (!j) musterHol = null; });
+  function renderDivi(){
+    const box = $("v-divi"), kopf = `<div class="kopf"><h1 class="gt">Dividenden</h1><p>Sicher statt möglichst hoch</p></div>`; if (!["liste","depot","kalender","rechner"].includes(st.dv)) st.dv = "liste"; if (!DVO[st.dvo]) st.dvo = "si";
+    if (!DIV) { box.innerHTML = kopf+`<p class="note">Daten werden geladen …</p>`; return; }
+    if (!Object.values(DIV.w).some(d => d.x)) { box.innerHTML = kopf+`<p class="hin">Die Sicherheits-Prüfung kommt mit dem nächsten Wochenlauf.</p>`; return; }
+    if (!MUSTER && !musterHol) musterLaden().then(() => { if (st.view==="divi") render(); }); if (!RUECK) rueckHolen().then(j => { if (j && st.view==="divi" && !box.querySelector(".dvehr")?.innerHTML) box.querySelector(".dvehr").innerHTML = divEhrlich(); });
+    box.innerHTML = kopf+divSeg()+(st.dv==="liste" ? divListeHtml() : st.dv==="depot" ? divDepot() : st.dv==="kalender" ? divKalender() : divRechner())+`<div class="dvehr">${divEhrlich()}</div>`;
+    if (st.dv==="rechner") divRechnerErg();
+  }
+  document.addEventListener("click", e => { const b = e.target.closest?.("[data-dv],[data-dvab],[data-dvq],[data-dvmehr]"); if (!b) return; const d = b.dataset; if (d.dvmehr!=null) { dvMehr += 40; return render(); } dvMehr = 30; if (d.dv) { set({dv:d.dv}); return scrollTo(0,0); } set(d.dvab ? {dvab:+d.dvab} : {dvq:d.dvq}); });
+  document.addEventListener("change", e => { if (e.target.dataset?.dvo!=null) { dvMehr = 30; set({dvo:e.target.value}); } });
+  document.addEventListener("input", e => { const f = {dvb:"dvb", dvf:"dvf"}[e.target.id]; if (!f) return; const t = e.target.value.trim(), n = Number(t.replace(/\./g,"").replace(",", ".")); if (t==="" || !(n>=0) || n>1e9) return; st[f] = n; save(); divRechnerErg(); });
   async function megaAktie(r){  // auf der Aktienseite nur, wenn die Firma zu einem Trend gehört
     if (!MEGA) await megaLaden(); const e = $("akmega"); if (!e || st.ak!==id(r) || !MEGA) return; const l = [...MEGA.trends.flatMap(t => t.firmen.filter(f => f[0]===id(r)).map(f => [t,f])), ...(MEGA.branchen?.liste||[]).flatMap(t => t.firmen.filter(f => f[0]===id(r) && f[1]==="fokus").map(f => [t,f,1]))];
     e.innerHTML = l.length ? klapp("mega", "Trends und Branchen", `${l.length}`, `<ul class="heu">${l.map(([t,f,b]) => `<li class="vkz"><b><button type="button" class="aname" data-trend="${esc(t.id)}"${b?` data-art="b"`:""}>${esc(t.n)}</button></b><span></span><small>${NAEHE[f[1]]}: ${esc(f[2])}</small></li>`).join("")}</ul>`) : "";
@@ -4453,7 +4538,8 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   }
 
   // Alles unter „Mehr“: [Ansicht, Titel, ein Satz]; die Gruppen sagen, wofür es taugt
-  const MEHRG = [["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Kaufplan und deine Top 10 neben deinen Aktien"],["buch","Tagebuch","Ob deine Auswahl etwas bringt"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["note","Taugt die Note?","Was Reihenfolge und Warnungen wert sind"],["kaufen","Wann kaufen?","Gleich, warten oder in Raten, und ob KGV und Dividenden helfen"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Sparen, Verluste aufholen, wie viel Zeit Geld braucht, Wechsel"]]],
+  const MEHRG = [["Ideen",[["divi","Dividenden","Sicherste Zahler, Portfolio, Kalender, Rechner nach Steuer"]]],
+    ["Entscheiden",[["ergaenzen","Was ergänzt dein Depot?","Kaufplan und deine Top 10 neben deinen Aktien"],["buch","Tagebuch","Ob deine Auswahl etwas bringt"],["vgl","Vergleich","Zwei oder drei Aktien nebeneinander"],["check","Regel-Check","Was deine Kriterien seit 2011 gebracht hätten"],["note","Taugt die Note?","Was Reihenfolge und Warnungen wert sind"],["kaufen","Wann kaufen?","Gleich, warten oder in Raten, und ob KGV und Dividenden helfen"],["verkauf","Wann verkaufen?","Was früher nach Warnzeichen passiert ist"],["termine","Termine","Wann welche Firma Zahlen meldet"],["rechner","Rechner","Sparen, Verluste aufholen, wie viel Zeit Geld braucht, Wechsel"]]],
     ["Markt",[["branchen","Interessante Branchen","Welche Branchen gerade stark sind, was dagegen spricht und welche Aktien auffallen"],["trends","Megatrends","18 Zukunftsthemen: Kühlung, Wasser, Geothermie, Weltraum und mehr"],["markt","Marktlage","Wie viele Aktien gerade im Aufwärtstrend sind"],["sek","Sektoren","Welche Branchen laufen, welche nicht"],["start","Marktüberblick","Alle Aktien als Karte, Wärmebild der Branchen"]]],
     ["Listen nach festen Regeln",[["sonder","Besondere Lagen","Insider, Politik, Rückkäufe, Indexwechsel, Abspaltungen"],["rang","Rangliste","Punkte und Plätze je Markt, drei Profile"],["strat","Strategien","Sechs feste Regeln aus der Forschung"]]],
     ["Wird das je etwas?",[["dep","Test-Depot","Was die ersten fünf der Rangliste bringen würden"],["lab","Messlabor","Ob hohe Plätze später besser liefen"]]],
@@ -4467,6 +4553,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   // Was ist neu? Neueste Gruppe zuerst: [Datum, [[Titel, was es bringt, Ziel wie in FUNDE]…]]. „Heute“ weist einmal darauf hin
   const NEUES = [["2026-12-26", [
     ["Urteil auf einen Blick","Jede Aktie beginnt mit einer Karte: passt sie zu deinen Regeln, vier Ampeln, drei Gründe dafür und dagegen.","top"],
+    ["Dividenden","Rangliste nach Sicherheit, Warnung vor Fallen, Portfolio, Kalender und Rechner nach Steuer.","divi"],
     ["Einfach oder Genau","Oben rechts umschalten. „Einfach“ zeigt nur das Wichtigste.","heute"],
     ["Ampel in allen Listen","Überall dasselbe Urteil, auch in Suche, Favoriten und Vergleich.","treffer"]]],
     ["2026-12-25", [
@@ -4517,7 +4604,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
   }
   // Suche über die ganze Seite: Ansichten, Teile davon (mit Alltagswörtern), Aktien und Begriffe. [Titel, wo, Suchwörter, Ziel: Ansicht[:Reiter]]
   let mehrSuche = "";
-  const FUNDE = [["Interessante Branchen","Markt","branche sektor chips halbleiter software luftfahrt rüstung bau reisen zahlung broker medizintechnik recherche ideen","branchen"],["Megatrends","Markt","trend zukunft thema weltraum quanten batterie speicher kupfer lithium drohnen recycling alter hörgeräte photonik geothermie erdwärme energie solar wind kernkraft uran wasser reinstwasser pfas kühlung rechenzentrum ki netz stromnetz katastrophen versicherung pharma abnehmspritze cyber roboter","trends"],["Was brachten Themen-ETFs?","Megatrends","etf thema trend mode rückschau","trends::themenst"],["Wie viel Zeit braucht dein Geld?","Rechner","anlagedauer haltedauer jahre verlust horizont geduld japan nikkei dax","rechner::rkzeit"],["ETF-Kern und Zielanteil","Depot, Planung","neues geld verteilen welt etf index aufteilen rebalancing","mein:p:kern"],["Steuerfreibetrag","Depot, Planung","steuer sparerpauschbetrag freistellungsauftrag gewinne mitnehmen verlust finanzamt","mein:p:steuer"],["Vorabpauschale auf ETFs","Depot, Planung","steuer januar basiszins thesaurierend abbuchung","mein:p:vorab"],
+  const FUNDE = [["Sicherste Dividenden","Dividenden","ausschüttung rendite sicherheit kürzung aristokraten einkommen","divi"],["Dividendenfallen","Dividenden","hohe rendite warnung kürzung","divi"],["Dividenden-Kalender","Dividenden","zahltag monat ex-tag wann","divi"],["Dividenden-Rechner","Dividenden","steuer netto quellensteuer freibetrag betrag","divi"],["Interessante Branchen","Markt","branche sektor chips halbleiter software luftfahrt rüstung bau reisen zahlung broker medizintechnik recherche ideen","branchen"],["Megatrends","Markt","trend zukunft thema weltraum quanten batterie speicher kupfer lithium drohnen recycling alter hörgeräte photonik geothermie erdwärme energie solar wind kernkraft uran wasser reinstwasser pfas kühlung rechenzentrum ki netz stromnetz katastrophen versicherung pharma abnehmspritze cyber roboter","trends"],["Was brachten Themen-ETFs?","Megatrends","etf thema trend mode rückschau","trends::themenst"],["Wie viel Zeit braucht dein Geld?","Rechner","anlagedauer haltedauer jahre verlust horizont geduld japan nikkei dax","rechner::rkzeit"],["ETF-Kern und Zielanteil","Depot, Planung","neues geld verteilen welt etf index aufteilen rebalancing","mein:p:kern"],["Steuerfreibetrag","Depot, Planung","steuer sparerpauschbetrag freistellungsauftrag gewinne mitnehmen verlust finanzamt","mein:p:steuer"],["Vorabpauschale auf ETFs","Depot, Planung","steuer januar basiszins thesaurierend abbuchung","mein:p:vorab"],
     ["Dividenden nach Steuer","Depot, Planung","quellensteuer ausland norwegen schweiz frankreich ausschüttung","mein:p:depotdiv"],["Härtetest: Abstürze","Depot, Planung","crash corona krise risiko einbruch verlust","mein:p:haertetest"],["So verteilt sich dein Geld","Depot, Planung","sektoren länder währung dollar klumpen streuung","mein:p:verteilung"],["Was Währungen ausmachen","Depot, Planung","dollar krone pfund wechselkurs absichern hedge fremdwährung euro","mein:p:waehrung"],["Wie viel Wagnis steckt im Depot?","Depot, Planung","risiko merkmale absturz halbieren positionsgröße gefahr","mein:p:wagnis"],["Absturz-Check: Welche Firmen halbieren sich?","Taugt die Note?","risiko pleite insolvenz crash verlust schulden warnzeichen merkmale","note::sturzst"],["Fallen deine Aktien gemeinsam?","Depot, Planung","gleichlauf korrelation","mein:p:gleichlauf"],
     ["Deine Käufe","Depot","bestand wert verkauf eintragen dividende gewinn","mein:k"],["Kauf eintragen","Depot, Eintragen","gekauft neu bestand order","mein:e"],["Prüfregeln","Depot, Eintragen","verkaufsregel stopp verlustgrenze sektor obergrenze einstellungen","mein:e"],["Meine Kriterien","Depot, Eintragen","pflicht hinweis schwelle wachstum marge roic schulden kgv einstellungen ändern","mein:e"],["Daten sichern","Depot, Eintragen","backup speichern zurückholen export datei","mein:e"],
     ["Kaufplan","Was ergänzt dein Depot?","nächster kauf rhythmus betrag monat","ergaenzen"],["Raten oder auf einmal","Wann kaufen?","sparplan cost average einmalanlage rücksetzer","kaufen"],["Ist ein niedriges KGV besser?","Wann kaufen?","billig teuer bewertung kgv kurs gewinn verhältnis günstig","kaufen::kgvstudie"],["Sind Dividendenaktien besser?","Wann kaufen?","dividendenrendite ausschüttung strategie einkommen","kaufen::divstudie"],["Gewinner stutzen","Wann verkaufen?","rebalancing laufen lassen zu groß position","verkauf::stutzen"],["200-Tage-Linie","Wann verkaufen?","trend kurssturz stopp","verkauf"],
@@ -4649,7 +4736,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     tagLegen(); merke();
     if (EXTRA.includes(st.view) && !extraDa) { $("laden").hidden = false; extraLaden().then(() => { $("laden").hidden = true; sync(); render(); }); return; }
     if (st.view==="heute") { renderHeute(); return; }
-    const neuV = {mehr:renderMehr, markt:renderMarkt, termine:renderTermine, stand:renderStand, lexikon:renderLexikon, rechner:renderRechner, verkauf:renderVerkauf, kaufen:renderKaufen, neu:renderNeu, ergaenzen:renderErgaenzen, note:renderNote, lehren:renderLehren, buch:renderBuch, sonder:renderSonder, trends:renderTrends, branchen:renderBranchen}[st.view]; if (neuV) { neuV(); return; }
+    const neuV = {mehr:renderMehr, markt:renderMarkt, termine:renderTermine, stand:renderStand, lexikon:renderLexikon, rechner:renderRechner, verkauf:renderVerkauf, kaufen:renderKaufen, neu:renderNeu, ergaenzen:renderErgaenzen, note:renderNote, lehren:renderLehren, buch:renderBuch, sonder:renderSonder, trends:renderTrends, branchen:renderBranchen, divi:renderDivi}[st.view]; if (neuV) { neuV(); return; }
     if (st.view==="fav") { renderFavoriten(); return; }
     if (st.view==="zehn") { renderZehn(); return; }
     if (st.view==="check") { renderCheck(); return; }
@@ -4686,7 +4773,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     document.querySelectorAll("#views button").forEach(b => b.dataset.v===gruppe ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
     $("mehrnav").hidden = !MEHR.includes(st.view); $("kopfzur").hidden = st.view!=="aktie"; document.body.classList.toggle("aktie", st.view==="aktie");
     document.querySelectorAll("[data-genau]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.genau==="1")===!!st.genau));
-    ["mehr","markt","termine","stand","lexikon","rechner","verkauf","kaufen","neu","ergaenzen","note","lehren","buch","sonder","trends","branchen","heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
+    ["mehr","markt","termine","stand","lexikon","rechner","verkauf","kaufen","neu","ergaenzen","note","lehren","buch","sonder","trends","branchen","divi","heute","fav","zehn","check","top","vgl","treffer","aktie","start","rang","strat","sek","dep","mein","lab","info"].forEach(v => $("v-"+v).hidden = st.view!==v);
     document.querySelectorAll("#sekwin button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w===st.sw));
     document.querySelectorAll("#sekgew button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g===st.sg));
     document.querySelectorAll("#sekcur button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c===st.sc));

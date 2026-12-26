@@ -3,7 +3,7 @@ from datetime import date
 
 import pandas as pd
 
-from aktien_radar.dividenden import auswerten, splits
+from aktien_radar.dividenden import auswerten, kgv_basis, sicherheit, splits, uebliche_rendite
 
 
 def _reihe(paare):
@@ -67,3 +67,42 @@ def test_dauerhafte_erhoehung_ist_keine_sonderzahlung():
     p = [(f"{j}-{m:02d}-15", 0.01 if (j, m) < (2025, 8) else 0.25) for j in range(2017, 2027) for m in (2, 5, 8, 11) if (j, m) <= (2026, 5)]
     d = auswerten(_reihe(p), 100.0, HEUTE, AB)
     assert "e" not in d and d["s"] == 1.0 and d["k"] == 0
+
+
+def test_jahre_ohne_kuerzung_wachstum_und_monate():
+    p = [(f"{j}-{m:02d}-15", 0.5 * 1.1 ** (j - 2017)) for j in range(2017, 2027) for m in (2, 5, 8, 11) if (j, m) < (2026, 6)]
+    d = auswerten(_reihe(p), 50.0, HEUTE, AB)
+    assert d["o"] == 8 and d["g"] == 10.0 and d["m"] == [2, 5, 8, 11] and "z" not in d
+    p = [(f"{j}-05-10", 1.0 if j < 2021 else 0.5) for j in range(2017, 2026)] + [("2026-05-11", 0.3)]
+    d = auswerten(_reihe(p), 50.0, HEUTE, AB)
+    assert d["o"] == 4 and d["z"] == 1 and d["g"] < 0  # 2021 gekürzt, 2026 noch einmal
+
+
+def _aktie(**kz):
+    return {"s": "Industrials", "l1": 5.0, "kz": {"ka": 15.0, "kl": 14.0, "cc": 90, "ccs": 1, "nd": 0.5, "ni3": 1, "mg": 9.0, "u1": 3.0, **kz}}
+
+
+GUT = {"y": 3.0, "s": 1.5, "j": [[j, 1.0] for j in range(2017, 2026)], "o": 8, "g": 6.0}
+
+
+def test_sicherheit_gute_firma_und_falle():
+    x = sicherheit(GUT, _aktie(), 2026)
+    assert x == {"si": 100, "pa": 45, "pf": 50, "w": []}
+    x = sicherheit({**GUT, "y": 9.0, "o": 0, "z": 1, "g": -5.0}, {**_aktie(ka=13.0, kl=13.0, cc=50, nd=6.0, u1=-4.0), "l1": -40.0}, 2026)
+    assert x["pa"] == 117 and x["pf"] == 234 and x["fa"] == 1 and x["si"] == 10
+    assert x["w"] == ["gewinn", "geld", "gesenkt", "kurs", "umsatz", "schulden"]
+
+
+def test_sicherheit_bank_immobilien_verlust_und_luecken():
+    bank = sicherheit(GUT, _aktie(fin=1, nd=None, cc=None, ccs=None), 2026)
+    assert bank["si"] == 82 and bank["pf"] is None  # 65 von 65 prüfbaren Punkten, die übrigen 35 zählen halb
+    assert sicherheit(GUT, {**_aktie(), "s": "Real Estate"}, 2026) == {"si": None, "pa": None, "pf": None, "w": []}
+    v = sicherheit(GUT, _aktie(ka=None, kl=None, mg=-3.0, ni3=0, cc=None, ccs=0), 2026)
+    assert "gewinn" in v["w"] and v["fa"] == 1 and v["si"] == 45
+    assert sicherheit(GUT, {"s": "Industrials", "kz": {}}, 2026)["si"] is None and sicherheit({"y": 0.0, "j": []}, _aktie(), 2026) == {}
+
+
+def test_uebliche_rendite_nach_sonderzahlung():
+    w = {"y": 12.0, "s": 6.0, "e": 1, "j": [[2023, 1.0], [2024, 1.0], [2025, 1.5]]}
+    assert uebliche_rendite(w, 2026) == 2.0 and uebliche_rendite({**w, "e": 0}, 2026) == 12.0
+    assert kgv_basis({"ka": 10.0, "kl": 30.0}) == 30.0 and kgv_basis({"ka": 20.0, "kl": 15.0}) == 20.0 and kgv_basis({"ka": -5.0}) is None

@@ -305,6 +305,13 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - „Einfach | Genau“ oben rechts: Klasse `gn` erscheint nur in „Genau“, `ne` nur in „Einfach“. Neue Karten auf der Aktienseite mit `klapp()` bauen.
 - `scripts/seite_pruefen.js` prüft bei jeder Aktie, dass sich Urteil, Ampeln und Kauf-Check nicht widersprechen.
 
+## Dividenden
+
+- Ansicht „Dividenden“ (Mehr): Rangliste nach Sicherheit, Portfolio, Kalender, Rechner nach Steuer samt Quellensteuer.
+- Sicherheit 0 bis 100 rechnet `dividenden.sicherheit` nach fester Regel (Anteil am Gewinn und am freien Geld, Jahre ohne Kürzung, Schulden, Wachstum, drei Jahre Gewinn). Nicht Prüfbares zählt halb, Immobilienfirmen bekommen keine Punkte. Ergebnis im Feld `x` von `dividenden.json`.
+- „Dividendenfalle“: ab 5 % Rendite mit zwei Warnzeichen, ab 8 % mit einem, oder wenn Gewinn und freies Geld nicht reichen.
+- Kalender: Monat des Dividendenabschlags (Wochenkurse, auf den Monat genau). Das Portfolio steht eingefroren in `musterdepots.json`, gewählt von `scripts/muster_bauen.py`.
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, Risikomerkmale, Einmalgewinn, naher Zahlentermin, Depot-Regeln, Kaufzone.
