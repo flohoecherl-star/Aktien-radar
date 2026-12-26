@@ -312,6 +312,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - „Dividendenfalle“: ab 5 % Rendite mit zwei Warnzeichen, ab 8 % mit einem, oder wenn Gewinn und freies Geld nicht reichen.
 - Kalender: Monat des Dividendenabschlags (Wochenkurse, auf den Monat genau). Das Portfolio steht eingefroren in `musterdepots.json`, gewählt von `scripts/muster_bauen.py`.
 
+## Musterdepots
+
+- Fünf Depots (Ruhig, Dividende, Wachstum, Zukunftstrends, Ausgewogen mit ETF-Kern), gewählt am 26.12.2026 von `scripts/muster_bauen.py` nach festen Regeln mit Grenzen je Branche, Land und Gleichlauf und höchstens zwei Wetten auf Rechenzentren. Die Liste `musterdepots.json` ist ab dem Start am 28.12.2026 eingefroren und wird nicht mehr geändert.
+- `muster.py` misst jede Woche: seit dem Start (einmal gekauft, nie verändert, in Euro mit Dividenden, ohne Kosten) gegen den Welt-ETF, und getrennt davon Schwankung, Gleichlauf und Krisen der letzten zehn Jahre. Die Rückrechnung ist geschönt, deshalb zeigt die Seite dafür keine Rendite.
+
 ## Kauf-Check
 
 - Jede Aktienseite zeigt vor dem Kauf an einer Stelle: Pflicht-Kriterien, Hinweise, Umsatz, Risikomerkmale, Einmalgewinn, naher Zahlentermin, Depot-Regeln, Kaufzone.

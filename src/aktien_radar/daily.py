@@ -29,7 +29,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, datenpruefung, db, depot, dividenden, dossier, fundamente, insider_de, isin, ki, kongress, meine, messlabor, quartale, rank, sec8k, sonderlagen,
+from . import (briefing, collect, datenpruefung, db, depot, dividenden, dossier, fundamente, insider_de, isin, ki, kongress, meine, messlabor, muster, quartale, rank, sec8k, sonderlagen,
                strategien_lauf, tenbagger, themes, universe, web, zahlen)
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
@@ -143,6 +143,11 @@ def run() -> int:
         log.info("Dividenden: Sicherheit für %d Aktien", dividenden.sicherheit_schreiben(DATA_DIR / "web", date.today()))
     except Exception as e:
         log.error("Sicherheit der Dividenden fehlgeschlagen: %s", e)
+
+    try:  # Musterdepots: eingefrorene Listen weitermessen, nur Kurse von rund 55 Aktien und Fonds
+        muster.run()
+    except Exception as e:
+        log.error("Musterdepots fehlgeschlagen: %s", e)
 
     try:  # ISINs nur für Neues, Unsicheres und Altes; nach allen Kursabrufen, damit eine Yahoo-Sperre nichts trifft
         from .universe import load_universe

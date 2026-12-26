@@ -8,7 +8,7 @@ import pytest
 from aktien_radar import daily, db
 
 SCHRITTE = [("rank", "run"), ("strategien_lauf", "insider_vorab"), ("collect", "run"), ("strategien_lauf", "run"), ("depot", "run"), ("messlabor", "run"),
-            ("web", "run"), ("meine", "run"), ("fundamente", "run"), ("tenbagger", "run"), ("sonderlagen", "run"), ("zahlen", "run"), ("dividenden", "sicherheit_schreiben"),
+            ("web", "run"), ("meine", "run"), ("fundamente", "run"), ("tenbagger", "run"), ("sonderlagen", "run"), ("zahlen", "run"), ("dividenden", "sicherheit_schreiben"), ("muster", "run"),
             ("isin", "aus_bafin"), ("isin", "auffrischen"), ("ki", "auftraege_schreiben"), ("datenpruefung", "pruefen"), ("briefing", "run")]
 
 
