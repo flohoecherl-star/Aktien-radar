@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from studie_note import noten
+from studie_note2 import messen as note_messen
 from studie_sturz import merkmale
 from studie_tenbagger import boersenwerte
 from studie_verkauf import DECKEL, JAHRE, ZIEL, firmenjahre
@@ -60,6 +62,18 @@ def messen(t: pd.DataFrame, index: dict) -> dict:
             "halb": round(float((t.f <= 0.5).mean()) * 100, 1), "index": round(float(gegen.mean()), 1), "vorindex": int((gegen > 0).sum())}
 
 
+def sortiert(d: pd.DataFrame) -> dict:
+    """Unter Firmen, die typische Kriterien erfüllen (runde Grenzen, nicht die des Nutzers): Reihenfolge nur nach Note oder
+    zuerst nach Zahl der Zeichen und dann nach Note."""
+    x = d[(d.g3 == 1) & (d.ug >= 8) & (d.ro >= 12) & (d.mg >= 5) & (d.nd <= 2.5) & (d.w >= 2) & (d.kg > 0) & (d.kg <= 35) & (d.fc == 1) & d.v_f.notna()]
+    x = noten(x.copy())
+    rang = lambda s: s.groupby(x.j).rank(pct=True, ascending=False).fillna(0.5) * 100
+    x["x"] = x.r - x.groupby("j").r.transform("mean")
+    x["neu"] = (x.q + rang(merkmale(x).sum(axis=1)) + rang(x.ak)) / 3
+    x["zuerst"] = zeichen(x).sum(axis=1) * 1000 + x.neu
+    return {"n": len(x)} | {str(n): {"note": note_messen(x, "neu", n), "perlen": note_messen(x, "zuerst", n)} for n in (10, 20, 30)}
+
+
 def main(ordner: str) -> int:
     d, rueckschau, index = firmenjahre(ordner)
     with Pool(4) as pool:
@@ -73,6 +87,7 @@ def main(ordner: str) -> int:
     ohne = alle.drop(columns="forschung").sum(axis=1)
     aus = {"stand": date.today().isoformat(), "faelle": len(d), "firmen": int(d.cik.nunique()), "von": int(d.j.min()), "bis": int(d.j.max()) + 1,
            "stufen": {k: messen(d[n.between(*v)], index) for k, v in STUFEN.items()}, "ohne_forschung": messen(d[ohne == 7], index),
+           "sortiert": sortiert(d),
            "einzeln": {k: {"mit": round(float(d.x[alle[k]].mean()) * 100, 1), "ohne": round(float(d.x[~alle[k]].mean()) * 100, 1)} for k in alle}}
     ZIEL.write_text(json.dumps({**rueckschau, "perlen": aus}, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(aus, ensure_ascii=False))
