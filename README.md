@@ -293,6 +293,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - **Quartals-Ampel** auf „Heute“: neuestes Quartal gegen das Vorjahr, mit Umsatz, Gewinn und Marge. Nach einem Zahlentermin holt der Lauf die Quartale zehn Tage lang bei jedem Lauf neu.
 - **Kaufplan** unter „Was ergänzt dein Depot?“: Betrag, Rhythmus und Gebühr sind eigene Angaben (`_plan`), das Ziel kommt aus den Prüfregeln.
+- **Mein Ziel** unter „Depot“, „Ziel“ (`_ziel`, nur privat): Zielbetrag, Jahr und Sparrate, Fortschritt, drei Szenarien (4, 6 und 8 %), Etappen, Monate abhaken. Den ETF-Betrag teilt es sich mit `_plan`. Ein Monatsziel gibt es nur fürs Sparen, nie fürs Kaufen: Der Aktienanteil wartet im Aktien-Topf auf Kaufzone und Kriterien, nach sechs Monaten darf er in den ETF. Bei Rückstand nennt die Seite Rate oder Jahr, nie mehr Risiko.
 - **ETF-Zielanteil** im Depot: zeigt die Abweichung und verteilt neues Geld ohne Verkauf.
 - **Umsatz im Geschäftsjahr** als Prüfregel (`umsatzjahr`), ausgeschaltet, bis man sie einschaltet.
 - **Tagebuch** (`_buch`): merkt auch geprüfte und nicht gekaufte Aktien und vergleicht beide Gruppen mit dem Welt-ETF.
@@ -382,7 +383,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Seitentest
 
-`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
 
 ## Tenbagger-Bereich
 
