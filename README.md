@@ -352,6 +352,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Jede Aktienseite schlägt eine Kaufzone vor (`einstiegZone`): 10 bis 15 % unter dem höchsten Wochenschluss eines Jahres, über einer steigenden 200-Tage-Linie, nie über der eigenen KGV-Grenze. Gespeichert wird erst auf Knopfdruck.
 - „Was passieren muss“ (`einstiegFehlt`) nennt je offenem Punkt den Wert heute und das Ziel, bei KGV und Trend auch den nötigen Kurs.
 
+## Kaufkandidaten
+
+- `renderKand` teilt alle Aktien, die die Pflicht erfüllen, nach Art (`KKART`) und Preislage auf: in der Zone ohne Einwand, mit Einwand, Kurs noch darüber.
+- Die Zonen brauchen alle Kursdateien. Die Seite holt sie einmal je Datenstand und merkt sich drei Zahlen je Aktie im Browser (`ar-zonen`). Der Wochenlauf ist nicht beteiligt.
+
 ## 5-Minuten-Scan
 
 - Mehr → „5-Minuten-Scan“ (`renderScan`): fünf Signale (Ausbruch, Käufe von Führungskräften, Schwung, Zahlen über Erwartung, steigende Schätzungen), dann fünf Risiko-Prüfungen, dann die eigenen Pflicht-Kriterien. Höchstens fünf Ideen, zwei je Sektor.
