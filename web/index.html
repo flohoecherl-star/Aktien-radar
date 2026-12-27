@@ -2116,7 +2116,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
   const terminText = r => r && r.et && r.et >= heute() ? `${datum(r.et)}${r.ee?" (geschätzt)":""}` : "noch nicht bekannt";
   // Favoriten: ein Dokument {f: {Aktie: {d: Tag des Merkens, k: Kurs in Euro damals, n: Name, z: Kaufzone, p: 1 = Kauf geplant, 0 = nur interessant}}} im selben Speicher
   const FDOC = "_favoriten", FKEY = "ar-favoriten";
-  let ALLES = [], FAV = {}, VERL = {}, PLAN = {}, ZIEL = null, TAG = null, DOS = {}, BUCH = [], GELESEN = {};
+  let ALLES = [], FAV = {}, VERL = {}, PLAN = {}, ZIEL = null, KAND = null, TAG = null, DOS = {}, BUCH = [], GELESEN = {};
   // Tagesstand (Dokument „_tag“) über die Wochenkurse legen: r.k = neuester Kurs, r.kw = Kurs des Wochenlaufs
   function tagLegen(){
     D.forEach(r => { if (r.kw===undefined) r.kw = r.k; r.k = r.kw; r.kt = null; });
@@ -2142,6 +2142,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     try { FAV = favNachSplit(JSON.parse(localStorage.getItem(FKEY)||"null")?.f || {}); } catch(e) { FAV = {}; }
     try { VERL = JSON.parse(localStorage.getItem("ar-verlauf")||"{}"); PLAN = JSON.parse(localStorage.getItem("ar-plan")||"{}"); BUCH = JSON.parse(localStorage.getItem("ar-buch")||"{}").e || []; GELESEN = JSON.parse(localStorage.getItem("ar-gesehen")||"{}").q || {}; } catch(e) { VERL = {}; PLAN = {}; BUCH = []; GELESEN = {}; }
     try { ZIEL = JSON.parse(localStorage.getItem("ar-ziel")||"null"); } catch(e) { ZIEL = null; }
+    try { KAND = JSON.parse(localStorage.getItem("ar-kand")||"null"); } catch(e) { KAND = null; }
     regelFuellen(); kritFuellen(); neuRechnen();
   }
   async function holdInit(){
@@ -2156,7 +2157,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
           setzeKaeufe(alle.filter(d => !d.id.startsWith("_"))); ALLES = alle;
           NOTIZ = alle.find(d => d.id==="_notizen")?.n || {}; FILTER = alle.find(d => d.id==="_filter")?.l || []; KI = alle.find(d => d.id==="_ki")?.f || {};
           VERL = Object.fromEntries(alle.filter(d => d.id.startsWith("_verlauf-")).map(d => [d.id.slice(9), d]));
-          PLAN = alle.find(d => d.id==="_plan") || {}; ZIEL = alle.find(d => d.id==="_ziel") || null;
+          PLAN = alle.find(d => d.id==="_plan") || {}; ZIEL = alle.find(d => d.id==="_ziel") || null; { const x = alle.find(d => d.id==="_kand"); KAND = x ? {g:x.g||{}, w:x.w||{}, l:x.l||{}} : null; }
           BUCH = alle.find(d => d.id==="_buch")?.e || []; GELESEN = alle.find(d => d.id==="_gesehen")?.q || {};
           TAG = alle.find(d => d.id==="_tag") || null;
           DOS = alle.find(d => d.id==="_dossiers")?.f || {};
@@ -2692,7 +2693,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     chart2(box.querySelector(".r-chart"), [{n:"Deine Aktien", c:"var(--c1)", p:a}, {n:"Welt-ETF", c:"var(--c2)", p:b}], {w:v => eur(v)});
   }
   // Sicherung: nur eigene Angaben, keine Recherchen und Tageskurse. Zurückholen ergänzt nur, was fehlt
-  const SOHNE = ["_dossiers","_tag","_ki"], LOKAL = {_favoriten:FKEY, _plan:"ar-plan", _ziel:"ar-ziel", _notizen:"ar-notizen", _filter:"ar-filterliste", _buch:"ar-buch", _gesehen:"ar-gesehen", _kriterien:KKEY, _regeln:RKEY};
+  const SOHNE = ["_dossiers","_tag","_ki"], LOKAL = {_favoriten:FKEY, _plan:"ar-plan", _ziel:"ar-ziel", _kand:"ar-kand", _notizen:"ar-notizen", _filter:"ar-filterliste", _buch:"ar-buch", _gesehen:"ar-gesehen", _kriterien:KKEY, _regeln:RKEY};
   function sicherungDaten(){
     const l = hlokal ? [...lokalLesen(), ...Object.entries(LOKAL).flatMap(([id,k]) => { try { const v = JSON.parse(localStorage.getItem(k)||"null"); return v ? [{...v, id}] : []; } catch(e) { return []; } })] : ALLES;
     return Object.fromEntries(l.filter(d => !SOHNE.includes(d.id)).map(({id:x, ...d}) => [x, d]).sort((a,b) => a[0].localeCompare(b[0])));
@@ -2710,7 +2711,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
   $("spruef").onclick = () => { sfehlt = null; $("sholen").hidden = true;
     let x; try { x = JSON.parse($("szurueck").value); } catch(e) {} if (x?.aktienradar!==1 || typeof x.daten!=="object" || !x.daten) { $("smsg").textContent = "Das ist keine Sicherung dieser Seite."; return; }
     const da = sicherungDaten(), f = Object.entries(x.daten).filter(([k,v]) => v && typeof v==="object" && !(k in da) && !SOHNE.includes(k) && (k.startsWith("_") || (v.k && v.stk>0 && v.kurs>0)));
-    $("smsg").textContent = f.length ? `Es fehlen hier ${f.length} Einträge: ${f.map(([k,v]) => v.name || ({_kriterien:"Kriterien", _regeln:"Prüfregeln", _favoriten:"Favoriten", _plan:"Summe für Aktien", _ziel:"Mein Ziel", _notizen:"Notizen", _buch:"Tagebuch", _gesehen:"Gelesene Quartale", _filter:"Gemerkte Suchen"})[k] || (k.startsWith("_verlauf") ? "Messung" : k)).join(", ")}.` : "Es fehlt nichts. Alles aus der Sicherung ist schon da.";
+    $("smsg").textContent = f.length ? `Es fehlen hier ${f.length} Einträge: ${f.map(([k,v]) => v.name || ({_kriterien:"Kriterien", _regeln:"Prüfregeln", _favoriten:"Favoriten", _plan:"Summe für Aktien", _ziel:"Mein Ziel", _kand:"Messung der Kaufkandidaten", _notizen:"Notizen", _buch:"Tagebuch", _gesehen:"Gelesene Quartale", _filter:"Gemerkte Suchen"})[k] || (k.startsWith("_verlauf") ? "Messung" : k)).join(", ")}.` : "Es fehlt nichts. Alles aus der Sicherung ist schon da.";
     if (f.length) { sfehlt = f; $("sholen").hidden = false; } };
   $("sholen").onclick = async () => { const f = sfehlt||[]; let n = 0; $("sholen").hidden = true; sfehlt = null;
     try { for (const [k,v] of f) { if (hcol) await hcol.doc(k).set(v); else if (LOKAL[k]) localStorage.setItem(LOKAL[k], JSON.stringify(v)); else if (!k.startsWith("_")) await holdSave({...v, id:k}); else continue; n++; }
@@ -4182,24 +4183,52 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     l.forEach(r => { const x = einstiegAus(r, Z.z[id(r)]); if (!x) t.rest.ohne++; else if (x.art==="drin") t[urteil(r).art==="gut" ? "gut" : "pruef"].push({r,x}); else if (x.art==="drueber") t.wart.push({r,x}); else t.rest[x.art]++; });
     t.gut.sort(wert); t.pruef.sort(wert); t.wart.sort((a,b) => a.r.k/a.x.o-b.r.k/b.x.o); return t;
   }
+  // Erfolgskontrolle (Dokument „_kand“): g = in der Zone ohne Einwand, w = auf den Kurs warten, je {Aktie: [Tag, Kurs in Euro]} beim ersten Auftauchen; l = Listen der letzten Wochen {Tag: [Aktien]}
+  let kandLauf = null;
+  async function kandMerken(t){
+    if (HOLDS===null || zonFehlt || !kzStand || KAND?.l?.[kzStand] || kandLauf===kzStand) return; kandLauf = kzStand;
+    const rund = v => +v.toPrecision(6), g = {...KAND?.g}, w = {...KAND?.w}, l = {...KAND?.l, [kzStand]:t.gut.map(y => id(y.r))}; t.gut.forEach(({r}) => g[id(r)] ??= [kzStand, rund(r.k)]); t.wart.forEach(({r}) => w[id(r)] ??= [kzStand, rund(r.k)]);
+    Object.keys(l).sort().slice(0,-8).forEach(d => delete l[d]); const alt = KAND, neu = {g, w, l}; KAND = neu;
+    try { if (hcol) await hcol.doc("_kand").set(neu); else localStorage.setItem("ar-kand", JSON.stringify(neu)); } catch(e) { KAND = alt; }  // beim nächsten Laden noch einmal
+  }
+  function kandNeu(t){ const vor = Object.keys(KAND?.l||{}).filter(d => d<kzStand).sort().pop(); if (!vor) return null; const da = new Set(KAND.l[vor]); return t.gut.filter(y => !da.has(id(y.r))).map(y => y.r); }
+  function kandMessen(x){  // je Aktie Kurs seit dem ersten Auftauchen gegen den Welt-ETF über dieselbe Zeit
+    let ohne = 0; const l = Object.entries(x||{}).filter(([,[d]]) => d<kzStand).flatMap(([k,[d,p]]) => { const r = aktie(k), w = weltSeit(d); if (r?.k==null || w==null) { ohne++; return []; } return [{k, n:r.n, d, r:r.k/buchKurs({k,d,p})-1, w}]; }), m = f => l.reduce((a,y) => a+f(y), 0)/l.length;
+    return {l, ohne, n:l.length, r:l.length ? m(y => y.r)*100 : null, w:l.length ? m(y => y.w)*100 : null, besser:l.filter(y => y.r>y.w).length, seit:l.map(y => y.d).sort()[0]};
+  }
+  function kandErfolg(){
+    const G = kandMessen(KAND?.g), W = kandMessen(KAND?.w), p1 = v => `${v>0?"+":v<0?"−":""}${num(Math.abs(v),1)}`, wochen = G.seit ? (Date.parse(kzStand)-Date.parse(G.seit))/6048e5 : 0, reif = G.n>=20 && wochen>=26, sort = [...G.l].sort((a,b) => (b.r-b.w)-(a.r-a.w)), zl = y => `<li class="vkz"><b><button type="button" class="aname" data-aktie="${esc(y.k)}">${esc(y.n)}</button></b><span>${pctS(y.r,1)}</span><small>seit ${datum(y.d)} · Welt-ETF ${pctS(y.w,1)}</small></li>`;
+    return `<div class="r-card" id="kkerf"><h3>Taugt die Liste etwas?</h3>${!G.n ? `<p>Die Messung hat begonnen: ${Object.keys(KAND?.g||{}).length} Aktien sind gemerkt. Erste Zahlen kommen mit dem nächsten Wochenlauf.</p>` : `<div class="zz2"><div><b>${p1(G.r-G.w)} Punkte</b><span>in der Zone, gegen den Welt-ETF</span></div><div><b>${W.n ? `${p1(W.r-W.w)} Punkte` : "–"}</b><span>zum Vergleich: noch über der Zone</span></div></div><p>${G.besser} von ${G.n} liefen besser als der Welt-ETF.${reif ? G.r>G.w ? " Bisher bringt die Auswahl etwas." : " Bisher bringt die Auswahl nichts. Dann lieber mehr in den ETF." : ""}</p>${reif ? "" : `<p class="note"><b>Noch kein Ergebnis:</b> Unter 20 Aktien und einem halben Jahr ist das Zufall.</p>`}
+      <details class="plain"><summary>Alle ${G.n} einzeln</summary><ul class="heu">${sort.map(zl).join("")}</ul></details>`}
+      <p class="note">Jede Aktie zählt ab dem Tag, an dem sie zum ersten Mal auftaucht, und bleibt drin, auch wenn sie abstürzt.${G.ohne ? ` ${G.ohne} ohne Kurs fehlen.` : ""} Aktien ohne Dividenden, ETF mit. Öffne diese Seite einmal je Woche, sonst fehlt die Woche.</p></div>`;
+  }
+  // Kaufzettel: höchstens drei, je Sektor eine, ohne Einwand, noch nicht im Depot. Der Aktien-Topf aus „Mein Ziel“ sagt, was drin ist
+  function kaufZettel(t, hat){
+    const sek = new Set(), l = []; for (const {r,x} of t.gut) { if (l.length===3) break; if (hat.has(firma(r)) || sek.has(r.s) || planGeeignet(r).length) continue; sek.add(r.s); l.push({r,x}); }
+    const T0 = ZIEL ? zielTopf(ZIEL).summe : null, g = PLAN.kgebuehr, teuer = T0>0 && g>0 && g/T0>.01;
+    return `<div class="r-card" id="kkzettel"><h3>Kaufzettel</h3>${!l.length ? `<p>Gerade passt keine Aktie zu deinem Depot und deinen Regeln. Der Topf wartet.</p>` : `<p>${T0==null ? "Trag unter „Depot“, „Ziel“ deine Sparrate ein, dann steht hier, wie viel in deinem Aktien-Topf liegt." : T0<1 ? "Dein Aktien-Topf ist leer. Heute ist nichts zu kaufen, nur anzusehen." : `In deinem Aktien-Topf liegen <b>${eur(T0)}</b>. Such dir höchstens eine aus.`}</p><ul class="heu">${l.map(({r,x}) => { const n = T0>=1 ? Math.floor(T0/r.k+1e-9) : null; return `<li class="vkz" data-kz="${esc(id(r))}"><b><button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button></b><span>${num(r.k,2)} €</span><small>${esc(sname(r.s))} · Zone ${ezText(x)}</small>${n==null ? "" : `<small>${n ? `Der ganze Topf reicht für ${n} Stück, ${eur(n*r.k)}.` : "Eine Aktie kostet mehr als dein Topf. Warte, oder kauf einen Bruchteil."}</small>`}</li>`; }).join("")}</ul>${teuer ? `<p class="kcs h">Die Gebühr frisst ${num(g/T0*100,1)} %. Besser warten, bis ${eur(g*100)} im Topf sind.</p>` : ""}<p class="note">Je Sektor nur eine, keine nahen Quartalszahlen, noch nicht im Depot. Die Reihenfolge folgt den Perlen-Zeichen. Du musst nichts kaufen.</p>`}</div>`;
+  }
   function renderKand(){
     const box = $("v-kand"), kopf = `<div class="kopf"><h1 class="gt">Kaufkandidaten</h1><p>Alle Aktien nach Art, geprüft nach deinen Regeln. Stand ${datum(kzStand)}</p></div>`;
     if (HOLDS===null) { box.innerHTML = kopf+`<p class="note">Deine Daten werden geladen …</p>`; return; } if (!hatPflicht()) { box.innerHTML = kopf+ohneKriterien(); return; }
     const alle = kkListe(); if (kkOffen(alle).length && !zonFehlt) { box.innerHTML = kopf+`<div class="r-card"><p>Kurse von ${num(alle.length,0)} passenden Aktien werden geprüft. Das passiert nur einmal je Wochenlauf.</p><div class="zbalk" role="progressbar" aria-label="Fortschritt"><i id="kkp" style="width:${zonStand[1] ? zonStand[0]/zonStand[1]*100 : 0}%"></i></div></div>`; zonRechnen(alle); return; }
     const A = KKART.find(a => a[0]===kkArt) || KKART[0], hat = new Set((HOLDS||[]).map(h => { const r = byId(h.k); return r ? firma(r) : h.k; })), T2 = kkTeilen(alle.filter(A[3])), zahl = Object.fromEntries(KKART.map(a => { const t = kkTeilen(alle.filter(a[3])); return [a[0], t.gut.length+t.pruef.length]; }));
-    const li = ({r,x}, art) => { const u = urteil(r), arten = KKART.slice(2).filter(a => a[3](r)).map(a => a[1]).slice(0,3); return `<li class="vkz" data-kk="${esc(id(r))}"><b><button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button>${hat.has(firma(r)) ? ` <span class="chip">hast du</span>` : ""}${FAV[id(r)] ? ` <span class="hz" aria-label="Favorit">♥</span>` : ""}</b><span>${num(r.k,2)} €</span><small>Zone ${ezText(x)}${art==="wart" ? ` · noch ${num((1-x.o/r.k)*100,1)} % darüber` : ""}</small>${art==="pruef" && u.kurz ? `<small class="h">Erst prüfen: ${esc(u.kurz)}</small>` : ""}<small>${perle(r) ? `Perlen ${perle(r).n} von 8` : ""}${arten.length ? `${perle(r) ? " · " : ""}${arten.join(", ")}` : ""}</small></li>`; };
+    const TA = A[0]==="alle" ? T2 : kkTeilen(alle), frisch = new Set((kandNeu(TA)||[]).map(id)); kandMerken(TA);
+    const li = ({r,x}, art) => { const u = urteil(r), arten = KKART.slice(2).filter(a => a[3](r)).map(a => a[1]).slice(0,3); return `<li class="vkz" data-kk="${esc(id(r))}"><b><button type="button" class="aname" data-aktie="${esc(id(r))}">${esc(r.n)}</button>${art==="gut" && frisch.has(id(r)) ? ` <span class="chip fast">neu</span>` : ""}${hat.has(firma(r)) ? ` <span class="chip">hast du</span>` : ""}${FAV[id(r)] ? ` <span class="hz" aria-label="Favorit">♥</span>` : ""}</b><span>${num(r.k,2)} €</span><small>Zone ${ezText(x)}${art==="wart" ? ` · noch ${num((1-x.o/r.k)*100,1)} % darüber` : ""}</small>${art==="pruef" && u.kurz ? `<small class="h">Erst prüfen: ${esc(u.kurz)}</small>` : ""}<small>${perle(r) ? `Perlen ${perle(r).n} von 8` : ""}${arten.length ? `${perle(r) ? " · " : ""}${arten.join(", ")}` : ""}</small></li>`; };
     const gr = (k, titel, text, leer) => { const l = T2[k], n = kkMehr.has(k) ? l.length : 8; return `<div class="r-card" id="kk-${k}"><h3>${titel} <span class="chip">${l.length}</span></h3><p class="note">${text}</p>${l.length ? `<ul class="heu">${l.slice(0,n).map(y => li(y, k)).join("")}</ul>${l.length>n ? `<button type="button" class="linkbtn" data-kkmehr="${k}">Alle ${l.length} zeigen</button>` : ""}` : `<p>${leer}</p>`}</div>`; }, R = T2.rest;
     box.innerHTML = kopf+`<div class="fch" role="group" aria-label="Art der Aktie, seitlich wischen">${KKART.map(a => `<button type="button" data-kkart="${a[0]}" aria-pressed="${a[0]===A[0]}">${a[1]} <small>${zahl[a[0]]}</small></button>`).join("")}</div><p class="note">${A[1]}: ${A[2]}.${A[0]==="alle" ? "" : " Dazu alle deine Pflicht-Kriterien."} Die Zahl zählt Aktien in der Zone.</p>
       ${zonFehlt ? `<p class="hin">Ein Teil der Kurse fehlt gerade. <button type="button" class="linkbtn inl" data-kknoch>Noch einmal laden</button></p>` : ""}
+      ${A[0]==="alle" ? kaufZettel(TA, hat) : ""}
       ${gr("gut","Jetzt genauer ansehen","Kurs in der Einstiegszone, kein Einwand.","Gerade keine. Kein Grund, die Regeln zu lockern.")}${T2.pruef.length ? gr("pruef","In der Zone, aber mit Einwand","Der Preis passt, ein Punkt ist noch zu klären.","") : ""}${gr("wart","Auf den Kurs warten","Firma passt, Kurs liegt noch über der Zone. Die nächsten zuerst.","Gerade keine.")}
       <p class="note">Nicht in der Liste, obwohl sie deine Pflicht erfüllen: ${[[R.trend,"ohne Aufwärtstrend"],[R.tiefer,"schon tiefer gefallen als die Zone"],[R.eng,"zu nah an der 200-Tage-Linie"],[R.teuer,"über deiner KGV-Grenze"],[R.ohne,"mit zu wenig Kursen"]].filter(y => y[0]).map(y => `${y[0]} ${y[1]}`).join(", ") || "keine"}.</p>
+      ${kandErfolg()}
       <p class="hin"><b>Keine Kaufempfehlung.</b> Die Liste zeigt, was zu deinen Regeln passt, nicht was steigen wird. Lies vor dem Kauf die Aktienseite und halte dich an deine Obergrenze je Sektor.</p>`;
   }
   document.addEventListener("click", e => { const b = e.target.closest?.("[data-kkart],[data-kkmehr],[data-kknoch]"); if (!b) return; if (b.dataset.kkart) { kkArt = b.dataset.kkart; kkMehr.clear(); } else if (b.dataset.kkmehr) kkMehr.add(b.dataset.kkmehr); else zonFehlt = 0;
     const x = document.querySelector("#v-kand .fch")?.scrollLeft; renderKand(); const f = document.querySelector("#v-kand .fch"); if (f && x) f.scrollLeft = x; });
   function kandHeute(){
-    if (HOLDS===null || !hatPflicht()) return ""; const l = kkListe(), fertig = !kkOffen(l).length, t = fertig ? kkTeilen(l) : null;
-    return `<button type="button" class="mk" id="hkand" data-gehe="kand"><b>Kaufkandidaten</b><small>${t ? `${t.gut.length} in der Zone ohne Einwand, ${t.pruef.length} mit Einwand` : "Alle Aktien nach Art: Wachstum, Dividende, günstig und mehr"}</small></button>`;
+    if (HOLDS===null || !hatPflicht()) return ""; const l = kkListe(), fertig = !kkOffen(l).length, t = fertig ? kkTeilen(l) : null, neu = t ? kandNeu(t) : null; if (t) kandMerken(t);
+    return `<button type="button" class="mk" id="hkand" data-gehe="kand"><b>Kaufkandidaten</b><small>${t ? `${t.gut.length} in der Zone ohne Einwand${t.pruef.length ? `, ${t.pruef.length} mit Einwand` : ""}.${neu?.length ? ` Neu: ${neu.slice(0,3).map(r => esc(r.n)).join(", ")}${neu.length>3 ? ` und ${neu.length-3} mehr` : ""}.` : ""}` : KAND && !KAND.l?.[kzStand] ? "Neue Daten. Einmal öffnen, dann zählt diese Woche in der Messung mit." : "Alle Aktien nach Art: Wachstum, Dividende, günstig und mehr"}</small></button>`;
   }
   // ---------- 5-Minuten-Scan: Signale aus dem Wochenlauf, dann fünf Risiko-Prüfungen, dann die eigenen Regeln. Höchstens fünf bleiben ----------
   const SCSIG = [["hoch","Neuer Ausbruch","am oder nahe am Allzeithoch, Kurs über der 200-Tage-Linie", (r,t) => (r.ah!=null && r.ah>=-2 && r.tr>0) || t.darvas?.st==="Ausbruch", r => r.ah!=null && r.ah>=-2 ? "am oder nahe am Allzeithoch" : "aus einer Wochen-Box nach oben"],
@@ -5504,7 +5533,7 @@ Regeln: Einfaches Deutsch, höchstens 160 Wörter, reiner Text ohne Markdown. ${
     $("mq").addEventListener("input", e => { mehrSuche = e.target.value; mehrFinden(); }); mehrFinden();
   }
   // Was ist neu? Neueste Gruppe zuerst: [Datum, [[Titel, was es bringt, Ziel wie in FUNDE]…]]. „Heute“ weist einmal darauf hin
-  const NEUES = [["2026-12-27", [["Kaufkandidaten nach Art","Alle Aktien, die deine Regeln erfüllen, mit Einstiegszone. Sortiert nach Wachstum, Dividende, günstig und mehr.","kand"],["Einstieg auf jeder Aktienseite","Vorschlag für die Kaufzone, mit einem Tipp übernehmen. Dazu: was passieren muss, damit sie passt.","scan"],["5-Minuten-Scan","Fünf Signale, fünf Risiko-Prüfungen, deine Kriterien: Übrig bleiben höchstens fünf Ideen.","scan"],["Zwei Arten von Favoriten","„Kauf geplant“ zeigt, wie weit der Kurs noch von deiner Kaufzone weg ist. „Interessant“ sammelt den Rest.","fav"],["Dauerauftrag zählt von selbst","Beim Ziel einschalten, dann entfällt das Abhaken. Nur Abweichungen trägst du ein.","mein:z"],["Dranbleiben","Notgroschen, Crash-Test, Rückblick und Sonderzahlungen beim Ziel. Ab deinem Zahltag erinnert dich „Heute“ ans Abhaken.","mein:z"],["Mein Ziel","Zielbetrag und Jahr eintragen, Sparen abhaken, Etappen sehen. Fürs Kaufen gibt es bewusst kein Monatsziel.","mein:z"]]],
+  const NEUES = [["2026-12-27", [["Kaufzettel und Erfolgskontrolle","Höchstens drei Aktien passend zu Topf und Depot. Und ab jetzt wird gemessen, ob die Liste den Welt-ETF schlägt.","kand"],["Kaufkandidaten nach Art","Alle Aktien, die deine Regeln erfüllen, mit Einstiegszone. Sortiert nach Wachstum, Dividende, günstig und mehr.","kand"],["Einstieg auf jeder Aktienseite","Vorschlag für die Kaufzone, mit einem Tipp übernehmen. Dazu: was passieren muss, damit sie passt.","scan"],["5-Minuten-Scan","Fünf Signale, fünf Risiko-Prüfungen, deine Kriterien: Übrig bleiben höchstens fünf Ideen.","scan"],["Zwei Arten von Favoriten","„Kauf geplant“ zeigt, wie weit der Kurs noch von deiner Kaufzone weg ist. „Interessant“ sammelt den Rest.","fav"],["Dauerauftrag zählt von selbst","Beim Ziel einschalten, dann entfällt das Abhaken. Nur Abweichungen trägst du ein.","mein:z"],["Dranbleiben","Notgroschen, Crash-Test, Rückblick und Sonderzahlungen beim Ziel. Ab deinem Zahltag erinnert dich „Heute“ ans Abhaken.","mein:z"],["Mein Ziel","Zielbetrag und Jahr eintragen, Sparen abhaken, Etappen sehen. Fürs Kaufen gibt es bewusst kein Monatsziel.","mein:z"]]],
     ["2026-12-26", [
 ["Drei Karten, eigene Filter","Aktien, Tenbagger und Dividenden haben je eine Karte. Filter antippen, mehrere lassen sich verbinden.","karte"],
     ["Tenbagger-Karte","Oben verdient viel Geld, rechts ist schon größer. Jedes Feld zeigt, wie oft es früher klappte.","zehn"],
