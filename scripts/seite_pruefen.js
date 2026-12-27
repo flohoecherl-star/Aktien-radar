@@ -1,6 +1,7 @@
 // Klickt die ganze Seite mit den aktuellen Daten durch und meldet Fehler, bevor sie aktualisiert wird.
 // Aufruf aus dem Repo-Ordner: node scripts/seite_pruefen.js [Ordner mit den Datendateien, sonst data/web]
 // Mit „kurz“ als zweiter Angabe nur Stichproben statt jeder Aktie (rund 25 statt 45 Sekunden).
+// Mit „ziel“ nur „Mein Ziel“ und die Eingaben (wenige Sekunden).
 // Ergebnis: 0 = in Ordnung, 1 = Fehler gefunden (Seite nicht aktualisieren), 2 = Prüfung nicht möglich (kein Browser oder keine Daten).
 // Alle privaten Angaben hier sind erfunden; der echte Speicher wird nie gelesen.
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -12,6 +13,7 @@ let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { con
 
 const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 const zehn = (() => { try { return JSON.parse(lies("/tenbagger.json")).rows; } catch (e) { return []; } })();
+const monat = vor => { const [j,m] = new Date().toLocaleDateString("sv-SE").split("-").map(Number), i = j*12+m-1-vor; return `${Math.floor(i/12)}-${String(i%12+1).padStart(2,"0")}`; };
 // VERSATZ=5 wählt andere Testaktien: findet Fehler, die nur bei bestimmten Kursen oder Lücken auftreten
 const V = +process.env.VERSATZ || 0, nimm = i => mitKurs[(i+V*37)%mitKurs.length], S = nimm(11);  // bekommt im Test einen erfundenen Aktiensplit 10 zu 1
 const [A, B, C] = [nimm(3), nimm(Math.floor(mitKurs.length/2)), nimm(mitKurs.length-5)];
@@ -24,7 +26,7 @@ const SPEICHER = {  // erfunden
   _favoriten: {f:{[key(S)]:{n:S.n, d:tag(60), k:S.k*9, z:{u:S.k*8, o:S.k*9, d:tag(20)}}, [key(C)]:{n:C.n, d:tag(40), k:C.k*.95, z:{u:C.k*.5, o:C.k*1.2, d:tag(3)}}, ...(zehn[0] ? {[zehn[0].k]:{n:zehn[0].n, d:tag(5), k:10}} : {})}},
   _tag: {d:tag(0), k:{[key(A)]:{p:A.k*1.01, t:tag(0), v:A.k}}, ohne:[B.n], m:[{k:key(A), n:A.n, t:"Erfundene Meldung für den Test.", q:"Beispiel", url:"https://example.com/", d:tag(1)}]},
   "_verlauf-2026-01-05": {t:[A,B,C].map(r => ({k:key(r), p:r.k*.9})).concat([{k:"US:GIBTSNICHT", p:5}]), v:{}, h:{}},
-  _plan: {summe:12345}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
+  _plan: {summe:12345}, _ziel: {betrag:43210, jahr:+tag(0).slice(0,4)+5, rate:234, rd:monat(5), plus:3, bar:321, inf:2, teil:70, start:monat(9)+"-02", m:{[monat(9)]:{b:210, a:63}, [monat(3)]:{b:234, a:70.2}, [monat(1)]:{b:240, a:72}}, um:[]}, _notizen: {n:{[key(A)]:{t:"Erfundene Notiz.", d:tag(4)}}},
   k3: {k:key(C), name:C.n, stk:2, kurs:C.k*.8, datum:tag(300), rang:0, verlust:0, pruefen:"", these:"Dritter.", vk:[{d:tag(100), kurs:C.k*.7, stk:2}]}, _dossiers: {f:{[key(A)]:{k:key(A), stand:tag(10), wachstum:fakt("Erfundener Satz."), ausblick:[], abhaengigkeit:[], konkurrenz:[], risiken:fakt("Noch ein Satz.")}}},
   k1: {k:key(A), name:A.n, stk:7, kurs:A.k*.9, datum:tag(200), rang:50, verlust:25, pruefen:tag(-30), these:"Erfundener Grund.", vk:[{d:tag(20), kurs:A.k*1.1, stk:2, g:"Erfunden"}], dv:[{d:tag(60), b:4.2}]},
   k4: {k:key(S), name:S.n, stk:2, kurs:S.k*10, datum:tag(50), rang:0, verlust:25, pruefen:"", these:"Vor dem Split.", vk:[{d:tag(30), kurs:S.k*11, stk:0.5}]},
@@ -65,7 +67,7 @@ async function fenster(browser, breite, farbe, speicher, tageVor=0, einfach=fals
   { const roh = p.innerText.bind(p); p.innerText = async (...a) => (await roh(...a)).replace(/\u00a0/g, " "); }  // geschützte Leerzeichen zählen wie normale
   const klick = async (n, v) => p.evaluate(([n,v]) => { const b = document.createElement("button"); b.dataset[n] = v; document.body.appendChild(b); b.click(); b.remove(); }, [n,v]);
   const auf = w => p.evaluate(w => document.querySelectorAll(w+" details").forEach(d => d.open = true), w || "#v-aktie");  // alle Karten der Aktienseite aufklappen
-  const reiter = async t => { await p.click(`#dtabs [data-dtab="${t}"]`); await p.waitForTimeout(120); };  // k Käufe, p Planung, e Eintragen
+  const reiter = async t => { await p.click(`#dtabs [data-dtab="${t}"]`); await p.waitForTimeout(120); };  // k Käufe, z Ziel, p Planung, e Eintragen
   return {p, c, name, pruefe, klick, reiter, auf};
 }
 
@@ -78,7 +80,7 @@ async function seltsameDepots(browser){
     const {p, c, pruefe, klick, reiter} = await fenster(browser, 390, "light", sp);
     try {
       await pruefe(`Depot „${titel}“ Heute`); await p.click('#views [data-v="mein"]');
-      for (const t of ["k","p","e"]) { await reiter(t); await p.waitForTimeout(t==="p" ? 700 : 150); await pruefe(`Depot „${titel}“ ${t}`); }
+      for (const t of ["k","z","p","e"]) { await reiter(t); await p.waitForTimeout(t==="p" ? 700 : 150); await pruefe(`Depot „${titel}“ ${t}`); }
       if (titel==="neues Kürzel") { await reiter("k"); if (/[Nn]icht mehr im Radar/.test(await p.innerText("#v-mein"))) melde("Umbenannte Aktie im Depot nicht wiedergefunden"); await p.click('#views [data-v="fav"]'); await p.waitForTimeout(200); if (!(await p.innerText("#v-fav")).includes(einmal2.n)) melde("Umbenannter Favorit nicht wiedergefunden"); }
       for (const v of ["ergaenzen","buch","termine"]) { await klick("gehe", v); await p.waitForTimeout(200); await pruefe(`Depot „${titel}“ ${v}`); }
     } catch (e) { melde(`Depot „${titel}“: Abbruch: ${e.message.split("\n")[0]}`); }
@@ -103,10 +105,38 @@ async function mittenImTippen(browser){
     if (await f.inputValue()!==text) melde(`Beim Tippen verloren: ${was}`); else if (!await f.evaluate(e => e===document.activeElement)) melde(`Beim Tippen springt der Cursor weg: ${was}`); };
   try {
     await klick("gehe", "mein"); await p.waitForTimeout(300); await p.click('#holds [data-hakt="vk"][data-hid="k2"]'); await p.waitForTimeout(100); await tippe('form.buch [name="kurs"]', "99", "Verkaufskurs");
-    await reiter("p"); await tippe('.kern input[name="etf"]', "4321", "ETF-Betrag"); await klick("gehe", "ergaenzen"); await p.waitForTimeout(200); if (await p.locator('form.plan input[name="kbetrag"]').count()) await tippe('form.plan input[name="kbetrag"]', "777", "Kaufplan");
+    await reiter("p"); await tippe('.kern input[name="etf"]', "4321", "ETF-Betrag"); await reiter("z"); await tippe('form[data-zform] [name="zbetrag"]', "7654", "Zielbetrag"); await tippe('form.zmon [name="zb"]', "321", "Sparbetrag"); await klick("gehe", "ergaenzen"); await p.waitForTimeout(200); if (await p.locator('form.plan input[name="kbetrag"]').count()) await tippe('form.plan input[name="kbetrag"]', "777", "Kaufplan");
     await klick("aktie", key(A)); await p.waitForTimeout(200); await p.click('[data-klp="notiz"] summary'); await tippe("form.notiz textarea", "Halbfertig", "Notiz");
   } catch (e) { melde(`Mitten im Tippen: Abbruch: ${e.message.split("\n")[0]}`); }
   await c.close();
+}
+// Mein Ziel: Rechnung gegen eine eigene Formel, Speichern, gescheitertes Speichern, leere Felder, Haken, Topf, Ziel erreicht, Sparrate 0
+async function meinZiel(browser){
+  const soll = (ok, t) => { if (!ok) melde("Mein Ziel: "+t); }, de = v => Math.round(v).toLocaleString("de-DE"), jahr = +new Date().toLocaleDateString("sv-SE").slice(0,4), rest = +monat(0).slice(5), n = 6*12+12-rest;
+  const ende = (w, r, q) => w*q**n+r*(q**n-1)/(q-1), q = p => (1+p/100)**(1/12), oeffne = async (sp, breite=390) => { const f = await fenster(browser, breite, "light", sp); await f.klick("gehe", "mein"); await f.reiter("z"); f.text = async sel => (await f.p.innerText(sel).catch(() => "")).replace(/\u00a0/g, " "); f.doc = id => f.p.evaluate(id => window.__st[id] ?? null, id); return f; };
+  const fuelle = async (p, w) => { await p.evaluate(() => document.querySelectorAll("#zielbox details").forEach(d => d.open = true)); for (const [k,v] of Object.entries(w)) await p.fill(`form[data-zform] [name="${k}"]`, v); await p.click('form[data-zform] [type="submit"]'); await p.waitForTimeout(200); };
+  const neu = async () => { const f = await oeffne({_plan:{summe:777}}), {p, c, text, doc, pruefe} = f; try {
+    await p.click('form[data-zform] [type="submit"]'); soll(/Zielbetrag über 0/.test(await text("#zielbox")) && !(await doc("_ziel")), "leere Eingabe wird nicht abgelehnt");
+    await fuelle(p, {zbetrag:"50.000", zjahr:String(jahr-1), zrate:"400"}); soll(/ein Jahr ab heute/.test(await text("#zielbox")) && !(await doc("_ziel")), "vergangenes Jahr wird angenommen");
+    await p.evaluate(() => { window.__kaputt = true; }); await fuelle(p, {zjahr:String(jahr+6), zetf:"10.000", zbar:"500,50"}); soll(await p.isVisible("#ngs") && await p.inputValue('form[data-zform] [name="zbetrag"]')==="50.000" && !(await doc("_ziel")) && !(await doc("_plan")).etf, "nach dem Fehler ist die Eingabe weg oder doch gespeichert");
+    await p.evaluate(() => { window.__kaputt = false; }); await fuelle(p, {}); const z = await doc("_ziel"), pl = await doc("_plan"); soll(z?.betrag===50000 && z.jahr===jahr+6 && z.rate===400 && z.bar===500.5 && z.teil===80 && z.inf===2 && z.plus===0 && !("id" in z), "falsch gespeichert: "+JSON.stringify(z)); soll(pl.etf===10000 && pl.summe===777, "ETF-Betrag falsch gespeichert: "+JSON.stringify(pl));
+    const w = 10500.5, t = await text("#zkurve"); for (const x of [4,6,8]) soll(t.includes(de(ende(w, 400, q(x)))+" €"), `Szenario ${x} % falsch, erwartet ${de(ende(w, 400, q(x)))}: ${t.slice(0,300)}`);
+    const noetig = (50000-w*q(6)**n)/((q(6)**n-1)/(q(6)-1)), fehlt = Math.ceil(noetig-400), l = await text("#zlage"); soll(l.includes("21 % geschafft") && (fehlt>0 ? l.includes(`fehlen ${de(fehlt)} € im Monat`) : /Auf Kurs/.test(l)), `Lage falsch, erwartet ${fehlt}: ${l}`); soll(l.includes(de(50000/1.02**(n/12))+" €"), "Kaufkraft falsch: "+l); await pruefe("Mein Ziel neu");
+    await p.evaluate(() => { const e = document.getElementById("zrr"); e.value = "300"; e.dispatchEvent(new Event("input", {bubbles:true})); }); await p.waitForTimeout(60); const l2 = await text("#zlage"), f2 = Math.ceil(noetig-300); soll(/nicht gespeichert/.test(l2) && (f2<=0 || l2.includes(`fehlen ${de(f2)} € im Monat`)) && (await doc("_ziel")).rate===400, "Regler wirkt nicht oder speichert ungefragt: "+l2); await p.click('[data-zprobe="nein"]'); soll(!/nicht gespeichert/.test(await text("#zlage")), "Regler geht nicht zurück");
+    await p.evaluate(() => { window.__kaputt = true; }); await p.fill('form.zmon [name="zb"]', "250"); await p.click('form.zmon [type="submit"]'); await p.waitForTimeout(200); soll(await p.inputValue('form.zmon [name="zb"]')==="250" && !(await doc("_ziel")).m[monat(0)], "Haken: Eingabe nach dem Fehler weg"); await p.evaluate(() => { window.__kaputt = false; });
+    await p.click('form.zmon [type="submit"]'); await p.waitForTimeout(200); soll(JSON.stringify((await doc("_ziel")).m[monat(0)])==='{"b":250,"a":50}' && (await doc("_plan")).etf===10200 && /^50 €/m.test(await text("#zregel")) && (await text("#zlage")).includes(de(w+250)+" €"), "Haken bucht falsch: "+JSON.stringify([await doc("_ziel"), await doc("_plan")]));
+    await p.click("#zmonat summary"); await p.click("[data-zweg2]"); await p.waitForTimeout(200); soll(!(await doc("_ziel")).m[monat(0)] && (await doc("_plan")).etf===10000, "Rückgängig bucht falsch");
+    await p.click('#views [data-v="heute"]'); await p.waitForTimeout(200); soll(/Mein Ziel: 21 %/.test(await text("#hziel")), "Zeile auf „Heute“ fehlt"); await p.click("#hziel"); await p.waitForTimeout(150); soll(await p.isVisible("#zlage"), "Zeile auf „Heute“ führt nicht zum Ziel");
+  } catch (e) { melde(`Mein Ziel: Abbruch: ${e.message.split("\n")[0]}`); } await c.close(); };
+  const basis = {betrag:30000, jahr:jahr+6, rate:200, rd:monat(8), plus:0, bar:0, inf:2, teil:80, start:monat(8)+"-01", m:{}, um:[]}, m8 = {[monat(8)]:{b:200, a:40}, [monat(1)]:{b:200, a:40}};
+  const fall = async (sp, tu) => { const f = await oeffne(JSON.parse(JSON.stringify(sp)), 320); try { await tu(f); await f.pruefe("Mein Ziel, Sonderfall"); } catch (e) { melde(`Mein Ziel, Sonderfall: Abbruch: ${e.message.split("\n")[0]}`); } await f.c.close(); };
+  await Promise.all([neu(),
+    fall({_plan:{etf:1000}, _ziel:{...basis, m:m8}}, async ({p, text, doc}) => { const m = await text("#zmonat"); soll(/6 Monate sind offen/.test(m) && /verschiebt dein Ziel um rund [56] Monate/.test(m), "verpasste Monate falsch: "+m); soll(/40 € warten seit sechs Monaten/.test(await text("#zregel")), "alter Topf nicht erkannt"); await p.click("[data-zum]"); await p.waitForTimeout(200); soll((await doc("_plan")).etf===1040 && /^40 €/m.test(await text("#zregel")) && !/dürfen in den ETF/.test(await text("#zregel")), "Topf in den ETF bucht falsch"); await p.click("[data-znach]"); await p.click('form.zmon [type="submit"]'); await p.waitForTimeout(200); soll((await doc("_ziel")).m[monat(2)]?.b===200, "Nachtragen bucht den falschen Monat"); }),
+    fall({_plan:{etf:1000}, _ziel:{...basis, m:m8}, k1:{...SPEICHER.k1, stk:1, kurs:60, vk:[], dv:[], datum:new Date().toLocaleDateString("sv-SE")}}, async ({text}) => soll(/^20 €/m.test(await text("#zregel")) && !/dürfen in den ETF/.test(await text("#zregel")), "Kauf verkleinert den Topf nicht, älteste zuerst: "+await text("#zregel"))),
+    fall({_plan:{etf:30000}, _ziel:basis}, async ({text}) => soll(/Ziel erreicht/.test(await text("#zlage")) && !/fehlen/.test(await text("#zlage")) && /100 % geschafft/.test(await text("#zlage")), "erreichtes Ziel falsch: "+await text("#zlage"))),
+    fall({_ziel:{...basis, rate:0}}, async ({text}) => { const l = await text("#zlage"), e = await text("#zetappen"); soll(/wächst nichts/.test(l) && /fehlen \d+ € im Monat/.test(l) && /über 60 Jahre/.test(e), "Sparrate 0 ohne Geld falsch: "+l); }),
+    fall({_plan:{etf:5000}, _ziel:{...basis, rate:0}}, async ({text}) => soll(/fehlen \d+ € im Monat/.test(await text("#zlage")) && !/wächst nichts/.test(await text("#zlage")), "Sparrate 0 mit Geld falsch")),
+    fall({_plan:{etf:5000}, _ziel:{...basis, jahr:jahr-1}}, async ({text}) => soll(/Zieljahr ist um/.test(await text("#zlage")), "abgelaufenes Zieljahr falsch"))]);
 }
 // Uhr vorgestellt: Mit alten Daten darf nicht grün „Nichts zu tun“ stehen
 async function alteDaten(browser){
@@ -123,6 +153,7 @@ async function rundgang(browser, breite, farbe, speicher, aktien, firmen, einfac
     for (const v of await p.$$eval("#views [data-v]", l => l.map(b => b.dataset.v))) { await p.click(`#views [data-v="${v}"]`); await p.waitForTimeout(250); await pruefe(v); }
     await p.click('#views [data-v="mehr"]'); const mehr = await p.$$eval("#v-mehr [data-gehe]", l => l.filter(b => b.offsetParent).map(b => b.dataset.gehe)); if (mehr.length<(einfach?8:10)) melde(`${name}: „Mehr“ zeigt nur ${mehr.length} Bereiche`);
     for (const v of mehr) { await p.click('#views [data-v="mehr"]'); await p.click(`#v-mehr [data-gehe="${v}"]`); await p.waitForTimeout(v==="check" ? 1300 : 250); await p.evaluate(() => document.querySelectorAll("details").forEach(d => { if (d.offsetParent) d.open = true; })); await pruefe(v); }
+    await klick("gehe", "mein"); await reiter("z"); await p.waitForTimeout(150); await p.evaluate(() => document.querySelectorAll("#zielbox details").forEach(d => d.open = true)); await pruefe("Mein Ziel"); await reiter("k");
     for (const t of ["top","sek"]) { await klick("tm", t); await p.waitForTimeout(200); await pruefe("Top "+t); }
     await klick("zehn", ""); await p.waitForTimeout(250); await p.evaluate(() => document.querySelectorAll("#v-zehn details").forEach(d => d.open = true)); await pruefe("Tenbagger");
     for (const k of firmen) { await klick("zehn", k); await p.waitForTimeout(40); await pruefe("Tenbagger "+k); }
@@ -329,7 +360,8 @@ server.listen(0, async () => {
   let browser; try { browser = await chromium.launch(); } catch (e) { try { browser = await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); } catch (e2) { console.log("Nicht geprüft: Browser startet nicht."); process.exit(2); } }
   const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
-  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), mittenImTippen(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
+  if (process.argv[3]==="ziel") { await meinZiel(browser); await mittenImTippen(browser); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), mittenImTippen(browser), meinZiel(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3)),  // ganz ohne private Daten
