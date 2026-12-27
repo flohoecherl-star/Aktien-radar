@@ -347,6 +347,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Karten für ETF-Kern, Freibetrag, Vorabpauschale, Dividenden nach Steuer, Verteilung, Wagnis, Währungen, echte Abstürze und Gleichlauf. Eine Sprungleiste (`SPRUNG`) führt zu ihnen; sie zeigt nur, was gerade da ist.
 - Wechselt eine Firma ihr Börsenkürzel, finden Seite und Tagesstand Käufe und Favoriten über den gespeicherten Namen wieder (`kuerzelAngleichen`, `neue_kuerzel`), nur bei genau einem Treffer.
 
+## 5-Minuten-Scan
+
+- Mehr → „5-Minuten-Scan“ (`renderScan`): fünf Signale (Ausbruch, Käufe von Führungskräften, Schwung, Zahlen über Erwartung, steigende Schätzungen), dann fünf Risiko-Prüfungen, dann die eigenen Pflicht-Kriterien. Höchstens fünf Ideen, zwei je Sektor.
+- Nutzt nur Daten des Wochenlaufs, keine KI-Kosten. Nennt keine Kursziele. „Weglassen“ schreibt ins Tagebuch und blendet die Aktie 30 Tage aus.
+
 ## Depot ergänzen
 
 - „Was ergänzt dein Depot?“ zeigt die Top 10 neben den eigenen Aktien: Sektor-Regel, Schwankung mit und ohne die Aktie, naher Zahlentermin.
