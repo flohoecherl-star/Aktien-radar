@@ -293,7 +293,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - **Quartals-Ampel** auf „Heute“: neuestes Quartal gegen das Vorjahr, mit Umsatz, Gewinn und Marge. Nach einem Zahlentermin holt der Lauf die Quartale zehn Tage lang bei jedem Lauf neu.
 - **Kaufplan** unter „Was ergänzt dein Depot?“: Betrag, Rhythmus und Gebühr sind eigene Angaben (`_plan`), das Ziel kommt aus den Prüfregeln.
-- **Mein Ziel** unter „Depot“, „Ziel“ (`_ziel`, nur privat): Zielbetrag, Jahr und Sparrate, Fortschritt, drei Szenarien (4, 6 und 8 %), Etappen, Monate abhaken. Den ETF-Betrag teilt es sich mit `_plan`. Ein Monatsziel gibt es nur fürs Sparen, nie fürs Kaufen: Der Aktienanteil wartet im Aktien-Topf auf Kaufzone und Kriterien, nach sechs Monaten darf er in den ETF. Bei Rückstand nennt die Seite Rate oder Jahr, nie mehr Risiko.
+- **Mein Ziel** unter „Depot“, „Ziel“ (`_ziel`, nur privat): Zielbetrag, Jahr und Sparrate, Fortschritt, drei Szenarien (4, 6 und 8 %), Etappen, Monate abhaken. Den ETF-Betrag teilt es sich mit `_plan`. Ein Monatsziel gibt es nur fürs Sparen, nie fürs Kaufen: Der Aktienanteil wartet im Aktien-Topf auf Kaufzone und Kriterien. „Diesen Monat extra“ zeigt, wie viel früher das Ziel kommt. Die Aufteilung zwischen ETF und Aktien wählt man selbst. Bei Rückstand nennt die Seite Rate oder Jahr, nie mehr Risiko.
 - **ETF-Zielanteil** im Depot: zeigt die Abweichung und verteilt neues Geld ohne Verkauf.
 - **Umsatz im Geschäftsjahr** als Prüfregel (`umsatzjahr`), ausgeschaltet, bis man sie einschaltet.
 - **Tagebuch** (`_buch`): merkt auch geprüfte und nicht gekaufte Aktien und vergleicht beide Gruppen mit dem Welt-ETF.
