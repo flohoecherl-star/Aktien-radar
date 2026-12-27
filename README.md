@@ -347,6 +347,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Karten für ETF-Kern, Freibetrag, Vorabpauschale, Dividenden nach Steuer, Verteilung, Wagnis, Währungen, echte Abstürze und Gleichlauf. Eine Sprungleiste (`SPRUNG`) führt zu ihnen; sie zeigt nur, was gerade da ist.
 - Wechselt eine Firma ihr Börsenkürzel, finden Seite und Tagesstand Käufe und Favoriten über den gespeicherten Namen wieder (`kuerzelAngleichen`, `neue_kuerzel`), nur bei genau einem Treffer.
 
+## Einstieg
+
+- Jede Aktienseite schlägt eine Kaufzone vor (`einstiegZone`): 10 bis 15 % unter dem höchsten Wochenschluss eines Jahres, über einer steigenden 200-Tage-Linie, nie über der eigenen KGV-Grenze. Gespeichert wird erst auf Knopfdruck.
+- „Was passieren muss“ (`einstiegFehlt`) nennt je offenem Punkt den Wert heute und das Ziel, bei KGV und Trend auch den nötigen Kurs.
+
 ## 5-Minuten-Scan
 
 - Mehr → „5-Minuten-Scan“ (`renderScan`): fünf Signale (Ausbruch, Käufe von Führungskräften, Schwung, Zahlen über Erwartung, steigende Schätzungen), dann fünf Risiko-Prüfungen, dann die eigenen Pflicht-Kriterien. Höchstens fünf Ideen, zwei je Sektor.
