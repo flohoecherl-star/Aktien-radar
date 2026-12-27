@@ -356,6 +356,8 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - `renderKand` teilt alle Aktien, die die Pflicht erfüllen, nach Art (`KKART`) und Preislage auf: in der Zone ohne Einwand, mit Einwand, Kurs noch darüber.
 - Die Zonen brauchen alle Kursdateien. Die Seite holt sie einmal je Datenstand und merkt sich drei Zahlen je Aktie im Browser (`ar-zonen`). Der Wochenlauf ist nicht beteiligt.
+- Erfolgskontrolle (`_kand`, nur privat): Jede Aktie zählt ab ihrem ersten Auftauchen gegen den Welt-ETF, getrennt nach „in der Zone“ und „noch darüber“. Gemerkt wird beim Öffnen, einmal je Datenstand.
+- Kaufzettel: höchstens drei Aktien, je Sektor eine, ohne Einwand und nahe Zahlen; rechnet mit dem Aktien-Topf aus „Mein Ziel“.
 
 ## 5-Minuten-Scan
 
