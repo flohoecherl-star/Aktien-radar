@@ -468,3 +468,10 @@ Nicht übernommen: scanner, entry, exit, alerts, timemachine (1- bis 5-Minuten-K
 pip install -r requirements.txt
 pytest
 ```
+
+## TradingView-Diagramm
+
+- Die Aktienseite zeichnet Kerzen und Linie mit Lightweight Charts von TradingView (`web/lightweight-charts.js`, Version 5.3.0, Apache 2.0). Das Logo mit Link im Diagramm muss bleiben.
+- Gezeigt werden die eigenen Wochenkurse, keine Live-Kurse. Fertige TradingView-Fenster (iframe) sperrt claude.ai; dafür gibt es den Knopf „Live bei TradingView öffnen“.
+- Die Datei liegt neben der Seite und muss nur bei einer neuen Version mitgeschickt werden. Fehlt sie, lädt die Seite dieselbe Version von jsDelivr, sonst zeigt sie das eigene Diagramm.
+- Prüfung: `node scripts/seite_pruefen.js ORDNER chart`

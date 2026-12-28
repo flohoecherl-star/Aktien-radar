@@ -8,7 +8,7 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const REPO = path.resolve(__dirname, ".."), DATEN = path.resolve(process.argv[2] || path.join(REPO, "data/web"));
 let chromium; try { ({chromium} = require("playwright")); } catch (e) { console.log("Nicht geprüft: Playwright fehlt."); process.exit(2); }
 const lies = f => { const p = f==="/" ? path.join(REPO, "web/index.html") : path.join(DATEN, f);
-  if (fs.existsSync(p)) return fs.readFileSync(p); if (/^\/(rueckschau(_kurz)?|musterdepots)\.json$/.test(f)) return fs.readFileSync(path.join(REPO, "src/aktien_radar"+f)); return null; };
+  if (f==="/lightweight-charts.js") return fs.readFileSync(path.join(REPO, "web"+f)); if (fs.existsSync(p)) return fs.readFileSync(p); if (/^\/(rueckschau(_kurz)?|musterdepots)\.json$/.test(f)) return fs.readFileSync(path.join(REPO, "src/aktien_radar"+f)); return null; };
 let rows; try { rows = JSON.parse(lies("/ranking.json")).rows; } catch (e) { console.log("Nicht geprüft: ranking.json fehlt oder ist kaputt."); process.exit(2); }
 
 const key = r => `${r.m}:${r.t}`, mitKurs = rows.filter(r => r.k>0 && r.lk==null), tag = n => new Date(Date.now()-n*864e5).toISOString().slice(0,10);
@@ -40,7 +40,7 @@ const server = http.createServer((q, r) => { let x = lies(decodeURIComponent(q.u
   if (x && q.url.startsWith("/muster.json")) { const d = JSON.parse(x), v = w => ({d:["2026-12-28","2027-01-08","2027-01-15"], w}); if (!d.welt.live) { d.welt.live = v([100, 101, 99.5]); Object.values(d.depots).forEach((y, i) => y.live = {...v([100, 98+i, 97+2*i]), a:{}}); } x = JSON.stringify(d); }  // vor dem Start: erfundene Messung
   if (x && q.url.startsWith("/zahlen/")) { const d = JSON.parse(x); for (const [r, l] of QTEST) if (d[key(r)]) d[key(r)].qu = [["2025-09", 100, 1], l]; x = JSON.stringify(d); }
   if (x && q.url.startsWith("/dividenden.json")) { const d = JSON.parse(x); d.sp = {...d.sp, [key(S)]:[[tag(10), 10]]}; x = JSON.stringify(d); } if (!x) { r.writeHead(404); return r.end(); }
-  const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
+  const html = q.url==="/"; r.writeHead(200, {"content-type": html ? "text/html; charset=utf-8" : /\.js$/.test(q.url) ? "text/javascript" : "application/json"}); r.end(html ? "<!doctype html>"+x : x); });
 
 async function fenster(browser, breite, farbe, speicher, tageVor=0, einfach=false){  // geprüft wird meist „Genau“, dort ist alles zu sehen
   const c = await browser.newContext({viewport:{width:breite, height:844}, colorScheme:farbe}), p = await c.newPage(), name = `${breite} ${farbe}`;
@@ -163,6 +163,24 @@ async function kandidaten(browser){
     } catch (e) { melde(`Erfolgskontrolle: Abbruch: ${e.message.split("\n")[0]}`); } await c.close();
 }
 // Kurzfristig und Optionen: Signale, Kosten, Messung und Optionsrechnung gegen eigene Formeln
+// Aktienseite mit dem TradingView-Diagramm: Es erscheint, wechselt Art und Zeitraum, gibt den Platz zum Ziehen frei und fehlt ohne Bibliothek unauffällig
+async function aktieMitChart(browser){
+  const {p, klick, c} = await fenster(browser, 390, "light", JSON.parse(JSON.stringify(SPEICHER))), soll = (ok, t) => { if (!ok) melde(`TradingView: ${t}`); };
+  try {
+    const da = () => p.waitForFunction(() => document.querySelector("#akchart.tv .tvc canvas"), null, {timeout:9000}), leg = () => p.innerText("#akchart .tvl");
+    await klick("aktie", key(A)); await da(); soll(/Start.*Hoch.*Tief.*Ende/s.test(await leg()), "Kerzenwerte fehlen");
+    soll(await p.evaluate(() => { const y = s => document.querySelector(s)?.getBoundingClientRect().top; return y("#v-aktie .tvc")<y("#v-aktie .pgr") && /tradingview\.com\/chart/.test(document.querySelector(".tvk")?.href||""); }), "Reihenfolge oder Knopf falsch");
+    soll(await p.locator("#akchart .tvc").count()===1 && await p.locator("#akchart .r-chart svg").isHidden(), "zwei Diagramme zugleich");
+    await p.click('[data-cht="linie"]'); await da(); soll(/Kurs/.test(await leg()) && !/Hoch/.test(await leg()), "Linie zeigt noch Kerzen");
+    for (const j of ["1", "10"]) { await p.click(`#v-aktie [data-rng="${j}"]`); await p.waitForTimeout(200); await da(); } await p.click('[data-cht="kerzen"]'); await da();
+    const b = await p.locator("#akchart .tvc").boundingBox(), vor = await leg(); await p.mouse.move(b.x+b.width*.3, b.y+100); await p.waitForTimeout(150); soll(await leg()!==vor, "Antippen ändert die Werte nicht");
+    await p.click("[data-ziehen]"); soll(await p.locator("#akchart .r-chart svg").isVisible() && await p.locator("#akchart .tvc").count()===0, "Kaufzone lässt sich nicht ziehen");
+  } catch (e) { melde(`TradingView: Abbruch: ${e.message.split("\n")[0]}`); }
+  await c.close();
+  const o = await fenster(browser, 390, "light", JSON.parse(JSON.stringify(SPEICHER)));
+  try { await o.p.route(/lightweight-charts/, r => r.abort()); await o.klick("aktie", key(A)); await o.p.waitForFunction(() => document.querySelector("#akchart:not(.tv) .r-chart svg")?.childElementCount>3, null, {timeout:9000}); } catch (e) { melde("TradingView: Ohne Bibliothek fehlt das Diagramm"); }
+  await o.c.close();
+}
 async function kurzUndOption(browser){
   if (!lies("/kurse/00.json")) return; const soll = (ok, t) => { if (!ok) melde("Kurzfristig/Optionen: "+t); }, frei = mitKurs.filter(r => !WEG.has(key(r)) && r!==S), kd = r => JSON.parse(lies(`/kurse/${String(r.kf).padStart(2,"0")}.json`))[key(r)], a = frei[20], tage = {}, haupt = (mitKurs.filter(r => ["US","DE","EU"].includes(r.m)).forEach(r => { const t = kd(r)?.d.at(-1); if (t) tage[t] = (tage[t]||0)+1; }), +Object.entries(tage).sort((x,y) => y[1]-x[1])[0][0]), vor = new Date((haupt-7)*864e5).toISOString().slice(0,10);
   const {p, c, klick, pruefe} = await fenster(browser, 320, "light", JSON.parse(JSON.stringify({_kriterien:SPEICHER._kriterien, _kurz:{s:{[vor]:{l:[[key(a), a.k/1.1], ["US:GIBTSNICHT", 5]]}}}}))), text = async s => (await p.innerText(s)).replace(/\u00a0/g, " ");
@@ -420,9 +438,10 @@ server.listen(0, async () => {
   const start = Date.now(), jede = (l, n, ab=0) => l.filter((_, i) => i%Math.max(1, Math.floor(l.length/n))===ab);
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
   if (process.argv[3]==="bedienung") { await Promise.all([bedienung(browser), kandidaten(browser)]); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
+  if (process.argv[3]==="chart") { await aktieMitChart(browser); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
   if (process.argv[3]==="kurzfrist") { await kurzUndOption(browser); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
   if (process.argv[3]==="ziel") { await meinZiel(browser); await mittenImTippen(browser); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
-  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), mittenImTippen(browser), meinZiel(browser), kandidaten(browser), kurzUndOption(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), aktieMitChart(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), mittenImTippen(browser), meinZiel(browser), kandidaten(browser), kurzUndOption(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3)),  // ganz ohne private Daten
