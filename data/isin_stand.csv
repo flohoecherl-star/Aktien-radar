@@ -1,0 +1,9 @@
+ticker,market,isin,quelle,geprueft_am,status
+BWXT,US,US05605H1005,wikidata+firds,2026-12-28,sicher
+CAMX.ST,EU,SE0007692850,wikidata+firds,2026-12-28,sicher
+CHKP,US,IL0010824113,wikidata+firds,2026-12-28,sicher
+G.MI,EU,IT0000062072,wikidata+firds+yahoo,2026-12-28,sicher
+GALD.SW,EU,CH1335392721,firds+yahoo,2026-12-28,sicher
+MYRG,US,US55405W1045,firds+yahoo,2026-12-28,sicher
+SCCO,US,US84265V1052,wikidata+firds,2026-12-28,sicher
+WUW,DE,DE0008051004,wikidata+firds,2026-12-28,sicher

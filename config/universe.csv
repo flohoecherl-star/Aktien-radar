@@ -1,4 +1,6 @@
 ticker,name,market,indices
+1SXP,Schott Pharma AG & Co. KGaA,DE,SDAX
+1U1,1&1 AG,DE,SDAX
 8TRA,Traton,DE,MDAX
 AAD,Amadeus FiRe AG,DE,SDAX
 ACT0,Alzchem Group,DE,SDAX
@@ -33,13 +35,16 @@ DHER,Delivery Hero,DE,MDAX
 DHL,Deutsche Post,DE,DAX
 DMP,Dermapharm Holding SE,DE,SDAX
 DOU,Douglas,DE,SDAX
+DRW3,Drägerwerk AG & Co. KGaA,DE,SDAX
 DTE,Deutsche Telekom,DE,DAX
 DTG,Daimler Truck,DE,DAX
+DUE,Dürr AG,DE,SDAX
 ECV,Encavis,DE,MDAX
 EKT,Energiekontor AG,DE,SDAX
 ELG,Elmos Semiconductor SE,DE,SDAX
 ENR,Siemens Energy,DE,DAX
 EOAN,E.ON,DE,DAX
+EUZ,Eckert & Ziegler Strahlen- und Medizintechnik AG,DE,SDAX
 EVD,CTS Eventim,DE,MDAX
 EVK,Evonik,DE,MDAX
 EVT,Evotec,DE,MDAX;SDAX
@@ -77,17 +82,22 @@ JUN3,Jungheinrich,DE,MDAX
 KBX,Knorr-Bremse,DE,MDAX
 KGX,KION Group,DE,MDAX
 KRN,Krones,DE,MDAX
+KSB3,KSB SE & Co. KGaA,DE,SDAX
 KTN,Kontron AG,DE,SDAX
+KWS,KWS Saat SE & Co. KGaA,DE,SDAX
 LEG,LEG Immobilien,DE,MDAX
 LHA,Lufthansa,DE,MDAX
 LPK,LPKF Laser Electronics,DE,SDAX
 LXS,Lanxess,DE,MDAX
 MBB,MBB,DE,SDAX
 MBG,Mercedes-Benz Group,DE,DAX
+MLP,MLP,DE,SDAX
 MRK,Merck,DE,DAX
 MTX,MTU Aero Engines,DE,DAX
 MUV2,Munich Re,DE,DAX
+MUX,Mutares SE & Co. KGaA,DE,SDAX
 NA9,Nagarro SE,DE,SDAX
+NCH2,Thyssenkrupp Nucera AG & Co. KGaA,DE,SDAX
 NDA,Aurubis,DE,MDAX
 NDX1,Nordex,DE,MDAX
 NEM,Nemetschek,DE,MDAX
@@ -117,8 +127,10 @@ SIE,Siemens,DE,DAX
 SIX2,Sixt,DE,SDAX
 SPG,Springer Nature,DE,SDAX
 STM,Stabilus,DE,MDAX;SDAX
+STO3,Sto SE & Co. KGaA,DE,SDAX
 SY1,Symrise,DE,DAX
 SZG,Salzgitter AG,DE,SDAX
+SZU,Südzucker AG,DE,SDAX
 TEG,TAG Tegernsee Immobilien und Beteiligung,DE,MDAX
 TKA,ThyssenKrupp,DE,MDAX
 TLX,Talanx,DE,MDAX
@@ -133,6 +145,7 @@ VRV,Verve Group SE,DE,SDAX
 WAC,Wacker Neuson SE,DE,SDAX
 WAF,Siltronic,DE,MDAX;SDAX
 WCH,Wacker Chemie,DE,MDAX
+WUW,Wüstenrot & Württembergische AG,DE,SDAX
 YSN,Secunet Security Networks,DE,SDAX
 ZAL,Zalando,DE,DAX
 A2A.MI,A2A,EU,STOXX Europe 600
@@ -241,6 +254,7 @@ BOL.ST,Boliden AB,EU,STOXX Europe 600
 BP.L,BP,EU,STOXX Europe 600
 BPE.MI,BPER Banca,EU,STOXX Europe 600
 BPT.L,Bridgepoint Group,EU,STOXX Europe 600;FTSE 250
+BRAV.ST,Bravida,EU,STOXX Europe 600
 BRBY.L,Burberry,EU,STOXX Europe 600
 BT-A.L,BT Group,EU,STOXX Europe 600
 BTRW.L,Barratt Redrow,EU,STOXX Europe 600
@@ -249,6 +263,7 @@ BWY.L,Bellway,EU,STOXX Europe 600;FTSE 250
 BZU.MI,Buzzi Unicem,EU,STOXX Europe 600
 CA.PA,Groupe Carrefour,EU,STOXX Europe 600
 CABK.MC,CaixaBank,EU,STOXX Europe 600
+CAMX.ST,Camurus,EU,STOXX Europe 600
 CAP.PA,Capgemini,EU,STOXX Europe 600
 CARL-B.CO,Carlsberg Group,EU,STOXX Europe 600
 CAST.ST,Castellum,EU,STOXX Europe 600
@@ -266,7 +281,7 @@ CPG.L,Compass Group,EU,STOXX Europe 600
 CPR.MI,Campari Group,EU,STOXX Europe 600
 CRDA.L,Croda International,EU,STOXX Europe 600
 CS.PA,Axa,EU,STOXX Europe 600
-CSG.AS,CSG,EU,STOXX Europe 600
+CSG.AS,CSG,EU,
 CTEC.L,Convatec,EU,STOXX Europe 600
 CVC.AS,CVC Capital Partners,EU,STOXX Europe 600
 CWK.L,Cranswick plc,EU,STOXX Europe 600;FTSE 250
@@ -351,6 +366,7 @@ GRF.MC,Grifols,EU,STOXX Europe 600
 GSK.L,GSK plc,EU,STOXX Europe 600
 GTT.PA,Gaztransport & Technigaz,EU,STOXX Europe 600
 HBAN.SW,Helvetia Insurance,EU,STOXX Europe 600;SMI Mid
+HBR.L,Harbour Energy,EU,STOXX Europe 600;FTSE 250
 HEIA.AS,Heineken N.V.,EU,STOXX Europe 600
 HEIO.AS,Heineken Holding,EU,STOXX Europe 600
 HER.MI,Hera,EU,STOXX Europe 600
@@ -362,12 +378,12 @@ HLMA.L,Halma plc,EU,STOXX Europe 600
 HLN.L,Haleon,EU,STOXX Europe 600
 HM-B.ST,H&M,EU,STOXX Europe 600
 HO.PA,Thales Group,EU,STOXX Europe 600
-HOC.L,Hochschild Mining,EU,STOXX Europe 600;FTSE 250
 HOLM-B.ST,Holmen,EU,STOXX Europe 600
 HOLN.SW,Holcim Group,EU,STOXX Europe 600
 HSBA.L,HSBC,EU,STOXX Europe 600
 HSX.L,Hiscox,EU,STOXX Europe 600
 HTO.AT,OTE Group,EU,STOXX Europe 600
+HTWS.L,Helios Towers,EU,STOXX Europe 600;FTSE 250
 HUBN.SW,Huber + Suhner,EU,STOXX Europe 600
 HUH1V.HE,Huhtamäki,EU,STOXX Europe 600
 HWDN.L,Howdens Joinery,EU,STOXX Europe 600
@@ -398,7 +414,7 @@ ISS.CO,ISS A/S,EU,STOXX Europe 600
 ITRK.L,Intertek,EU,STOXX Europe 600
 ITV.L,ITV plc,EU,STOXX Europe 600;FTSE 250
 ITX.MC,Inditex,EU,STOXX Europe 600
-IVG.MI,Iveco Group,EU,STOXX Europe 600
+IVG.MI,Iveco Group,EU,
 JMAT.L,Johnson Matthey,EU,STOXX Europe 600;FTSE 250
 JMT.LS,Jerónimo Martins,EU,STOXX Europe 600
 JYSK.CO,Jyske Bank,EU,STOXX Europe 600
@@ -477,6 +493,7 @@ NWG.L,NatWest Group,EU,STOXX Europe 600
 NXT.L,Next plc,EU,STOXX Europe 600
 OCTV-SDB.ST,Octave Intelligence Sdr PLC,EU,STOXX Europe 600
 OMV.VI,OMV,EU,STOXX Europe 600
+OPTIMA.AT,Optima Bank,EU,STOXX Europe 600
 OR.PA,L'Oréal,EU,STOXX Europe 600
 ORA.PA,Orange Group,EU,STOXX Europe 600
 ORK.OL,Orkla ASA,EU,STOXX Europe 600
@@ -484,6 +501,7 @@ ORNBV.HE,Orion Corporation,EU,STOXX Europe 600
 ORSTED.CO,Ørsted,EU,STOXX Europe 600
 PAF.L,Pan African Resources,EU,STOXX Europe 600;FTSE 250
 PEO.WA,Bank Polska Kasa Opieki,EU,STOXX Europe 600
+PGE.WA,PGE,EU,STOXX Europe 600
 PGHN.SW,Partners Group,EU,STOXX Europe 600
 PHIA.AS,Philips,EU,STOXX Europe 600
 PHP.L,Primary Health Properties,EU,STOXX Europe 600
@@ -510,7 +528,6 @@ RACE.MI,Ferrari,EU,STOXX Europe 600
 RAND.AS,Randstad,EU,STOXX Europe 600
 RBI.VI,Raiffeisen Bank International,EU,STOXX Europe 600
 RBREW.CO,Royal Unibrew,EU,STOXX Europe 600
-REC.MI,Recordati,EU,STOXX Europe 600
 RED.MC,Red Eléctrica de España,EU,STOXX Europe 600
 REL.L,RELX,EU,STOXX Europe 600
 REP.MC,Repsol,EU,STOXX Europe 600
@@ -595,6 +612,7 @@ STJ.L,St. James's Place plc,EU,STOXX Europe 600
 STLAM.MI,Stellantis,EU,STOXX Europe 600
 STMMI.MI,STMicroelectronics,EU,STOXX Europe 600
 STMN.SW,Straumann,EU,STOXX Europe 600;SMI Mid
+STR.VI,Strabag,EU,STOXX Europe 600
 SU.PA,Schneider Electric,EU,STOXX Europe 600
 SUBC.OL,Subsea 7,EU,STOXX Europe 600
 SUN.SW,Sulzer,EU,STOXX Europe 600
@@ -607,6 +625,7 @@ SYENS.BR,Syensqo,EU,STOXX Europe 600
 TBCG.L,TBC Bank,EU,STOXX Europe 600;FTSE 250
 TCAP.L,TP ICAP,EU,STOXX Europe 600;FTSE 250
 TE.PA,Technip Energies,EU,STOXX Europe 600
+TECN.SW,Tecan,EU,STOXX Europe 600
 TEF.MC,Telefónica,EU,STOXX Europe 600
 TEL.OL,Telenor,EU,STOXX Europe 600
 TEL2-B.ST,Tele2,EU,STOXX Europe 600
@@ -615,7 +634,7 @@ TEMN.SW,Temenos AG,EU,STOXX Europe 600;SMI Mid
 TEN.MI,Tenaris,EU,STOXX Europe 600
 TEP.PA,Teleperformance,EU,STOXX Europe 600
 TGS.OL,TGS-NOPEC Geophysical Company,EU,STOXX Europe 600
-TOM.OL,Tomra,EU,STOXX Europe 600
+TOM.OL,Tomra,EU,
 TPEIR.AT,Piraeus Bank,EU,STOXX Europe 600
 TPRO.MI,Technoprobe,EU,STOXX Europe 600
 TREL-B.ST,Trelleborg,EU,STOXX Europe 600
@@ -654,7 +673,7 @@ VPK.AS,Vopak,EU,STOXX Europe 600;AMX
 VSURE.ST,Verisure,EU,STOXX Europe 600
 VWS.CO,Vestas,EU,STOXX Europe 600
 VZN.SW,VZ Holding,EU,STOXX Europe 600
-WDP.BR,Warehouses De Pauw,EU,STOXX Europe 600
+WDP.BR,Warehouses De Pauw,EU,STOXX Europe 600;AMX
 WEIR.L,Weir plc,EU,STOXX Europe 600
 WISE.L,Wise,EU,STOXX Europe 600
 WKL.AS,Wolters Kluwer,EU,STOXX Europe 600
@@ -663,8 +682,8 @@ WRT1V.HE,Wärtsilä,EU,STOXX Europe 600
 WTB.L,Whitbread,EU,STOXX Europe 600
 XTB.WA,XTB S.A.,EU,STOXX Europe 600
 YAR.OL,Yara International,EU,STOXX Europe 600
-ZAB.WA,Żabka,EU,STOXX Europe 600
-ZEAL.CO,Zealand Pharma,EU,STOXX Europe 600
+ZAB.WA,Żabka,EU,
+ZEAL.CO,Zealand Pharma,EU,
 ZEG.L,Zegona Communications,EU,STOXX Europe 600
 ZURN.SW,Zurich Insurance Group,EU,STOXX Europe 600
 0001.HK,CK Hutchison Holdings Limited,INT,Hang Seng
@@ -761,7 +780,7 @@ ATD.TO,Alimentation Couche-Tard Inc.,INT,S&P/TSX 60
 BAM.TO,Brookfield Asset Management Ltd.,INT,S&P/TSX 60
 BCE.TO,BCE Inc.,INT,S&P/TSX 60
 BHP.AX,BHP,INT,S&P/ASX 50
-BIP-UN.TO,Brookfield Infrastructure Partners L.P.,INT,S&P/TSX 60
+BIP.TO,Brookfield Infrastructure Partners L.P.,INT,S&P/TSX 60
 BMO.TO,Bank of Montreal,INT,S&P/TSX 60
 BN.TO,Brookfield Corporation,INT,S&P/TSX 60
 BNS.TO,Bank of Nova Scotia,INT,S&P/TSX 60
@@ -849,7 +868,6 @@ TLS.AX,Telstra,INT,S&P/ASX 50
 TOU.TO,Tourmaline Oil Corp.,INT,S&P/TSX 60
 TRI.TO,Thomson Reuters Corporation,INT,S&P/TSX 60
 TRP.TO,TC Energy Corporation,INT,S&P/TSX 60
-VAS.AX,Vanguard Australian Shares,INT,S&P/ASX 50
 WBC.AX,Westpac,INT,S&P/ASX 50
 WCN.TO,Waste Connections Inc.,INT,S&P/TSX 60
 WDS.AX,Woodside Energy,INT,S&P/ASX 50
@@ -862,7 +880,7 @@ XRO.AX,Xero,INT,S&P/ASX 50
 XYZ.AX,Block,INT,S&P/ASX 50
 ACE.MI,Acea,NEB,FTSE Italia Mid Cap
 AEP.L,AEP Plantations,NEB,FTSE 250
-AF.AS,Air France-KLM,NEB,AMX
+AF.PA,Air France-KLM,NEB,AMX
 AJB.L,AJ Bell,NEB,FTSE 250
 ALFA.L,Alfa Financial Software,NEB,FTSE 250
 ALFEN.AS,Alfen,NEB,AMX
@@ -926,7 +944,7 @@ ENOG.L,Energean,NEB,FTSE 250
 ENQ.L,EnQuest,NEB,FTSE 250
 ERG.MI,ERG,NEB,FTSE Italia Mid Cap
 EWG.L,Eurowag,NEB,FTSE 250
-FAGR.AS,Fagron,NEB,AMX
+FAGR.BR,Fagron,NEB,AMX
 FAN.L,Volution Group,NEB,FTSE 250
 FCH.L,Funding Circle,NEB,FTSE 250
 FGP.L,FirstGroup,NEB,FTSE 250
@@ -942,7 +960,6 @@ GEN.L,Genuit Group,NEB,FTSE 250
 GFRD.L,Galliford Try,NEB,FTSE 250
 GFTU.L,Grafton Group,NEB,FTSE 250
 GHC.MI,Garofalo Health Care,NEB,FTSE Italia Mid Cap
-GLPG.AS,Galapagos,NEB,AMX
 GNC.L,Greencore,NEB,FTSE 250
 GNS.L,Genus,NEB,FTSE 250
 GRG.L,Greggs,NEB,FTSE 250
@@ -951,11 +968,10 @@ GROW.L,Molten Ventures,NEB,FTSE 250
 GVNV.AS,GrandVision,NEB,AMX
 GVS.MI,GVS,NEB,FTSE Italia Mid Cap
 HAS.L,Hays,NEB,FTSE 250
-HBR.L,Harbour Energy,NEB,FTSE 250
 HFD.L,Halfords,NEB,FTSE 250
 HFG.L,Hilton Food Group,NEB,FTSE 250
+HOC.L,Hochschild Mining,NEB,FTSE 250
 HTG.L,Hunting,NEB,FTSE 250
-HTWS.L,Helios Towers,NEB,FTSE 250
 ICOP.MI,ICOP,NEB,FTSE Italia Mid Cap
 ICOS.MI,Intercos,NEB,FTSE Italia Mid Cap
 IF.MI,Banca Ifis,NEB,FTSE Italia Mid Cap
@@ -975,6 +991,7 @@ JUVE.MI,Juventus,NEB,FTSE Italia Mid Cap
 KIE.L,Kier Group,NEB,FTSE 250
 KLR.L,Keller Group,NEB,FTSE 250
 KNOS.L,Kainos,NEB,FTSE 250
+LKFT.AS,Galapagos,NEB,AMX
 LRE.L,Lancashire Holdings,NEB,FTSE 250
 LUVE.MI,LU-VE,NEB,FTSE Italia Mid Cap
 MAB.L,Mitchells & Butlers,NEB,FTSE 250
@@ -1052,7 +1069,6 @@ VEIL.L,Vietnam Enterprise Investments,NEB,FTSE 250
 VLX.L,Volex,NEB,FTSE 250
 VSVS.L,Vesuvius,NEB,FTSE 250
 WBD.MI,Webuild,NEB,FTSE Italia Mid Cap
-WDP.AS,WDP,NEB,AMX
 WIIT.MI,WIIT,NEB,FTSE Italia Mid Cap
 WIX.L,Wickes,NEB,FTSE 250
 WIZZ.L,Wizz Air,NEB,FTSE 250
@@ -1105,7 +1121,7 @@ APH,Amphenol,US,S&P 500
 APO,Apollo Global Management,US,S&P 500
 APP,AppLovin,US,S&P 500;Nasdaq 100
 APTV,Aptiv,US,S&P 500
-ARE,Alexandria Real Estate Equities,US,S&P 500
+ARE,Alexandria Real Estate Equities,US,
 ARES,Ares Management,US,S&P 500
 ARM,Arm Holdings,US,Nasdaq 100
 ASML,ASML Holding,US,Nasdaq 100
@@ -1351,6 +1367,7 @@ LIN,Linde plc,US,S&P 500;Nasdaq 100
 LITE,Lumentum,US,S&P 500;Nasdaq 100
 LLY,Lilly (Eli),US,S&P 500
 LMT,Lockheed Martin,US,S&P 500
+LNG,Cheniere Energy,US,S&P 500
 LNT,Alliant Energy,US,S&P 500
 LOW,Lowe's,US,S&P 500
 LRCX,Lam Research,US,S&P 500;Nasdaq 100
@@ -1379,7 +1396,7 @@ MLM,Martin Marietta Materials,US,S&P 500
 MMM,3M,US,S&P 500
 MNST,Monster Beverage,US,S&P 500;Nasdaq 100
 MO,Altria,US,S&P 500
-MOS,Mosaic Company (The),US,S&P 500
+MOS,Mosaic Company (The),US,
 MPC,Marathon Petroleum,US,S&P 500
 MPWR,Monolithic Power Systems,US,S&P 500;Nasdaq 100
 MRK,Merck & Co.,US,S&P 500
@@ -1467,6 +1484,7 @@ RKLB,Rocket Lab,US,Nasdaq 100
 RKT,Rocket Companies,US,S&P 500
 RL,Ralph Lauren Corporation,US,S&P 500
 RMD,ResMed,US,S&P 500
+ROIV,Roivant Sciences,US,S&P 500
 ROK,Rockwell Automation,US,S&P 500
 ROL,"Rollins, Inc.",US,S&P 500
 ROP,Roper Technologies,US,S&P 500;Nasdaq 100
