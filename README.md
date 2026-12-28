@@ -405,6 +405,12 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Neueste Fakten suchen** speichert Sätze privat im Dokument `_ki`. Sätze ohne https-Quelle verwirft die Seite. Sie sind als „nicht nachgeprüft“ gekennzeichnet und stehen getrennt von den geprüften Fakten.
 - **Eigene Frage** bekommt die Zahlen der Seite mit. Käufe, Notizen, Kriterien und Regeln gehen nie hinaus; der Seitentest prüft das.
 
+## Zehn Analysen
+
+- Aktienseite → „Fakten“ (`TIEFE` in `web/index.html`). Neun schreibt Claude mit Websuche, nur auf Knopfdruck. Jeder Punkt hat eine https-Quelle oder heißt „Einschätzung“. Bewusst keine Punktzahlen und keine Kaufempfehlung.
+- Gespeichert privat im Dokument `_tief`, höchstens 25 Analysen, die ältesten fallen heraus.
+- Das Rechenmodell (`dcf`) rechnet die Seite selbst: freies Geld aus dem Schnitt der letzten drei Jahre, zehn Jahre, danach ewiges Wachstum. Nicht für Banken, Versicherer und Firmen ohne freies Geld.
+
 ## Seitentest
 
 `node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
