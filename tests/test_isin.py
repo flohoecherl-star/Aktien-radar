@@ -12,11 +12,12 @@ REFERENZ = [
 ]
 
 
-def test_referenzwerte_in_der_grundliste():
-    zeilen = isin.lade(isin.BASIS, isin.BASIS)
-    je_symbol = {isin.yahoo_symbol(t, m): z for (t, m), z in zeilen.items()}
+def test_referenzwerte_in_der_grundliste(monkeypatch):
+    """Grundliste samt Handeinträgen (isin.HAND), so wie die Seite sie über sichere() bekommt."""
+    monkeypatch.setattr(isin, "STAND", isin.BASIS)  # nur Eingechecktes, keine lokalen Daten
+    je_symbol = {isin.yahoo_symbol(t, m): i for (t, m), i in isin.sichere().items()}
     for symbol, _, erwartet in REFERENZ:
-        assert (je_symbol[symbol]["isin"], je_symbol[symbol]["status"]) == (erwartet, "sicher"), symbol
+        assert je_symbol.get(symbol) == erwartet, symbol
 
 
 def test_grundliste_nur_gueltige():
