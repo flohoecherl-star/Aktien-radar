@@ -359,6 +359,11 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - Erfolgskontrolle (`_kand`, nur privat): Jede Aktie zählt ab ihrem ersten Auftauchen gegen den Welt-ETF, getrennt nach „in der Zone“ und „noch darüber“. Gemerkt wird beim Öffnen, einmal je Datenstand.
 - Kaufzettel: höchstens drei Aktien, je Sektor eine, ohne Einwand und nahe Zahlen; rechnet mit dem Aktien-Topf aus „Mein Ziel“.
 
+## Kurzfristig und Optionen
+
+- „Kurzfristig handeln“ (`renderKurz`) zeigt neun Regeln aus `scripts/studie_kurz.py` (Feld `kurz` in `rueckschau.json`, danach `rueckschau_kurz.py`). Nur „starker Rücksetzer im Aufwärtstrend“ hielt stand, auch mit anderen Grenzen und in Europa. Signale entstehen aus den Kursdateien des Wochenlaufs, die Messung danach liegt privat in `_kurz`.
+- „Optionen“ (`renderOption`): Black-Scholes im Browser, Vergleich der bezahlten mit der gemessenen Schwankung und dieselbe Wette über alle Startwochen aus zehn Jahren. Optionspreise gibt man selbst ein, die Seite hat keine.
+
 ## 5-Minuten-Scan
 
 - Mehr → „5-Minuten-Scan“ (`renderScan`): fünf Signale (Ausbruch, Käufe von Führungskräften, Schwung, Zahlen über Erwartung, steigende Schätzungen), dann fünf Risiko-Prüfungen, dann die eigenen Pflicht-Kriterien. Höchstens fünf Ideen, zwei je Sektor.
