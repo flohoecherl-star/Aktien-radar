@@ -405,6 +405,13 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Neueste Fakten suchen** speichert Sätze privat im Dokument `_ki`. Sätze ohne https-Quelle verwirft die Seite. Sie sind als „nicht nachgeprüft“ gekennzeichnet und stehen getrennt von den geprüften Fakten.
 - **Eigene Frage** bekommt die Zahlen der Seite mit. Käufe, Notizen, Kriterien und Regeln gehen nie hinaus; der Seitentest prüft das.
 
+## Karte und Kurse, Aufbau am Computer
+
+- „Karte und Kurse“ (`KART` in `web/index.html`) zeigt je Art eine eigene Auswahl mit eigenen Achsen: Für immer (Pflicht erfüllt), Trend (über steigendem 200-Tage-Schnitt, Schwung ab 80, 1 Jahr ab +15 %, höchstens 15 % unter dem Hoch), Wachstum (Umsatz ab +15 % im Jahr, letztes Quartal ab +10 %, Gewinn), Nebenwerte (unter 10 Mrd. €), Tenbagger, Meine, Alle. Die Regeln sortieren nur vor und sind keine geprüften Kaufsignale. Der Platz auf der Karte beschreibt heute und sagt nichts voraus.
+- Anzahl (10, 25, 50, 100, Alle), Darstellung (Punkte, Kurse, Liste) und Art merkt sich der Browser. Filter, Sektor und Farbe liegen hinter „Filter“.
+- Am Computer steht das Diagramm der gewählten Aktie daneben, Pfeiltasten blättern. Am Handy führt Antippen in „Kurse“ und „Liste“ direkt zum Diagramm. Die Kurse stammen aus dem Wochenlauf und sind nicht live.
+- Ab 1.100 Pixel Breite: feste Leiste links (`SEITNAV`), volle Breite, Aktienseite mit Diagramm links und Urteil rechts (`.akre`). Darunter bleibt die Handy-Ansicht.
+
 ## Zehn Analysen
 
 - Aktienseite → „Fakten“ (`TIEFE` in `web/index.html`). Neun schreibt Claude mit Websuche, nur auf Knopfdruck. Jeder Punkt hat eine https-Quelle oder heißt „Einschätzung“. Bewusst keine Punktzahlen und keine Kaufempfehlung.
@@ -413,7 +420,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Seitentest
 
-`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“, mit `karte` nur die Karte am Computer. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
 
 ## Tenbagger-Bereich
 
