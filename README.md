@@ -362,6 +362,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 ## Kurzfristig und Optionen
 
 - „Kurzfristig handeln“ (`renderKurz`) zeigt neun Regeln aus `scripts/studie_kurz.py` (Feld `kurz` in `rueckschau.json`, danach `rueckschau_kurz.py`). Nur „starker Rücksetzer im Aufwärtstrend“ hielt stand, auch mit anderen Grenzen und in Europa. Signale entstehen aus den Kursdateien des Wochenlaufs, die Messung danach liegt privat in `_kurz`.
+- „Trading-Topf“ (`renderPapier`, Dokument `_papier`): Handeln nur auf dem Papier, getrennt vom Depot. Fester Betrag ohne Nachlegen, fester Verkaufstag nach 1 bis 4 Wochen, Kaufsperre ab der eigenen Verlustgrenze. Rechnet nach Gebühren und vergleicht je Kaufgrund mit dem Welt-ETF. „Heute“ erinnert an den Verkaufstag, der Tagesabruf holt Kurse offener Käufe mit.
 - „Optionen“ (`renderOption`): Black-Scholes im Browser, Vergleich der bezahlten mit der gemessenen Schwankung und dieselbe Wette über alle Startwochen aus zehn Jahren. Optionspreise gibt man selbst ein, die Seite hat keine.
 
 ## 5-Minuten-Scan
