@@ -21,12 +21,13 @@ def test_kurse_luecken_und_alte_meldungen():
 
 def test_main_ohne_private_dokumente_als_kauf(tmp_path, monkeypatch):
     (tmp_path / "s.json").write_text(json.dumps({"_favoriten": {"f": {"US:A": {"n": "Alpha"}}}, "_plan": {"summe": 1},
+                                                 "_papier": {"l": [{"k": "US:C", "n": "Gamma"}, {"k": "US:D", "n": "Delta", "x": {"p": 1}}]},
                                                  "x1": {"k": "DE:B", "name": "Beta"}}))
     (tmp_path / "r.json").write_text(json.dumps({"rows": [{"m": "US", "t": "A", "cur": "USD", "k": 9.0}]}))
     monkeypatch.setattr(k, "kurse_in_euro", lambda liste, cur, heute: {s: [(HEUTE, 9.5)] for s in liste})
     monkeypatch.setattr(k, "sammeln", lambda *a: {"aktien": []})
     assert k.main(str(tmp_path / "s.json"), str(tmp_path / "r.json"), HEUTE) == 0
-    assert set(json.loads((tmp_path / "tag.json").read_text())["k"]) == {"US:A", "DE:B"}
+    assert set(json.loads((tmp_path / "tag.json").read_text())["k"]) == {"US:A", "DE:B", "US:C"}  # offener Papierkauf ja, verkaufter nein
 
 
 def test_umrechnung_pence_und_waehrung():

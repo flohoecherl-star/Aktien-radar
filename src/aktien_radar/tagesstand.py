@@ -84,7 +84,9 @@ def main(speicher: str, ranking: str, heute: date | None = None) -> int:
     heute = heute or date.today()
     docs = json.loads(Path(speicher).read_text(encoding="utf-8"))
     rows = {f"{r['m']}:{r['t']}": r for r in json.loads(Path(ranking).read_text(encoding="utf-8"))["rows"]}
-    liste = aktien(docs.get("_favoriten", {}).get("f", {}), [d for n, d in docs.items() if not n.startswith("_")])
+    # Offene Käufe im Trading-Topf (nur Papier) brauchen auch einen Tageskurs, zählen aber nicht als Depot
+    topf = {x["k"]: {"n": x.get("n")} for x in docs.get("_papier", {}).get("l", []) if x.get("k") and not x.get("x")}
+    liste = aktien({**topf, **docs.get("_favoriten", {}).get("f", {})}, [d for n, d in docs.items() if not n.startswith("_")])
     liste = neue_kuerzel(liste, rows)
     if not liste:
         print("Keine Favoriten und keine Käufe eingetragen.")
