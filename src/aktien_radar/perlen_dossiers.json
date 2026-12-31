@@ -1109,5 +1109,791 @@
     "ok": 1
    }
   ]
+ },
+ "US:RL": {
+  "k": "US:RL",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Gewinn ist einmalig erhöht: Im Quartal bis September 2026 halfen 82,3 Mio. $ zurückgezahlte US-Zölle.",
+    "q": "Ralph Lauren, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1037038/000162828026070697/rl-20260926.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:DXCM": {
+  "k": "US:DXCM",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ab 2028 vergibt die US-Krankenkasse für Ältere (Medicare) Zuckersensoren per Ausschreibung. Dexcom rechnet damit, dass sie dann weniger je Sensor zahlt.",
+    "q": "Dexcom, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1093557/000109355726000027/dxcm-20251231.htm",
+    "d": "2026-02-12",
+    "ok": 1
+   },
+   {
+    "t": "Seit 2024 laufen Sammelklagen von Aktionären, 2025 kam eine weitere dazu. Der Vorwurf: falsche oder irreführende Angaben.",
+    "q": "Dexcom, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1093557/000109355726000195/dxcm-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:LRCX": {
+  "k": "US:LRCX",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "China stand im Quartal bis September 2026 für 35 % vom Umsatz, nach 26 % im Quartal davor. Neue Exportregeln der USA könnten diesen Teil treffen.",
+    "q": "Lam Research, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000054/lrcx-20260927.htm",
+    "d": "2026-10-22",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Zu den wichtigsten Kunden gehören Micron, Samsung, SK hynix und TSMC. Bauen sie weniger neue Fabriken, sinkt der Umsatz schnell.",
+    "q": "Lam Research, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000037/lrcx-20260628.htm",
+    "d": "2026-08-07",
+    "ok": 1
+   }
+  ]
+ },
+ "US:ADSK": {
+  "k": "US:ADSK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Autodesk kaufte im August 2026 die Firma MaintainX für 3,54 Mrd. $, vor allem auf Kredit. Die Schulden stiegen seit Januar von 2,5 auf 4,5 Mrd. $.",
+    "q": "Autodesk, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/769397/000076939726000071/adsk-20261031.htm",
+    "d": "2026-11-25",
+    "ok": 1
+   },
+   {
+    "t": "Seit April 2024 läuft eine Sammelklage von Aktionären. Es geht um die Darstellung von freiem Geld und Gewinnspanne.",
+    "q": "Autodesk, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/769397/000076939726000071/adsk-20261031.htm",
+    "d": "2026-11-25",
+    "ok": 1
+   }
+  ]
+ },
+ "US:GRMN": {
+  "k": "US:GRMN",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die wichtigsten Fabriken für Uhren und andere Verbrauchergeräte stehen in Taiwan. Ein Konflikt mit China könnte die Herstellung stoppen.",
+    "q": "Garmin, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1121788/000119312526056028/grmn-20251227.htm",
+    "d": "2026-02-18",
+    "ok": 1
+   },
+   {
+    "t": "Der Gewinn 2026 ist geschönt: Garmin bekam rund 54 Mio. $ zu viel gezahlte US-Zölle zurück. Das kommt so nicht wieder.",
+    "q": "Garmin, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1121788/000119312526435070/grmn-20260926.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ]
+ },
+ "US:ABNB": {
+  "k": "US:ABNB",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Städte verbieten oder begrenzen Kurzzeitmieten. New York hat sie 2023 praktisch verboten, weitere Orte prüfen Ähnliches.",
+    "q": "Airbnb, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1559720/000155972026000004/abnb-20251231.htm",
+    "d": "2026-02-12",
+    "ok": 1
+   },
+   {
+    "t": "Spaniens Verbraucherministerium verhängte 2025 eine Strafe von rund 65 Mio. € wegen Anzeigen, die gegen Regeln verstoßen sollen. Airbnb wehrt sich.",
+    "q": "Airbnb, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1559720/000155972026000032/abnb-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:RMD": {
+  "k": "US:RMD",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Abnehmspritzen könnten den Markt für Schlafmasken verkleinern: Weniger Übergewicht heißt weniger Atemaussetzer. In den USA ist ein solches Mittel dafür schon zugelassen.",
+    "q": "ResMed, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/943819/000094381926000047/rmd-20260630.htm",
+    "d": "2026-08-13",
+    "ok": 1
+   },
+   {
+    "t": "Die Sparte Software für Pflegeheime schrumpfte im Quartal bis September 2026 um 7 % auf 155 Mio. $.",
+    "q": "ResMed, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/943819/000094381926000089/rmd-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   }
+  ]
+ },
+ "US:EW": {
+  "k": "US:EW",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "72 % vom Umsatz kommen von einem Produkt: Herzklappen, die per Katheter eingesetzt werden (neun Monate 2026).",
+    "q": "Edwards Lifesciences, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1099800/000109980026000054/ew-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Die US-Steuerbehörde fordert für 2015 bis 2017 rund 265 Mio. $ nach. Für die Jahre ab 2018 läuft die Prüfung noch.",
+    "q": "Edwards Lifesciences, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1099800/000109980026000054/ew-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:INCY": {
+  "k": "US:INCY",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Mittel Jakafi brachte in neun Monaten 2026 noch 53 % vom Umsatz. Die Patente auf seinen Wirkstoff laufen 2028 aus, dann kommen Nachahmer.",
+    "q": "Incyte, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/879169/000087916926000066/incy-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Der Umsatz 2026 ist einmalig erhöht: 246 Mio. $ beim Mittel Opzelura stammen aus einem beigelegten Streit mit der US-Gesundheitsbehörde.",
+    "q": "Incyte, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/879169/000087916926000066/incy-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:P": {
+  "k": "US:P",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Speicherchips wurden teurer: Von 100 $ Umsatz mit Geräten blieben im Quartal bis Oktober 2026 nur 67 $ nach Herstellungskosten, vorher 72 $. Die Firma hat die Preise schon erhöht.",
+    "q": "Everpure (früher Pure Storage), Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000114/pstg-20261101.htm",
+    "d": "2026-12-09",
+    "ok": 1
+   },
+   {
+    "t": "In Lager und Vorauszahlungen steckt viel Geld: In neun Monaten flossen dafür rund 960 Mio. $ ab, im Vorjahr 160 Mio. $.",
+    "q": "Everpure (früher Pure Storage), Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1474432/000147443226000114/pstg-20261101.htm",
+    "d": "2026-12-09",
+    "ok": 1
+   }
+  ]
+ },
+ "US:FDS": {
+  "k": "US:FDS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Es bleibt weniger hängen: Die operative Marge fiel im Geschäftsjahr 2026 von 32,2 auf 28,3 %, vor allem durch höhere Personalkosten und einen Umbau.",
+    "q": "FactSet, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1013237/000162828026066391/fds-20260831.htm",
+    "d": "2026-10-20",
+    "ok": 1
+   }
+  ]
+ },
+ "US:JKHY": {
+  "k": "US:JKHY",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die Kundschaft schrumpft: Von 2020 bis 2025 sank die Zahl der US-Banken um 13 %, vor allem durch Zusammenschlüsse. Jede Fusion kann einen Kunden kosten.",
+    "q": "Jack Henry, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/779152/000077915226000067/jkhy-20260630.htm",
+    "d": "2026-08-28",
+    "ok": 1
+   }
+  ]
+ },
+ "US:PAYX": {
+  "k": "US:PAYX",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Kerngeschäft Lohnabrechnung wächst langsam: Der Umsatz stieg im Quartal bis November 2026 um 3 %. Die Zinsen auf Kundengelder brachten 8 % weniger.",
+    "q": "Paychex, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/723531/000072353126000013/payx-20261130.htm",
+    "d": "2026-12-22",
+    "ok": 1
+   }
+  ]
+ },
+ "US:MSI": {
+  "k": "US:MSI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Motorola kauft Wachstum zu: 4,4 Mrd. $ für Silvus 2025 und 1,3 Mrd. $ für D-Fend 2026. Die langfristigen Schulden stiegen in neun Monaten von 8,4 auf 9,4 Mrd. $.",
+    "q": "Motorola Solutions, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/68505/000006850526000044/msi-20261003.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Teurere Speicherchips und Zölle erhöhen die Kosten.",
+    "q": "Motorola Solutions, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/68505/000006850526000044/msi-20261003.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:KEYS": {
+  "k": "US:KEYS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Wachstum hängt an Messgeräten für KI-Chips und Rechenzentren. Die Firma warnt selbst, dass das starke Wachstum mancher Märkte nicht anhalten muss.",
+    "q": "Keysight, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1601046/000160104626000036/keys-20260731.htm",
+    "d": "2026-09-02",
+    "ok": 1
+   }
+  ]
+ },
+ "US:ARM": {
+  "k": "US:ARM",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Fünf Kunden standen im Geschäftsjahr 2026 für rund 57 % vom Umsatz. Der größte ist Arm China mit 16 %, ein weiterer der Großaktionär SoftBank.",
+    "q": "Arm, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm",
+    "d": "2026-05-26",
+    "ok": 1
+   }
+  ]
+ },
+ "EU:UCB.BR": {
+  "k": "EU:UCB.BR",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Beim wichtigsten Mittel Bimzelx sinken die Preise: Seit Juni 2026 zahlt ein großer US-Kassenverwalter dafür von Anfang an, verlangt aber Rabatte. Das drückt den Umsatz je Packung.",
+    "q": "GuruFocus, Mitschrift zum Halbjahr 2026",
+    "url": "https://www.gurufocus.com/stock/CHIX:UCBb/transcripts/8996562",
+    "d": "2026-07-30"
+   },
+   {
+    "t": "Für das Epilepsie-Mittel Briviact gibt es in den USA seit Februar 2026 Nachahmer. UCB rechnet dort mit 80 % weniger Umsatz binnen zwölf Monaten.",
+    "q": "GuruFocus, Mitschrift zum Halbjahr 2026",
+    "url": "https://www.gurufocus.com/stock/CHIX:UCBb/transcripts/8996562",
+    "d": "2026-07-30"
+   }
+  ]
+ },
+ "EU:RACE.MI": {
+  "k": "EU:RACE.MI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ferrari liefert weniger Autos aus: 3.368 im dritten Quartal 2026, 33 weniger als im Vorjahr. Das Wachstum kommt aus teureren Modellen und Sonderwünschen.",
+    "q": "Il Sole 24 Ore zum Quartalsbericht",
+    "url": "https://en.ilsole24ore.com/art/ferrari-13-per-cent-431-million-profit-in-the-third-quarter-7-per-cent-1896-million-revenue-AJ6hu32B",
+    "d": "2026-11-03"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Ferrari erwartet für 2026 rund 7,65 Mrd. € Umsatz. Die Bestellungen reichen laut Firma bis ins Jahr 2028.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/ferrari-n-v-race-q3-2026_3guYUjD9",
+    "d": "2026-11-03"
+   }
+  ]
+ },
+ "EU:LPP.WA": {
+  "k": "EU:LPP.WA",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Wachstum hängt an der Billigmarke Sinsay und an neuen Läden: 109 der 135 neuen Geschäfte im Quartal gehören zu ihr. Je größer ihr Anteil, desto weniger bleibt vom Umsatz hängen.",
+    "q": "FashionUnited zum Quartalsbericht",
+    "url": "https://fashionunited.com/news/business/sinsay-drives-lpps-third-quarter-revenue-growth-of-20-8-percent/2026120476137",
+    "d": "2026-12-04"
+   }
+  ]
+ },
+ "EU:AZN.L": {
+  "k": "EU:AZN.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Diabetes-Mittel Farxiga brachte im dritten Quartal 2026 25 % weniger Umsatz (1,6 Mrd. $), weil es Nachahmer gibt. In China drücken staatliche Ausschreibungen die Preise.",
+    "q": "AstraZeneca, Pressemitteilung 3. Quartal 2026",
+    "url": "https://www.astrazeneca.com/media-centre/press-releases/2026/9m-and-q3-2026-results.html",
+    "d": "2026-10-30"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Für 2026 erwartet AstraZeneca trotzdem ein Umsatzplus im mittleren bis hohen einstelligen Prozentbereich, getragen von Krebsmitteln.",
+    "q": "Zacks zum Quartalsbericht",
+    "url": "https://www.zacks.com/stock/news/3019736/azn-q3-earnings-beat-estimates,-oncology-drugs-drive-sales-growth",
+    "d": "2026-10-30"
+   }
+  ]
+ },
+ "EU:EDV.L": {
+  "k": "EU:EDV.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Eine von fünf Minen (Mana) steht still, wohl bis zum zweiten Quartal 2027. Die Firma fördert 2026 deshalb nur die untere Hälfte der geplanten Menge.",
+    "q": "Endeavour, Pressemitteilung 3. Quartal 2026",
+    "url": "https://globenewswire.com/news-release/2026/11/12/3401245/0/en/endeavour-reports-strong-q3-2026-results.html",
+    "d": "2026-11-12"
+   }
+  ]
+ },
+ "EU:DLG.MI": {
+  "k": "EU:DLG.MI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das starke Wachstum kommt von Profi-Kaffeemaschinen (über 35 % mehr). Das viel größere Geschäft mit Haushaltsgeräten wuchs im dritten Quartal 2026 nur um 3,6 %.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/de-longhi-s-p-a-dlg-q3-2026_ontX2Fi6",
+    "d": "2026-11-12"
+   },
+   {
+    "t": "Die höhere Gewinnprognose für 2026 enthält zurückgezahlte Zölle. Das kommt so nicht wieder.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/de-longhi-s-p-a-dlg-q3-2026_ontX2Fi6",
+    "d": "2026-11-12"
+   }
+  ]
+ },
+ "EU:EXPN.L": {
+  "k": "EU:EXPN.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die Aktie hatte bis Mitte November 2026 fast ein Fünftel verloren. Offen ist, wie stark KI das Geschäft mit Kreditdaten verändert.",
+    "q": "Interactive Investor zum Halbjahresbericht",
+    "url": "https://www.ii.co.uk/analysis-commentary/ii-view-ai-gives-boost-experians-profit-margin-ii540931",
+    "d": "2026-11-18"
+   }
+  ]
+ },
+ "EU:DNP.WA": {
+  "k": "EU:DNP.WA",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Bestehende Läden wachsen nicht mehr: nur 0,1 % mehr Umsatz im dritten Quartal 2026. Lebensmittel wurden billiger, und Dino hält die Preise niedrig. Vom Umsatz blieb weniger hängen.",
+    "q": "XYZ.pl zum Quartalsbericht",
+    "url": "https://xyz.pl/dzieje-sie/dino-pokazalo-wyniki-za-iii-kw-symboliczne-zmiany-wzgledem-2025-roku-4672",
+    "d": "2026-11-05"
+   }
+  ]
+ },
+ "EU:GSK.L": {
+  "k": "EU:GSK.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Von 2028 bis 2030 verlieren die HIV-Mittel mit dem Wirkstoff Dolutegravir ihren Patentschutz. Sie gehören zu den wichtigsten Umsatzbringern.",
+    "q": "GSK, Bericht 3. Quartal 2026",
+    "url": "https://www.investegate.co.uk/announcement/rns/gsk--gsk/3rd-quarter-results/9844531",
+    "d": "2026-10-28"
+   },
+   {
+    "t": "Das Geschäft mit Impfstoffen schrumpft: 2 % weniger Umsatz im dritten Quartal 2026, beim Gürtelrose-Impfstoff Shingrix 5 % weniger.",
+    "q": "GSK, Bericht 3. Quartal 2026",
+    "url": "https://www.investegate.co.uk/announcement/rns/gsk--gsk/3rd-quarter-results/9844531",
+    "d": "2026-10-28"
+   }
+  ]
+ },
+ "EU:NOVO-B.CO": {
+  "k": "EU:NOVO-B.CO",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Novo verliert Preismacht: Die Listenpreise in den USA sinken zum 1. Januar 2027. Der Umsatz mit der Wegovy-Spritze fiel dort im dritten Quartal 2026 um 13 %.",
+    "q": "Finimize zum Quartalsbericht",
+    "url": "https://finimize.com/content/novo-nordisk-raised-its-2026-outlook-again-on-strong-wegovy-pill-sales",
+    "d": "2026-11-04"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Für 2026 erwartet Novo beim bereinigten Umsatz und Betriebsgewinn etwa Stillstand (−2 bis +2 % ohne Wechselkurse).",
+    "q": "Chemxplore zum Quartalsbericht",
+    "url": "https://chemxplore.com/news/novo-nordisk-raises-full-year-outlook",
+    "d": "2026-11-04"
+   }
+  ]
+ },
+ "EU:BELA.AT": {
+  "k": "EU:BELA.AT",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "In Rumänien schrumpft das Geschäft: rund 2 % weniger Umsatz in elf Monaten 2026. Höhere Mehrwertsteuer und die schwache Währung drücken dort auch die Gewinnspanne.",
+    "q": "Cyprus Mail zu den Monatszahlen",
+    "url": "https://cyprus-mail.com/2026/12/05/jumbo-reports-higher-cyprus-sales-welcomes-eu-online-retail-charge",
+    "d": "2026-12-05"
+   }
+  ]
+ },
+ "EU:LAGR-B.ST": {
+  "k": "EU:LAGR-B.ST",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ein großer Teil vom Wachstum ist zugekauft: 9 der 22 Prozentpunkte im Quartal bis September 2026. Ohne gute und bezahlbare Zukäufe wächst die Firma deutlich langsamer.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/lagercrantz-group-lagr-q2-26-27_3PIR2PBb",
+    "d": "2026-10-23"
+   }
+  ]
+ },
+ "EU:REY.MI": {
+  "k": "EU:REY.MI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die Kosten steigen schneller als der Umsatz: In neun Monaten 2026 wuchs der Umsatz um 9,2 %, der Betriebsgewinn nur um 2 %.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/reply-s-p-a-rey-q3-2026_oqsR9cyw",
+    "d": "2026-11-12"
+   }
+  ]
+ },
+ "EU:FDJU.PA": {
+  "k": "EU:FDJU.PA",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Höhere Glücksspielsteuern drücken das Geschäft: 62 Mio. € zusätzlich in neun Monaten 2026. Der Umsatz fiel im dritten Quartal um 8,1 %, die Firma senkte ihre Ziele erneut.",
+    "q": "iGaming Business zum Quartalsbericht",
+    "url": "https://igamingbusiness.com/finance/fdj-united-lowers-2026-guidance-as-euromillions-slump-and-tax-rises-hit-revenue/",
+    "d": "2026-10-21"
+   }
+  ]
+ },
+ "EU:CCH.L": {
+  "k": "EU:CCH.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ein Teil vom Geschäft steckt in Russland, wo die Firma 2026 weiter mehr verkaufte. Dazu kommt der Kauf des größten Coca-Cola-Abfüllers in Afrika mit neuen Währungsrisiken.",
+    "q": "Coca-Cola HBC, Bericht 3. Quartal 2026",
+    "url": "https://www.investegate.co.uk/announcement/rns/coca-cola-hbc-ag-cdi---cch/strong-q3-drives-improved-fy-revenue-guidance/9856815",
+    "d": "2026-11"
+   }
+  ]
+ },
+ "EU:UMG.AS": {
+  "k": "EU:UMG.AS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Durch den Kauf von Downtown bleibt weniger hängen: Die Marge sank im dritten Quartal 2026 von 22,0 auf 21,5 %. Als Risiko nennt die Firma auch Musik, die von KI gemacht ist.",
+    "q": "Music Business Worldwide zum Quartalsbericht",
+    "url": "https://www.musicbusinessworldwide.com/supercharged-royalties-downtowns-margins-and-more-cost-cuts-what-i-learned-from-umgs-q3-earnings-call/",
+    "d": "2026-10-30"
+   }
+  ]
+ },
+ "EU:JMT.LS": {
+  "k": "EU:JMT.LS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die wichtigste Kette Biedronka verkauft in bestehenden Läden weniger: 1,8 % weniger im dritten Quartal 2026. Lebensmittel wurden billiger, und der Wettbewerb in Polen ist hart.",
+    "q": "ESM Magazine zum Quartalsbericht",
+    "url": "https://www.esmmagazine.com/retail/jeronimo-martins-nine-month-net-profit-falls-amid-tough-competition-324826",
+    "d": "2026-10-28"
+   }
+  ]
+ },
+ "EU:AXFO.ST": {
+  "k": "EU:AXFO.ST",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Umsatz wuchs im dritten Quartal 2026 nur um 1,9 %. Lebensmittel wurden billiger, die Kosten steigen, und der Wettbewerb ist laut Firma hart.",
+    "q": "Axfood, Bericht 3. Quartal 2026",
+    "url": "https://www.inderes.dk/en/releases/axfood-continued-volume-growth-in-a-dynamic-market",
+    "d": "2026-10-22"
+   }
+  ]
+ },
+ "EU:AAF.L": {
+  "k": "EU:AAF.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der starke Gewinn hängt an afrikanischen Währungen: Ohne Wechselkurse wuchs der Umsatz im Halbjahr bis September 2026 um 20,8 %, mit ihnen um 28,2 %. Dreht der Kurs, dreht auch dieser Vorteil.",
+    "q": "TechAfrica News zum Halbjahresbericht",
+    "url": "https://techafricanews.com/2026/10/30/airtel-africa-revenue-rises-28-percent-first-half-2026/",
+    "d": "2026-10-30"
+   },
+   {
+    "t": "2023 kostete der Absturz der nigerianischen Währung in einem Halbjahr 471 Mio. $.",
+    "q": "Airtel Africa, Halbjahresbericht 2023",
+    "url": "https://www.lse.co.uk/rns/half-year-results-c8x25qlrpb87581.html",
+    "d": "2023-10-30"
+   }
+  ]
+ },
+ "DE:G24": {
+  "k": "DE:G24",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die Hälfte vom Wachstum ist zugekauft: Im dritten Quartal 2026 stieg der Umsatz um 20 %, ohne die neuen Portale in Spanien um 10 %. Dort bleiben von 100 € Umsatz nur 34 € hängen, sonst 63 €.",
+    "q": "Boerse Global zum Quartalsbericht",
+    "url": "https://www.boerse-global.de/scout24-aktie-ohne-spanien-klettert-die-marge/838854",
+    "d": "2026-11"
+   }
+  ]
+ },
+ "DE:ZAL": {
+  "k": "DE:ZAL",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Unter dem Strich stand im dritten Quartal 2026 ein Verlust von 18 Mio. €, vor allem durch einmalige Kosten. Das Wachstum liegt 2026 nur in der unteren Hälfte der geplanten Spanne.",
+    "q": "FashionUnited zum Quartalsbericht",
+    "url": "https://fashionunited.de/nachrichten/business/zalando-steigert-quartalsumsatz-um-funf-prozent/2026110369195",
+    "d": "2026-11-03"
+   }
+  ]
+ },
+ "DE:SAP": {
+  "k": "DE:SAP",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Cloud-Geschäft glänzt durch Einmaleffekte: Im dritten Quartal 2026 halfen Nachzahlungen von Kunden, die vorher in Geldnot waren. Die Firma rechnet beim Auftragsbestand mit etwas weniger Tempo.",
+    "q": "SAP, Quartalsmitteilung 3. Quartal 2026",
+    "url": "https://news.sap.com/2026/10/sap-announces-q3-2026-results/",
+    "d": "2026-10-21"
+   }
+  ]
+ },
+ "DE:NDX1": {
+  "k": "DE:NDX1",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Nordex baute im dritten Quartal 2026 weniger auf: 2.021 Megawatt nach 2.576 im Vorjahr. Die höhere Gewinnprognose liegt zum Teil daran, dass eingeplante Risiken ausblieben.",
+    "q": "Solarserver zu den Quartalszahlen",
+    "url": "https://www.solarserver.de/2026/10/16/nordex-hebt-nach-starkem-q3-prognose-fuer-2026-an/",
+    "d": "2026-10-16"
+   }
+  ]
+ },
+ "DE:SIX2": {
+  "k": "DE:SIX2",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "In den USA fallen die Preise für Gebrauchtwagen. Sixt verkauft Mietwagen nach kurzer Zeit weiter und verdient dann weniger. Die Nachfrage lag 2026 nur auf Vorjahresniveau.",
+    "q": "stock3 zum Quartalsbericht",
+    "url": "https://stock3.com/news/sixt-faehrt-der-flaute-davon-und-gewinnt-marktanteile-17391100",
+    "d": "2026-11"
+   }
+  ]
+ },
+ "DE:HOT": {
+  "k": "DE:HOT",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Boom hängt an Rechenzentren für KI: In zwölf Monaten kamen daraus Aufträge für knapp 27 Mrd. €. Bauen die großen Cloud-Anbieter weniger, fehlt dieser Schub.",
+    "q": "cash.ch zum Quartalsbericht",
+    "url": "https://www.cash.ch/news/top-news/hochtief-wachst-im-sog-des-rechencenter-booms-rasant-982879",
+    "d": "2026-11"
+   }
+  ]
+ },
+ "NEB:GNC.L": {
+  "k": "NEB:GNC.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Kauf von Bakkavor kostet: Der Gewinn vor Steuern fiel im Geschäftsjahr 2026 um 37 % auf 49,9 Mio. £, weil 101,5 Mio. £ einmalige Kosten anfielen.",
+    "q": "AJ Bell zum Jahresbericht",
+    "url": "https://www.ajbell.co.uk/news/articles/greencore-says-bakkavor-integration-going-well-profit-hits-forecast",
+    "d": "2026-11"
+   }
+  ]
+ },
+ "NEB:MAIRE.MI": {
+  "k": "NEB:MAIRE.MI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ein großer Teil vom Geschäft liegt im Nahen Osten, allein ein Projekt dort ist 8,7 Mrd. $ groß. 2026 musste die Firma wegen der Krise Lieferwege umleiten.",
+    "q": "Euronext / Reuters zum Quartalsbericht",
+    "url": "https://live.euronext.com/en/financial-news/maires-profit-jumps-changes-logistic-routes-support-mideast-operations",
+    "d": "2026-10-27"
+   }
+  ]
+ },
+ "INT:9992.HK": {
+  "k": "INT:9992.HK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Hype um die Labubu-Figuren ist vorbei: Der Umsatz brach im dritten Quartal 2026 um 45 bis 50 % ein, in Amerika um 70 bis 75 %.",
+    "q": "South China Morning Post",
+    "url": "https://www.scmp.com/business/china-business/article/3372313/pop-mart-reports-45-50-revenue-decline-labubu-sales-weaken-across-major-markets",
+    "d": "2026-10"
+   }
+  ]
+ },
+ "INT:2020.HK": {
+  "k": "INT:2020.HK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die beiden großen Marken schrumpfen: Im dritten Quartal 2026 verkaufte Anta im mittleren einstelligen Prozentbereich weniger, Fila etwas weniger.",
+    "q": "SGI Europe",
+    "url": "https://www.sgieurope.com/financial-results/anta-q3-2026-retail-sales-anta-and-fila-decline/123724.article",
+    "d": "2026-10"
+   },
+   {
+    "t": "Für rund 1,5 Mrd. € kaufte Anta 29 % an Puma. Puma schreibt Verluste, und der Umsatz sinkt.",
+    "q": "KrASIA",
+    "url": "https://kr-asia.com/anta-pushes-higher-with-puma-stake-as-domestic-pressures-mount",
+    "d": "2026-08"
+   }
+  ]
+ },
+ "INT:9999.HK": {
+  "k": "INT:9999.HK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Umsatz schrumpft: 1,8 % weniger im dritten Quartal 2026, auch bei den Spielen, die den größten Teil ausmachen.",
+    "q": "Grafa zum Quartalsbericht",
+    "url": "https://grafa.com/en/news/united-states/netease-q3-2026-revenue-falls-1-8-percent",
+    "d": "2026-11-19"
+   }
+  ]
+ },
+ "INT:9633.HK": {
+  "k": "INT:9633.HK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Geschäft mit Trinkwasser wächst kaum noch: 2,1 % mehr im ersten Halbjahr 2026. Plastik für Flaschen wurde teurer, das trifft das zweite Halbjahr stärker.",
+    "q": "36Kr zum Halbjahresbericht",
+    "url": "https://eu.36kr.com/de/p/3956469187247488",
+    "d": "2026-08"
+   }
+  ]
+ },
+ "INT:1177.HK": {
+  "k": "INT:1177.HK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ein Teil vom Wachstum sind einzelne Lizenzverkäufe an andere Pharmafirmen: 0,98 Mrd. Yuan im ersten Halbjahr 2026 nach 0,04 Mrd. im Vorjahr. Solche Zahlungen schwanken stark.",
+    "q": "Sino Biopharm, Halbjahresbericht 2026",
+    "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0819/2026081900298.pdf",
+    "d": "2026-08-19"
+   }
+  ]
+ },
+ "INT:3692.HK": {
+  "k": "INT:3692.HK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Gewinn ist einmalig erhöht: Rund 631 Mio. Yuan kamen im ersten Halbjahr 2026 aus gestiegenen Firmenbeteiligungen, nicht aus Medikamenten.",
+    "q": "iTiger zum Halbjahresbericht",
+    "url": "https://www.itiger.com/news/1118932488",
+    "d": "2026-08"
+   }
+  ]
+ },
+ "INT:QAN.AX": {
+  "k": "INT:QAN.AX",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Kerosin ist teuer: Für das Halbjahr bis Dezember 2026 rechnet Qantas mit 3,75 Mrd. australischen Dollar. Die Firma hebt die Preise und streicht Flüge.",
+    "q": "Qantas, Mitteilung bei Mirage News",
+    "url": "https://www.miragenews.com/qantas-group-market-update-1772943/",
+    "d": "2026-11-06"
+   }
+  ]
+ },
+ "EU:ASM.AS": {
+  "k": "EU:ASM.AS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Über 30 % vom Umsatz kamen 2025 aus China, und das Geschäft dort trug auch 2026 viel zum Wachstum bei. Neue Exportregeln könnten es treffen.",
+    "q": "Quartr zum 1. Quartal 2026",
+    "url": "https://quartr.com/events/asm-international-nv-asm-q1-2026_oj7A38im",
+    "d": "2026-04-21"
+   }
+  ]
+ },
+ "EU:CPG.L": {
+  "k": "EU:CPG.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Compass kauft viel zu: 2,5 Mrd. $ im Geschäftsjahr 2026, fast doppelt so viel wie im Vorjahr. Die Schulden lagen dadurch zum Halbjahr über dem eigenen Zielbereich.",
+    "q": "Compass, Jahresbericht 2026",
+    "url": "https://s25.q4cdn.com/492674017/files/doc_news/Full-Year-Results-Announcement-2026.pdf",
+    "d": "2026-11-24"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Für das Geschäftsjahr 2027 erwartet Compass rund 7 % Wachstum aus eigener Kraft.",
+    "q": "Compass, Jahresbericht 2026",
+    "url": "https://s25.q4cdn.com/492674017/files/doc_news/Full-Year-Results-Announcement-2026.pdf",
+    "d": "2026-11-24"
+   }
+  ]
+ },
+ "EU:WKL.AS": {
+  "k": "EU:WKL.AS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Gedruckte Bücher und Hefte schrumpfen und kosten rund einen Prozentpunkt Wachstum. Im vierten Quartal 2026 steigen dazu die Ausgaben für Entwicklung und Umbau deutlich.",
+    "q": "Wolters Kluwer, Bericht 9 Monate 2026",
+    "url": "https://www.wolterskluwer.com/en/news/wolters-kluwer-2026-nine-month-trading-update",
+    "d": "2026-11-04"
+   }
+  ]
  }
 }
