@@ -1504,7 +1504,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
   // KI-Dossier: jeder Punkt zeigt seinen Beleg; „KI-Wissen“ ist Modellwissen ohne Quelle und gestrichelt markiert
   const datum = t => t.split("-").reverse().join(".");
   function belegHtml(p, x){
-    const nr = n => p.news[n-1] ? `<a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener" title="${esc(p.news[n-1].h)} (${esc(p.news[n-1].q)}, ${esc(p.news[n-1].d)})">${n}</a>` : n;
+    const nr = n => p.news[n-1] ? `<a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener" title="${esc(p.news[n-1].h)} (${esc(p.news[n-1].q)}, ${esc(p.news[n-1].d)})">${n}</a>${p.news[n-1].alt?" (vermutlich ein alter Artikel)":""}` : n;
     return x.beleg==="News" ? `<span class="beleg">News ${x.news_nr.map(nr).join(", ")}</span>`
       : x.beleg==="KI-Wissen" ? `<span class="beleg ki" title="Wissen des KI-Modells, nicht durch die Daten belegt, eventuell veraltet">KI-Wissen</span>`
       : `<span class="beleg">Kennzahl</span>`;
@@ -1528,7 +1528,7 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
       <div><h3>Stärken im Profil ${pr.label}</h3>${bars}
         ${plus.length ? `<ul>${plus.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Nichts sticht deutlich heraus (kein Wert über 70).</p>"}
         ${minus.length ? `<p><b>Schwachpunkte:</b> ${esc(minus.join(", "))}.</p>` : ""}</div>
-      ${p ? `<div class="two">${punkt(p, p.chance, "pro", "Chance")}${punkt(p, p.risiko, "con", "Risiko")}</div><p class="note">Chance und Risiko: KI-Text vom ${datum(p.e)}.</p>` : ""}
+      ${p ? `<div class="two">${punkt(p, p.chance, "pro", "Chance")}${punkt(p, p.risiko, "con", "Risiko")}</div><p class="note">Chance und Risiko: KI-Text vom ${datum(p.e)}.${p.alt ? " Vorsicht: Der Text beruft sich zum Teil auf alte Artikel, siehe „Pro & Contra“." : ""}</p>` : ""}
       ${themen ? `<div><h3>Themen</h3>${themen}</div>` : ""}${strat}`;
   }
 
@@ -1593,12 +1593,13 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     const teile = ["besonderheit","dafuer","dagegen"].flatMap(k => p[k]||[]).concat([p.chance, p.risiko].filter(Boolean));
     const used = [...new Set(teile.flatMap(x => x.news_nr||[]))].sort((a,b)=>a-b).filter(n=>p.news[n-1]);
     return `<p class="note">KI-Text vom ${datum(p.e)}. Kurse und Zahlen darin haben diesen Stand. Er erklärt den Rang, ändert ihn nicht.</p>
+      ${p.alt ? `<p class="warnbox">Vorsicht: ${p.alt===1?"Eine zitierte Meldung ist":`${p.alt} zitierte Meldungen sind`} vermutlich alt. Google News zeigt manche früheren Analystenartikel mit neuem Datum. Punkte, die nur darauf beruhten, sind entfernt; im übrigen Text kann noch etwas davon stehen. Beim nächsten Lauf wird er neu geschrieben.</p>` : ""}
       <p>${esc(p.kurzfassung)}</p>
       <div><h3>Was sie besonders macht</h3>${list(p.besonderheit)}</div>
       <div class="two"><div><h3 class="pro">Dafür</h3>${list(p.dafuer)}</div><div><h3 class="con">Dagegen</h3>${list(p.dagegen)}</div></div>
       <div><h3>Warum der Markt sie günstig bewertet</h3><p>${esc(p.warum_guenstig)}</p></div>
       <div><h3>Die positive Lesart wäre widerlegt, wenn</h3><ul>${(p.these_falsch_wenn||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="note">${esc(p.datenlage)}</p></div>
-      ${used.length ? `<div class="src"><h3>Meldungen</h3><ul>${used.map(n => `<li>${n}: <a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener">${esc(p.news[n-1].h)}</a> (${esc(p.news[n-1].q)}, ${datum(p.news[n-1].d)})</li>`).join("")}</ul></div>` : ""}`;
+      ${used.length ? `<div class="src"><h3>Meldungen</h3><ul>${used.map(n => `<li>${n}: <a href="${esc(p.news[n-1].u)}" target="_blank" rel="noopener">${esc(p.news[n-1].h)}</a> (${esc(p.news[n-1].q)}, ${p.news[n-1].alt?"Datum falsch, vermutlich viel älter":datum(p.news[n-1].d)})</li>`).join("")}</ul></div>` : ""}`;
   }
 
   const TABS = {ueber:["Überblick",tabUeber], krit:["Kriterien",tabKrit], chart:["Chart",tabChart], zahlen:["Zahlen",tabZahlen], ki:["Pro & Contra",tabKi]};

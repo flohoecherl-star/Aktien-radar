@@ -177,6 +177,8 @@ def dossier_section(reliable: pd.DataFrame, profil: str, names: dict, dossiers: 
             d, news = dossiers[k]["dossier"], dossiers[k]["news"]
             lines += [f"### {names.get(k, r.ticker)} ({r.ticker}, {label}) · Stand {dossiers[k]['erstellt']}", "",
                       d["kurzfassung"], ""]
+            if d.get("alt"):
+                lines += [f"Vorsicht: {d['alt']} zitierte Meldung(en) sind vermutlich alte Artikel mit neuem Datum. Dieser Text wird neu geschrieben.", ""]
             if d.get("kennzahlen"):
                 lines += ["| Kennzahl | Wert | Einordnung |", "|---|---|---|",
                           *[f"| {kz['name']} | {kz['wert']} | {kz['einordnung']} |" for kz in d["kennzahlen"]], ""]

@@ -305,7 +305,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             rows[-1]["zp"] = pruefungen.web(pz[k])
         if k in dos:  # Pro und Contra nur für die Spitzenwerte
             rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
-                             "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}
+                             "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"], **({"alt": 1} if n.get("alt") else {})}
+                                      for n in dos[k]["news"]]}
     meine.doppelnotierungen(rows)
     return rows
 

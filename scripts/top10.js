@@ -37,6 +37,7 @@ async function lesen(browser, ranking, privat){
     const a = await lesen(browser, path.resolve(jetzt), privat), alt = vorher ? await lesen(browser, path.resolve(vorher), privat) : null;
     console.log(`Stand ${a.stand}: ${a.n} geprüft, ${a.treffer.length} erfüllen die Pflicht, ${a.rein} ohne Hinweis`);
     a.top.forEach((r, i) => console.log(`${i+1}. ${r.n} (${r.k}): ${r.perlen ?? "–"} von 8 Perlen-Zeichen, Note ${r.note} (Qualität ${r.q}, Sicherheit ${r.s}, Aktienzahl ${r.z}), günstiger als ${r.preis ?? "–"} % der Branche\n   Dafür: ${r.dafuer.join("; ") || "nichts Besonderes"}\n   Dagegen: ${r.dagegen.join("; ") || "nichts Auffälliges in den Daten"}${r.sp?.ab ? `\n   Gegenprobe SEC weicht ab bei: ${r.sp.ab.join(", ")}` : ""}`));
+    console.log(`Kürzel für die Nachrichtensuche: ${a.top.map(r => r.k).join(" ")}`);
     if (alt) { const jetztK = a.top.map(r => r.k), altK = alt.top.map(r => r.k), neu = jetztK.filter(k => !altK.includes(k)), weg = altK.filter(k => !jetztK.includes(k));
       console.log(!alt.top.length ? `Vergleich mit ${alt.stand}: Der alte Stand hat keine Treffer, kein Vergleich möglich` : `Seit ${alt.stand} neu: ${neu.map(k => a.namen[k]).join(", ") || "keine"}\nSeit ${alt.stand} nicht mehr dabei: ${weg.map(k => `${a.namen[k] || alt.namen[k]} (${a.grund[k] || "nicht mehr im Radar"})`).join("; ") || "keine"}`); }
   } catch (e) { console.log(`ABBRUCH: ${e.message.split("\n")[0]}`); process.exitCode = 1; } finally { await browser.close(); }

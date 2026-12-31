@@ -318,7 +318,7 @@ def bereinigen(d: Dossier, n_news: int, daten: str = "") -> Dossier:
 def faellig_grund(conn, ticker: str, market: str, heute: date, gueltig_tage: int = GUELTIG_TAGE) -> int | None:
     """Warum ein Dossier neu geschrieben werden muss, als Dringlichkeit: 0 = fehlt (oder altes Format),
     1 = seitdem relevante negative Meldung, 2 = älter als gueltig_tage. None = noch gültig."""
-    row = conn.execute("SELECT erstellt, inhalt FROM dossiers WHERE ticker=? AND market=?", (ticker, market)).fetchone()
+    row = conn.execute("SELECT erstellt, inhalt, news FROM dossiers WHERE ticker=? AND market=?", (ticker, market)).fetchone()
     if row is None or "kennzahlen" not in json.loads(row["inhalt"] or "{}"):  # fehlend oder altes Format
         return 0
     neu = conn.execute(
@@ -326,6 +326,8 @@ def faellig_grund(conn, ticker: str, market: str, heute: date, gueltig_tage: int
            WHERE n.ticker=? AND n.market=? AND s.richtung='negativ' AND s.relevanz >= 6 AND s.scored_at > ?""",
         (ticker, market, row["erstellt"])).fetchone()
     if neu is not None:
+        return 1
+    if ohne_alte_meldungen(json.loads(row["inhalt"]), json.loads(row["news"] or "[]"))[2]:  # beruft sich auf neu datierte alte Artikel
         return 1
     erstellt = date.fromisoformat(row["erstellt"][:10])
     return 2 if (heute - erstellt).days >= gueltig_tage else None
@@ -446,6 +448,26 @@ def run(profil: str | None = None, heute: date | None = None) -> int:
     return 0
 
 
+def ohne_alte_meldungen(inhalt: dict, news: list[dict]) -> tuple[dict, list[dict], int]:
+    """Google datierte Anfang Dezember 2026 alte Analystenartikel neu; das Dossier von SFC Energy nannte deshalb „gekappte Ziele“ als
+    Risiko. Punkte, die nur auf solchen Meldungen stehen, fallen weg. Rest: (Inhalt, Meldungen mit Feld „alt“, Zahl der zitierten alten)."""
+    news = [{**n, "alt": True} if googlenews.neu_datiert(n.get("h", "")) else n for n in news]
+    alt = {i for i, n in enumerate(news, 1) if n.get("alt")}
+    if not alt:
+        return inhalt, news, 0
+    inhalt, zitiert = dict(inhalt), set()
+    for feld in ("besonderheit", "dafuer", "dagegen"):
+        punkte = inhalt.get(feld) or []
+        zitiert |= {i for x in punkte for i in x.get("news_nr") or []} & alt
+        inhalt[feld] = [x for x in punkte if not (x.get("news_nr") and set(x["news_nr"]) <= alt)]
+    for feld in ("chance", "risiko"):
+        nr = set((inhalt.get(feld) or {}).get("news_nr") or [])
+        zitiert |= nr & alt
+        if nr and nr <= alt:
+            inhalt[feld] = None
+    return inhalt, news, len(zitiert)
+
+
 def laden(conn, keys: list[tuple[str, str]] | None = None, max_alter_tage: int = 21) -> dict[tuple[str, str], dict]:
     """Gespeicherte Dossiers als dict: {(ticker, markt): {"erstellt", "dossier", "news"}}."""
     grenze = (datetime.now(timezone.utc) - timedelta(days=max_alter_tage)).isoformat()
@@ -453,7 +475,8 @@ def laden(conn, keys: list[tuple[str, str]] | None = None, max_alter_tage: int =
     for r in conn.execute("SELECT * FROM dossiers WHERE erstellt >= ?", (grenze,)):
         k = (r["ticker"], r["market"])
         if keys is None or k in keys:
-            out[k] = {"erstellt": r["erstellt"][:10], "dossier": json.loads(r["inhalt"]), "news": json.loads(r["news"])}
+            inhalt, news, alt = ohne_alte_meldungen(json.loads(r["inhalt"]), json.loads(r["news"]))
+            out[k] = {"erstellt": r["erstellt"][:10], "dossier": {**inhalt, "alt": alt} if alt else inhalt, "news": news}
     return out
 
 
