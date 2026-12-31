@@ -37,6 +37,7 @@ LISTE_N = 10                 # je Markt und Strategie im Briefing
 NACH_ZAHLEN_MAX = 150        # höchstens so viele Kurslücken mit Quartalszahlen abgleichen
 BILANZ_NEU_JE_LAUF = int(os.getenv("STRATEGIE_BILANZEN_JE_LAUF") or 400)  # ca. 1,5 s je Wert
 BILANZ_ALTER_TAGE = 90
+BILANZ_HALB_TAGE = 6  # halbe Antworten beim nächsten Wochenlauf erneut holen
 BILANZ_LEER_IN_FOLGE = 15  # so viele leere Antworten nacheinander gelten als Sperre
 BILANZ_FORMAT_AB = "2026-12-22"
 QUAL_MIN_ABDECKUNG = 0.7     # Qualitäts-Liste erst, wenn 70 % eines Marktes Abschlüsse haben
@@ -136,14 +137,20 @@ def _enden(row: dict) -> tuple[str | None, str | None]:
     return ende("net"), ende("net", "revenue", "umsatz_gesamt", "umsatz_operativ")
 
 
+def halbe_antwort(row: dict) -> bool:
+    """Währung, Branche oder der ganze Abschluss fehlen: meist hat Yahoo mitten im Lauf gesperrt (Fehler 401)."""
+    return not (row.get("daten") and row.get("fin_ccy") and row.get("trade_ccy") and row.get("sector"))
+
+
 def bilanzen(conn, universe: list[dict], max_neu: int = BILANZ_NEU_JE_LAUF, pause: float = 0.3) -> dict:
     """Jahresabschlüsse aus dem Zwischenspeicher; fehlende oder alte werden nachgeladen (je Lauf höchstens max_neu)."""
     # Abschlüsse von vor BILANZ_FORMAT_AB kennen die zwei Umsatz-Definitionen noch nicht und werden einmal erneuert
     grenze = max((datetime.now(timezone.utc) - timedelta(days=BILANZ_ALTER_TAGE)).isoformat(), BILANZ_FORMAT_AB)
+    bald = max((datetime.now(timezone.utc) - timedelta(days=BILANZ_HALB_TAGE)).isoformat(), BILANZ_FORMAT_AB)
     cache = {(r["ticker"], r["market"]): dict(r) for r in conn.execute("SELECT * FROM bilanz_cache")}
     heute, gemeldet = datetime.now(timezone.utc).date(), fundamente.meldetermine(conn)
     todo = [(u["ticker"], u["market"]) for u in universe
-            if (k := (u["ticker"], u["market"])) not in cache or cache[k]["updated"] < grenze
+            if (k := (u["ticker"], u["market"])) not in cache or cache[k]["updated"] < (bald if halbe_antwort(cache[k]) else grenze)
             or fundamente.neues_jahr_offen(*_enden(cache[k]), cache[k]["updated"], heute, gemeldet.get(k))]
     todo = reihum(todo, cache)
     if todo:
