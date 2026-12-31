@@ -1,4 +1,4 @@
-"""„Wie echt ist der Gewinn?“: fünf Prüfungen, ob hinter dem gemeldeten Gewinn auch Geld steht (reine Anzeige der Seite, Feld `echt`).
+"""„Wie echt ist der Gewinn?“: sechs Prüfungen, ob hinter dem gemeldeten Gewinn auch Geld steht (reine Anzeige der Seite, Feld `echt`).
 
 Gerechnet aus den Yahoo-Jahresabschlüssen (fundamente.py), für alle Länder gleich. Ändert weder Note noch Rang noch Kriterien.
 

@@ -164,7 +164,7 @@ Die Schwellen sind persönlich und stehen **nicht** in diesem öffentlichen Repo
 
 ## Top 10, Vergleich und Kursverläufe
 
-Die Seite rechnet die Auswahl selbst, weil die Schwellen privat sind. **Note** (0 bis 100) = Mittel aus Qualität, Sicherheit (wenige Risikomerkmale) und Aktienzahl (wenig neue Aktien). Sortiert wird zuerst nach den Perlen-Zeichen, dann nach der Note. Die **Top 10** besteht aus Aktien, die alle Pflicht-Kriterien erfüllen und keinen Hinweis haben, mit der eigenen Obergrenze je Sektor. Banken, Versicherer und Doppellistungen fehlen. Die Note sagt keinen Gewinn voraus; diese Auswahlregel ist nicht rückgerechnet.
+Die Seite rechnet die Auswahl selbst, weil die Schwellen privat sind. **Note** (0 bis 100) = Mittel aus Qualität, Sicherheit (wenige Risikomerkmale) und Aktienzahl (wenig neue Aktien). Sortiert wird zuerst nach den Perlen-Zeichen, dann nach der Note. Die **Top 10** besteht aus Aktien, die alle Pflicht-Kriterien erfüllen und keinen Hinweis haben, mit der eigenen Obergrenze je Sektor. Banken, Versicherer und Doppellistungen fehlen. Die Note sagt keinen Gewinn voraus. Die Reihenfolge ist mit runden Grenzen rückgerechnet (Feld `perlen.sortiert` in `rueckschau.json`): Bei zehn Aktien lag der Vorsprung im Bereich des Zufalls, bei zwanzig war er etwas deutlicher. Die Obergrenze je Sektor und Werte außerhalb der USA stecken nicht in der Rechnung.
 
 `fundamente.py` holt dafür je Aktie Jahresabschlüsse (alle 90 Tage) für Gewinn in jedem Jahr, freien Cashflow, Kapitalrendite (EBIT × 0,75 durch eingesetztes Kapital ohne Bargeld), Piotroski-F-Score und Gewinnspitze (operative Marge gegen die Vorjahre). Außerdem schreibt der Lauf 10 Jahre Wochenkurse und 1 Jahr Tageskurse nach `data/web/kurse/` (48 Dateien, für alle Aktien, nicht im Branch `daten`). Die Seite lädt eine Datei erst, wenn sie gebraucht wird.
 
@@ -245,6 +245,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 ## Regel-Check: laufen lassen
 
 - „Und wenn du laufen lässt?“ rechnet ein ganzes Depot mit den eigenen Kriterien, nach Steuer und Gebühren, nur im Browser.
+- Darunter steht, wie viele von 100 zufälligen Depots den S&P-500-ETF nach Steuer schlugen.
 - Gegengerechnet mit `scripts/studie_halten.py`: gleiche Grenzen ergeben dieselben Werte.
 - „Wie lange bleibt eine Firma ein Treffer?“ zählt in `rueckschau.json`, wie viele Firmen die Kriterien 1, 2, 3 und 5 Jahre später noch erfüllten. „Ohne Daten“ sind verschwundene Firmen, solche unter 1 Mrd. $ und solche ohne vollständigen Bericht.
 
