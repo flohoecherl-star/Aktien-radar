@@ -1334,7 +1334,8 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
     const p = r.sp, f = SPK[k]; if (!p || p[f]==null) return null;
     if (!p.ab?.includes(f)) return {a:"ok", t:"stimmt mit dem Jahresbericht an die SEC überein"};
     const w = f==="ni3" ? (p[f] ? "in jedem Jahr Gewinn" : "nicht in jedem Jahr Gewinn") : f==="ccs" ? (p[f] ? "im Plus" : "im Minus") : f==="ug" ? pz(p[f]) : `${num(p[f],1)} %`;
-    return {a:"warn", t:`Jahresbericht an die SEC: ${w}${f==="ug" && p.um ? ". Yahoo hat die Vorjahre umgerechnet, meist nach dem Verkauf von Firmenteilen" : ""}`};
+    const c = KDEF.find(x => x.k===k), g = KRIT?.[k], z = krit(r)?.zeilen.find(x => x.k===k), kippt = z?.ok!=null && z.ok!==!!c.ok(p[f], g);  // anderes Ergebnis mit der amtlichen Zahl
+    return {a:"warn", t:`Jahresbericht an die SEC: ${w}${kippt ? `, damit wäre das Kriterium ${z.ok ? "verfehlt" : "erfüllt"}` : ""}${f==="ug" && p.um ? ". Yahoo hat die Vorjahre umgerechnet, meist nach dem Verkauf von Firmenteilen. Dann passt Yahoos Zahl besser zur heutigen Firma" : ""}`};
   }
   const secLink = r => `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(r.sp?.c ? String(r.sp.c[0]).padStart(10,"0") : r.t.replace(/\./g,"-"))}&type=${r.sp?.c?.[1] || "10-K"}&count=10`;
   function kProbeSatz(r){
