@@ -6202,7 +6202,7 @@ Antworte nur mit JSON in genau dieser Form: {"kurz":"ein Satz","punkte":[{"g":"B
   }
   // Datenstand: was frisch ist, was fehlt und was die Seite nicht kann
   function renderStand(){
-    const n = D.length, z = f => D.filter(f).length, alt = d => Math.floor((Date.now()-new Date(d+"T12:00:00"))/864e5), wo = alt(kzStand), tg = TAG?.d ? alt(TAG.d) : null, dos = [...Object.values(DOS), ...(ZEHN?.rows||[]).map(r => r.dos).filter(Boolean)], dAlt = dos.filter(d => alt(d.stand)>120).length;
+    const n = D.length, z = f => D.filter(f).length, alt = d => Math.floor((Date.now()-new Date(d+"T12:00:00"))/864e5), wo = alt(kzStand), tg = TAG?.d ? alt(TAG.d) : null, dos = [...Object.values(DOS), ...(ZEHN?.rows||[]).map(r => r.dos).filter(Boolean), ...D.filter(r => r.dos && !DOS[id(r)]).map(r => r.dos)], dAlt = dos.filter(d => alt(d.stand)>120).length;
     const zeile = (ok, t, s) => `<li>${ic(ok)}<span>${t}<small>${s}</small></span></li>`, tot = D.filter(r => r.lk!=null), P2 = STATUS?.punkte||[];
     $("v-stand").innerHTML = `<div class="kopf"><h1 class="gt">Datenstand</h1><p>${wo<=8?"Alles auf dem Stand des letzten Wochenlaufs.":"Der Wochenlauf ist überfällig."}</p></div>
       <div class="r-card"><h3>Wie frisch?</h3><ul class="kr">
@@ -6214,6 +6214,7 @@ Antworte nur mit JSON in genau dieser Form: {"kurz":"ein Satz","punkte":[{"g":"B
       <div class="r-card"><h3>Wie vollständig?</h3><ul class="kr">
         ${zeile(z(r => r.k==null || r.lk!=null)<n*.02?"ok":"warn", `${num(n-z(r => r.k==null || r.lk!=null),0)} von ${num(n,0)} Aktien mit aktuellem Kurs`, tot.length?`ohne: ${esc(tot.map(r => r.n).slice(0,14).join(", "))}${tot.length>14?" …":""}`:"alle da")}
         ${zeile(z(r => r.kzv)<n*.03?"ok":"warn", `${num(z(r => !r.kzv && r.kz),0)} mit frischen Kennzahlen`, `${num(z(r => r.kzv && r.kzv!=="fehlt"),0)} mit Werten aus einem früheren Lauf, ${num(z(r => r.kzv==="fehlt"),0)} ohne`)}
+        ${z(r => r.sp) ? zeile("ok", `${num(z(r => r.sp),0)} mit Jahresberichten nachgerechnet`, `${num(z(r => r.sp && !r.sp.ab),0)} davon stimmen in allem überein, die Abweichungen stehen unter „Kriterien“`) : ""}
         ${zeile("ok", `${num(z(r => r.fe),0)} Aktien mit einem gestrichenen Wert`, "unmögliche Angaben von Yahoo werden gelöscht statt gezeigt")}
         ${zeile(z(r => r.isin)>n*.9?"ok":"warn", `${num(z(r => r.isin),0)} mit gesicherter ISIN`, "die übrigen zeigen keine, statt eine falsche")}
         ${zeile("ok", `${num(z(r => r.et),0)} mit bekanntem Termin für Zahlen`, `${num(z(r => r.et && r.ee),0)} davon geschätzt`)}</ul></div>
