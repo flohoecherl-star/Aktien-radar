@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db, dossier, eignung, fundamente, gegenprobe, gewinnqualitaet, isin, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, gegenprobe, gewinnqualitaet, isin, meine, pruefungen, sec_ausland, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import MINOR_UNITS, PROFILES
@@ -240,9 +240,11 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
     except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
         neueste = {}
     try:  # Jahresberichte der SEC für die Gegenprobe der Kriterien (gegenprobe.py)
-        amtlich = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT ticker, daten FROM sec_jahre")}
+        amtlich = {(r["ticker"], "US"): json.loads(r["daten"]) for r in conn.execute("SELECT ticker, daten FROM sec_jahre")}
     except (sqlite3.Error, ValueError):
         amtlich = {}
+    amtlich |= sec_ausland.laden(conn)  # Firmen außerhalb der USA, die auch in New York gehandelt werden
+    sec_nummer = {(z["ticker"], z["markt"]): [z["cik"], z["bericht"]] for z in sec_ausland.liste()}
     recherche = json.loads(FAKTEN.read_text(encoding="utf-8"))
     recherche |= {zweite: recherche[k] for zweite, k in ZWEITE_AKTIE.items() if k in recherche}
     isins = isin.sichere()
@@ -296,8 +298,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             rows[-1]["kzv"] = r.kennzahlen_vom  # Datum der übernommenen Kennzahlen oder „fehlt“
         if r.market == "US" and r.ticker in neueste:
             aktienzahl_auffrischen(rows[-1], neueste[r.ticker], datum)
-        if r.market == "US" and (sp := gegenprobe.pruefen(kz, amtlich.get(r.ticker), {e: jahresumsatz(j) for e, j in jahreswerte.get(k, {}).items()})):
-            rows[-1]["sp"] = sp
+        if (sp := gegenprobe.pruefen(kz, amtlich.get(k), {e: jahresumsatz(j) for e, j in jahreswerte.get(k, {}).items()})):
+            rows[-1]["sp"] = sp | ({"c": sec_nummer[k]} if k in sec_nummer else {})  # c: Nummer bei der SEC und Art des Berichts, für den Link
         if echt := gewinnqualitaet.messen(jahreswerte.get(k), bool(kz.get("fin"))):
             rows[-1]["echt"] = echt
         if fakten := recherche.get(f"{r.market}:{r.ticker}"):

@@ -60,8 +60,8 @@ def kuerzen(roh: dict) -> dict:
                     if k in dei}}
 
 
-def laden(ciks: list[int], threads: int = 5) -> dict[int, dict]:
-    """Fehlende Firmen (404, Sperre) fehlen einfach im Ergebnis."""
+def laden(ciks: list[int], threads: int = 5, lesen=None) -> dict[int, dict]:
+    """Fehlende Firmen (404, Sperre) fehlen einfach im Ergebnis. lesen(Antwort, CIK) wählt aus, was bleibt (sonst kuerzen)."""
     sperre, zuletzt, stopp = threading.Lock(), [0.0], threading.Event()
 
     def eine(cik: int):
@@ -78,7 +78,7 @@ def laden(ciks: list[int], threads: int = 5) -> dict[int, dict]:
             except requests.RequestException:
                 continue
             if r.status_code == 200:
-                return kuerzen(r.json())
+                return lesen(r.json(), cik) if lesen else kuerzen(r.json())
             if r.status_code in (403, 429):  # Sperre nicht umgehen: Abruf beenden
                 log.warning("SEC lehnt weitere Abfragen ab (%d)", r.status_code)
                 stopp.set()
@@ -109,13 +109,13 @@ def jahreswerte(g: dict, felder: tuple[str, ...], bis: str | None = None, einhei
     return out
 
 
-def gesamtumsatz(g: dict, bis: str | None = None) -> dict[str, tuple]:
+def gesamtumsatz(g: dict, bis: str | None = None, einheit: str = "USD") -> dict[str, tuple]:
     """Wie jahreswerte, aber je Jahr der größte aller Umsatz-Posten. Viele Firmen melden Teilumsätze (etwa nur aus Kundenverträgen,
     ohne Mieten oder Zinsen) neben dem ganzen Umsatz; der ganze ist nie kleiner als ein Teil. Für die Jahreszahlen
     und den Regel-Check; die Tenbagger-Studie bleibt bei der Reihenfolge in UMSATZ."""
     out: dict[str, tuple] = {}
     for feld in UMSATZ:
-        for ende, v in jahreswerte(g, (feld,), bis).items():
+        for ende, v in jahreswerte(g, (feld,), bis, einheit).items():
             if ende not in out or v[0] > out[ende][0]:
                 out[ende] = v
     return out

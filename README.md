@@ -143,7 +143,10 @@ Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf s
 
 - Unter „Kriterien“ steht bei jeder Zahl, woher sie kommt und von wann sie ist.
 - `gegenprobe.py` rechnet bei US-Firmen Marge, Umsatzwachstum, drei Jahre Gewinn und freies Geld ein zweites Mal aus den Jahresberichten an die SEC (Feld `sp`). Am 31.12.2026 ging das bei 487 von 556 US-Aktien, bei 443 stimmte alles überein. Die meisten Abweichungen entstehen, weil Yahoo nach dem Verkauf von Firmenteilen die Vorjahre umrechnet.
-- Die Gegenprobe ändert weder Kriterien noch Note. Für Firmen außerhalb der USA gibt es keine zweite Quelle, das steht dort so.
+- Für 107 Aktien außerhalb der USA gibt es seit dem 31.12.2026 dieselbe Gegenprobe (`sec_ausland.py`): SAP, ASML, Novo Nordisk, Shell und andere müssen auch bei der SEC berichten. Verglichen werden konnten 90, bei 79 stimmte alles überein. Banken bleiben außen vor.
+- `sec_ausland.csv` ordnet Aktie und SEC-Nummer zu. Gleiche Namen reichen dafür nicht: Aufgenommen ist nur, wer in mindestens zwei Jahren denselben Umsatz auswies wie Yahoo. Der Umsatzposten ist so gewählt, dass er zu Yahoo passt. Die Probe zeigt also abweichende Jahre, nicht eine andere Umsatzdefinition.
+- Aus denselben Berichten kommen ältere Jahre für „Zahlen“ auf der Aktienseite (bis zu zehn statt vier). Freies Geld älterer Jahre erscheint nur, wenn SEC und Yahoo es im gemeinsamen Jahr gleich abgrenzen, höchstens 10 % Abstand. Vorher gab es etwa bei GM einen Sprung, der keiner war.
+- Die Gegenprobe ändert weder Kriterien noch Note. Für die übrigen Firmen gibt es keine freie zweite Quelle, das steht dort so.
 - `scripts/top10.js` liest die Top 10 direkt aus der Seite. Das Montagsbriefing benutzt sie, damit es dieselben Aktien nennt.
 
 ## Wie echt ist der Gewinn?

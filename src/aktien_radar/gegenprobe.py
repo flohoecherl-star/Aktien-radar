@@ -1,7 +1,7 @@
-"""Gegenprobe der Kriterien mit den amtlichen Jahresberichten (nur US-Firmen, die bei der SEC einreichen).
+"""Gegenprobe der Kriterien mit den amtlichen Jahresberichten bei der US-Börsenaufsicht SEC.
 
 Die Messwerte der Seite (`kz`) stammen aus Yahoo. Für US-Firmen liegen dieselben Geschäftsjahre auch aus den 10-K-Berichten vor
-(Tabelle sec_jahre, gefüllt im Tenbagger-Schritt). Hier werden vier Kriterien daraus ein zweites Mal gerechnet: Marge,
+(Tabelle sec_jahre, gefüllt im Tenbagger-Schritt), für gut 100 Firmen außerhalb der USA aus 20-F und 40-F (sec_ausland.py). Hier werden vier Kriterien daraus ein zweites Mal gerechnet: Marge,
 Umsatzwachstum über drei Jahre, drei Jahre Gewinn, freies Geld über drei Jahre. Die Seite zeigt beide Zahlen nebeneinander.
 
 Reine Anzeige: Kein Wert hier ändert Messwerte, Kriterien, Note oder Rang. Weicht etwas ab, ist damit nicht gesagt, wer recht hat:

@@ -18,7 +18,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from . import db, fundamente
+from . import db, fundamente, sec_ausland
 from . import secdaten as sec
 from .config import DATA_DIR
 from .factors import MINOR_UNITS
@@ -34,6 +34,7 @@ KGV_WOCHEN = 104      # mindestens zwei Jahre mit Gewinn, sonst keine Bewertungs
 KGV_MAX = 150         # darüber ist der Gewinn fast null: das KGV sagt nichts
 MC_SPIEL = 0.35       # so weit darf Kurs × Aktienzahl vom Börsenwert abweichen (mehrere Aktiengattungen fallen damit auf)
 PASST = 0.03          # so weit dürfen SEC und Yahoo im gemeinsamen Jahr auseinanderliegen
+FREI_PASST = 0.10     # beim freien Geld ist die Abgrenzung nie ganz gleich
 
 DECKBLATT_ALT = 200  # Tage, danach ist die Aktienzahl des Quartalsberichts nicht mehr aktuell
 
@@ -58,10 +59,10 @@ def _monat(e: str) -> str:
 
 # ------------------------------------------------------------------ SEC: ältere Jahre der US-Firmen
 
-def sec_jahre(g: dict) -> dict[str, dict]:
+def sec_jahre(g: dict, einheit: str = "USD") -> dict[str, dict]:
     """Umsatz, Gewinn, freies Geld und Aktienzahl (relativ zum letzten Jahr) je Geschäftsjahr aus den 10-K."""
-    u, enger = sec.gesamtumsatz(g), sec.jahreswerte(g, sec.UMSATZ)
-    n, c, i = (sec.jahreswerte(g, f) for f in (sec.GEWINN, sec.CASHFLOW, sec.INVEST))
+    u, enger = sec.gesamtumsatz(g, einheit=einheit), sec.jahreswerte(g, sec.UMSATZ, einheit=einheit)
+    n, c, i = (sec.jahreswerte(g, f, einheit=einheit) for f in (sec.GEWINN, sec.CASHFLOW, sec.INVEST))
     enden = sorted(u)[-(JAHRE + 1):]
     out = {}
     for e in enden:
@@ -153,6 +154,9 @@ def zusammen(yh: dict[str, dict], se: dict[str, dict]) -> tuple[dict[str, dict],
     if eng and not passt(yh[erstes]["u"], ums(se[gleich], True)):
         return yh, "Yahoo"
     mit_g = passt(yh[erstes]["g"], se[gleich]["g"])
+    # Freies Geld grenzen beide manchmal ganz verschieden ab (GM 2022: −5 statt +7 Mrd. $). Dann entstünde mitten im Diagramm ein Sprung
+    mit_f = next((abs(j["f"] - se[k]["f"]) <= FREI_PASST * max(abs(j["f"]), abs(se[k]["f"])) for e, j in sorted(yh.items())
+                  if j["f"] is not None and (k := sec.nahe(se, date.fromisoformat(e), 20)) and se[k]["f"] is not None), False)
     basis, x0 = yh[erstes]["a"], se[gleich].get("x")
     frueher, naechstes = [], gleich  # rückwärts, bis ein Jahr fehlt: Lücken würden die Balken verzerren
     for e in sorted((e for e in se if e < gleich), reverse=True):
@@ -163,7 +167,7 @@ def zusammen(yh: dict[str, dict], se: dict[str, dict]) -> tuple[dict[str, dict],
     out = {}
     for e in reversed(frueher):
         j = se[e]
-        out[e] = {"u": ums(j, eng), "g": j["g"] if mit_g else None, "f": j["f"],
+        out[e] = {"u": ums(j, eng), "g": j["g"] if mit_g else None, "f": j["f"] if mit_f else None,
                   "a": basis * j["x"] / x0 if basis and x0 and j.get("x") else None}
     return {**out, **yh}, "SEC und Yahoo" if out else "Yahoo"
 
@@ -237,7 +241,7 @@ def run(heute: date | None = None) -> int:
         gewinne = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_gewinn")}
         waehrung = {(r["ticker"], r["market"]): (r["fin_ccy"], r["trade_ccy"])
                     for r in conn.execute("SELECT ticker, market, fin_ccy, trade_ccy FROM bilanz_cache")}
-        amtlich = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_jahre")}
+        amtlich = {(r["ticker"], "US"): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_jahre")} | sec_ausland.laden(conn)
     codes = sorted({MINOR_UNITS.get(c, c) for p in waehrung.values() for c in p if c} - {"EUR"})
     try:
         rows = json.loads((DATA_DIR / "web" / "ranking.json").read_text(encoding="utf-8"))["rows"]
@@ -283,7 +287,7 @@ def run(heute: date | None = None) -> int:
         for key, k in json.loads(datei.read_text(encoding="utf-8")).items():
             markt, ticker = key.split(":", 1)
             s = (ticker, markt)
-            jahre, quelle = zusammen(jahre_yahoo(alle.get(s, {})), amtlich.get(ticker, {}) if markt == "US" else {})
+            jahre, quelle = zusammen(jahre_yahoo(alle.get(s, {})), amtlich.get(s, {}))
             fin, handel = waehrung.get(s, (None, None))
             if not jahre or not fin:
                 continue

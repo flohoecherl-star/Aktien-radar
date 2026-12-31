@@ -1,0 +1,108 @@
+markt,ticker,cik,feld,waehrung,bericht,name
+DE,EVT,1412558,Revenue,EUR,20-F,Evotec
+DE,FME,1333141,Revenue,EUR,20-F,Fresenius Medical Care
+DE,QIA,1015820,us-gaap,USD,20-F,Qiagen
+DE,SAP,1000184,Revenue,EUR,20-F,SAP
+EU,ABBN.SW,1091587,us-gaap,USD,20-F,ABB
+EU,ABI.BR,1668717,Revenue,USD,20-F,Anheuser-Busch InBev SA/NV
+EU,ALC.SW,1167379,Revenue,USD,20-F,Alcon
+EU,ARGX.BR,1697862,RevenueFromSaleOfGoods,USD,20-F,Argenx
+EU,ASML.AS,937966,us-gaap,EUR,20-F,ASML
+EU,AZN.L,901832,Revenue,USD,20-F,AstraZeneca
+EU,BATS.L,1303523,Revenue,GBP,20-F,British American Tobacco
+EU,BP.L,313807,RevenueAndOperatingIncome,USD,20-F,BP
+EU,ENI.MI,1002242,RevenueFromContractsWithCustomers,EUR,20-F,Eni
+EU,EQNR.OL,1140625,RevenueAndOperatingIncome,USD,20-F,Equinor
+EU,ERIC-B.ST,717826,Revenue,SEK,20-F,Ericsson
+EU,FER.MC,1468522,Revenue,EUR,20-F,Ferrovial
+EU,FRO.OL,913290,RevenueFromRenderingOfServices,USD,20-F,Frontline Ltd.
+EU,GMAB.CO,1434265,Revenue,USD,20-F,Genmab
+EU,GRF.MC,1438569,Revenue,EUR,20-F,Grifols
+EU,GSK.L,1131399,Revenue,GBP,20-F,GSK plc
+EU,HLN.L,1900304,Revenue,GBP,20-F,Haleon
+EU,IHG.L,858446,Revenue,USD,20-F,INTERCONTINENTAL HOTELS GROUP PLC /NEW/
+EU,LOGN.SW,1032975,us-gaap,USD,10-K,Logitech
+EU,MICC.AS,2071668,RevenueFromContractsWithCustomers,EUR,20-F,The Magnum Ice Cream Company
+EU,MT.AS,1243429,RevenueFromContractsWithCustomers,USD,20-F,ArcelorMittal
+EU,NG.L,1004315,Revenue,GBP,20-F,National Grid plc
+EU,NOKIA.HE,924613,RevenueFromContractsWithCustomers,EUR,20-F,Nokia
+EU,NOVN.SW,1114448,RevenueFromSaleOfGoods,USD,20-F,Novartis
+EU,NOVO-B.CO,353278,Revenue,DKK,20-F,Novo Nordisk
+EU,NWG.L,844150,RevenueAndOperatingIncome,GBP,20-F,NatWest Group
+EU,PHIA.AS,313216,Revenue,EUR,20-F,KONINKLIJKE PHILIPS NV
+EU,PSON.L,938323,Revenue,GBP,20-F,Pearson plc
+EU,RACE.MI,1648416,Revenue,EUR,20-F,Ferrari
+EU,REL.L,929869,RevenueOfCombinedEntity,GBP,20-F,RELX
+EU,RIO.L,863064,Revenue,USD,20-F,Rio Tinto
+EU,RTO.L,930157,RevenueFromContractsWithCustomers,USD,20-F,Rentokil Initial
+EU,RYA.IR,1038683,Revenue,EUR,20-F,Ryanair
+EU,SAN.PA,1121404,RevenueFromSaleOfGoods,EUR,20-F,Sanofi
+EU,SHEL.L,1306965,Revenue,USD,20-F,Shell plc
+EU,SN.L,845982,RevenueFromContractsWithCustomers,USD,20-F,Smith & Nephew
+EU,STLAM.MI,1605484,Revenue,EUR,20-F,Stellantis
+EU,STMMI.MI,932787,us-gaap,USD,20-F,STMicroelectronics
+EU,TEF.MC,814052,Revenue,EUR,20-F,Telefónica
+EU,TEN.MI,1190723,Revenue,USD,20-F,Tenaris
+EU,TTE.PA,879764,RevenueFromContractsWithCustomers,USD,20-F,TotalEnergies
+EU,UBSG.SW,1610520,RevenueAndOperatingIncome,USD,20-F,UBS
+EU,ULVR.L,217410,Revenue,EUR,20-F,Unilever
+EU,VOD.L,839923,Revenue,EUR,20-F,Vodafone
+EU,WISE.L,2099039,us-gaap,USD,20-F,Wise
+EU,WPP.L,806968,Revenue,GBP,20-F,WPP plc
+INT,2015.HK,1791706,us-gaap,CNY,20-F,Li Auto
+INT,2057.HK,1677250,us-gaap,CNY,20-F,ZTO Express
+INT,9618.HK,1549802,us-gaap,CNY,20-F,JD.com
+INT,9888.HK,1329099,us-gaap,CNY,20-F,Baidu
+INT,9961.HK,1269238,us-gaap,CNY,20-F,Trip.com Group
+INT,9988.HK,1577552,us-gaap,CNY,20-F,Alibaba Group
+INT,9999.HK,1110646,us-gaap,CNY,20-F,NetEase
+INT,ABX.TO,756894,Revenue,USD,40-F,Barrick Mining Corporation
+INT,AEM.TO,2809,Revenue,USD,40-F,Agnico Eagle Mines Limited
+INT,AMC.AX,1748790,us-gaap,USD,10-K,Amcor
+INT,BAM.TO,1937926,us-gaap,USD,10-K,Brookfield Asset Management Ltd.
+INT,BCE.TO,718940,RevenueFromContractsWithCustomers,CAD,40-F,BCE Inc.
+INT,BHP.AX,811809,Revenue,USD,20-F,BHP
+INT,BIP.TO,1406234,Revenue,USD,20-F,Brookfield Infrastructure Partners L.P.
+INT,BMO.TO,927971,Revenue,CAD,40-F,Bank of Montreal
+INT,BN.TO,1001085,Revenue,USD,40-F,Brookfield Corporation
+INT,BNS.TO,9631,Revenue,CAD,40-F,Bank of Nova Scotia
+INT,CAE.TO,1173382,Revenue,CAD,40-F,CAE Inc.
+INT,CCO.TO,1009001,Revenue,CAD,40-F,Cameco Corporation
+INT,CLS.TO,1030894,us-gaap,USD,10-K,Celestica Inc.
+INT,CM.TO,1045520,Revenue,CAD,40-F,Canadian Imperial Bank of Commerce
+INT,CNQ.TO,1017413,RevenueFromSaleOfOilAndGasProducts,CAD,40-F,Canadian Natural Resources Limited
+INT,CP.TO,16875,us-gaap,CAD,10-K,Canadian Pacific Kansas City Limited
+INT,CVE.TO,1475260,Revenue,CAD,40-F,Cenovus Energy Inc.
+INT,EMA.TO,1127248,us-gaap,CAD,40-F,Emera Incorporated
+INT,ENB.TO,895728,us-gaap,CAD,10-K,Enbridge Inc.
+INT,FNV.TO,1456346,RevenueFromContractsWithCustomers,USD,40-F,Franco-Nevada Corporation
+INT,FSV.TO,1637810,us-gaap,USD,40-F,FirstService Corporation
+INT,FTS.TO,1666175,us-gaap,CAD,40-F,Fortis Inc.
+INT,GIB-A.TO,1061574,Revenue,CAD,40-F,CGI Inc.
+INT,GIL.TO,1061894,Revenue,USD,40-F,Gildan Activewear Inc.
+INT,H.TO,1712356,us-gaap,CAD,40-F,Hydro One Limited
+INT,IMO.TO,49938,us-gaap,CAD,10-K,Imperial Oil Limited
+INT,JHX.AX,1159152,us-gaap,USD,10-K,James Hardie
+INT,K.TO,701818,RevenueFromContractsWithCustomers,USD,40-F,Kinross Gold Corporation
+INT,MG.TO,749098,us-gaap,USD,40-F,Magna International Inc.
+INT,NEM.AX,1164727,us-gaap,USD,10-K,Newmont
+INT,NTR.TO,1725964,RevenueFromContractsWithCustomers,USD,40-F,Nutrien Ltd.
+INT,NWS.AX,1564708,us-gaap,USD,10-K,News Corp
+INT,OTEX.TO,1002638,us-gaap,USD,10-K,Open Text Corporation
+INT,PPL.TO,1546066,Revenue,CAD,40-F,Pembina Pipeline Corporation
+INT,QSR.TO,1618756,us-gaap,USD,10-K,Restaurant Brands International Inc.
+INT,RCI-B.TO,733099,RevenueFromContractsWithCustomers,CAD,40-F,Rogers Communications Inc.
+INT,RIO.AX,863064,Revenue,USD,20-F,Rio Tinto
+INT,RMD.AX,943819,us-gaap,USD,10-K,ResMed
+INT,RY.TO,1000275,Revenue,CAD,40-F,Royal Bank of Canada
+INT,SHOP.TO,1594805,us-gaap,USD,10-K,Shopify Inc.
+INT,SU.TO,311337,RevenueFromContractsWithCustomers,CAD,40-F,Suncor Energy Inc.
+INT,T.TO,868675,RevenueFromContractsWithCustomers,CAD,40-F,Telus Corporation
+INT,TD.TO,947263,Revenue,CAD,40-F,Toronto-Dominion Bank
+INT,TECK-B.TO,886986,RevenueFromContractsWithCustomers,CAD,40-F,Teck Resources Limited
+INT,TRI.TO,1075124,Revenue,USD,40-F,Thomson Reuters Corporation
+INT,TRP.TO,1232384,us-gaap,CAD,40-F,TC Energy Corporation
+INT,WCN.TO,1318220,us-gaap,USD,10-K,Waste Connections Inc.
+INT,WDS.AX,844551,Revenue,USD,20-F,Woodside Energy
+INT,WPM.TO,1323404,Revenue,USD,40-F,Wheaton Precious Metals Corp.
+INT,XYZ.AX,1512673,us-gaap,USD,10-K,Block
