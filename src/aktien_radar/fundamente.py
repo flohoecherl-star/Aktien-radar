@@ -28,12 +28,14 @@ log = logging.getLogger("aktien_radar")
 FELDER = ("OperatingRevenue", "TotalRevenue", "NetIncome", "EBIT", "OperatingIncome", "GrossProfit", "CostOfRevenue", "TotalAssets",
           "CurrentAssets", "CurrentLiabilities", "LongTermDebt", "OperatingCashFlow", "FreeCashFlow",
           "OrdinarySharesNumber", "InvestedCapital", "CashCashEquivalentsAndShortTermInvestments",
-          "CashAndCashEquivalents")
+          "CashAndCashEquivalents",
+          # nur für „Wie echt ist der Gewinn?“ (gewinnqualitaet.py)
+          "StockBasedCompensation", "AccountsReceivable", "Inventory", "Goodwill", "InterestExpense")
 STEUERFAKTOR = 0.75        # Teil der Definition: ROIC = operatives Ergebnis × 0,75 / eingesetztes Kapital ohne Bargeld
 UEBER = 999.0              # Nenner nicht positiv: die Seite zeigt „über 100 %“ bzw. „auffällig“
 AKTIEN_SPIEL = 1.002       # F-Score: bis 0,2 % mehr Aktien (Rundung, Mitarbeiteraktien) zählt nicht als Ausgabe
 NEU_NACH_TAGEN = 90
-FORMAT_AB = "2026-12-26"  # davor geholte Abschlüsse kennen das operative Ergebnis noch nicht
+FORMAT_AB = "2026-12-31"  # davor geholte Abschlüsse kennen Mitarbeiteraktien, offene Rechnungen, Lager, Firmenwert und Zinsen noch nicht
 JAHR_SUCHE = 200   # so lange nach dem Geschäftsjahresende wird wöchentlich nach dem neuen Abschluss gefragt
 OHNE_TERMIN = 75   # ohne bekannten Zahlentermin gilt der Abschluss nach so vielen Tagen als erschienen
 LEER_NACH_TAGEN = 6
@@ -442,9 +444,9 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
 
 
 def altes_format(conn) -> set[tuple[str, str]]:
-    """Vor FORMAT_AB geholte Abschlüsse ohne das Feld OperatingIncome: einmal erneuern."""
-    return {(r["ticker"], r["market"]) for r in conn.execute("SELECT ticker, market, daten FROM jahreswerte_cache WHERE abgerufen < ? AND daten != '{}'", (FORMAT_AB,))
-            if '"OperatingIncome"' not in r["daten"]}
+    """Vor FORMAT_AB geholte Abschlüsse, denen neue Felder fehlen: einmal erneuern."""
+    return {(r["ticker"], r["market"]) for r in conn.execute(
+        "SELECT ticker, market FROM jahreswerte_cache WHERE abgerufen < ? AND daten != '{}'", (FORMAT_AB,))}
 
 
 def run(heute: date | None = None) -> int:

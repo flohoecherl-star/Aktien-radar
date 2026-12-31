@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db, dossier, eignung, fundamente, gegenprobe, isin, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, gegenprobe, gewinnqualitaet, isin, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import MINOR_UNITS, PROFILES
@@ -294,6 +294,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             aktienzahl_auffrischen(rows[-1], neueste[r.ticker], datum)
         if r.market == "US" and (sp := gegenprobe.pruefen(kz, amtlich.get(r.ticker), {e: jahresumsatz(j) for e, j in jahreswerte.get(k, {}).items()})):
             rows[-1]["sp"] = sp
+        if echt := gewinnqualitaet.messen(jahreswerte.get(k), bool(kz.get("fin"))):
+            rows[-1]["echt"] = echt
         rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
         rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
         if f"{r.market}:{r.ticker}" in ue:

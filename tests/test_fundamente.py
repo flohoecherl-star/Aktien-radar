@@ -245,8 +245,8 @@ def test_altes_format_wird_einmal_erneuert(tmp_path, monkeypatch):
     monkeypatch.setattr(f, "kurse_schreiben", lambda *a, **k: None)
     with f.db.connect() as c:
         c.executescript(f.SCHEMA)
-        for t, d in (("AAA", {"EBIT": 1.0}), ("BBB", {"EBIT": 1.0, "OperatingIncome": 1.0}), ("WEG", {"EBIT": 1.0})):
-            c.execute("INSERT INTO jahreswerte_cache (ticker, market, abgerufen, daten) VALUES (?,'US','2026-12-01',?)", (t, json.dumps({"2025-12-31": d})))
+        for t, tag in (("AAA", "2026-12-28"), ("BBB", f.FORMAT_AB), ("WEG", "2026-12-28")):
+            c.execute("INSERT INTO jahreswerte_cache (ticker, market, abgerufen, daten) VALUES (?,'US',?,?)", (t, tag, json.dumps({"2025-12-31": {"EBIT": 1.0}})))
     rufe = []
     monkeypatch.setattr(f, "holen", lambda uni, heute=None, nur=None, **k: rufe.append(nur) or 0)
     assert f.run(date(2026, 12, 28)) == 0

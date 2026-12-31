@@ -146,6 +146,13 @@ Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf s
 - Die Gegenprobe ändert weder Kriterien noch Note. Für Firmen außerhalb der USA gibt es keine zweite Quelle, das steht dort so.
 - `scripts/top10.js` liest die Top 10 direkt aus der Seite. Das Montagsbriefing benutzt sie, damit es dieselben Aktien nennt.
 
+## Wie echt ist der Gewinn?
+
+- `gewinnqualitaet.py` rechnet aus den Jahresabschlüssen sechs Prüfungen, für alle Länder (Feld `echt`): Geld aus 100 € Gewinn über drei Jahre, Aktien als Gehalt gemessen am freien Geld, Tage bis Kunden zahlen, Tage im Lager, Aufpreise für gekaufte Firmen, Zinsdeckung.
+- Die Grenzen stehen in `egPunkte` in `web/index.html`. Sie sind gesetzt, nicht erforscht, und ändern weder Note noch Rang. Banken und Versicherer bekommen nur, was dort Sinn ergibt.
+- Beim ersten Lauf nach dem 31.12.2026 holt `fundamente.py` alle Jahresabschlüsse einmal neu, weil die Felder dafür fehlen (gemessen: rund 6 Minuten für 1.647 Aktien).
+- `scripts/studie_gewinnqualitaet.py` prüft dieselben Grenzen an früheren Jahren.
+
 ## Kriterien-Check
 
 Der Rang vergleicht Aktien nur miteinander. Der Kriterien-Check prüft dagegen feste Mindestwerte, die der Nutzer selbst gewählt hat (Wachstum, Marge, Schulden, KGV, Größe, Trend, Gewinnschätzungen, Markt). `eignung.py` rechnet dafür neutrale Messwerte je Aktie (Feld `kz` in `ranking.json`), die Seite vergleicht sie mit den Schwellen: Spalte und Filter in der Rangliste, Reiter „Kriterien“ je Aktie, Trefferliste im Überblick und eine Kontrolle beim Eintragen eines Kaufs. Fehlende Werte gelten als „nicht prüfbar“, nie als erfüllt. Der Rang ändert sich dadurch nicht.
@@ -236,6 +243,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - „Und wenn du laufen lässt?“ rechnet ein ganzes Depot mit den eigenen Kriterien, nach Steuer und Gebühren, nur im Browser.
 - Gegengerechnet mit `scripts/studie_halten.py`: gleiche Grenzen ergeben dieselben Werte.
+- „Wie lange bleibt eine Firma ein Treffer?“ zählt in `rueckschau.json`, wie viele Firmen die Kriterien 1, 2, 3 und 5 Jahre später noch erfüllten. „Ohne Daten“ sind verschwundene Firmen, solche unter 1 Mrd. $ und solche ohne vollständigen Bericht.
 
 ## Was die Daten sagen
 
@@ -429,7 +437,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Seitentest
 
-`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“, mit `karte` nur „Kurse“ am Computer. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“, mit `karte` nur „Kurse“ am Computer, mit `bedienung` nur die Klickwege. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
 
 ## Tenbagger-Bereich
 
