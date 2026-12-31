@@ -166,7 +166,9 @@ def run() -> int:
         except Exception as e:
             log.warning("ISIN: Angaben der BaFin nicht prüfbar: %s", e)
             aus_bafin = 0
-        if isin.auffrischen([(u["ticker"], u["market"], u["name"]) for u in aktien]) or aus_bafin:
+        firmen = [(u["ticker"], u["market"], u["name"]) for u in aktien]
+        aus_sec = isin.us_ergaenzen(firmen)
+        if isin.auffrischen(firmen) or aus_bafin or aus_sec:
             web.export(datum)
     except Exception as e:
         log.error("ISIN fehlgeschlagen: %s", e)

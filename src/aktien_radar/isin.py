@@ -2,7 +2,8 @@
 
 Sicher heißt: (1) Prüfziffer stimmt, (2) laut amtlichem EU-Register (ESMA FIRDS) aktuell an
 einer deutschen Börse gelistet, dort unter einem passenden Firmennamen, (3) eine zweite Quelle
-ordnet die ISIN unserem Kürzel zu: Wikidata oder die Yahoo-Suche nach der ISIN.
+ordnet die ISIN unserem Kürzel zu: Wikidata, die Yahoo-Suche nach der ISIN oder bei US-Firmen
+die amtlichen Listen der SEC (isin_us.py).
 (2) erkennt veraltete ISINs: Yahoo und Wikidata allein führen auch ausgelaufene noch.
 
 Die Grundliste liegt in config/isin.csv. Der Wochenlauf schreibt Änderungen nach
@@ -42,6 +43,7 @@ ALTER_SICHER = 28     # Tage, bis eine sichere ISIN neu gegen das Register gepr�
 ALTER_UNSICHER = 28   # Tage, bis eine unsichere Aktie neu gesucht wird
 MAX_SUCHEN = 40       # neue Suchen je Lauf
 ZEIT_MAX = 120        # Sekunden je Lauf
+JE_ABFRAGE = 25       # ISINs je Abfrage im Register; mit 50 bricht der Dienst zeitweise ab (504)
 
 # Börsenzusatz -> Teil des englischen Börsennamens bei Wikidata; US muss genau passen
 BOERSEN = {"DE": ("frankfurt", "xetra"), "L": ("london stock",), "PA": ("paris",), "AS": ("amsterdam",),
@@ -181,7 +183,7 @@ def _register(q: str, rows: int) -> list[dict]:
     r = _get(FIRDS, {
         "wt": "json", "q": q, "rows": rows,
         "fq": ["type_s:parent", "latest_received_flag:1", "status:(NEW OR UNCH OR MODI)",
-               f"mic:({' OR '.join(DEUTSCH)})", "gnr_cfi_code:(ES* OR EP* OR ED*)"],
+               f"mic:({' OR '.join(DEUTSCH)})", "gnr_cfi_code:(ES* OR EP* OR ED* OR CB*)"],  # CB: Immobilienfirmen (REITs) wie Realty Income
         "fl": "isin,gnr_full_name,mrkt_trdng_trmination_date",
     })
     heute = date.today().isoformat()
@@ -192,8 +194,8 @@ def _register(q: str, rows: int) -> list[dict]:
 def register_nach_isin(isins: list[str]) -> dict[str, set[str]]:
     """ISIN -> Namen im Register, nur für aktuell gelistete."""
     aus: dict[str, set[str]] = {}
-    for i in range(0, len(isins), 50):
-        teil = isins[i:i + 50]
+    for i in range(0, len(isins), JE_ABFRAGE):
+        teil = isins[i:i + JE_ABFRAGE]
         for d in _register(f"isin:({' OR '.join(teil)})", 2000):
             aus.setdefault(d["isin"], set()).add(d.get("gnr_full_name", ""))
     return aus
@@ -214,7 +216,7 @@ def register_liste(seite: int = 1000) -> dict[str, set[str]]:
     aus: dict[str, set[str]] = {}
     with ThreadPoolExecutor(3) as pool:
         # je Marktkürzel einzeln: die gemeinsame Abfrage bricht der Dienst ab
-        for mic, gattung in [(m, g) for m in ("FRAA", "FRAB") for g in ("ES*", "EP*", "ED*")]:
+        for mic, gattung in [(m, g) for m in ("FRAA", "FRAB") for g in ("ES*", "EP*", "ED*", "CB*")]:
             start, voll = 0, True
             while voll:  # je drei Seiten gleichzeitig, bis eine nicht mehr voll ist
                 for zeilen in pool.map(lambda x: _seite(mic, gattung, x, seite), [start, start + seite, start + 2 * seite]):
@@ -341,6 +343,38 @@ def aus_bafin(kandidaten: dict[tuple[str, str], str]) -> int:
         stand.update(neu)
         speichern(stand, STAND)
     log.info("ISIN: %d von %d Angaben der BaFin im Register bestätigt", len(neu), len(offen))
+    return len(neu)
+
+
+def us_pruefen(offen: list[tuple[str, str, str]], vor: dict[str, str]) -> dict[tuple[str, str], str]:
+    """vor: Vorschläge aus den Listen der SEC (isin_us.py). Es bleibt, was das EU-Register heute unter diesem Firmennamen führt und
+    was noch keiner anderen Aktie gehört."""
+    kandidaten = {(t, m): (vor[t], firma) for t, m, firma in offen if m == "US" and t in vor}
+    register = register_nach_isin(sorted({i for i, _ in kandidaten.values()})) if kandidaten else {}
+    vergeben = set(sichere().values())
+    return {k: i for k, (i, firma) in kandidaten.items() if i not in vergeben and any(name_passt(firma, n) for n in register.get(i, ()))}
+
+
+def us_ergaenzen(aktien: list[tuple[str, str, str]]) -> int:
+    """US-Aktien ohne sichere ISIN: Nummer aus den amtlichen Listen der SEC, bestätigt durch das EU-Register."""
+    from . import isin_us
+
+    da, alle, heute = sichere(), lade(), date.today()
+    grenze = (heute - timedelta(days=ALTER_UNSICHER)).isoformat()
+    offen = [a for a in aktien if a[1] == "US" and a[:2] not in da and alle.get(a[:2], {"geprueft_am": ""})["geprueft_am"] <= grenze]
+    if not offen:
+        return 0
+    try:
+        neu = us_pruefen(offen, isin_us.vorschlaege([a[0] for a in offen]))
+    except (RuntimeError, ValueError, KeyError) as e:
+        log.warning("ISIN: Listen der SEC nicht nutzbar (%s)", e)
+        return 0
+    if neu:
+        stand = lade(STAND, STAND)
+        stand.update({k: {"ticker": k[0], "market": k[1], "isin": i, "quelle": "sec13f+firds", "geprueft_am": heute.isoformat(), "status": "sicher"}
+                      for k, i in neu.items()})
+        speichern(stand, STAND)
+    log.info("ISIN: %d von %d offenen US-Aktien aus den Listen der SEC bestätigt", len(neu), len(offen))
     return len(neu)
 
 
