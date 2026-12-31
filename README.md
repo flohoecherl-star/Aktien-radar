@@ -149,9 +149,9 @@ Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf s
 ## Wie echt ist der Gewinn?
 
 - `gewinnqualitaet.py` rechnet aus den Jahresabschlüssen sechs Prüfungen, für alle Länder (Feld `echt`): Geld aus 100 € Gewinn über drei Jahre, Aktien als Gehalt gemessen am freien Geld, Tage bis Kunden zahlen, Tage im Lager, Aufpreise für gekaufte Firmen, Zinsdeckung.
-- Die Grenzen stehen in `egPunkte` in `web/index.html`. Sie sind gesetzt, nicht erforscht, und ändern weder Note noch Rang. Banken und Versicherer bekommen nur, was dort Sinn ergibt.
+- Die Grenzen stehen in `egPunkte` in `web/index.html`. Sie sind gesetzt, nicht erforscht, und ändern weder Note noch Rang. Bei Banken und Versicherern fehlt die Karte, dort haben die Zahlen eine andere Bedeutung.
 - Beim ersten Lauf nach dem 31.12.2026 holt `fundamente.py` alle Jahresabschlüsse einmal neu, weil die Felder dafür fehlen (gemessen: rund 6 Minuten für 1.647 Aktien).
-- `scripts/studie_gewinnqualitaet.py` prüft dieselben Grenzen an früheren Jahren.
+- `scripts/studie_gewinnqualitaet.py` prüft dieselben Grenzen an früheren Jahren (Feld `echt` in `rueckschau.json`). Ergebnis vom 31.12.2026 mit 2.311 US-Firmen: Mit zwei oder mehr Auffälligkeiten halbierten sich 7,3 statt 2,6 von 100 Kursen in einem Jahr, die mittlere Rendite war nicht belegbar schlechter. Ein hoher Aufpreis für Zukäufe war kein schlechtes Zeichen. Die Grenzen wurden danach nicht verändert.
 
 ## Kriterien-Check
 
@@ -453,6 +453,18 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 ## Recherchierte Fakten zu eigenen Aktien
 
 Die Aktienseite zeigt recherchierte Fakten auch aus dem privaten Dokument `_dossiers` (`{f: {"US:XYZ": {k, stand, wachstum, ausblick, abhaengigkeit, konkurrenz, risiken}}}`, gleiches Format wie `tenbagger_dossiers.json`). Fakten zu gehaltenen oder ausgewählten Aktien gehören nur dorthin, nie ins Repository.
+
+## „Was die Zahlen nicht zeigen“
+
+- Unter „Dagegen“ steht das schwerste recherchierte Risiko mit Quelle und Datum: ein Satz, den keine Kennzahl zeigt, zum Beispiel zwei Kunden mit 42 % vom Umsatz. Der Rest steht unter „Fakten“.
+- Reihenfolge der Quellen: private Fakten (`_dossiers`), Tenbagger-Bereich, dann `src/aktien_radar/perlen_dossiers.json`. Diese Datei deckt nur Firmen aus der öffentlichen Perlen-Testliste ab (`PKORB` in `web/index.html`), Format wie `tenbagger_dossiers.json`, das schwerste Risiko zuerst.
+- `ok: 1` nur bei Sätzen, die am Originalbericht an die SEC geprüft sind. Alles andere stammt aus dem Suchauszug der genannten Quelle.
+- Nach 120 Tagen verschwindet das Gegenargument von selbst, unter „Fakten“ bleibt es mit Altershinweis. Neu recherchieren heißt: Sätze ersetzen und `stand` neu setzen.
+
+## Meldungen zu Firmen
+
+- `sources/googlenews.py` wirft Treffer weg, die eine andere Firma meinen (Namen wie Keller, Saga oder Anima), und alte Artikel, die Google neu datiert. Lieber eine Meldung zu wenig als eine falsche.
+- `python -m aktien_radar.nachrichten 7 US:XYZ …` zeigt Meldungen der letzten Tage zu beliebigen Kürzeln, ohne etwas zu speichern. „Keine Meldung gefunden“ heißt nicht, dass nichts war.
 
 ## Regel-Check
 

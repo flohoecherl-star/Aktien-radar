@@ -23,6 +23,8 @@ from .zahlen import umsatz as jahresumsatz
 
 log = logging.getLogger("aktien_radar")
 WEB_DIR = DATA_DIR / "web"
+FAKTEN = Path(__file__).with_name("perlen_dossiers.json")  # recherchierte Fakten zu Perlen, Format wie tenbagger_dossiers.json; das schwerste Risiko zuerst
+ZWEITE_AKTIE = {"US:GOOGL": "US:GOOG"}  # dieselbe Firma mit zwei Aktien: dieselben Fakten
 CHART_TOP_PROFIL = 10  # je Markt die besten jedes Anlageprofils (Defensiv, Ausgewogen, Offensiv)
 
 
@@ -241,6 +243,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         amtlich = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT ticker, daten FROM sec_jahre")}
     except (sqlite3.Error, ValueError):
         amtlich = {}
+    recherche = json.loads(FAKTEN.read_text(encoding="utf-8"))
+    recherche |= {zweite: recherche[k] for zweite, k in ZWEITE_AKTIE.items() if k in recherche}
     isins = isin.sichere()
     try:  # Forschung in % vom Umsatz, für die Perlen-Zeichen der Seite
         forschung = {(r["ticker"], r["market"]): r["rd_intensity"] for r in conn.execute("SELECT ticker, market, rd_intensity FROM rd_cache")}
@@ -296,6 +300,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             rows[-1]["sp"] = sp
         if echt := gewinnqualitaet.messen(jahreswerte.get(k), bool(kz.get("fin"))):
             rows[-1]["echt"] = echt
+        if fakten := recherche.get(f"{r.market}:{r.ticker}"):
+            rows[-1]["dos"] = fakten
         rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
         rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
         if f"{r.market}:{r.ticker}" in ue:

@@ -1,0 +1,1113 @@
+{
+ "US:GOOG": {
+  "k": "US:GOOG",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Alphabet steckt sehr viel Geld in Rechenzentren: 132 Mrd. $ in neun Monaten 2026, nach 64 Mrd. $ im Vorjahr. Dazu kommen Mietverträge über 130,5 Mrd. $, die noch gar nicht laufen.",
+    "q": "Alphabet, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Ein Gericht in Stockholm sprach der Klarna-Tochter PriceRunner im Juli 2026 rund 2,1 Mrd. $ Schadenersatz zu, plus Zinsen. Alphabet hat das schon verbucht und Berufung eingelegt.",
+    "q": "Alphabet, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Nach dem Urteil im US-Suchmaschinen-Prozess muss Google Wettbewerbern bestimmte Suchdaten geben. Auch wie Google seine Dienste verbreitet, ist seitdem beschränkt.",
+    "q": "Alphabet, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Im Prozess um Werbetechnik lehnte das Gericht im September 2026 eine Aufspaltung ab. Es verlangt aber offenere Schnittstellen und andere Regeln bei Auktionen.",
+    "q": "Alphabet, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:NVDA": {
+  "k": "US:NVDA",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Drei direkte Kunden standen im dritten Quartal für 36 % vom Umsatz (14, 11 und 11 %). Kürzt einer davon seine Bestellungen, trifft das Nvidia sofort.",
+    "q": "Nvidia, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+    "d": "2026-12-09",
+    "ok": 1
+   },
+   {
+    "t": "Nach China durfte Nvidia nur kleine Mengen des Chips H200 liefern, und China selbst bremste den Kauf. In neun Monaten schrieb Nvidia deshalb 0,4 Mrd. $ auf Lagerware ab.",
+    "q": "Nvidia, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+    "d": "2026-12-09",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Die fünf größten US-Kunden standen im dritten Quartal für 76 % vom US-Umsatz. Ein Jahr davor waren es 85 %.",
+    "q": "Nvidia, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+    "d": "2026-12-09",
+    "ok": 1
+   }
+  ]
+ },
+ "US:META": {
+  "k": "US:META",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Meta hat Mietverträge für Rechenzentren und Energie über rund 356 Mrd. $ unterschrieben, die noch gar nicht laufen. Diese Kosten kommen erst noch, egal wie gut die KI ankommt.",
+    "q": "Meta, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+    "d": "2026-10-22",
+    "ok": 1
+   },
+   {
+    "t": "Der Vergleich mit US-Bundesstaaten wegen der psychischen Gesundheit von Jugendlichen kostete im dritten Quartal 2026 9,9 Mrd. $. Ein weiterer Prozess eines Schulbezirks ist für Februar 2027 angesetzt.",
+    "q": "Meta, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+    "d": "2026-10-22",
+    "ok": 1
+   },
+   {
+    "t": "Die US-Steuerbehörde fordert für 2017 bis 2019 weitere 15,9 Mrd. $ Steuern, plus Zinsen und Strafen.",
+    "q": "Meta, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+    "d": "2026-10-22",
+    "ok": 1
+   },
+   {
+    "t": "Der Betriebsgewinn der Apps (Facebook, Instagram, WhatsApp) fiel im dritten Quartal 2026 um 31 %, vor allem wegen Rechenzentren und Rechtskosten.",
+    "q": "Meta, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+    "d": "2026-10-22",
+    "ok": 1
+   }
+  ]
+ },
+ "US:CDNS": {
+  "k": "US:CDNS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "China steht für rund 15 % vom Umsatz (681 von 4.692 Mio. $ in neun Monaten 2026). Neue US-Exportregeln können dieses Geschäft jederzeit treffen.",
+    "q": "Cadence, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Cadence bekannte sich 2025 schuldig, gegen Exportregeln verstoßen zu haben, und zahlte 140,6 Mio. $. Die Auflagen und Kontrollen laufen weiter.",
+    "q": "Cadence, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ],
+  "wachstum": [
+   {
+    "t": "Ein Teil des Wachstums ist zugekauft: Im Februar 2026 kam das Konstruktions-Geschäft von Hexagon dazu.",
+    "q": "Cadence, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ]
+ },
+ "US:LLY": {
+  "k": "US:LLY",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Zwei Mittel mit demselben Wirkstoff (Mounjaro und Zepbound) brachten in neun Monaten 2026 rund 65 % vom Umsatz, nach 54 % im Vorjahr. Der Erfolg hängt also an einem einzigen Wirkstoff.",
+    "q": "Lilly, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Die erzielten Preise sinken bereits. Das schreibt Lilly für das dritte Quartal 2026, vor allem bei Mounjaro und Zepbound. Das Wachstum kam aus der Menge.",
+    "q": "Lilly, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Mehrere Hersteller wollen Nachahmer-Versionen von Mounjaro oder Zepbound auf den US-Markt bringen, bevor die Patente ablaufen. Lilly klagt seit August 2026 dagegen.",
+    "q": "Lilly, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:MSFT": {
+  "k": "US:MSFT",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Microsoft hat Mietverträge für Rechenzentren über 364,6 Mrd. $ unterschrieben, die noch nicht laufen. Bleibt die KI-Nachfrage aus, bleiben die Kosten trotzdem.",
+    "q": "Microsoft, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "OpenAI brachte in einem Quartal 10,0 Mrd. $ Umsatz und ist zugleich eine Beteiligung (rund 24 %). Microsoft hat also einen seiner größeren Kunden selbst mitfinanziert.",
+    "q": "Microsoft, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Die US-Steuerbehörde fordert für 2004 bis 2013 weitere 28,9 Mrd. $ Steuern, plus Strafen und Zinsen.",
+    "q": "Microsoft, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ]
+ },
+ "US:WDAY": {
+  "k": "US:WDAY",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Wachstum lässt nach: Der Abo-Umsatz stieg im dritten Quartal um 13 %, in den ersten neun Monaten waren es 14 %. Rund zwei Drittel davon kamen von Kunden, die schon da waren.",
+    "q": "Workday, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000058/wday-20261031.htm",
+    "d": "2026-11-24",
+    "ok": 1
+   },
+   {
+    "t": "Kläger werfen Workday vor, seine KI ermögliche Diskriminierung. Der Großteil der Vorwürfe wurde abgewiesen, der Prozess läuft weiter.",
+    "q": "Workday, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000058/wday-20261031.htm",
+    "d": "2026-11-24",
+    "ok": 1
+   },
+   {
+    "t": "Im Oktober 2026 band sich Workday für fünf Jahre an einen Cloud-Anbieter, für rund 1,9 Mrd. $, nicht kündbar.",
+    "q": "Workday, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781126000058/wday-20261031.htm",
+    "d": "2026-11-24",
+    "ok": 1
+   }
+  ]
+ },
+ "US:DECK": {
+  "k": "US:DECK",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "In den USA wächst Deckers nicht mehr: Der Umsatz lag im zweiten Quartal bei 836 Mio. $, im Vorjahr bei 840 Mio. $. Das ganze Plus kam aus dem Ausland.",
+    "q": "Deckers, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/910521/000162828026068116/deck-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Die Marge von 60,5 % (Vorjahr 56,2 %) ist geschönt: Ein großer Teil des Anstiegs sind zurückgezahlte US-Zölle, also ein einmaliger Effekt.",
+    "q": "Deckers, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/910521/000162828026068116/deck-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ],
+  "wachstum": [
+   {
+    "t": "Die Laufschuh-Marke HOKA wuchs im ersten Halbjahr noch um 7,3 %, UGG um 3,9 %.",
+    "q": "Deckers, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/910521/000162828026068116/deck-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:EME": {
+  "k": "US:EME",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Rechenzentren und Netze tragen das Wachstum: Sie standen im dritten Quartal für 56 % vom Umsatz im US-Elektrobau und 38 % in der US-Gebäudetechnik. Ein Jahr davor waren es 48 und 24 %.",
+    "q": "Emcor, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/105634/000010563426000130/eme-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Emcor kaufte in neun Monaten 2026 neun Firmen für rund 810 Mio. $. Ein Teil des Wachstums ist also zugekauft.",
+    "q": "Emcor, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/105634/000010563426000130/eme-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:FIX": {
+  "k": "US:FIX",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Kunden aus der Technologie (vor allem Rechenzentren) standen im dritten Quartal für 60,8 % vom Umsatz, nach 45,8 % im Vorjahr. Bauen die weniger, fehlt mehr als die Hälfte.",
+    "q": "Comfort Systems, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926118159/fix-20260930x10q.htm",
+    "d": "2026-10-22",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Rund 93 % vom Umsatz sind einzelne Bauprojekte, nur gut 7 % Wartung. Laufende Einnahmen, die eine Flaute abfedern, gibt es kaum.",
+    "q": "Comfort Systems, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1035983/000110465926017530/fix-20251231x10k.htm",
+    "d": "2026-02-19",
+    "ok": 1
+   }
+  ]
+ },
+ "US:ISRG": {
+  "k": "US:ISRG",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Wachstum lässt nach: Die Zahl der Operationen mit da Vinci stieg im dritten Quartal 2026 um rund 14 %, im Vorjahr waren es noch 19 %.",
+    "q": "Intuitive Surgical, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000071/isrg-20260930.htm",
+    "d": "2026-10-21",
+    "ok": 1
+   },
+   {
+    "t": "Intuitive zahlt 450 Mio. $, um eine Sammelklage von Kliniken wegen Kartellvorwürfen beizulegen. Das Gericht muss dem Vergleich noch zustimmen.",
+    "q": "Intuitive Surgical, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000071/isrg-20260930.htm",
+    "d": "2026-10-21",
+    "ok": 1
+   }
+  ]
+ },
+ "US:TT": {
+  "k": "US:TT",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Für alte Asbest-Schäden zweier Tochterfirmen schätzte das Gericht im September 2026 742,5 Mio. $. Angeboten hatten sie 270 Mio. $. Die Schätzung ist vorläufig und nicht bindend.",
+    "q": "Trane, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1466258/000162828026068122/tt-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:ADBE": {
+  "k": "US:ADBE",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Umsatz wuchs im dritten Quartal um 13 %, der Gewinn nur um 3 %. Je Aktie waren es gut 10 %, weil Adobe viele eigene Aktien zurückkauft.",
+    "q": "Adobe, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm",
+    "d": "2026-09-22",
+    "ok": 1
+   },
+   {
+    "t": "Aktionäre klagen, Adobe habe die Gefahr durch den Rivalen Figma verschwiegen. Die US-Klage wegen schwer kündbarer Abos wurde im März 2026 beigelegt.",
+    "q": "Adobe, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm",
+    "d": "2026-09-22",
+    "ok": 1
+   }
+  ]
+ },
+ "US:MCO": {
+  "k": "US:MCO",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Geschäft mit Ratings lebt davon, dass Firmen neue Schulden machen, und stockt gerade: Es brachte im dritten Quartal 2026 1.087 Mio. $, im Vorjahr 1.098 Mio. $.",
+    "q": "Moody's, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1059556/000162828026066731/mco-20260930.htm",
+    "d": "2026-10-21",
+    "ok": 1
+   },
+   {
+    "t": "Rund zwei Drittel der Rating-Einnahmen sind Einmalgebühren für neue Anleihen (719 von 1.087 Mio. $). Gibt es in einer Krise weniger neue Anleihen, fehlen sie.",
+    "q": "Moody's, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1059556/000162828026066731/mco-20260930.htm",
+    "d": "2026-10-21",
+    "ok": 1
+   }
+  ]
+ },
+ "US:INTU": {
+  "k": "US:INTU",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Im Geschäftsjahr 2026 gaben weniger Menschen in den USA ihre Steuererklärung mit TurboTax ab. Das Wachstum bei Privatkunden kam aus Krediten und teurerer Beratung.",
+    "q": "Intuit, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000037/intu-20260731.htm",
+    "d": "2026-09-09",
+    "ok": 1
+   },
+   {
+    "t": "Aktionäre reichten im Juli und August 2026 zwei Sammelklagen ein. Vorwurf: falsche Angaben in den Jahren 2025 und 2026.",
+    "q": "Intuit, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm",
+    "d": "2026-11-19",
+    "ok": 1
+   },
+   {
+    "t": "Der E-Mail-Dienst Mailchimp verliert zahlende Kunden und schrumpfte zuletzt um 1 %. Intuit will ihn verkaufen.",
+    "q": "Intuit, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm",
+    "d": "2026-11-19",
+    "ok": 1
+   }
+  ]
+ },
+ "US:SN": {
+  "k": "US:SN",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der letzte Gewinn ist geschönt: Im dritten Quartal 2026 senkten zurückgezahlte US-Zölle die Kosten um 244 Mio. $ (45 Mio. $ davon bekommen Zulieferer). Das ist ein einmaliger Effekt.",
+    "q": "SharkNinja, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1957132/000195713226000056/sharkninja-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:UBER": {
+  "k": "US:UBER",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das höchste Gericht Australiens entschied am 3. November 2026 gegen Uber: Für 2014 bis 2020 fällt Lohnsummensteuer an. Laut Uber steigen dadurch die laufenden Kosten.",
+    "q": "Uber, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "Selbstfahrende Autos können zur Gefahr werden. Uber nennt selbst das Risiko, dass andere sie früher oder besser anbieten.",
+    "q": "Uber, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   },
+   {
+    "t": "In der Schweiz stuften mehrere Behörden Fahrer und Kuriere als Angestellte ein. Uber geht dagegen vor.",
+    "q": "Uber, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:VRT": {
+  "k": "US:VRT",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Nord- und Südamerika bringen 69 % vom Umsatz (2.989 von 4.313 Mio. $) und wuchsen zuletzt um 75 %. Der Schub hängt am Bau von Rechenzentren.",
+    "q": "Vertiv, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/vrt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Eine Aktionärsklage von 2022 läuft noch. Vorwurf: irreführende Aussagen zu Inflation, Lieferketten und Preisen.",
+    "q": "Vertiv, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/vrt-20260930.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ]
+ },
+ "US:MELI": {
+  "k": "US:MELI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Gewinn hält mit dem Wachstum nicht mit: Von 100 $ Umsatz blieben im dritten Quartal 2026 6,30 $ Betriebsgewinn, im Vorjahr 9,80 $. Gründe sind Versand und Kredite.",
+    "q": "MercadoLibre, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1099590/000109959026000029/meli-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Für faule Kredite legte die Firma in neun Monaten 2026 1,75 Mrd. $ mehr zurück als im Vorjahr. Die Kreditvergabe wuchs um 77 %.",
+    "q": "MercadoLibre, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1099590/000109959026000029/meli-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:HONA": {
+  "k": "US:HONA",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Seit September 2026 läuft eine Aktionärsklage. Vorwurf: falsche Aussagen zu Lieferketten, Ausblick und einer Behördensache zur Computersicherheit.",
+    "q": "Honeywell Aerospace, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/2089271/000208927126000032/hona-20260926.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Bei Triebwerken und Antrieben fiel der bereinigte Gewinn im dritten Quartal 2026 um 16 %, trotz etwas mehr Umsatz.",
+    "q": "Honeywell Aerospace, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/2089271/000208927126000032/hona-20260926.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   },
+   {
+    "t": "Die Firma ist erst seit 2026 eigenständig. Sie warnt selbst, dass die früheren Zahlen als Teil von Honeywell nur begrenzt aussagekräftig sind.",
+    "q": "Honeywell Aerospace, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/2089271/000208927126000032/hona-20260926.htm",
+    "d": "2026-10-28",
+    "ok": 1
+   }
+  ]
+ },
+ "US:EXPE": {
+  "k": "US:EXPE",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die US-Steuerbehörde fordert für 2011 bis 2018 zusammen rund 1,0 bis 1,2 Mrd. $ nach, plus Zinsen. Expedia widerspricht.",
+    "q": "Expedia, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1324424/000132442426000062/expe-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Reisen lassen sich immer öfter direkt mit KI planen. Expedia nennt diese Angebote selbst als wachsende Konkurrenz.",
+    "q": "Expedia, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1324424/000132442426000062/expe-20260930.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:AMAT": {
+  "k": "US:AMAT",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "China steht für 27 % vom Umsatz (9,3 Mrd. $ im Geschäftsjahr 2026). Neue US-Exportregeln treffen damit gut jeden vierten Dollar.",
+    "q": "Applied Materials, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm",
+    "d": "2026-12-11",
+    "ok": 1
+   },
+   {
+    "t": "Drei Kunden standen 2026 für 46 % vom Umsatz (20, 15 und 11 %). Kürzt einer davon seine Fabrikpläne, fehlt viel auf einmal.",
+    "q": "Applied Materials, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm",
+    "d": "2026-12-11",
+    "ok": 1
+   },
+   {
+    "t": "Ein Vergleich wegen Exportregeln kostete Applied Materials 2026 253 Mio. $.",
+    "q": "Applied Materials, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026058235/amat-20260726.htm",
+    "d": "2026-08-20",
+    "ok": 1
+   }
+  ]
+ },
+ "EU:ASML.AS": {
+  "k": "EU:ASML.AS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "China stand im dritten Quartal 2026 für 23 % vom Umsatz mit Anlagen, nach 14 % im Quartal davor. Neue Exportregeln der USA könnten dieses Geschäft treffen.",
+    "q": "TechPowerUp",
+    "url": "https://techpowerup.com/353702/asml-shipments-to-china-surge-to-23-of-system-sales-in-q3-2026",
+    "d": "2026-10-14"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "ASML erwartet für 2026 einen Umsatz von 44 bis 45 Mrd. €.",
+    "q": "StorageNewsletter zum Quartalsbericht",
+    "url": "https://www.storagenewsletter.com/2026/10/27/asml-fiscal-3q26-financial-results/",
+    "d": "2026-10-27"
+   }
+  ]
+ },
+ "EU:NOVN.SW": {
+  "k": "EU:NOVN.SW",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der größte Verkaufsschlager bricht weg: Das Herzmittel Entresto brachte im dritten Quartal 2026 nur noch 1,2 Mrd. $, 38 % weniger als im Vorjahr. Grund sind Nachahmer.",
+    "q": "Novartis, Pressemitteilung 3. Quartal 2026",
+    "url": "https://www.novartis.com/news/media-releases/novartis-delivered-sales-growth-and-core-margin-expansion-q3-raised-fy-core-operating-income-guidance.md",
+    "d": "2026-10-27"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Novartis erwartet für 2026 trotzdem etwas mehr bereinigten Betriebsgewinn. Vorher war ein leichter Rückgang angekündigt.",
+    "q": "Novartis, Pressemitteilung 3. Quartal 2026",
+    "url": "https://www.novartis.com/news/media-releases/novartis-delivered-sales-growth-and-core-margin-expansion-q3-raised-fy-core-operating-income-guidance.md",
+    "d": "2026-10-27"
+   }
+  ]
+ },
+ "DE:KRN": {
+  "k": "DE:KRN",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Krones wächst kaum noch: Für 2026 erwartet die Firma nur noch 1 bis 2 % mehr Umsatz statt 3 bis 5 %. Das Umsatzziel für 2028 sank von rund 7 auf 6,0 bis 6,2 Mrd. €.",
+    "q": "Goldesel zur Pflichtmitteilung",
+    "url": "https://goldesel.de/aktien/news/krones-aktie-umsatzprognose-sinkt-2028-ziel-fallt-auf-60-bis-62-milliarden-euro",
+    "d": "2026-10-22"
+   }
+  ],
+  "wachstum": [
+   {
+    "t": "Der Auftragseingang stieg in neun Monaten 2026 um 2,9 % auf 4,22 Mrd. €. Im dritten Quartal allein lag er auf Höhe des Vorjahres.",
+    "q": "RTTNews",
+    "url": "https://www.rttnews.com/3711055/krones-q3-profit-climbs-revises-outlook.aspx",
+    "d": "2026-11-06"
+   }
+  ]
+ },
+ "EU:NXT.L": {
+  "k": "EU:NXT.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Next erwartet in Großbritannien für das zweite Halbjahr nur noch 2 % Wachstum statt 2,8 %. Gründe sind Inflation, teurere Hauskredite und ein schwacher Arbeitsmarkt.",
+    "q": "Proactive Investors zum Halbjahresbericht",
+    "url": "https://www.proactiveinvestors.com/companies/news/1098670/next-raises-profit-guidance-after-stronger-than-expected-first-half-1098670.html",
+    "d": "2026-09-17"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Gewinnprognose für das Jahr stieg trotzdem auf 1,255 Mrd. £. Ein Teil davon sind Einsparungen im Lager.",
+    "q": "Proactive Investors zum Halbjahresbericht",
+    "url": "https://www.proactiveinvestors.com/companies/news/1098670/next-raises-profit-guidance-after-stronger-than-expected-first-half-1098670.html",
+    "d": "2026-09-17"
+   }
+  ]
+ },
+ "EU:DPLM.L": {
+  "k": "EU:DPLM.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das starke Wachstum kommt vor allem aus einer Sparte: Controls wuchs aus eigener Kraft um 25 %, Seals nur um 4 % und Life Sciences um 1 %.",
+    "q": "AJ Bell zum Jahresbericht 2026",
+    "url": "https://www.ajbell.co.uk/news/articles/diploma-hails-great-year-controls-unit-drives-40-profit-rise",
+    "d": "2026-11-17"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Für das Geschäftsjahr 2027 erwartet Diploma nur noch 6 % Wachstum aus eigener Kraft, dazu Zukäufe.",
+    "q": "AJ Bell zum Jahresbericht 2026",
+    "url": "https://www.ajbell.co.uk/news/articles/diploma-hails-great-year-controls-unit-drives-40-profit-rise",
+    "d": "2026-11-17"
+   }
+  ]
+ },
+ "EU:GAW.L": {
+  "k": "EU:GAW.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die Lizenzeinnahmen (zum Beispiel aus Videospielen) fielen im Geschäftsjahr 2026 von 52,5 auf 32,9 Mio. £. Sie hängen an einzelnen Spiele-Hits und lassen sich kaum planen.",
+    "q": "RTTNews zum Jahresbericht 2026",
+    "url": "https://www.rttnews.com/3671149/games-workshop-fy26-pre-tax-profit-rises-licensing-revenues-down-stock-drops.aspx",
+    "d": "2026-07-28"
+   },
+   {
+    "t": "Im ersten Halbjahr 2025/26 kosteten US-Zölle rund 6 Mio. £ Gewinn.",
+    "q": "AJ Bell zum Halbjahresbericht",
+    "url": "https://www.ajbell.co.uk/news/articles/games-workshop-half-year-profit-climb-offsets-tariff-hit",
+    "d": "2026-01-13"
+   }
+  ]
+ },
+ "EU:WISE.L": {
+  "k": "EU:WISE.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Wise senkt seine Gebühren: Je 100 £ Überweisung blieben im ersten Halbjahr 0,50 £ statt 0,52 £. Der Gewinn wächst nur, wenn die Menge schneller steigt.",
+    "q": "Coincentral zum Halbjahresbericht",
+    "url": "https://coincentral.com/wise-stock-rises-after-raising-full-year-revenue-outlook-on-23-sales-growth/",
+    "d": "2026-11-12"
+   }
+  ]
+ },
+ "EU:GTT.PA": {
+  "k": "EU:GTT.PA",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Umsatz schrumpfte in neun Monaten 2026 um 4,9 % auf 570 Mio. €. Es waren weniger Flüssiggas-Tanker im Bau, weil 2025 wenige bestellt wurden.",
+    "q": "Idéal Investisseur zum Quartalsbericht",
+    "url": "https://www.ideal-investisseur.fr/en/stock-news/gtt-revenue-down-4-9-over-nine-months-80-orders-secured/27879.html",
+    "d": "2026-10-23"
+   }
+  ],
+  "wachstum": [
+   {
+    "t": "Die Aufträge ziehen wieder an: 80 in neun Monaten 2026, davon 71 neue Flüssiggas-Tanker.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/gaztransport-technigaz-sa-gtt-q3-2026_oCVTOrEQ",
+    "d": "2026-10-23"
+   }
+  ]
+ },
+ "EU:PUIG.MC": {
+  "k": "EU:PUIG.MC",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Hautpflege schrumpfte im dritten Quartal 2026 zum zweiten Mal in Folge. Das Wachstum hängt an Make-up (16 % mehr), vor allem an der Marke Charlotte Tilbury.",
+    "q": "FashionUnited zum Quartalsbericht",
+    "url": "https://fashionunited.com/news/business/make-up-boosts-puig-in-third-quarter-while-skincare-declines/2026102175335",
+    "d": "2026-10-21"
+   }
+  ]
+ },
+ "EU:FRES.L": {
+  "k": "EU:FRES.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Fresnillo fördert weniger: Im dritten Quartal 2026 waren es 11,6 % weniger Silber als im Vorjahr, weil das Gestein weniger enthält. Der Gewinn hängt damit noch mehr am Silberpreis.",
+    "q": "DirectorsTalk zum Produktionsbericht",
+    "url": "https://www.directorstalkinterviews.com/fresnillo-reports-11-6-drop-in-q3-silver-production/4121267242",
+    "d": "2026-10"
+   }
+  ]
+ },
+ "EU:PAF.L": {
+  "k": "EU:PAF.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die Förderung wird teurer: Für das Geschäftsjahr 2027 erwartet die Firma Kosten von 2.075 bis 2.175 $ je Unze Gold, 2026 waren es rund 1.870 $. Fällt der Goldpreis, schrumpft der Gewinn schnell.",
+    "q": "AJ Bell zum Produktionsbericht",
+    "url": "https://www.ajbell.co.uk/news/articles/pan-african-resources-shares-sink-annual-production-disappoints",
+    "d": "2026-06-01"
+   }
+  ]
+ },
+ "NEB:GRG.L": {
+  "k": "NEB:GRG.L",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Greggs will die Herstellung zusammenlegen. Vier Standorte könnten schließen, rund 740 Stellen sind betroffen. Die Kosten steigen 2026 weiter um rund 2 %.",
+    "q": "Greggs, Handelsbericht 3. Quartal 2026",
+    "url": "https://s204.q4cdn.com/833746791/files/doc_news/Q3-Trading-Update-2026.pdf",
+    "d": "2026-09-30"
+   }
+  ],
+  "wachstum": [
+   {
+    "t": "Bestehende Läden verkauften im dritten Quartal 2026 3,4 % mehr als im Vorjahr. Die Firma erwartet für 2026 ein etwas besseres Ergebnis als zuvor.",
+    "q": "Greggs, Handelsbericht 3. Quartal 2026",
+    "url": "https://s204.q4cdn.com/833746791/files/doc_news/Q3-Trading-Update-2026.pdf",
+    "d": "2026-09-30"
+   }
+  ]
+ },
+ "NEB:TGYM.MI": {
+  "k": "NEB:TGYM.MI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Wachstum hat sich 2026 etwa halbiert: 6,1 % in neun Monaten, im Vorjahr waren es 14 %. Privatkunden kauften nur 2,2 % mehr. Der Chef spricht von einem Übergangsjahr.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/technogym-s-p-a-tgym-q3-2026-tu_oqz0A3Hn",
+    "d": "2026-10-28"
+   }
+  ]
+ },
+ "EU:ACLN.SW": {
+  "k": "EU:ACLN.SW",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Schub kommt aus Rechenzentren: Turbolader für deren Stromversorgung haben sich im ersten Halbjahr 2026 mehr als verdoppelt. Lässt der Bau nach, fehlt dieses Wachstum.",
+    "q": "Turbomachinery Magazine zum Halbjahresbericht",
+    "url": "https://www.turbomachinerymag.com/view/accelleron-h1-2026-results-data-center-turbocharger-demand",
+    "d": "2026-08-28"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Accelleron erwartet für 2026 14 bis 17 % mehr Umsatz aus eigener Kraft (vorher 9 bis 14 %).",
+    "q": "Accelleron, Pressemitteilung Halbjahr 2026",
+    "url": "https://accelleron.com/content/dam/accelleronind/documents/press-releases/adhoc/260827_Acc_Media_Release_H1_2026_EN.pdf",
+    "d": "2026-08-27"
+   }
+  ]
+ },
+ "EU:SCMN.SW": {
+  "k": "EU:SCMN.SW",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der Umsatz schrumpft: 2,1 % weniger in neun Monaten 2026. In Italien laufen Privatkunden weg, dort sank der Umsatz mit ihnen um 3,5 %.",
+    "q": "TelecomLead zum Quartalsbericht",
+    "url": "https://telecomlead.com/5g/swisscom-q3-2026-revenue-drops-2-1-to-chf-10-94-billion-capex-falls-5-9-as-5g-coverage-reaches-90-in-switzerland-128552",
+    "d": "2026-11-05"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Ende 2026 sollen die Schulden unter dem 2,3-Fachen vom Betriebsgewinn vor Abschreibungen liegen.",
+    "q": "cash.ch",
+    "url": "https://www.cash.ch/news/top-news/swisscom-verfehlt-gewinnerwartungen-und-erhoht-jahresziele-982643",
+    "d": "2026-11-05"
+   }
+  ]
+ },
+ "EU:BC.MI": {
+  "k": "EU:BC.MI",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ein Leerverkäufer warf der Firma im September 2025 vor, in Moskau trotz EU-Verboten teure Ware zu verkaufen. Die Aktie fiel um 17 %. Cucinelli bestreitet das. Ein Ergebnis fand die Suche nicht.",
+    "q": "Hedgeweek",
+    "url": "https://hedgeweek.com/news/brunello-cucinelli-shares-plunge-after-short-seller-flags-russia-operations",
+    "d": "2025-09-25"
+   }
+  ],
+  "ausblick": [
+   {
+    "t": "Die Firma erwartet für 2026 rund 12 % mehr Umsatz ohne Wechselkurse und für 2027 rund 10 %.",
+    "q": "Teleborsa / Borsa Italiana",
+    "url": "https://www.borsaitaliana.it/borsa/notizie/teleborsa/finanza/cucinelli-alza-ulteriore-le-stime-sul-2026-dopo-ricavi-in-crescita-a-doppia-cifra-nei-9-mesi-231_2026-10-15_TLB.html",
+    "d": "2026-10-15"
+   }
+  ]
+ },
+ "EU:IPN.PA": {
+  "k": "EU:IPN.PA",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ipsen erwartet im vierten Quartal 2026 Nachahmer für das Mittel Somatuline. Es brachte in neun Monaten 1,07 Mrd. € und wuchs auch, weil es bei Nachahmern Engpässe gab.",
+    "q": "Quartr zum Quartalsbericht",
+    "url": "https://quartr.com/events/ipsen-s-a-ipn-q3-2026-tu_oCJfc3Qu",
+    "d": "2026-10-22"
+   }
+  ]
+ },
+ "US:ANET": {
+  "k": "US:ANET",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Zwei Kunden standen 2025 für 42 % vom Umsatz (26 und 16 %). Kürzt einer davon seine Rechenzentren, trifft das Arista hart.",
+    "q": "Arista, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/anet-20260930.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:GDDY": {
+  "k": "US:GDDY",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Die Kundenzahl steht fast still: 20,50 Mio. Ende September 2026, nach 20,42 Mio. Ende 2025. Das Wachstum kommt vor allem daraus, dass jeder Kunde mehr zahlt.",
+    "q": "GoDaddy, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000120/gddy-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   },
+   {
+    "t": "Wegen Mängeln bei der Sicherheit steht GoDaddy seit Mai 2025 für mindestens 20 Jahre unter Auflagen der US-Behörde FTC.",
+    "q": "GoDaddy, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000010/gddy-20251231.htm",
+    "d": "2026-02-25",
+    "ok": 1
+   }
+  ]
+ },
+ "US:QCOM": {
+  "k": "US:QCOM",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Apple, einer der größten Kunden, baut seine Funkchips künftig vor allem selbst. Qualcomm schreibt, dass das den Umsatz deutlich treffen wird.",
+    "q": "Qualcomm, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ],
+  "abhaengigkeit": [
+   {
+    "t": "Apple und Samsung standen im Geschäftsjahr 2026 jeweils für mindestens 10 % vom Umsatz.",
+    "q": "Qualcomm, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+    "d": "2026-11-04",
+    "ok": 1
+   }
+  ]
+ },
+ "US:FTNT": {
+  "k": "US:FTNT",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Drei Großhändler stehen für 53 % vom Umsatz (27, 14 und 12 %). Fällt einer aus, ist ein großer Teil des Vertriebs weg.",
+    "q": "Fortinet, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000027/ftnt-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   },
+   {
+    "t": "Seit September 2025 laufen Sammelklagen von Aktionären gegen die Firma und ihre Chefs.",
+    "q": "Fortinet, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000027/ftnt-20260930.htm",
+    "d": "2026-10-30",
+    "ok": 1
+   }
+  ]
+ },
+ "US:TPR": {
+  "k": "US:TPR",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Fast alles hängt an einer Marke: Coach brachte zuletzt 88 % vom Umsatz (1.661 von 1.894 Mio. $).",
+    "q": "Tapestry, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1116132/000111613226000031/tpr-20260926.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   },
+   {
+    "t": "Die zweite Marke Kate Spade schrumpft weiter: Der Umsatz fiel im ersten Quartal des Geschäftsjahrs 2027 um 10,4 %.",
+    "q": "Tapestry, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1116132/000111613226000031/tpr-20260926.htm",
+    "d": "2026-11-05",
+    "ok": 1
+   }
+  ]
+ },
+ "US:FFIV": {
+  "k": "US:FFIV",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Im Oktober 2025 meldete F5, dass Angreifer lange unbemerkt in den eigenen Systemen waren und Dateien stahlen. Für einen Anbieter von Sicherheitstechnik ist das heikel, Aktionäre klagen.",
+    "q": "F5, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1048695/000104869526000067/ffiv-20260630.htm",
+    "d": "2026-08-06",
+    "ok": 1
+   }
+  ]
+ },
+ "US:VRTX": {
+  "k": "US:VRTX",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Zwei Mittel gegen dieselbe Krankheit (Mukoviszidose) brachten in neun Monaten 2026 rund 92 % vom Umsatz. Neue Medikamente müssen erst noch groß werden.",
+    "q": "Vertex, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/875320/000087532026000291/vrtx-20260930.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "Der Gewinn fiel im dritten Quartal 2026 um 12 % auf 778 Mio. $, obwohl der Umsatz um 12 % stieg.",
+    "q": "Vertex, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/875320/000087532026000291/vrtx-20260930.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   }
+  ]
+ },
+ "US:KLAC": {
+  "k": "US:KLAC",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "China steht für 34,5 % vom Umsatz im Quartal bis September 2026. Neue US-Exportregeln treffen damit mehr als jeden dritten Dollar.",
+    "q": "KLA, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920126000034/klac-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Zwei Kunden standen im selben Quartal für 34 % vom Umsatz (21 und 13 %).",
+    "q": "KLA, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920126000034/klac-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:AAPL": {
+  "k": "US:AAPL",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Google zahlt Apple dafür, dass die Google-Suche auf Apple-Geräten angeboten wird. Diese Einnahmen hängen am US-Kartellverfahren gegen Google.",
+    "q": "Apple, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm",
+    "d": "2026-07-31",
+    "ok": 1
+   },
+   {
+    "t": "Das US-Justizministerium wirft Apple seit 2024 vor, den Markt für Smartphones zu monopolisieren. In der EU laufen Verfahren zu den Regeln im App Store.",
+    "q": "Apple, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/aapl-20260627.htm",
+    "d": "2026-07-31",
+    "ok": 1
+   }
+  ]
+ },
+ "US:JNJ": {
+  "k": "US:JNJ",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Für einen geplanten Vergleich zu Krebs-Klagen wegen Talkum-Puder legte die Firma im dritten Quartal 2026 5,5 Mrd. $ zurück. Er gilt nur, wenn mindestens 95 % der offenen Fälle mitmachen.",
+    "q": "Johnson & Johnson, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/jnj-20260927.htm",
+    "d": "2026-10-21",
+    "ok": 1
+   },
+   {
+    "t": "Der frühere Verkaufsschlager Stelara bricht weg: Der Umsatz fiel in neun Monaten 2026 um 56 % auf 2,1 Mrd. $, weil es Nachahmer gibt.",
+    "q": "Johnson & Johnson, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/jnj-20260927.htm",
+    "d": "2026-10-21",
+    "ok": 1
+   }
+  ]
+ },
+ "US:ACN": {
+  "k": "US:ACN",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das US-Justizministerium ermittelt straf- und zivilrechtlich gegen die Sparte für US-Behörden. Es geht um möglicherweise falsche Angaben zur Sicherheit einer Dienstleistung.",
+    "q": "Accenture, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000057/acn-20261130.htm",
+    "d": "2026-12-17",
+    "ok": 1
+   },
+   {
+    "t": "Das Wachstum ist mäßig: Neue Aufträge lagen im Quartal bis November 2026 nur 2 % über dem Vorjahr (4 % ohne Wechselkurse).",
+    "q": "Accenture, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1467373/000146737326000057/acn-20261130.htm",
+    "d": "2026-12-17",
+    "ok": 1
+   }
+  ]
+ },
+ "US:PLTR": {
+  "k": "US:PLTR",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Gut die Hälfte vom Umsatz (51 %) kommt von Behörden. Sparrunden oder ein Regierungswechsel können Verträge kosten.",
+    "q": "Palantir, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   }
+  ]
+ },
+ "US:SHOP": {
+  "k": "US:SHOP",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Der größte Teil vom Umsatz (77 % in neun Monaten 2026) sind Zahlungen und andere Dienste, nicht die Abos. Dort bleibt weniger hängen: 39 von 100 $, bei Abos 80 von 100 $.",
+    "q": "Shopify, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000068/shop-20260930.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   },
+   {
+    "t": "Für Zahlungsausfälle und faule Kredite gab Shopify in neun Monaten 377 Mio. $ aus, 24 % mehr als im Vorjahr.",
+    "q": "Shopify, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000068/shop-20260930.htm",
+    "d": "2026-11-03",
+    "ok": 1
+   }
+  ]
+ },
+ "US:CIEN": {
+  "k": "US:CIEN",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ein einziger Cloud-Anbieter stand im Geschäftsjahr 2026 für rund 26 % vom Umsatz. Bestellt er weniger, bricht viel weg.",
+    "q": "Ciena, Jahresbericht 10-K (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078523/cien-20261031.htm",
+    "d": "2026-12-11",
+    "ok": 1
+   }
+  ]
+ },
+ "US:BMY": {
+  "k": "US:BMY",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Das Mittel Eliquis bringt 35 % vom Umsatz (13,3 von 37,5 Mrd. $ in neun Monaten 2026). In den USA gilt dafür seit 2026 ein staatlich begrenzter Preis, in Europa gibt es schon Nachahmer.",
+    "q": "Bristol Myers Squibb, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000024/bmy-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   },
+   {
+    "t": "Der frühere Verkaufsschlager Revlimid fiel in neun Monaten von 2,3 auf 1,1 Mrd. $.",
+    "q": "Bristol Myers Squibb, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000024/bmy-20260930.htm",
+    "d": "2026-10-29",
+    "ok": 1
+   }
+  ]
+ },
+ "US:UHS": {
+  "k": "US:UHS",
+  "stand": "2026-12-31",
+  "risiken": [
+   {
+    "t": "Ein US-Gesetz von 2025 kürzt Zuschüsse für die Behandlung ärmerer Patienten (Medicaid). Die Firma rechnet ab 2028 mit immer weniger, bis 2032 rund 500 Mio. $ im Jahr.",
+    "q": "Universal Health Services, Quartalsbericht 10-Q (SEC)",
+    "url": "https://www.sec.gov/Archives/edgar/data/352915/000119312526451866/uhs-20260930.htm",
+    "d": "2026-11-06",
+    "ok": 1
+   }
+  ]
+ }
+}

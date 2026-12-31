@@ -20,6 +20,7 @@ import pandas as pd
 from studie_perlen import messen, zeichen, zusatz, gipfel
 from studie_tenbagger import boersenwerte
 from studie_verkauf import DECKEL, JAHRE, ZIEL, firmenjahre
+from studie_warnung import anteil
 
 from aktien_radar import secdaten as sec
 from aktien_radar.gewinnqualitaet import messen as echt
@@ -29,7 +30,7 @@ RECHNUNGEN = ("AccountsReceivableNetCurrent", "ReceivablesNetCurrent", "Accounts
 LAGER, FIRMENWERT = ("InventoryNet",), ("Goodwill",)
 ZINSEN = ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestPaidNet")
 D = date.fromisoformat
-GRENZEN = {"gg": lambda z: z.gg < 80, "sf": lambda z: z.sf > 25, "to": lambda z: (z.to - z.tv >= 10) & (z.to >= z.tv * 1.15),
+GRENZEN = {"gg": lambda z: z.gg < 80, "sf": lambda z: (z.sf > 25) | (z.sf.isna() & (z.sb > 10)), "to": lambda z: (z.to - z.tv >= 10) & (z.to >= z.tv * 1.15),
            "lo": lambda z: (z.lo - z.lv >= 15) & (z.lo >= z.lv * 1.15), "gw": lambda z: z.gw > 40, "zd": lambda z: z.zd < 3}
 
 
@@ -82,9 +83,11 @@ def main(ordner: str) -> int:
         d[k] = pd.to_numeric(d[k])
     ja = pd.DataFrame({k: f(d) for k, f in GRENZEN.items()})
     da = pd.DataFrame({k: d[k].notna() for k in GRENZEN})
+    da["sf"] |= d.sb >= 5  # ohne freies Geld zählt wie auf der Seite der Anteil am Umsatz
     n, perlen = ja.sum(axis=1), zeichen(d).sum(axis=1)
     aus = {"stand": date.today().isoformat(), "faelle": len(d), "firmen": int(d.cik.nunique()), "von": int(d.j.min()), "bis": int(d.j.max()) + 1,
-           "punkte": {k: {"mit": messen(d[ja[k]], index), "ohne": messen(d[da[k] & ~ja[k]], index)} for k in GRENZEN},
+           "punkte": {k: {"mit": messen(d[ja[k]], index), "ohne": messen(d[da[k] & ~ja[k]], index), "halb": anteil(d[da[k]], ja[k][da[k]], .5)} for k in GRENZEN},
+           "halb": {k: anteil(d[m | (n == 0)], m[m | (n == 0)], .5) for k, m in {"1": n == 1, "2": n >= 2}.items()},
            "zahl": {k: messen(d[m], index) for k, m in {"0": n == 0, "1": n == 1, "2": n == 2, "3": n >= 3}.items()},
            "gute": {k: messen(d[(perlen >= 6) & m], index) for k, m in {"0": n == 0, "1": n >= 1, "gg": ja.gg, "sf": ja.sf}.items() if ((perlen >= 6) & m).sum() >= 30}}
     ZIEL.write_text(json.dumps({**rueckschau, "echt": aus}, separators=(",", ":")), encoding="utf-8")
