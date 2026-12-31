@@ -202,6 +202,22 @@ async function aktieMitChart(browser){
   await o.c.close();
 }
 // Karte am Computer: jede Ansicht hält ihre Regeln (eigene Rechnung), Anzahl, Filter, Kurse, Liste, Lage der Punkte, Pfeile und Diagramm
+// Reiter „Kriterien“: jede Zeile mit Quelle und Datum, Gegenprobe nur mit Daten. Und scripts/top10.js muss dieselbe Top 10 liefern wie die Seite
+async function quellenUndTop10(browser){
+  const {p, c, klick} = await fenster(browser, 1280, "light", JSON.parse(JSON.stringify(SPEICHER)), 0, true), soll = (ok, t) => { if (!ok) melde(`Quellen: ${t}`); };
+  try {
+    const mit = rows.find(r => (r.sp?.ab?.includes("ug") || r.sp?.ab?.includes("mg")) && r.lk==null), gut = rows.find(r => r.sp && !r.sp.ab && r.lk==null), ohne = rows.find(r => r.m==="EU" && r.kz?.gj && !r.kz.fin && r.lk==null);
+    for (const [r, wort] of [[mit, "Jahresbericht an die SEC:"], [gut, "stimmt mit dem Jahresbericht an die SEC überein"], [ohne, "nur für US-Firmen"]]) { if (!r) continue;
+      await klick("aktie", key(r)); await p.click('[data-at="krit"]'); await p.waitForTimeout(150); const t = await p.innerText("#v-aktie");
+      soll(t.includes(wort), `${key(r)}: „${wort}“ fehlt`); soll(/Jahresabschluss bis \d\d\.\d\d\.\d{4}/.test(t), `${key(r)}: Datum des Abschlusses fehlt`);
+      soll(await p.evaluate(() => [...document.querySelectorAll("#v-aktie .kr li")].filter(l => !/^Markt/.test(l.querySelector("span:not(.ic)")?.textContent||"") && !l.querySelector(".kq") && !/nicht prüfbar/.test(l.textContent)).length)===0, `${key(r)}: Kriterium ohne Quelle`); }
+    await p.click('#views [data-v="top"]'); await p.waitForTimeout(200);
+    const seite = await p.$$eval("#v-top .held, #v-top .ze:not(.o)", l => l.map(b => b.dataset.aktie)), datei = path.join(require("os").tmpdir(), `regeln-${process.pid}.json`), rang = datei.replace("regeln", "rang");
+    fs.writeFileSync(datei, JSON.stringify({_kriterien:SPEICHER._kriterien, _regeln:SPEICHER._regeln})); fs.writeFileSync(rang, JSON.stringify({...JSON.parse(lies("/ranking.json")), rows}));
+    const aus = await new Promise(f => require("child_process").execFile("node", [path.join(__dirname, "top10.js"), datei, rang], (e, o) => f(String(o)))); fs.unlinkSync(datei); fs.unlinkSync(rang);
+    const skript = [...aus.matchAll(/^\d+\. .* \(([A-Z]+:[^)]+)\): /gm)].map(m => m[1]); soll(skript.length>0 && skript.join()===seite.join(), `top10.js nennt andere Aktien als die Seite: ${skript.join(" ")||aus.slice(0,150)} statt ${seite.join(" ")}`);
+  } catch (e) { melde(`Quellen: ${e.message.split("\n")[0]}`); } finally { await c.close(); }
+}
 async function karteAmComputer(browser){
   const {p, c, klick, pruefe, name} = await fenster(browser, 1440, "light", JSON.parse(JSON.stringify(SPEICHER)), 0, true), soll = (ok, t) => { if (!ok) melde(`Karte: ${t}`); }, R = new Map(rows.map(r => [key(r), r])), da = r => r && r.lk==null && r.k!=null && !r.ue && !r.fp;
   const regel = {trend:r => r.tr>0 && r.mo>=80 && r.l1>=15 && r.ah>=-15, wachs:r => r.kz?.ug>=15 && r.kz.uq>=10 && r.kz.mg>0, neben:r => r.kz?.mc!=null && r.kz.mc<10}, firmen = new Set(zehn.map(z => z.k));
@@ -501,10 +517,11 @@ server.listen(0, async () => {
   const luecke = rows.filter(r => r.lk!=null || r.k==null || r.kzv).slice(0, 4).map(key), alle = rows.map(key), firmen = zehn.map(z => z.k);
   if (process.argv[3]==="bedienung") { await Promise.all([bedienung(browser), kandidaten(browser)]); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
   if (process.argv[3]==="chart") { await Promise.all([aktieMitChart(browser), zehnAnalysen(browser)]); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
+  if (process.argv[3]==="quellen") { await quellenUndTop10(browser); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
   if (process.argv[3]==="karte") { await karteAmComputer(browser); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
   if (process.argv[3]==="kurzfrist") { await Promise.all([kurzUndOption(browser), papierTopf(browser)]); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
   if (process.argv[3]==="ziel") { await meinZiel(browser); await mittenImTippen(browser); await browser.close(); [...fehler, ...hinweise].forEach(f => console.log("- "+f)); process.exit(fehler.size ? 1 : 0); }
-  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), karteAmComputer(browser), aktieMitChart(browser), zehnAnalysen(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), mittenImTippen(browser), meinZiel(browser), kandidaten(browser), kurzUndOption(browser), papierTopf(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
+  const [n1, n2] = await Promise.all([kurz ? 0 : jedeAktie(browser, 0, 2, alle), kurz ? 0 : jedeAktie(browser, 1, 2, alle), bedienung(browser), karteAmComputer(browser), quellenUndTop10(browser), aktieMitChart(browser), zehnAnalysen(browser), seltsameDepots(browser), alteDaten(browser), ohneNetz(browser), mittenImTippen(browser), meinZiel(browser), kandidaten(browser), kurzUndOption(browser), papierTopf(browser), rundgang(browser, 390, "light", SPEICHER, [key(A), key(B), key(C), ...luecke, ...jede(alle, 6)], jede(firmen, 30)),
     rundgang(browser, 320, "dark", SPEICHER, [key(A), ...jede(alle, 12, 5)], jede(firmen, 10)),
     rundgang(browser, 1280, "light", SPEICHER, [key(B), ...jede(alle, 8, 9)], jede(firmen, 6)),
     rundgang(browser, 390, "dark", {}, jede(alle, 5, 3), jede(firmen, 3)),  // ganz ohne private Daten

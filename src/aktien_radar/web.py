@@ -13,12 +13,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db, dossier, eignung, fundamente, isin, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, gegenprobe, isin, meine, pruefungen, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import MINOR_UNITS, PROFILES
 from .config import DATA_DIR, MARKETS
 from .sources import yahoo
+from .zahlen import umsatz as jahresumsatz
 
 log = logging.getLogger("aktien_radar")
 WEB_DIR = DATA_DIR / "web"
@@ -236,6 +237,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         neueste = {r["ticker"]: r for r in conn.execute("SELECT * FROM sec_deckblatt")}
     except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
         neueste = {}
+    try:  # Jahresberichte der SEC für die Gegenprobe der Kriterien (gegenprobe.py)
+        amtlich = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT ticker, daten FROM sec_jahre")}
+    except (sqlite3.Error, ValueError):
+        amtlich = {}
     isins = isin.sichere()
     try:  # Forschung in % vom Umsatz, für die Perlen-Zeichen der Seite
         forschung = {(r["ticker"], r["market"]): r["rd_intensity"] for r in conn.execute("SELECT ticker, market, rd_intensity FROM rd_cache")}
@@ -287,6 +292,8 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             rows[-1]["kzv"] = r.kennzahlen_vom  # Datum der übernommenen Kennzahlen oder „fehlt“
         if r.market == "US" and r.ticker in neueste:
             aktienzahl_auffrischen(rows[-1], neueste[r.ticker], datum)
+        if r.market == "US" and (sp := gegenprobe.pruefen(kz, amtlich.get(r.ticker), {e: jahresumsatz(j) for e, j in jahreswerte.get(k, {}).items()})):
+            rows[-1]["sp"] = sp
         rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
         rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
         if f"{r.market}:{r.ticker}" in ue:

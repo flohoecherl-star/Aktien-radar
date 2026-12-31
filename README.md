@@ -139,6 +139,13 @@ Dazu eine **Prüfschicht** für die Spitzenwerte der Profile (Piotroski F-Score 
 
 Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf sieht nur Tageskerzen), Small-Cap-Score und Zehnbagger-Analyse (das Universum hat keine Small Caps), SEC-Wächter und Lazy Prices (brauchen direkten SEC-Zugang), Tagebuch, Steuer- und Risikorechner (Depot-Werkzeuge, keine Strategien).
 
+## Quelle und Gegenprobe je Kriterium
+
+- Unter „Kriterien“ steht bei jeder Zahl, woher sie kommt und von wann sie ist.
+- `gegenprobe.py` rechnet bei US-Firmen Marge, Umsatzwachstum, drei Jahre Gewinn und freies Geld ein zweites Mal aus den Jahresberichten an die SEC (Feld `sp`). Am 31.12.2026 ging das bei 487 von 556 US-Aktien, bei 443 stimmte alles überein. Die meisten Abweichungen entstehen, weil Yahoo nach dem Verkauf von Firmenteilen die Vorjahre umrechnet.
+- Die Gegenprobe ändert weder Kriterien noch Note. Für Firmen außerhalb der USA gibt es keine zweite Quelle, das steht dort so.
+- `scripts/top10.js` liest die Top 10 direkt aus der Seite. Das Montagsbriefing benutzt sie, damit es dieselben Aktien nennt.
+
 ## Kriterien-Check
 
 Der Rang vergleicht Aktien nur miteinander. Der Kriterien-Check prüft dagegen feste Mindestwerte, die der Nutzer selbst gewählt hat (Wachstum, Marge, Schulden, KGV, Größe, Trend, Gewinnschätzungen, Markt). `eignung.py` rechnet dafür neutrale Messwerte je Aktie (Feld `kz` in `ranking.json`), die Seite vergleicht sie mit den Schwellen: Spalte und Filter in der Rangliste, Reiter „Kriterien“ je Aktie, Trefferliste im Überblick und eine Kontrolle beim Eintragen eines Kaufs. Fehlende Werte gelten als „nicht prüfbar“, nie als erfüllt. Der Rang ändert sich dadurch nicht.
@@ -147,7 +154,7 @@ Die Schwellen sind persönlich und stehen **nicht** in diesem öffentlichen Repo
 
 ## Top 10, Vergleich und Kursverläufe
 
-Die Seite rechnet die Auswahl selbst, weil die Schwellen privat sind. **Note** (0 bis 100) = Mittel aus Qualität, Kurstrend und Preis. Die **Top 10** besteht aus Aktien, die alle Pflicht-Kriterien erfüllen und keinen Hinweis haben, mit der eigenen Obergrenze je Sektor. Banken, Versicherer und Doppellistungen fehlen. Die Note sagt keinen Gewinn voraus; diese Auswahlregel ist nicht rückgerechnet.
+Die Seite rechnet die Auswahl selbst, weil die Schwellen privat sind. **Note** (0 bis 100) = Mittel aus Qualität, Sicherheit (wenige Risikomerkmale) und Aktienzahl (wenig neue Aktien). Sortiert wird zuerst nach den Perlen-Zeichen, dann nach der Note. Die **Top 10** besteht aus Aktien, die alle Pflicht-Kriterien erfüllen und keinen Hinweis haben, mit der eigenen Obergrenze je Sektor. Banken, Versicherer und Doppellistungen fehlen. Die Note sagt keinen Gewinn voraus; diese Auswahlregel ist nicht rückgerechnet.
 
 `fundamente.py` holt dafür je Aktie Jahresabschlüsse (alle 90 Tage) für Gewinn in jedem Jahr, freien Cashflow, Kapitalrendite (EBIT × 0,75 durch eingesetztes Kapital ohne Bargeld), Piotroski-F-Score und Gewinnspitze (operative Marge gegen die Vorjahre). Außerdem schreibt der Lauf 10 Jahre Wochenkurse und 1 Jahr Tageskurse nach `data/web/kurse/` (48 Dateien, für alle Aktien, nicht im Branch `daten`). Die Seite lädt eine Datei erst, wenn sie gebraucht wird.
 
