@@ -58,9 +58,9 @@ def hinweise(auftrag) -> list[dict]:
     return out
 
 
-def anteil(b: pd.DataFrame, zeichen: pd.Series) -> dict:
-    """Wie oft der Kurs um mehr als 30 % fiel, mit und ohne Zeichen; Verhältnis mit Spanne aus Ziehungen ganzer Firmen."""
-    tief = (b.f.astype(float) <= ABSTURZ).astype(int)
+def anteil(b: pd.DataFrame, zeichen: pd.Series, grenze: float = ABSTURZ) -> dict:
+    """Wie oft der Kurs unter die Grenze fiel (sonst um mehr als 30 %), mit und ohne Zeichen; Verhältnis mit Spanne aus Ziehungen ganzer Firmen."""
+    tief = (b.f.astype(float) <= grenze).astype(int)
     s = pd.DataFrame({"a": tief * zeichen, "na": zeichen.astype(int), "b": tief * ~zeichen, "nb": (~zeichen).astype(int)}).groupby(b.cik).sum().to_numpy()
     rng, v = np.random.default_rng(1), []
     for _ in range(1000):

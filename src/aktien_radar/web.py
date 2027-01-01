@@ -13,15 +13,18 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import db, dossier, eignung, fundamente, isin, meine, pruefungen, technik
+from . import db, dossier, eignung, fundamente, gegenprobe, gewinnqualitaet, isin, meine, pruefungen, sec_ausland, technik
 from .briefing import MAX_LUECKEN
 from .collect import setup_logging
 from .factors import MINOR_UNITS, PROFILES
 from .config import DATA_DIR, MARKETS
 from .sources import yahoo
+from .zahlen import umsatz as jahresumsatz
 
 log = logging.getLogger("aktien_radar")
 WEB_DIR = DATA_DIR / "web"
+FAKTEN = Path(__file__).with_name("perlen_dossiers.json")  # recherchierte Fakten zu Perlen, Format wie tenbagger_dossiers.json; das schwerste Risiko zuerst
+ZWEITE_AKTIE = {"US:GOOGL": "US:GOOG"}  # dieselbe Firma mit zwei Aktien: dieselben Fakten
 CHART_TOP_PROFIL = 10  # je Markt die besten jedes Anlageprofils (Defensiv, Ausgewogen, Offensiv)
 
 
@@ -236,6 +239,18 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         neueste = {r["ticker"]: r for r in conn.execute("SELECT * FROM sec_deckblatt")}
     except sqlite3.Error:  # vor dem ersten Lauf mit dieser Tabelle
         neueste = {}
+    try:  # Jahresberichte der SEC für die Gegenprobe der Kriterien (gegenprobe.py)
+        amtlich = {(r["ticker"], "US"): json.loads(r["daten"]) for r in conn.execute("SELECT ticker, daten FROM sec_jahre")}
+    except (sqlite3.Error, ValueError):
+        amtlich = {}
+    try:
+        quartale = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_quartal")}
+    except (sqlite3.Error, ValueError):  # vor dem ersten Lauf mit dieser Tabelle
+        quartale = {}
+    amtlich |= sec_ausland.laden(conn)  # Firmen außerhalb der USA, die auch in New York gehandelt werden
+    sec_nummer = {(z["ticker"], z["markt"]): [z["cik"], z["bericht"]] for z in sec_ausland.liste()}
+    recherche = json.loads(FAKTEN.read_text(encoding="utf-8"))
+    recherche |= {zweite: recherche[k] for zweite, k in ZWEITE_AKTIE.items() if k in recherche}
     isins = isin.sichere()
     try:  # Forschung in % vom Umsatz, für die Perlen-Zeichen der Seite
         forschung = {(r["ticker"], r["market"]): r["rd_intensity"] for r in conn.execute("SELECT ticker, market, rd_intensity FROM rd_cache")}
@@ -287,18 +302,32 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
             rows[-1]["kzv"] = r.kennzahlen_vom  # Datum der übernommenen Kennzahlen oder „fehlt“
         if r.market == "US" and r.ticker in neueste:
             aktienzahl_auffrischen(rows[-1], neueste[r.ticker], datum)
+        if (sp := gegenprobe.pruefen(kz, amtlich.get(k), {e: jahresumsatz(j) for e, j in jahreswerte.get(k, {}).items()})):
+            if k[1] == "US" and not kz.get("fin") and "kzv" not in rows[-1]:
+                letzter = max(jahreswerte.get(k, {}), default=None)
+                sp |= gegenprobe.quartal(kz.get("uq"), quartale.get(k[0]), datum, jahresumsatz(jahreswerte[k][letzter]) if letzter else None)
+            rows[-1]["sp"] = sp | ({"c": sec_nummer[k]} if k in sec_nummer else {})  # c: Nummer bei der SEC und Art des Berichts, für den Link
+        if echt := gewinnqualitaet.messen(jahreswerte.get(k), bool(kz.get("fin"))):
+            rows[-1]["echt"] = echt
+        if fakten := recherche.get(f"{r.market}:{r.ticker}"):
+            rows[-1]["dos"] = fakten
         rows[-1]["kf"] = fundamente.teil(f"{r.market}:{r.ticker}")  # Nummer der Kursdatei
         rows[-1]["cur"] = _txt(getattr(r, "waehrung", None))
         if f"{r.market}:{r.ticker}" in ue:
             rows[-1]["ue"] = mit_abstand(ue[f"{r.market}:{r.ticker}"], getattr(r, "kurs", None), getattr(r, "waehrung", None))
         rows[-1].update(signale.get(k, {}))  # Freitagswerte, Zahlentermin, Quartalsumsätze (meine.py)
+        if r.market == "US" and not kz.get("fin") and (e := max(jahreswerte.get(k, {}), default=None)):
+            if neu := gegenprobe.quartalsreihe(rows[-1].get("uy"), quartale.get(r.ticker), jahresumsatz(jahreswerte[k][e])):
+                log.info("Letztes Quartal von %s laut SEC %+.1f %% statt %+.1f %%", r.ticker, neu[0][1], rows[-1]["uy"][0][1])
+                rows[-1]["uy"] = neu
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
         if k in pz:  # Zusatzprüfungen der Spitzenwerte (Quartals-Check, 8-K, Insider, Kongress)
             rows[-1]["zp"] = pruefungen.web(pz[k])
         if k in dos:  # Pro und Contra nur für die Spitzenwerte
             rows[-1]["p"] = {"e": dos[k]["erstellt"], **dos[k]["dossier"],
-                             "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"]} for n in dos[k]["news"]]}
+                             "news": [{"h": n["h"], "u": n["u"], "q": n["q"], "d": n["d"], **({"alt": 1} if n.get("alt") else {})}
+                                      for n in dos[k]["news"]]}
     meine.doppelnotierungen(rows)
     return rows
 

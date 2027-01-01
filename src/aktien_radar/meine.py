@@ -192,6 +192,10 @@ def ohne_jahreswerte(quartal: dict[str, float], jahre: dict[str, dict]) -> dict[
             out[q] = rest
         else:
             del out[q]
+    plus = [v for v in out.values() if v and v > 0]
+    if plus:  # Nach Umbauten zieht Yahoo alte Quartale vom neuen Jahreswert ab: Schaeffler −17,6 Mrd. €, DuPont −1,9 Mrd. $ Umsatz
+        grenze = -0.8 * statistics.median(plus)  # kleine Minuswerte sind bei Beteiligungsfirmen echt
+        out = {e: v for e, v in out.items() if v is None or v > grenze}
     return out
 
 

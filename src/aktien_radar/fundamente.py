@@ -28,15 +28,18 @@ log = logging.getLogger("aktien_radar")
 FELDER = ("OperatingRevenue", "TotalRevenue", "NetIncome", "EBIT", "OperatingIncome", "GrossProfit", "CostOfRevenue", "TotalAssets",
           "CurrentAssets", "CurrentLiabilities", "LongTermDebt", "OperatingCashFlow", "FreeCashFlow",
           "OrdinarySharesNumber", "InvestedCapital", "CashCashEquivalentsAndShortTermInvestments",
-          "CashAndCashEquivalents")
+          "CashAndCashEquivalents",
+          # nur für „Wie echt ist der Gewinn?“ (gewinnqualitaet.py)
+          "StockBasedCompensation", "AccountsReceivable", "Inventory", "Goodwill", "InterestExpense")
 STEUERFAKTOR = 0.75        # Teil der Definition: ROIC = operatives Ergebnis × 0,75 / eingesetztes Kapital ohne Bargeld
 UEBER = 999.0              # Nenner nicht positiv: die Seite zeigt „über 100 %“ bzw. „auffällig“
 AKTIEN_SPIEL = 1.002       # F-Score: bis 0,2 % mehr Aktien (Rundung, Mitarbeiteraktien) zählt nicht als Ausgabe
 NEU_NACH_TAGEN = 90
-FORMAT_AB = "2026-12-26"  # davor geholte Abschlüsse kennen das operative Ergebnis noch nicht
+FORMAT_AB = "2026-12-31"  # davor geholte Abschlüsse kennen Mitarbeiteraktien, offene Rechnungen, Lager, Firmenwert und Zinsen noch nicht
 JAHR_SUCHE = 200   # so lange nach dem Geschäftsjahresende wird wöchentlich nach dem neuen Abschluss gefragt
 OHNE_TERMIN = 75   # ohne bekannten Zahlentermin gilt der Abschluss nach so vielen Tagen als erschienen
 LEER_NACH_TAGEN = 6
+JAHRE_MAX = 10  # so viele Geschäftsjahre je Aktie bleiben gespeichert
 JE_LAUF = int(os.getenv("FUNDAMENTE_JE_LAUF") or 2000)
 ABRUF_THREADS = 4
 GENUG = 0.6  # so viele Aktien müssen angekommen sein, sonst bleibt der Stand des letzten Laufs
@@ -177,6 +180,20 @@ def abrufen(symbol: str) -> dict | None:
     return out
 
 
+def mit_frueheren_jahren(neu: dict[str, dict], alt: dict[str, dict]) -> dict[str, dict]:
+    """Yahoo liefert nur vier bis fünf Jahre und lässt das älteste beim nächsten Abruf oft weg. Was schon da war, bleibt erhalten, wenn
+    beide im ältesten neuen Jahr denselben Umsatz oder Gewinn nennen (sonst hat die Firma umgerechnet oder die Währung gewechselt)."""
+    if not neu or not alt:
+        return neu
+    erstes = min(neu)
+    gleich = [abs(neu[erstes][f] / w - 1) <= 0.01 for f in ("TotalRevenue", "OperatingRevenue", "NetIncome")
+              if (w := alt.get(erstes, {}).get(f)) and neu[erstes].get(f) is not None]
+    if not gleich or not all(gleich):
+        return neu
+    frueher = sorted(e for e in alt if e < erstes)[-(JAHRE_MAX - len(neu)):] if len(neu) < JAHRE_MAX else []
+    return {**neu, **{e: alt[e] for e in frueher}}
+
+
 def neues_jahr_offen(voll: str | None, neuestes: str | None, abgerufen: str, heute: date, gemeldet: str | None = None) -> bool:
     """Gibt es wohl schon einen neueren Jahresabschluss als den gespeicherten? Dann jede Woche nachfragen statt erst nach 90 Tagen.
     voll: Ende des neuesten Jahres mit Gewinn, neuestes: Ende des neuesten Jahres überhaupt (Yahoo liefert nach der Meldung oft erst den
@@ -209,8 +226,9 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
         stand = {(r["ticker"], r["market"]): (r["abgerufen"], r["daten"] != "{}")
                  for r in conn.execute("SELECT * FROM jahreswerte_cache")}
         gemeldet, enden = meldetermine(conn), {}
+        vorher = {}
         for r in conn.execute("SELECT * FROM jahreswerte_cache WHERE daten != '{}'"):
-            d = json.loads(r["daten"])
+            d = vorher[(r["ticker"], r["market"])] = json.loads(r["daten"])
             enden[(r["ticker"], r["market"])] = (max((e for e, z in d.items() if z.get("NetIncome") is not None), default=None), max(d, default=None))
 
     def faellig(u):
@@ -232,6 +250,7 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
                 for u, d in zip(block, ergebnisse):
                     if d is None or (not d and stand.get((u["ticker"], u["market"]), ("", False))[1]):
                         continue  # keine Antwort oder plötzlich leer (Sperre): vorhandene Zahlen bleiben
+                    d = mit_frueheren_jahren(d, vorher.get((u["ticker"], u["market"]), {}))
                     conn.execute("INSERT OR REPLACE INTO jahreswerte_cache VALUES (?,?,?,?)",
                                  (u["ticker"], u["market"], heute.isoformat(), json.dumps(d, separators=(",", ":"))))
                     mit += bool(d)
@@ -442,9 +461,9 @@ def kurse_schreiben(universe: list[dict], ziel: Path, heute: date | None = None,
 
 
 def altes_format(conn) -> set[tuple[str, str]]:
-    """Vor FORMAT_AB geholte Abschlüsse ohne das Feld OperatingIncome: einmal erneuern."""
-    return {(r["ticker"], r["market"]) for r in conn.execute("SELECT ticker, market, daten FROM jahreswerte_cache WHERE abgerufen < ? AND daten != '{}'", (FORMAT_AB,))
-            if '"OperatingIncome"' not in r["daten"]}
+    """Vor FORMAT_AB geholte Abschlüsse, denen neue Felder fehlen: einmal erneuern."""
+    return {(r["ticker"], r["market"]) for r in conn.execute(
+        "SELECT ticker, market FROM jahreswerte_cache WHERE abgerufen < ? AND daten != '{}'", (FORMAT_AB,))}
 
 
 def run(heute: date | None = None) -> int:

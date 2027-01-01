@@ -40,7 +40,9 @@ def _text(label: str, v: float, prozent: bool) -> str:
 def pruefen(metrics: pd.DataFrame) -> pd.DataFrame:
     """Kopie der Kennzahlen mit Lücken statt unplausibler Werte und der Spalte datenfehler (Klartext je Aktie)."""
     out = metrics.copy()
-    notizen: list[list[str]] = [[] for _ in range(len(out))]
+    # Vorher erkannte Währungsfehler (rank.waehrung_bereinigt) stehen in derselben Spalte
+    vorher = out["waehrungsfehler"] if "waehrungsfehler" in out else [""] * len(out)
+    notizen: list[list[str]] = [[v] if isinstance(v, str) and v else [] for v in vorher]
     for col, (label, lo, hi, prozent) in GRENZEN.items():
         if col not in out:
             continue

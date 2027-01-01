@@ -12,6 +12,7 @@
 6. Charttechnik der besten Werte und Daten für die Ranglisten-Seite
 6b. Jahreswerte und Kursverläufe für alle Aktien (ohne KI, ändert keinen Rang; fundamente.py)
 6c. Tenbagger-Bereich: Firmen mit den Merkmalen früherer Verzehnfacher (ohne KI, ändert keinen Rang; tenbagger.py)
+6c1. Jahresberichte an die SEC von Firmen außerhalb der USA (reine Anzeige; sec_ausland.py)
 6c2. Besondere Lagen: Rauswürfe aus dem S&P 500, Abspaltungen, Kongress-Trades (reine Anzeige; sonderlagen.py)
 6d. Jahreszahlen und Bewertungsgeschichte für die Aktienseite (reine Anzeige; zahlen.py)
 7. KI-Texte: Standard ist ein Auftrag in data/ki/, den die Wochenaufgabe selbst bearbeitet (ki.py, keine
@@ -29,7 +30,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
-from . import (briefing, collect, datenpruefung, db, depot, dividenden, dossier, fundamente, insider_de, isin, ki, kongress, meine, messlabor, muster, quartale, rank, sec8k, sonderlagen,
+from . import (briefing, collect, datenpruefung, db, depot, dividenden, dossier, fundamente, insider_de, isin, ki, kongress, meine, messlabor, muster, quartale, rank, sec8k, sec_ausland, sonderlagen,
                strategien_lauf, tenbagger, themes, universe, web, zahlen)
 from .collect import setup_logging
 from .config import DATA_DIR, MARKETS, load_settings
@@ -128,6 +129,11 @@ def run() -> int:
     except Exception as e:
         log.error("Tenbagger-Bereich fehlgeschlagen: %s", e)
 
+    try:  # Jahresberichte an die SEC von Firmen außerhalb der USA: zweite Quelle für Kriterien und ältere Jahre (rund 20 Sekunden)
+        sec_ausland.run()
+    except Exception as e:
+        log.error("Zweite Quelle für Firmen außerhalb der USA fehlgeschlagen: %s", e)
+
     try:  # Beobachtungsliste: Rauswürfe aus dem S&P 500, Abspaltungen, Kongress-Trades je Aktie (ändert keinen Rang)
         sonderlagen.run()
     except Exception as e:
@@ -160,7 +166,9 @@ def run() -> int:
         except Exception as e:
             log.warning("ISIN: Angaben der BaFin nicht prüfbar: %s", e)
             aus_bafin = 0
-        if isin.auffrischen([(u["ticker"], u["market"], u["name"]) for u in aktien]) or aus_bafin:
+        firmen = [(u["ticker"], u["market"], u["name"]) for u in aktien]
+        aus_sec = isin.us_ergaenzen(firmen)
+        if isin.auffrischen(firmen) or aus_bafin or aus_sec:
             web.export(datum)
     except Exception as e:
         log.error("ISIN fehlgeschlagen: %s", e)

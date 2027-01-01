@@ -290,3 +290,33 @@ def test_sperre_ueberschreibt_keine_vorhandenen_abschluesse(tmp_path, monkeypatc
         zeilen = conn.execute("SELECT daten, sector, updated FROM bilanz_cache").fetchall()
     assert all(z["daten"] and z["sector"] == "Technology" and z["updated"] == "2020-01-01" for z in zeilen)
     assert len(abfragen) == L.BILANZ_LEER_IN_FOLGE  # bricht früh ab, beim nächsten Lauf geht es weiter
+
+
+def test_halbe_antwort_wird_nach_einer_woche_erneut_geholt(tmp_path, monkeypatch):
+    """Am 22.12.2026 blieben nach einem Fehler 401 acht Zeilen ohne Währung oder Branche 90 Tage lang stehen."""
+    import yfinance
+    from datetime import datetime, timedelta, timezone
+
+    abfragen = []
+
+    class Leer:
+        def __init__(self, symbol):
+            abfragen.append(symbol)
+        income_stmt = balance_sheet = cashflow = pd.DataFrame()
+
+    monkeypatch.setattr(yfinance, "Ticker", Leer)
+    monkeypatch.setattr(L.yahoo, "fetch_info", lambda s, retries=2: {})
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    monkeypatch.setattr(L, "BILANZ_FORMAT_AB", "2020-01-01")
+    vor = lambda tage: (datetime.now(timezone.utc) - timedelta(days=tage)).isoformat(timespec="seconds")
+    daten = _fin(True).to_json(date_format="iso")
+    zeilen = {"GANZ": (vor(8), "USD", "USD", "Technology", daten), "OHNE_BRANCHE": (vor(8), "USD", "USD", None, daten),
+              "OHNE_WAEHRUNG": (vor(8), None, None, "Technology", daten), "LEER": (vor(8), "USD", "USD", "Technology", ""),
+              "HEUTE": (vor(1), None, None, None, "")}
+    with db.connect(tmp_path / "b.db") as conn:
+        L._schema(conn)
+        conn.executemany("INSERT INTO bilanz_cache VALUES (?,?,?,?,?,?,?,?)",
+                         [(t, "US", u, f, h, s, "x", d) for t, (u, f, h, s, d) in zeilen.items()])
+        monkeypatch.setattr(L.fundamente, "neues_jahr_offen", lambda *a: False)
+        L.bilanzen(conn, [{"ticker": t, "market": "US"} for t in zeilen])
+    assert set(abfragen) == {"OHNE_BRANCHE", "OHNE_WAEHRUNG", "LEER"} or set(abfragen) == {"OHNE-BRANCHE", "OHNE-WAEHRUNG", "LEER"}

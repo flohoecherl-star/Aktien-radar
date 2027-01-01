@@ -307,6 +307,7 @@ def run(heute: date | None = None) -> int:
     daten = sec.laden([u["cik"] for u in us])
     with db.connect() as conn:
         zahlen.sec_ablegen(conn, {u["t"]: daten[u["cik"]] for u in us if u["cik"] in daten}, heute)
+        zahlen.sec_nachholen(conn, [r["t"] for r in rows if r["m"] == "US"], heute)
         jahre = fundamente.laden(conn)
         try:
             rd = {(r["ticker"], r["market"]): r["rd_intensity"] for r in conn.execute("SELECT * FROM rd_cache")}

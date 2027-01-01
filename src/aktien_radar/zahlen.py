@@ -18,7 +18,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from . import db, fundamente
+from . import db, fundamente, sec8k, sec_ausland
 from . import secdaten as sec
 from .config import DATA_DIR
 from .factors import MINOR_UNITS
@@ -34,12 +34,18 @@ KGV_WOCHEN = 104      # mindestens zwei Jahre mit Gewinn, sonst keine Bewertungs
 KGV_MAX = 150         # darüber ist der Gewinn fast null: das KGV sagt nichts
 MC_SPIEL = 0.35       # so weit darf Kurs × Aktienzahl vom Börsenwert abweichen (mehrere Aktiengattungen fallen damit auf)
 PASST = 0.03          # so weit dürfen SEC und Yahoo im gemeinsamen Jahr auseinanderliegen
+FREI_PASST = 0.10     # beim freien Geld ist die Abgrenzung nie ganz gleich
 
+# Neue SEC-Nummer nach einem Umbau der Firma (2026): Die Jahre davor stehen unter der alten Nummer. Beide werden zusammengelegt
+VORGAENGER = {"XOM": 34088, "SYY": 96021}
 DECKBLATT_ALT = 200  # Tage, danach ist die Aktienzahl des Quartalsberichts nicht mehr aktuell
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sec_jahre (   -- US-Firmen: {Geschäftsjahresende: {u, g, f, x: Aktienzahl im Verhältnis zum letzten Jahr}}
     ticker TEXT PRIMARY KEY, abgerufen TEXT NOT NULL, daten TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sec_quartal (   -- US-Firmen: neuestes Quartal laut Bericht: {e: Ende, w: [[Wachstum zum Vorjahr in %, Umsatz] je Umsatzposten]}
+    ticker TEXT PRIMARY KEY, daten TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sec_deckblatt (   -- US-Firmen: Aktienzahl auf dem Deckblatt des neuesten Berichts und ihr Wachstum in einem Jahr
     ticker TEXT PRIMARY KEY, tag TEXT NOT NULL, anzahl REAL NOT NULL, wachstum REAL NOT NULL
@@ -58,10 +64,14 @@ def _monat(e: str) -> str:
 
 # ------------------------------------------------------------------ SEC: ältere Jahre der US-Firmen
 
-def sec_jahre(g: dict) -> dict[str, dict]:
+def sec_jahre(g: dict, einheit: str = "USD") -> dict[str, dict]:
     """Umsatz, Gewinn, freies Geld und Aktienzahl (relativ zum letzten Jahr) je Geschäftsjahr aus den 10-K."""
-    u, enger = sec.gesamtumsatz(g), sec.jahreswerte(g, sec.UMSATZ)
-    n, c, i = (sec.jahreswerte(g, f) for f in (sec.GEWINN, sec.CASHFLOW, sec.INVEST))
+    u, enger = sec.gesamtumsatz(g, einheit=einheit, felder=sec.UMSATZ + sec.VERSORGER), sec.jahreswerte(g, sec.UMSATZ, einheit=einheit)
+    # „Revenues“ kleiner als der größte Posten: Umsatz nach Abzug durchgereichter Geschäfte (Williams). Den meint Yahoo
+    enger |= {e: v for e, v in sec.jahreswerte(g, ("Revenues",), einheit=einheit).items() if e in u and v[0] != u[e][0]}
+    n, c, i, bau = sec.gewinn_eigner(g, einheit), *(sec.jahreswerte(g, f, einheit=einheit) for f in (sec.CASHFLOW, sec.INVEST, sec.BAU))
+    # Bauausgaben zählen nur dazu, wenn sie größer sind als der Hauptposten: Dann können sie kein Teil davon sein
+    i = {e: v[0] + (b if (b := bau.get(e, (0,))[0]) > v[0] else 0) for e, v in i.items()}
     enden = sorted(u)[-(JAHRE + 1):]
     out = {}
     for e in enden:
@@ -69,9 +79,45 @@ def sec_jahre(g: dict) -> dict[str, dict]:
             continue  # umgestelltes Geschäftsjahr: kein volles Jahr Abstand
         x = 1.0 if e == enden[-1] else (1 / f if (f := sec.aktienfaktor(g, e, enden[-1])) else None)
         out[e] = {"u": u[e][0], **({"v": enger[e][0]} if e in enger and enger[e][0] != u[e][0] else {}),  # v: engerer Posten, falls Yahoo den meint
-                  "g": n[e][0] if e in n else None,
-                  "f": c[e][0] - i[e][0] if e in c and e in i else None, "x": x}
+                  "g": n.get(e),
+                  "f": c[e][0] - i[e] if e in c and e in i else None, "x": x}
     return out
+
+
+def sec_quartal(d: dict) -> dict | None:
+    """Neuestes Quartal und sein Umsatzwachstum zum Vorjahr, je Umsatzposten. Beide Zahlen stammen aus demselben 10-Q, also gleich abgegrenzt.
+    Das vierte Quartal steht in keinem Bericht einzeln: Jahresumsatz minus die drei Quartale davor ({"4": 1}, weniger sicher)."""
+    tage = lambda a, b: (date.fromisoformat(a) - date.fromisoformat(b)).days
+    alle: dict[str, list] = {}
+    vierte: dict[str, list] = {}
+    for feld, zeilen in d.get("q", {}).items():
+        je: dict[str, dict] = {}
+        for _, ende, wert, eingereicht in sorted(zeilen, key=lambda z: z[3]):
+            je.setdefault(eingereicht, {})[ende] = wert
+        erst: dict[str, float] = {}
+        neu = {}
+        for bericht in je.values():
+            for e, w in bericht.items():
+                erst.setdefault(e, w)
+            e = max(bericht)
+            v = next((x for x in bericht if 350 <= tage(e, x) <= 378), None)
+            if v and bericht[v] > 0:
+                neu.setdefault(e, [round((bericht[e] / bericht[v] - 1) * 100, 1), bericht[e]])
+        for e, w in neu.items():
+            alle.setdefault(e, []).append(w)
+        jahr = sec.jahreswerte(d["g"], (feld,))
+
+        def viertes(ende):
+            drei = [w for e, w in erst.items() if 80 <= tage(ende, e) <= 290]
+            return jahr[ende][0] - sum(drei) if len(drei) == 3 else None
+        if jahr:
+            e = max(jahr)
+            v = next((x for x in jahr if 350 <= tage(e, x) <= 378), None)
+            a, b = viertes(e), v and viertes(v)
+            if a and b and a > 0 and b > 0:
+                vierte.setdefault(e, []).append([round((a / b - 1) * 100, 1), a])
+    ende = max({*alle, *vierte}, default=None)
+    return None if ende is None else {"e": ende, "w": alle[ende]} if ende in alle else {"e": ende, "w": vierte[ende], "4": 1}
 
 
 def deckblatt(dei: dict, splits: list[list], heute: date) -> tuple[str, float, float] | None:
@@ -105,9 +151,32 @@ def sec_ablegen(conn, daten: dict[str, dict], heute: date) -> None:
         b = deckblatt(d.get("dei", {}), splits.get(f"US:{t}", []), heute) if splits is not None else None
         if b:  # ohne Kenntnis der Splits sähe jeder wie eine riesige Kapitalerhöhung aus
             conn.execute("INSERT OR REPLACE INTO sec_deckblatt VALUES (?,?,?,?)", (t, *b))
+        if q := sec_quartal(d):
+            conn.execute("INSERT OR REPLACE INTO sec_quartal VALUES (?,?)", (t, json.dumps(q, separators=(",", ":"))))
         j = sec_jahre(d["g"])
         if j:
             conn.execute("INSERT OR REPLACE INTO sec_jahre VALUES (?,?,?)", (t, heute.isoformat(), json.dumps(j, separators=(",", ":"))))
+
+
+def sec_nachholen(conn, radar: list[str], heute: date) -> int:
+    """US-Aktien der Rangliste, die in den S&P-Listen fehlen oder dort unter einer Nummer ohne alte Berichte stehen (reine Anzeige)."""
+    schon = {r["ticker"] for r in conn.execute("SELECT ticker FROM sec_jahre WHERE abgerufen = ?", (heute.isoformat(),))} - set(VORGAENGER)
+    offen = [t for t in radar if t not in schon]
+    ua = sec8k.user_agent()
+    if not offen or not ua:
+        return 0
+    try:
+        nummern = sec8k.SecClient(ua).ciks()
+    except Exception as e:  # Zusatz: Ohne das Verzeichnis bleibt der Stand des letzten Laufs
+        log.warning("SEC-Nummern nicht ladbar: %s", e)
+        return 0
+    je = {t: nummern[k] for t in offen if (k := t.upper().replace(".", "-")) in nummern}
+    daten = sec.laden([*je.values(), *(VORGAENGER[t] for t in je if t in VORGAENGER)])
+    fertig = {t: d for t, c in je.items() if (d := sec.verbinden(daten.get(c), daten.get(VORGAENGER.get(t))))}
+    sec_ablegen(conn, fertig, heute)
+    n = len(fertig)
+    log.info("Jahresberichte der SEC für weitere US-Aktien der Rangliste: %d von %d", n, len(offen))
+    return n
 
 
 # ------------------------------------------------------------------ Zusammenführen (reine Funktionen)
@@ -153,6 +222,9 @@ def zusammen(yh: dict[str, dict], se: dict[str, dict]) -> tuple[dict[str, dict],
     if eng and not passt(yh[erstes]["u"], ums(se[gleich], True)):
         return yh, "Yahoo"
     mit_g = passt(yh[erstes]["g"], se[gleich]["g"])
+    # Freies Geld grenzen beide manchmal ganz verschieden ab (GM 2022: −5 statt +7 Mrd. $). Dann entstünde mitten im Diagramm ein Sprung
+    mit_f = next((abs(j["f"] - se[k]["f"]) <= FREI_PASST * max(abs(j["f"]), abs(se[k]["f"])) for e, j in sorted(yh.items())
+                  if j["f"] is not None and (k := sec.nahe(se, date.fromisoformat(e), 20)) and se[k]["f"] is not None), False)
     basis, x0 = yh[erstes]["a"], se[gleich].get("x")
     frueher, naechstes = [], gleich  # rückwärts, bis ein Jahr fehlt: Lücken würden die Balken verzerren
     for e in sorted((e for e in se if e < gleich), reverse=True):
@@ -163,7 +235,7 @@ def zusammen(yh: dict[str, dict], se: dict[str, dict]) -> tuple[dict[str, dict],
     out = {}
     for e in reversed(frueher):
         j = se[e]
-        out[e] = {"u": ums(j, eng), "g": j["g"] if mit_g else None, "f": j["f"],
+        out[e] = {"u": ums(j, eng), "g": j["g"] if mit_g else None, "f": j["f"] if mit_f else None,
                   "a": basis * j["x"] / x0 if basis and x0 and j.get("x") else None}
     return {**out, **yh}, "SEC und Yahoo" if out else "Yahoo"
 
@@ -197,6 +269,19 @@ def _vorjahr(werte: dict[str, float], ende: str) -> float | None:
     """Wert des Quartals, das ein Jahr vorher endete (13-Wochen-Quartale verschieben sich um Tage)."""
     tag = date.fromisoformat(ende)
     return next((w for e, w in werte.items() if abs((tag - date.fromisoformat(e)).days - 365) <= VORJAHR_SPIELRAUM), None)
+
+
+def quartal_berichtigen(quartale: dict[str, float], bericht: dict | None) -> dict[str, float]:
+    """Neuestes Quartal aus dem 10-Q, wenn Yahoos Umsatz davon abweicht und schlechter zu den übrigen Quartalen passt (Cintas)."""
+    if not bericht or bericht.get("4"):
+        return quartale
+    q = next((e for e in quartale if abs((date.fromisoformat(e) - date.fromisoformat(bericht["e"])).days) <= 10), None)
+    andere = [v for e, v in quartale.items() if e != q and v and v > 0]
+    if q is None or not quartale[q] or len(andere) < 3:
+        return quartale
+    amtlich, mitte = min((u for _, u in bericht["w"]), key=lambda u: abs(u - quartale[q])), statistics.median(andere)
+    falsch = abs(amtlich / quartale[q] - 1) > 0.05 and abs(amtlich / mitte - 1) < 0.5 * abs(quartale[q] / mitte - 1)
+    return {**quartale, q: amtlich} if falsch else quartale
 
 
 def eintrag(jahre: dict[str, dict], quelle: str, waehrung: str, quartale: dict[str, float], heute: date, kgv: dict | None,
@@ -234,10 +319,11 @@ def run(heute: date | None = None) -> int:
         quartal_tabellen(conn)
         alle = fundamente.laden(conn)
         quartale = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_umsatz")}
+        bericht = {(r["ticker"], "US"): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_quartal")}
         gewinne = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_gewinn")}
         waehrung = {(r["ticker"], r["market"]): (r["fin_ccy"], r["trade_ccy"])
                     for r in conn.execute("SELECT ticker, market, fin_ccy, trade_ccy FROM bilanz_cache")}
-        amtlich = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_jahre")}
+        amtlich = {(r["ticker"], "US"): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_jahre")} | sec_ausland.laden(conn)
     codes = sorted({MINOR_UNITS.get(c, c) for p in waehrung.values() for c in p if c} - {"EUR"})
     try:
         rows = json.loads((DATA_DIR / "web" / "ranking.json").read_text(encoding="utf-8"))["rows"]
@@ -283,7 +369,7 @@ def run(heute: date | None = None) -> int:
         for key, k in json.loads(datei.read_text(encoding="utf-8")).items():
             markt, ticker = key.split(":", 1)
             s = (ticker, markt)
-            jahre, quelle = zusammen(jahre_yahoo(alle.get(s, {})), amtlich.get(ticker, {}) if markt == "US" else {})
+            jahre, quelle = zusammen(jahre_yahoo(alle.get(s, {})), amtlich.get(s, {}))
             fin, handel = waehrung.get(s, (None, None))
             if not jahre or not fin:
                 continue
@@ -291,7 +377,7 @@ def run(heute: date | None = None) -> int:
             kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
             if kgv is None and not kurs_da(fin, handel or fin):  # ohne Wechselkurs nicht rechenbar: letzter Stand bleibt
                 kgv = (vorher.get(key) or {}).get("k")
-            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartale.get(s, {}), alle.get(s, {})), heute, kgv, gewinne.get(s))
+            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartal_berichtigen(quartale.get(s, {}), bericht.get(s)), alle.get(s, {})), heute, kgv, gewinne.get(s))
             if z:
                 out[key] = z
                 n += 1

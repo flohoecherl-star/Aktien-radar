@@ -139,6 +139,27 @@ Dazu eine **Prüfschicht** für die Spitzenwerte der Profile (Piotroski F-Score 
 
 Nicht übernommen: der 5-Minuten-Einstieg des Earnings-Modells (der Morgenlauf sieht nur Tageskerzen), Small-Cap-Score und Zehnbagger-Analyse (das Universum hat keine Small Caps), SEC-Wächter und Lazy Prices (brauchen direkten SEC-Zugang), Tagebuch, Steuer- und Risikorechner (Depot-Werkzeuge, keine Strategien).
 
+## Quelle und Gegenprobe je Kriterium
+
+- Unter „Kriterien“ steht bei jeder Zahl, woher sie kommt und von wann sie ist.
+- `gegenprobe.py` rechnet bei US-Firmen Marge, Umsatzwachstum, drei Jahre Gewinn und freies Geld ein zweites Mal aus den Jahresberichten an die SEC (Feld `sp`). Am 1.1.2027 ging das bei 506 von 556 US-Aktien, bei 471 stimmte alles überein. Die meisten Abweichungen entstehen, weil Yahoo nach dem Verkauf von Firmenteilen die Vorjahre umrechnet.
+- Für 107 Aktien außerhalb der USA gibt es seit dem 31.12.2026 dieselbe Gegenprobe (`sec_ausland.py`): SAP, ASML, Novo Nordisk, Shell und andere müssen auch bei der SEC berichten. Verglichen werden konnten 90, bei 79 stimmte alles überein. Banken bleiben außen vor.
+- `sec_ausland.csv` ordnet Aktie und SEC-Nummer zu. Gleiche Namen reichen dafür nicht: Aufgenommen ist nur, wer in mindestens zwei Jahren denselben Umsatz auswies wie Yahoo. Der Umsatzposten ist so gewählt, dass er zu Yahoo passt. Die Probe zeigt also abweichende Jahre, nicht eine andere Umsatzdefinition.
+- Aus denselben Berichten kommen ältere Jahre für „Zahlen“ auf der Aktienseite (bis zu zehn statt vier). Freies Geld älterer Jahre erscheint nur, wenn SEC und Yahoo es im gemeinsamen Jahr gleich abgrenzen, höchstens 10 % Abstand. Vorher gab es etwa bei GM einen Sprung, der keiner war.
+- Yahoo liefert nur vier bis fünf Jahresabschlüsse und lässt das älteste oft weg. Ältere Jahre bleiben deshalb gespeichert (`fundamente.mit_frueheren_jahren`), sonst hätten 51 Aktien beim Erneuern ein Jahr verloren.
+- Auch „Umsatz im letzten Quartal“ wird seit dem 1.1.2027 verglichen, mit dem 10-Q (`gegenprobe.quartal`): 456 US-Firmen, bei 434 stimmt es. Ab 105 Tagen nach dem Quartalsende kommt bei einer Abweichung keine Aussage, weil Yahoo dann schon das nächste Quartal nennen kann. Ohne SEC-Zahl vergleicht die Seite Yahoos Wachstum mit Yahoos eigener Quartalstabelle; die beiden widersprechen sich bei rund jeder achten Aktie.
+- Gezählt wird der Gewinn der Aktionäre, ohne den Anteil von Mitbesitzern (`secdaten.gewinn_eigner`). Bis zum 1.1.2027 zählte er bei Firmen wie Freeport oder Simon Property mit und erzeugte falsche Warnungen.
+- US-Aktien außerhalb der S&P-Listen holt `zahlen.sec_nachholen` über das Kürzel nach. Bekommt eine Firma nach einem Umbau eine neue SEC-Nummer (Exxon, Sysco 2026), gehört die alte in `VORGAENGER`, sonst fehlen die früheren Jahre.
+- Die Gegenprobe ändert weder Kriterien noch Note. Für die übrigen Firmen gibt es keine freie zweite Quelle, das steht dort so.
+- `scripts/top10.js` liest die Top 10 direkt aus der Seite. Das Montagsbriefing benutzt sie, damit es dieselben Aktien nennt.
+
+## Wie echt ist der Gewinn?
+
+- `gewinnqualitaet.py` rechnet aus den Jahresabschlüssen sechs Prüfungen, für alle Länder (Feld `echt`): Geld aus 100 € Gewinn über drei Jahre, Aktien als Gehalt gemessen am freien Geld, Tage bis Kunden zahlen, Tage im Lager, Aufpreise für gekaufte Firmen, Zinsdeckung.
+- Die Grenzen stehen in `egPunkte` in `web/index.html`. Sie sind gesetzt, nicht erforscht, und ändern weder Note noch Rang. Bei Banken und Versicherern fehlt die Karte, dort haben die Zahlen eine andere Bedeutung.
+- Beim ersten Lauf nach dem 31.12.2026 holt `fundamente.py` alle Jahresabschlüsse einmal neu, weil die Felder dafür fehlen (gemessen: rund 6 Minuten für 1.647 Aktien).
+- `scripts/studie_gewinnqualitaet.py` prüft dieselben Grenzen an früheren Jahren (Feld `echt` in `rueckschau.json`). Ergebnis vom 31.12.2026 mit 2.311 US-Firmen: Mit zwei oder mehr Auffälligkeiten halbierten sich 7,3 statt 2,6 von 100 Kursen in einem Jahr, die mittlere Rendite war nicht belegbar schlechter. Ein hoher Aufpreis für Zukäufe war kein schlechtes Zeichen. Die Grenzen wurden danach nicht verändert.
+
 ## Kriterien-Check
 
 Der Rang vergleicht Aktien nur miteinander. Der Kriterien-Check prüft dagegen feste Mindestwerte, die der Nutzer selbst gewählt hat (Wachstum, Marge, Schulden, KGV, Größe, Trend, Gewinnschätzungen, Markt). `eignung.py` rechnet dafür neutrale Messwerte je Aktie (Feld `kz` in `ranking.json`), die Seite vergleicht sie mit den Schwellen: Spalte und Filter in der Rangliste, Reiter „Kriterien“ je Aktie, Trefferliste im Überblick und eine Kontrolle beim Eintragen eines Kaufs. Fehlende Werte gelten als „nicht prüfbar“, nie als erfüllt. Der Rang ändert sich dadurch nicht.
@@ -147,7 +168,7 @@ Die Schwellen sind persönlich und stehen **nicht** in diesem öffentlichen Repo
 
 ## Top 10, Vergleich und Kursverläufe
 
-Die Seite rechnet die Auswahl selbst, weil die Schwellen privat sind. **Note** (0 bis 100) = Mittel aus Qualität, Kurstrend und Preis. Die **Top 10** besteht aus Aktien, die alle Pflicht-Kriterien erfüllen und keinen Hinweis haben, mit der eigenen Obergrenze je Sektor. Banken, Versicherer und Doppellistungen fehlen. Die Note sagt keinen Gewinn voraus; diese Auswahlregel ist nicht rückgerechnet.
+Die Seite rechnet die Auswahl selbst, weil die Schwellen privat sind. **Note** (0 bis 100) = Mittel aus Qualität, Sicherheit (wenige Risikomerkmale) und Aktienzahl (wenig neue Aktien). Sortiert wird zuerst nach den Perlen-Zeichen, dann nach der Note. Die **Top 10** besteht aus Aktien, die alle Pflicht-Kriterien erfüllen und keinen Hinweis haben, mit der eigenen Obergrenze je Sektor. Banken, Versicherer und Doppellistungen fehlen. Die Note sagt keinen Gewinn voraus. Die Reihenfolge ist mit runden Grenzen rückgerechnet (Feld `perlen.sortiert` in `rueckschau.json`): Bei zehn Aktien lag der Vorsprung im Bereich des Zufalls, bei zwanzig war er etwas deutlicher. Die Obergrenze je Sektor und Werte außerhalb der USA stecken nicht in der Rechnung.
 
 `fundamente.py` holt dafür je Aktie Jahresabschlüsse (alle 90 Tage) für Gewinn in jedem Jahr, freien Cashflow, Kapitalrendite (EBIT × 0,75 durch eingesetztes Kapital ohne Bargeld), Piotroski-F-Score und Gewinnspitze (operative Marge gegen die Vorjahre). Außerdem schreibt der Lauf 10 Jahre Wochenkurse und 1 Jahr Tageskurse nach `data/web/kurse/` (48 Dateien, für alle Aktien, nicht im Branch `daten`). Die Seite lädt eine Datei erst, wenn sie gebraucht wird.
 
@@ -158,6 +179,8 @@ Neu sind auch zwei Warnungen für alle Aktien: „Billig nur durch Einmalgewinn?
 ## ISIN und Links zum Broker
 
 `config/isin.csv` hält je Aktie die ISIN. Die Seite zeigt sie nur, wenn sie sicher ist: Prüfziffer stimmt, das amtliche EU-Register (ESMA FIRDS) führt sie aktuell an einer deutschen Börse unter passendem Firmennamen, und Wikidata (mit passender Börse) oder die Yahoo-Suche ordnet sie demselben Kürzel zu. Führt das Register unter dem Namen mehrere Aktien (andere Firma, Vorzugsaktie, Gattung), muss Yahoo bestätigen; dieselbe ISIN bei zwei Aktien wird gesperrt. Veraltete ISINs (z. B. nach einem Split) stehen nicht mehr im Register. Der Wochenlauf prüft sichere Einträge alle 4 Wochen nach und sucht höchstens 40 neue oder unsichere je Lauf; Änderungen stehen in `data/isin_stand.csv` (Branch `daten`). Fehlende ISINs deutscher Aktien ergänzt er aus den Meldungen der BaFin, wenn das Register sie als gehandelt führt und die Gattung passt (Stamm- oder Vorzugsaktie, keine Sonderlinie). Netzwerk-Freigaben: `registers.esma.europa.eu`, `query.wikidata.org`.
+
+Für US-Aktien gibt es seit dem 31.12.2026 einen zweiten Weg (`isin_us.py`): Die SEC veröffentlicht jedes Quartal die Nummern aller großen US-Aktien (Liste 13(f)), „US“ davor und eine Prüfziffer dahinter ergeben die ISIN. Probe an 362 schon gesicherten: 315 gleich, 46 ohne Vorschlag, eine falsch (Shopify, Kanada). Auch hier entscheidet das EU-Register: Nur was dort unter demselben Firmennamen steht, gilt als sicher, die falsche fiel damit weg. So kamen 148 US-Aktien dazu, darunter Apple. Immobilienfirmen (REITs) führt das Register als eigene Gattung (`CB`), die vorher nicht abgefragt wurde.
 
 ## Favoriten
 
@@ -228,7 +251,9 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 ## Regel-Check: laufen lassen
 
 - „Und wenn du laufen lässt?“ rechnet ein ganzes Depot mit den eigenen Kriterien, nach Steuer und Gebühren, nur im Browser.
+- Darunter steht, wie viele von 100 zufälligen Depots den S&P-500-ETF nach Steuer schlugen.
 - Gegengerechnet mit `scripts/studie_halten.py`: gleiche Grenzen ergeben dieselben Werte.
+- „Wie lange bleibt eine Firma ein Treffer?“ zählt in `rueckschau.json`, wie viele Firmen die Kriterien 1, 2, 3 und 5 Jahre später noch erfüllten. „Ohne Daten“ sind verschwundene Firmen, solche unter 1 Mrd. $ und solche ohne vollständigen Bericht.
 
 ## Was die Daten sagen
 
@@ -286,6 +311,8 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - Depot → Planung zeigt, was die Bank Anfang Januar höchstens abbucht. Basiszins je Jahr in `BASISZINS` (`web/index.html`), 2026: 3,20 % (BMF, 13. Januar 2026).
 - **Jedes Jahr im Januar ergänzen**, sobald das BMF den neuen Basiszins nennt. Ohne Eintrag steht die Karte nicht da.
+- **Altersvorsorgedepot** (`AVD`, ab 1. Januar 2027): Zulage und Gegenargumente, Werte aus Suchauszügen der Bundesregierung und der Verbraucherzentrale, nicht im Gesetz nachgelesen. Bei Gelegenheit gegenprüfen.
+- **Aktienverluste**: Der Hinweis im Steuerplan nennt BVerfG 2 BvL 3/21. Kommt die neue Regel, `freibetragStand` anpassen.
 
 ## Steuerplan
 
@@ -406,6 +433,14 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 - **Neueste Fakten suchen** speichert Sätze privat im Dokument `_ki`. Sätze ohne https-Quelle verwirft die Seite. Sie sind als „nicht nachgeprüft“ gekennzeichnet und stehen getrennt von den geprüften Fakten.
 - **Eigene Frage** bekommt die Zahlen der Seite mit. Käufe, Notizen, Kriterien und Regeln gehen nie hinaus; der Seitentest prüft das.
 
+## Kurse: Liste und großes Diagramm
+
+- „Kurse“ (`KART` in `web/index.html`) zeigt je Art eine eigene Auswahl: Für immer (Pflicht erfüllt), Trend (über steigendem 200-Tage-Schnitt, Schwung ab 80, 1 Jahr ab +15 %, höchstens 15 % unter dem Hoch), Wachstum (Umsatz ab +15 % im Jahr, letztes Quartal ab +10 %, Gewinn), Nebenwerte (unter 10 Mrd. €), Tenbagger, Meine, Alle. Die Regeln sortieren nur vor und sind keine geprüften Kaufsignale.
+- Ab 900 Pixel Breite steht links die schmale Liste und rechts groß das Diagramm, Pfeiltasten blättern. Darunter führt Antippen direkt zum Diagramm der Aktienseite. Die Kurse stammen aus dem Wochenlauf und sind nicht live.
+- „Punktekarte zeigen“ tauscht die Liste gegen die Karte (Achsen je Art). Der Platz auf der Karte beschreibt heute und sagt nichts voraus.
+- Art, Anzahl, Reihenfolge und Punktekarte merkt sich der Browser.
+- Ab 1.100 Pixel stehen auf der Aktienseite Diagramm und Urteil nebeneinander (`.akre`).
+
 ## Zehn Analysen
 
 - Aktienseite → „Fakten“ (`TIEFE` in `web/index.html`). Neun schreibt Claude mit Websuche, nur auf Knopfdruck. Jeder Punkt hat eine https-Quelle oder heißt „Einschätzung“. Bewusst keine Punktzahlen und keine Kaufempfehlung.
@@ -414,7 +449,7 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 ## Seitentest
 
-`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
+`node scripts/seite_pruefen.js` klickt die ganze Seite mit den aktuellen Daten und erfundenen privaten Angaben durch (vier Fenstergrößen, hell und dunkel) und meldet Skriptfehler, leere Werte und zu breite Ansichten. Dazu öffnet er jede Aktie in jedem Bereich auf dem schmalsten Handy. Weitere Fälle: ungewöhnliche Depots (Kaufkurs 0, unbekannte oder umbenannte Aktie, viele Aktien), alte Daten, gescheitertes Speichern und neue Daten mitten im Tippen. Neue Prüfungen immer gegen eine Fassung mit dem Fehler gegenprüfen. Mit `kurz` als zweiter Angabe nur Stichproben, mit `ziel` nur „Mein Ziel“, mit `karte` nur „Kurse“ am Computer, mit `bedienung` nur die Klickwege. Der Wochenlauf ruft ihn vor dem Aktualisieren auf.
 
 ## Tenbagger-Bereich
 
@@ -430,6 +465,18 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 ## Recherchierte Fakten zu eigenen Aktien
 
 Die Aktienseite zeigt recherchierte Fakten auch aus dem privaten Dokument `_dossiers` (`{f: {"US:XYZ": {k, stand, wachstum, ausblick, abhaengigkeit, konkurrenz, risiken}}}`, gleiches Format wie `tenbagger_dossiers.json`). Fakten zu gehaltenen oder ausgewählten Aktien gehören nur dorthin, nie ins Repository.
+
+## „Was die Zahlen nicht zeigen“
+
+- Unter „Dagegen“ steht das schwerste recherchierte Risiko mit Quelle und Datum: ein Satz, den keine Kennzahl zeigt, zum Beispiel zwei Kunden mit 42 % vom Umsatz. Der Rest steht unter „Fakten“.
+- Reihenfolge der Quellen: private Fakten (`_dossiers`), Tenbagger-Bereich, dann `src/aktien_radar/perlen_dossiers.json`. Diese Datei deckt nur Firmen aus der öffentlichen Perlen-Testliste ab (`PKORB` in `web/index.html`), Format wie `tenbagger_dossiers.json`, das schwerste Risiko zuerst.
+- `ok: 1` nur bei Sätzen, die am Originalbericht an die SEC geprüft sind. Alles andere stammt aus dem Suchauszug der genannten Quelle.
+- Nach 120 Tagen verschwindet das Gegenargument von selbst, unter „Fakten“ bleibt es mit Altershinweis. Neu recherchieren heißt: Sätze ersetzen und `stand` neu setzen.
+
+## Meldungen zu Firmen
+
+- `sources/googlenews.py` wirft Treffer weg, die eine andere Firma meinen (Namen wie Keller, Saga oder Anima), und alte Artikel, die Google neu datiert. Lieber eine Meldung zu wenig als eine falsche.
+- `python -m aktien_radar.nachrichten 7 US:XYZ …` zeigt Meldungen der letzten Tage zu beliebigen Kürzeln, ohne etwas zu speichern. „Keine Meldung gefunden“ heißt nicht, dass nichts war.
 
 ## Regel-Check
 

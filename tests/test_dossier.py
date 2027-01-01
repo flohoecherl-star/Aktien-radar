@@ -108,3 +108,24 @@ def test_laden_roundtrip(tmp_path):
         db.save_dossier(conn, "OLD", "DE", (jetzt - timedelta(days=30)).isoformat(), "m", "ausgewogen", "{}", "[]")
         out = dossier.laden(conn)
     assert list(out) == [("CWC", "DE")] and out[("CWC", "DE")]["dossier"]["dafuer"][0]["beleg"] == "Kennzahl"
+
+
+def test_neu_datierte_alte_artikel_belegen_nichts(tmp_path):
+    """SFC Energy am 14.12.2026: „Gekappte Ziele“ stand auf einem Artikel, den Google Jahre später neu datiert hat."""
+    news = [{"h": "SFC Energy: Neuer Kunde aus Kanada - 4investors.de", "u": "a", "q": "4investors.de", "d": "2026-11-23"},
+            {"h": "SFC Energy: Aktie nach Bekanntgabe der gekappten Ziele kräftig gefallen - Aktienanalyse - AktienCheck.de", "u": "b",
+             "q": "AktienCheck.de", "d": "2026-12-06"}]
+    punkt = lambda t, *nr: {"text": t, "beleg": "News" if nr else "Kennzahl", "news_nr": list(nr)}
+    d = {**beispiel().model_dump(), "dafuer": [punkt("Neukunde", 1), punkt("Marge")], "dagegen": [punkt("Ziele gekappt", 2), punkt("Beides", 1, 2)],
+         "besonderheit": [], "chance": {"schlagwort": "x", **punkt("Neukunde", 1)}, "risiko": {"schlagwort": "y", **punkt("Ziele", 2)}}
+    neu, meldungen, alt = dossier.ohne_alte_meldungen(d, news)
+    assert alt == 1 and [bool(m.get("alt")) for m in meldungen] == [False, True]
+    assert [x["text"] for x in neu["dafuer"]] == ["Neukunde", "Marge"] and [x["text"] for x in neu["dagegen"]] == ["Beides"]
+    assert neu["risiko"] is None and neu["chance"]["text"] == "Neukunde" and len(d["dagegen"]) == 2  # Vorlage unverändert
+    jetzt = datetime.now(timezone.utc)
+    with db.connect(tmp_path / "t.db") as conn:
+        db.save_dossier(conn, "F3C", "DE", jetzt.isoformat(), "m", "ausgewogen", json.dumps(d), json.dumps(news))
+        assert faellig(conn, "F3C", "DE", jetzt.date())  # wird neu geschrieben, obwohl von heute
+        assert dossier.laden(conn)[("F3C", "DE")]["dossier"]["alt"] == 1
+        db.save_dossier(conn, "F3C", "DE", jetzt.isoformat(), "m", "ausgewogen", json.dumps(d), json.dumps(news[:1]))
+        assert not faellig(conn, "F3C", "DE", jetzt.date())

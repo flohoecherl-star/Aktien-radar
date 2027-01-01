@@ -51,7 +51,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
     rows = []
     antwortet, leer, sperren = yahoo_antwortet(list(symbols)), 0, 0
     for i, (sym, u) in enumerate(reihenfolge(symbols, heute, ordner), 1):
-        info = split_bereinigt(yahoo.fetch_info(sym), heute) if antwortet else {}
+        info = waehrung_bereinigt(split_bereinigt(yahoo.fetch_info(sym), heute)) if antwortet else {}
         leer = 0 if info else leer + 1
         if antwortet and leer >= LEER_IN_FOLGE:  # die Lücken holt danach retry_missing_info
             sperren, leer = sperren + 1, 0
@@ -66,7 +66,7 @@ def build_metrics(universe: list[dict], pause: float = 0.3, prices: pd.DataFrame
             "sector": info.get("sector"), "industry": info.get("industry"),
             "currency": info.get("currency"), "market_cap": _market_cap(info),
             **_fundamentals(info), **_kgv(info), **price_metrics(close), "kurs": _letzter_kurs(close),
-            **_termin(info, heute),
+            **_termin(info, heute), "waehrungsfehler": info.get("waehrungsfehler") or "",
         })
         if i % 100 == 0:
             log.info("Kennzahlen %d/%d", i, len(symbols))
@@ -290,6 +290,47 @@ def split_bereinigt(info: dict, heute: date) -> dict:
         return info
 
 
+def waehrung_bereinigt(info: dict) -> dict:
+    """Bei wenigen Firmen steht der erwartete Gewinn oder der Buchwert je Aktie bei Yahoo in der Währung des Abschlusses statt in
+    der des Kurses (TBC Bank: Lari statt Pfund, KGV 2,3 statt rund 8,5; Octave: Dollar statt Kronen, 163 statt rund 15).
+
+    Geprüft wird nur, wenn beide Währungen mindestens um den Faktor 3 auseinanderliegen: Dann ist der Fehler am Abstand zu den
+    letzten zwölf Monaten erkennbar. Passt die umgerechnete Zahl dazu, wird sie genommen; wird sie nur weniger falsch, bleibt eine
+    Lücke. Der Buchwert muss zu Gewinn je Aktie und Eigenkapitalrendite passen (Buchwert = Gewinn / Rendite), sonst Lücke."""
+    fin, trade = currencies(info)
+    if not fin or not trade or MINOR_UNITS.get(fin, fin) == trade:
+        return info
+
+    def zahl(key):
+        v = info.get(key)
+        return float(v) if isinstance(v, (int, float)) and math.isfinite(v) and v > 0 else None
+    faktor = yahoo.fx_rate(trade, MINOR_UNITS.get(fin, fin))  # Wert einer Einheit Handelswährung in Berichtswährung
+    if not faktor or abs(math.log(faktor)) < math.log(3):
+        return info
+    neu, notizen = dict(info), []
+    erwartet, zwoelf = zahl("forwardPE"), zahl("trailingPE")
+    if erwartet and zwoelf:
+        vorher, nachher = abs(math.log(erwartet / zwoelf)), abs(math.log(erwartet * faktor / zwoelf))
+        if nachher < 0.4 and vorher > 0.8:
+            neu["forwardPE"] = erwartet * faktor
+            if zahl("forwardEps"):
+                neu["forwardEps"] = info["forwardEps"] / faktor
+            notizen.append(f"erwartetes KGV {erwartet:.1f} in {fin} statt {trade}, umgerechnet")
+        elif vorher > nachher + 0.8:
+            neu["forwardPE"] = neu["forwardEps"] = None
+            notizen.append(f"erwartetes KGV {erwartet:.1f} vermutlich in {fin} statt {trade}")
+    buch, gewinn, rendite = zahl("bookValue"), zahl("trailingEps"), zahl("returnOnEquity")
+    if buch and gewinn and rendite:
+        soll = gewinn / rendite
+        if abs(math.log(buch / soll)) > 0.8 and abs(math.log(buch / faktor / soll)) < 0.4:
+            neu["bookValue"] = None
+            notizen.append(f"Buchwert je Aktie vermutlich in {fin} statt {trade}")
+    if notizen:
+        neu["waehrungsfehler"] = "; ".join(notizen).replace(".", ",")
+        log.info("Währung bereinigt: %s", neu["waehrungsfehler"])
+    return neu
+
+
 def _kgv(info: dict) -> dict:
     """Kurs-Gewinn-Verhältnisse für den Kriterien-Check: auf das nächste, das laufende Geschäftsjahr und die
     letzten zwölf Monate. Nur Anzeige und Prüfung, sie gehen nicht in den Score."""
@@ -351,7 +392,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
                 log.warning("Nachladen abgebrochen: %d leere Antworten in Folge", leer)
                 return
             r = rows[i]
-            info = split_bereinigt(yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])]), date.today())
+            info = waehrung_bereinigt(split_bereinigt(yahoo.fetch_info(by_ticker[(r["ticker"], r["market"])]), date.today()))
             leer = 0 if info else leer + 1
             neu = _fundamentals(info) if info else {}
             # eine wieder nur halbe Antwort ersetzt nichts, außer es gab noch gar nichts
@@ -363,6 +404,7 @@ def retry_missing_info(rows: list[dict], symbols: dict, pause: float = 0.3, wait
                 r.update(neu)
                 r.update(_kgv(info))
                 r.update(_termin(info, date.today()))
+                r["waehrungsfehler"] = info.get("waehrungsfehler") or ""
                 recovered += 1
             time.sleep(pause)
         log.info("%d. Versuch: %d von %d nachgeladen", runde, recovered, len(failed))
