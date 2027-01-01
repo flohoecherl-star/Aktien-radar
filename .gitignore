@@ -6,6 +6,7 @@ data/*.db
 data/history/
 data/briefings/
 data/logs/
+data/sec_company_tickers.json
 data/ki/
 .pytest_cache/
 data/isin_stand.csv
