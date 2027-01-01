@@ -162,3 +162,19 @@ def test_weitere_us_firmen_nur_passende_und_gelistete():
     neu = t.weitere_us({5}, date(2026, 12, 26), holen)
     assert [(u["t"], u["n"], u["s"], u["cik"]) for u in neu] == [("NEU", "Neue Firma Inc", "Information Technology", 1)]
     assert t.weitere_us({5}, date(2026, 12, 26), lambda u: holen(u) if "/frames/" in u else _Antwort(code=403)) == []
+
+
+def test_berichtsjahr_bleibt_ueber_neujahr_beim_vorjahr():
+    assert t.berichtsjahr(date(2026, 12, 28)) == t.berichtsjahr(date(2027, 1, 4)) == t.berichtsjahr(date(2027, 4, 5)) == 2026
+    assert t.berichtsjahr(date(2027, 4, 12)) == 2027
+
+
+def test_vorauswahl_nach_neujahr_fragt_die_fertigen_jahre_ab():
+    gefragt = []
+
+    class Leer:
+        ok = False
+
+    t.weitere_us(set(), date(2027, 1, 4), holen=lambda url: gefragt.append(url) or Leer())
+    zeiten = {url.rsplit("/", 1)[1][:6] for url in gefragt}
+    assert zeiten == {"CY2025", "CY2026"}

@@ -18,7 +18,7 @@ import math
 import re
 import sqlite3
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -54,6 +54,12 @@ SIC = (("Health Care", ((2833, 2836), (3826, 3826), (3841, 3851), (5047, 5047), 
 MIN_GEPRUEFT = 1000  # weniger geprüfte Firmen: Quelle ausgefallen, alte Liste bleibt stehen
 _FUELL = re.compile(r"\b(the|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|plc|llc|lp|nv|sa|"
                     r"group|holdings?|trust|reit|class [abc])\b|\[\d+\]|[^a-z0-9 ]")
+
+
+def berichtsjahr(heute: date) -> int:
+    """Jahr für die Sammelabfragen der SEC: Jahresabschlüsse kommen bis Ende März. Bis Anfang April zählt deshalb noch das
+    Vorjahr, sonst fände die Vorauswahl nach Neujahr nur die wenigen Firmen, die schon berichtet haben."""
+    return (heute - timedelta(days=100)).year
 
 
 def _forscht_und_verdient(m: dict) -> bool:
@@ -95,7 +101,7 @@ def us_firmen(holen=None) -> list[dict]:
             else:
                 offen.append(z)
     if offen:
-        jahr = date.today().year
+        jahr = berichtsjahr(date.today())
         for q in (f"CY{jahr - 1}Q4I", f"CY{jahr}Q2I"):
             r = holen(f"https://data.sec.gov/api/xbrl/frames/us-gaap/Assets/USD/{q}.json")
             for x in r.json()["data"] if r.ok else []:
@@ -153,7 +159,7 @@ def weitere_us(bekannt: set[int], heute: date, holen=None) -> list[dict]:
         time.sleep(sec.ABSTAND)
         return requests.get(url, headers=sec.KOPF, timeout=60)
     holen, out = holen or langsam, []
-    for c in sorted(vorauswahl(holen, heute.year) - bekannt):
+    for c in sorted(vorauswahl(holen, berichtsjahr(heute)) - bekannt):
         r = holen(f"https://data.sec.gov/submissions/CIK{c:010d}.json")
         if r.status_code in (403, 429):  # Sperre nicht umgehen: mit dem weitermachen, was da ist
             log.warning("SEC lehnt weitere Abfragen ab (%d)", r.status_code)
