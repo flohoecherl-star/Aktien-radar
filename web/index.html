@@ -6441,6 +6441,6 @@ Antworte nur mit JSON in genau dieser Form: {"kurz":"ein Satz","punkte":[{"g":"B
     $("tb").innerHTML = `<tr><td class="empty">Die Ranglisten-Daten konnten nicht geladen werden (${esc(err.message)}). Seite neu laden.</td></tr>`;
   });
   // Nur für scripts/top10.js: Das Montagsbriefing nimmt die Top 10 genau aus dieser Seite, statt sie nachzurechnen
-  if (window.__radar) window.__radar = {rows:() => D, stand:() => kzStand, privat:() => HOLDS!==null && !!KRIT, auswahl, note, rangTeile, perle, krit, gruende, gegenArg};
+  if (window.__radar) window.__radar = {rows:() => D, stand:() => kzStand, privat:() => HOLDS!==null && !!KRIT, auswahl, note, rangTeile, perle, krit, gruende, gegenArg, kProbe};
 })();
 </script>
