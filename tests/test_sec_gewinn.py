@@ -100,3 +100,13 @@ def test_gegenprobe_des_quartals():
     assert gegenprobe.quartal(20.0, {**s, "4": 1}, "2026-12-28", 100.0) == {}
     assert gegenprobe.quartal(20.0, s, "2026-12-28", 1000.0) == {}  # nur ein Nebenposten
     assert gegenprobe.quartal(None, s, "2026-12-28", 100.0) == {} == gegenprobe.quartal(1.0, None, "2026-12-28", 100.0)
+
+
+def test_falsches_quartal_in_yahoos_tabelle_wird_berichtigt():
+    s, uy = {"e": "2026-08-31", "w": [[10.9, 3.0]]}, [["2026-08-31", -15.6], ["2026-05-31", 8.9]]
+    assert gegenprobe.quartalsreihe(uy, s, 12.0) == [["2026-08-31", 10.9], ["2026-05-31", 8.9]]
+    assert gegenprobe.quartalsreihe([["2026-08-31", 8.0]], s, 12.0) is None  # nah genug
+    assert gegenprobe.quartalsreihe(uy, {**s, "e": "2026-05-31"}, 12.0) is None  # anderes Quartal
+    assert gegenprobe.quartalsreihe(uy, {**s, "4": 1}, 12.0) is None
+    assert gegenprobe.quartalsreihe(uy, s, 100.0) is None  # nur ein Nebenposten
+    assert gegenprobe.quartalsreihe(None, s, 12.0) is None

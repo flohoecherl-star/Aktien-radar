@@ -316,6 +316,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         if f"{r.market}:{r.ticker}" in ue:
             rows[-1]["ue"] = mit_abstand(ue[f"{r.market}:{r.ticker}"], getattr(r, "kurs", None), getattr(r, "waehrung", None))
         rows[-1].update(signale.get(k, {}))  # Freitagswerte, Zahlentermin, Quartalsumsätze (meine.py)
+        if r.market == "US" and not kz.get("fin") and (e := max(jahreswerte.get(k, {}), default=None)):
+            if neu := gegenprobe.quartalsreihe(rows[-1].get("uy"), quartale.get(r.ticker), jahresumsatz(jahreswerte[k][e])):
+                log.info("Letztes Quartal von %s laut SEC %+.1f %% statt %+.1f %%", r.ticker, neu[0][1], rows[-1]["uy"][0][1])
+                rows[-1]["uy"] = neu
         if k in sg:  # Treffer der Strategie-Screens (strategien_lauf.py), z. B. ["momentum", "darvas"]
             rows[-1]["sg"] = sg[k]
         if k in pz:  # Zusatzprüfungen der Spitzenwerte (Quartals-Check, 8-K, Insider, Kongress)

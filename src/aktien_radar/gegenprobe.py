@@ -15,6 +15,7 @@ from datetime import date
 GLEICHES_ENDE = 10   # Tage, um die das Geschäftsjahresende abweichen darf (Garmin: 27.12. statt 31.12.)
 PUNKTE = 1.0         # Prozentpunkte Abstand, bis zu denen zwei Werte als gleich gelten
 UMSATZ_GLEICH = 0.01
+QUARTAL_ANDERS = 5.0  # Prozentpunkte, ab denen Yahoos Quartalstabelle als falsch gilt
 NEUERES_QUARTAL = 105  # Tage nach dem Quartalsende: Ab dann kann das nächste Quartal schon gemeldet sein
 
 
@@ -41,6 +42,18 @@ def quartal(uq: float | None, sec: dict | None, stand: str, jahresumsatz: float 
     if sec.get("4") or _tage(stand, sec["e"]) > NEUERES_QUARTAL:
         return {}
     return {"uq": w, "uqe": sec["e"], "uqab": 1}
+
+
+def quartalsreihe(uy: list[list] | None, sec: dict | None, jahresumsatz: float | None) -> list[list] | None:
+    """Yahoos Quartalstabelle enthält vereinzelt falsche Umsätze (Cintas: 2,29 statt 3,01 Mrd. $) oder Vorjahre vor einem Teilverkauf
+    (DuPont). Nennt der Quartalsbericht für dasselbe Quartal klar etwas anderes, gilt der Bericht; Ergebnis dann die Reihe mit
+    berichtigtem neuesten Quartal, sonst None."""
+    if not uy or not sec or sec.get("4") or _tage(uy[0][0], sec["e"]) > GLEICHES_ENDE:
+        return None
+    werte = [w for w, u in sec["w"] if jahresumsatz and u * 4 >= 0.5 * jahresumsatz]
+    if not werte or min(abs(w - uy[0][1]) for w in werte) <= QUARTAL_ANDERS:
+        return None
+    return [[uy[0][0], min(werte, key=lambda w: abs(w - uy[0][1]))], *uy[1:]]
 
 
 def pruefen(kz: dict, sec: dict[str, dict] | None, umsatz_yahoo: dict[str, float] | None = None) -> dict | None:
