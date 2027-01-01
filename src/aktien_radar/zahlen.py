@@ -271,6 +271,19 @@ def _vorjahr(werte: dict[str, float], ende: str) -> float | None:
     return next((w for e, w in werte.items() if abs((tag - date.fromisoformat(e)).days - 365) <= VORJAHR_SPIELRAUM), None)
 
 
+def quartal_berichtigen(quartale: dict[str, float], bericht: dict | None) -> dict[str, float]:
+    """Neuestes Quartal aus dem 10-Q, wenn Yahoos Umsatz davon abweicht und schlechter zu den übrigen Quartalen passt (Cintas)."""
+    if not bericht or bericht.get("4"):
+        return quartale
+    q = next((e for e in quartale if abs((date.fromisoformat(e) - date.fromisoformat(bericht["e"])).days) <= 10), None)
+    andere = [v for e, v in quartale.items() if e != q and v and v > 0]
+    if q is None or not quartale[q] or len(andere) < 3:
+        return quartale
+    amtlich, mitte = min((u for _, u in bericht["w"]), key=lambda u: abs(u - quartale[q])), statistics.median(andere)
+    falsch = abs(amtlich / quartale[q] - 1) > 0.05 and abs(amtlich / mitte - 1) < 0.5 * abs(quartale[q] / mitte - 1)
+    return {**quartale, q: amtlich} if falsch else quartale
+
+
 def eintrag(jahre: dict[str, dict], quelle: str, waehrung: str, quartale: dict[str, float], heute: date, kgv: dict | None,
             gewinne: dict[str, float] | None = None) -> dict | None:
     enden = sorted(jahre)[-JAHRE:]
@@ -306,6 +319,7 @@ def run(heute: date | None = None) -> int:
         quartal_tabellen(conn)
         alle = fundamente.laden(conn)
         quartale = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_umsatz")}
+        bericht = {(r["ticker"], "US"): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_quartal")}
         gewinne = {(r["ticker"], r["market"]): json.loads(r["daten"]) for r in conn.execute("SELECT * FROM quartal_gewinn")}
         waehrung = {(r["ticker"], r["market"]): (r["fin_ccy"], r["trade_ccy"])
                     for r in conn.execute("SELECT ticker, market, fin_ccy, trade_ccy FROM bilanz_cache")}
@@ -363,7 +377,7 @@ def run(heute: date | None = None) -> int:
             kgv = kgv_verlauf(jahre, reihe) if reihe and aktienzahl_passt(s, jahre, reihe, fin) else None
             if kgv is None and not kurs_da(fin, handel or fin):  # ohne Wechselkurs nicht rechenbar: letzter Stand bleibt
                 kgv = (vorher.get(key) or {}).get("k")
-            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartale.get(s, {}), alle.get(s, {})), heute, kgv, gewinne.get(s))
+            z = eintrag(jahre, quelle, fin, ohne_jahreswerte(quartal_berichtigen(quartale.get(s, {}), bericht.get(s)), alle.get(s, {})), heute, kgv, gewinne.get(s))
             if z:
                 out[key] = z
                 n += 1

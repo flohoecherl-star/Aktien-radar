@@ -110,3 +110,19 @@ def test_falsches_quartal_in_yahoos_tabelle_wird_berichtigt():
     assert gegenprobe.quartalsreihe(uy, {**s, "4": 1}, 12.0) is None
     assert gegenprobe.quartalsreihe(uy, s, 100.0) is None  # nur ein Nebenposten
     assert gegenprobe.quartalsreihe(None, s, 12.0) is None
+
+
+def test_quartalsumsatz_aus_dem_bericht_nur_wenn_er_besser_passt():
+    q = {"2025-08-31": 27.0, "2025-11-30": 28.0, "2026-02-28": 28.4, "2026-05-31": 29.0, "2026-08-31": 23.0}
+    s = {"e": "2026-08-31", "w": [[10.9, 30.1]]}
+    assert zahlen.quartal_berichtigen(q, s)["2026-08-31"] == 30.1
+    assert zahlen.quartal_berichtigen(q, {**s, "w": [[1.0, 9.0]]}) == q  # Nebenposten
+    assert zahlen.quartal_berichtigen({**q, "2026-08-31": 30.0}, s)["2026-08-31"] == 30.0
+    assert zahlen.quartal_berichtigen(q, None) is q
+
+
+def test_unmoeglicher_minusumsatz_faellt_weg():
+    from aktien_radar.meine import ohne_jahreswerte
+    q = {"2025-09-30": 30.0, "2025-12-31": -18.0, "2026-03-31": 17.0, "2026-06-30": 18.0}
+    assert "2025-12-31" not in ohne_jahreswerte(q, {})
+    assert ohne_jahreswerte({**q, "2025-12-31": -5.0}, {})["2025-12-31"] == -5.0  # Beteiligungsfirma
