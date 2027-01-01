@@ -204,16 +204,18 @@ async function aktieMitChart(browser){
 // Karte am Computer: jede Ansicht hält ihre Regeln (eigene Rechnung), Anzahl, Filter, Kurse, Liste, Lage der Punkte, Pfeile und Diagramm
 // Reiter „Kriterien“: jede Zeile mit Quelle und Datum, Gegenprobe nur mit Daten. Und scripts/top10.js muss dieselbe Top 10 liefern wie die Seite
 async function quellenUndTop10(browser){
-  const {p, c, klick} = await fenster(browser, 1280, "light", JSON.parse(JSON.stringify(SPEICHER)), 0, true), soll = (ok, t) => { if (!ok) melde(`Quellen: ${t}`); };
+  const S = JSON.parse(JSON.stringify(SPEICHER)); S._kriterien.uq = 5;  // mit „Umsatz im letzten Quartal“
+  const {p, c, klick} = await fenster(browser, 1280, "light", JSON.parse(JSON.stringify(S)), 0, true), soll = (ok, t) => { if (!ok) melde(`Quellen: ${t}`); };
   try {
     const mit = rows.find(r => (r.sp?.ab?.includes("ug") || r.sp?.ab?.includes("mg")) && r.lk==null), gut = rows.find(r => r.sp && !r.sp.ab && r.lk==null), ohne = rows.find(r => r.m==="EU" && !r.sp && r.kz?.gj && !r.kz.fin && r.lk==null);
-    for (const [r, wort] of [[mit, "Jahresbericht an die SEC:"], [gut, "stimmt mit dem Jahresbericht an die SEC überein"], [ohne, "die auch bei der US-Börsenaufsicht SEC berichten"], [rows.find(r => r.sp?.c && !r.sp.ab && r.lk==null), "Jahresbericht an die US-Börsenaufsicht bis"]]) { if (!r) continue;
+    for (const [r, wort] of [[mit, "Jahresbericht an die SEC:"], [gut, "stimmt mit dem Jahresbericht an die SEC überein"], [ohne, "die auch bei der US-Börsenaufsicht SEC berichten"], [rows.find(r => r.sp?.c && !r.sp.ab && r.lk==null), "Jahresbericht an die US-Börsenaufsicht bis"],
+      [rows.find(r => r.sp?.uqab && r.lk==null), "Quartalsbericht an die SEC bis"], [rows.find(r => r.sp?.uq!=null && !r.sp.uqab && r.lk==null), "stimmt mit den Berichten an die SEC bis"]]) { if (!r) continue;
       await klick("aktie", key(r)); await p.click('[data-at="krit"]'); await p.waitForTimeout(150); const t = await p.innerText("#v-aktie");
       soll(t.includes(wort), `${key(r)}: „${wort}“ fehlt`); if (r.sp?.c) soll(await p.locator(`#v-aktie a[href*="CIK=${String(r.sp.c[0]).padStart(10,"0")}&type=${r.sp.c[1]}"]`).count()===1, `${key(r)}: Link zur SEC falsch`); soll(/Jahresabschluss bis \d\d\.\d\d\.\d{4}/.test(t), `${key(r)}: Datum des Abschlusses fehlt`);
       soll(await p.evaluate(() => [...document.querySelectorAll("#v-aktie .kr li")].filter(l => !/^Markt/.test(l.querySelector("span:not(.ic)")?.textContent||"") && !l.querySelector(".kq") && !/nicht prüfbar/.test(l.textContent)).length)===0, `${key(r)}: Kriterium ohne Quelle`); }
     await p.click('#views [data-v="top"]'); await p.waitForTimeout(200);
     const seite = await p.$$eval("#v-top .held, #v-top .ze:not(.o)", l => l.map(b => b.dataset.aktie)), datei = path.join(require("os").tmpdir(), `regeln-${process.pid}.json`), rang = datei.replace("regeln", "rang");
-    fs.writeFileSync(datei, JSON.stringify({_kriterien:SPEICHER._kriterien, _regeln:SPEICHER._regeln})); fs.writeFileSync(rang, JSON.stringify({...JSON.parse(lies("/ranking.json")), rows}));
+    fs.writeFileSync(datei, JSON.stringify({_kriterien:S._kriterien, _regeln:S._regeln})); fs.writeFileSync(rang, JSON.stringify({...JSON.parse(lies("/ranking.json")), rows}));
     const aus = await new Promise(f => require("child_process").execFile("node", [path.join(__dirname, "top10.js"), datei, rang], (e, o) => f(String(o)))); fs.unlinkSync(datei); fs.unlinkSync(rang);
     const skript = [...aus.matchAll(/^\d+\. .* \(([A-Z]+:[^)]+)\): /gm)].map(m => m[1]); soll(skript.length>0 && skript.join()===seite.join(), `top10.js nennt andere Aktien als die Seite: ${skript.join(" ")||aus.slice(0,150)} statt ${seite.join(" ")}`);
   } catch (e) { melde(`Quellen: ${e.message.split("\n")[0]}`); } finally { await c.close(); }

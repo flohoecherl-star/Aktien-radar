@@ -44,6 +44,9 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS sec_jahre (   -- US-Firmen: {Geschäftsjahresende: {u, g, f, x: Aktienzahl im Verhältnis zum letzten Jahr}}
     ticker TEXT PRIMARY KEY, abgerufen TEXT NOT NULL, daten TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS sec_quartal (   -- US-Firmen: neuestes Quartal laut Bericht: {e: Ende, w: [[Wachstum zum Vorjahr in %, Umsatz] je Umsatzposten]}
+    ticker TEXT PRIMARY KEY, daten TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sec_deckblatt (   -- US-Firmen: Aktienzahl auf dem Deckblatt des neuesten Berichts und ihr Wachstum in einem Jahr
     ticker TEXT PRIMARY KEY, tag TEXT NOT NULL, anzahl REAL NOT NULL, wachstum REAL NOT NULL
 );
@@ -81,6 +84,42 @@ def sec_jahre(g: dict, einheit: str = "USD") -> dict[str, dict]:
     return out
 
 
+def sec_quartal(d: dict) -> dict | None:
+    """Neuestes Quartal und sein Umsatzwachstum zum Vorjahr, je Umsatzposten. Beide Zahlen stammen aus demselben 10-Q, also gleich abgegrenzt.
+    Das vierte Quartal steht in keinem Bericht einzeln: Jahresumsatz minus die drei Quartale davor ({"4": 1}, weniger sicher)."""
+    tage = lambda a, b: (date.fromisoformat(a) - date.fromisoformat(b)).days
+    alle: dict[str, list] = {}
+    vierte: dict[str, list] = {}
+    for feld, zeilen in d.get("q", {}).items():
+        je: dict[str, dict] = {}
+        for _, ende, wert, eingereicht in sorted(zeilen, key=lambda z: z[3]):
+            je.setdefault(eingereicht, {})[ende] = wert
+        erst: dict[str, float] = {}
+        neu = {}
+        for bericht in je.values():
+            for e, w in bericht.items():
+                erst.setdefault(e, w)
+            e = max(bericht)
+            v = next((x for x in bericht if 350 <= tage(e, x) <= 378), None)
+            if v and bericht[v] > 0:
+                neu.setdefault(e, [round((bericht[e] / bericht[v] - 1) * 100, 1), bericht[e]])
+        for e, w in neu.items():
+            alle.setdefault(e, []).append(w)
+        jahr = sec.jahreswerte(d["g"], (feld,))
+
+        def viertes(ende):
+            drei = [w for e, w in erst.items() if 80 <= tage(ende, e) <= 290]
+            return jahr[ende][0] - sum(drei) if len(drei) == 3 else None
+        if jahr:
+            e = max(jahr)
+            v = next((x for x in jahr if 350 <= tage(e, x) <= 378), None)
+            a, b = viertes(e), v and viertes(v)
+            if a and b and a > 0 and b > 0:
+                vierte.setdefault(e, []).append([round((a / b - 1) * 100, 1), a])
+    ende = max({*alle, *vierte}, default=None)
+    return None if ende is None else {"e": ende, "w": alle[ende]} if ende in alle else {"e": ende, "w": vierte[ende], "4": 1}
+
+
 def deckblatt(dei: dict, splits: list[list], heute: date) -> tuple[str, float, float] | None:
     """(Tag, Aktienzahl, Wachstum in %) vom Deckblatt des neuesten Quartalsberichts gegenüber dem ein Jahr davor, Aktiensplits
     herausgerechnet. Zeigt neue Aktien Monate vor dem nächsten Jahresabschluss."""
@@ -112,6 +151,8 @@ def sec_ablegen(conn, daten: dict[str, dict], heute: date) -> None:
         b = deckblatt(d.get("dei", {}), splits.get(f"US:{t}", []), heute) if splits is not None else None
         if b:  # ohne Kenntnis der Splits sähe jeder wie eine riesige Kapitalerhöhung aus
             conn.execute("INSERT OR REPLACE INTO sec_deckblatt VALUES (?,?,?,?)", (t, *b))
+        if q := sec_quartal(d):
+            conn.execute("INSERT OR REPLACE INTO sec_quartal VALUES (?,?)", (t, json.dumps(q, separators=(",", ":"))))
         j = sec_jahre(d["g"])
         if j:
             conn.execute("INSERT OR REPLACE INTO sec_jahre VALUES (?,?,?)", (t, heute.isoformat(), json.dumps(j, separators=(",", ":"))))

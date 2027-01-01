@@ -15,6 +15,7 @@ from datetime import date
 GLEICHES_ENDE = 10   # Tage, um die das Geschäftsjahresende abweichen darf (Garmin: 27.12. statt 31.12.)
 PUNKTE = 1.0         # Prozentpunkte Abstand, bis zu denen zwei Werte als gleich gelten
 UMSATZ_GLEICH = 0.01
+NEUERES_QUARTAL = 105  # Tage nach dem Quartalsende: Ab dann kann das nächste Quartal schon gemeldet sein
 
 
 def _tage(a: str, b: str) -> int:
@@ -23,6 +24,23 @@ def _tage(a: str, b: str) -> int:
 
 def _jahr(sec: dict[str, dict], ende: str) -> str | None:
     return next((e for e in sec if _tage(e, ende) <= GLEICHES_ENDE), None)
+
+
+def quartal(uq: float | None, sec: dict | None, stand: str, jahresumsatz: float | None) -> dict:
+    """Umsatz des letzten Quartals gegen den Quartalsbericht (zahlen.sec_quartal): {uq: Wachstum laut SEC, uqe: Quartalsende, uqab: 1 bei
+    Abweichung}. Leer, wenn sich nichts sicher sagen lässt: Yahoo nennt kein Quartalsende, und gleich nach einer Meldung ist es schon
+    eins weiter als der letzte Bericht."""
+    if uq is None or not sec:
+        return {}
+    werte = [w for w, u in sec["w"] if not jahresumsatz or u * 4 >= 0.5 * jahresumsatz]  # nur Nebenposten: nicht vergleichbar
+    if not werte:
+        return {}
+    w = min(werte, key=lambda x: abs(x - uq))
+    if abs(w - uq) <= PUNKTE:
+        return {"uq": w, "uqe": sec["e"]}
+    if sec.get("4") or _tage(stand, sec["e"]) > NEUERES_QUARTAL:
+        return {}
+    return {"uq": w, "uqe": sec["e"], "uqab": 1}
 
 
 def pruefen(kz: dict, sec: dict[str, dict] | None, umsatz_yahoo: dict[str, float] | None = None) -> dict | None:

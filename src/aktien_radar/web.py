@@ -243,6 +243,10 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         amtlich = {(r["ticker"], "US"): json.loads(r["daten"]) for r in conn.execute("SELECT ticker, daten FROM sec_jahre")}
     except (sqlite3.Error, ValueError):
         amtlich = {}
+    try:
+        quartale = {r["ticker"]: json.loads(r["daten"]) for r in conn.execute("SELECT * FROM sec_quartal")}
+    except (sqlite3.Error, ValueError):  # vor dem ersten Lauf mit dieser Tabelle
+        quartale = {}
     amtlich |= sec_ausland.laden(conn)  # Firmen außerhalb der USA, die auch in New York gehandelt werden
     sec_nummer = {(z["ticker"], z["markt"]): [z["cik"], z["bericht"]] for z in sec_ausland.liste()}
     recherche = json.loads(FAKTEN.read_text(encoding="utf-8"))
@@ -299,6 +303,9 @@ def ranking_rows(conn, datum: str, names: dict, indices: dict) -> list[dict]:
         if r.market == "US" and r.ticker in neueste:
             aktienzahl_auffrischen(rows[-1], neueste[r.ticker], datum)
         if (sp := gegenprobe.pruefen(kz, amtlich.get(k), {e: jahresumsatz(j) for e, j in jahreswerte.get(k, {}).items()})):
+            if k[1] == "US" and not kz.get("fin") and "kzv" not in rows[-1]:
+                letzter = max(jahreswerte.get(k, {}), default=None)
+                sp |= gegenprobe.quartal(kz.get("uq"), quartale.get(k[0]), datum, jahresumsatz(jahreswerte[k][letzter]) if letzter else None)
             rows[-1]["sp"] = sp | ({"c": sec_nummer[k]} if k in sec_nummer else {})  # c: Nummer bei der SEC und Art des Berichts, für den Link
         if echt := gewinnqualitaet.messen(jahreswerte.get(k), bool(kz.get("fin"))):
             rows[-1]["echt"] = echt

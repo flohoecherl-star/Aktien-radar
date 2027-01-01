@@ -1326,22 +1326,25 @@ body.profi :is(#v-top,#v-treffer,#v-fav) .zl{gap:1px}body.profi .zl>li{border-ra
   // Woher jede Zahl kommt und von wann sie ist. Wer bei der SEC einreicht, bekommt dazu die Gegenprobe mit dem Jahresbericht (r.sp, gegenprobe.py)
   const KABSCHLUSS = ["ug","gw","gp","ni3","fcfsumme","roic","mg","nd","fs","cc","pk"], SPK = {ug:"ug", mg:"mg", ni3:"ni3", fcfsumme:"ccs"};
   function kQuelle(k, r){
-    const z = r.kz||{}, kzTag = r.kzv && r.kzv!=="fehlt" ? r.kzv : kzStand, gj = z.gj ? `Jahresabschluss bis ${datum(k==="mg" && z.mgj || z.gj)}` : "", q = r.uy?.[0]?.[0];
-    return KABSCHLUSS.includes(k) ? gj && `Yahoo, ${gj}` : k==="uq" ? `Yahoo, ${q ? `Quartal bis ${datum(q)}` : `Stand ${datum(kzTag)}`}` : k==="kgv" || k==="rv" ? `Yahoo, Schätzungen, Lauf vom ${datum(kzTag)}` : k==="mc" ? `Yahoo, Lauf vom ${datum(kzTag)}`
+    const z = r.kz||{}, kzTag = r.kzv && r.kzv!=="fehlt" ? r.kzv : kzStand, gj = z.gj ? `Jahresabschluss bis ${datum(k==="mg" && z.mgj || z.gj)}` : "", q = r.uy?.length && Math.abs(r.uy[0][1]-z.uq)<=1 ? r.uy[0][0] : null;  // nur, wenn Yahoos Wachstum zum neuesten Quartal der Tabelle passt: Ein Datum dazu nennt Yahoo nicht
+    return KABSCHLUSS.includes(k) ? gj && `Yahoo, ${gj}` : k==="uq" ? `Yahoo, ${q ? `Quartal bis ${datum(q)}` : `Lauf vom ${datum(kzTag)}`}` : k==="kgv" || k==="rv" ? `Yahoo, Schätzungen, Lauf vom ${datum(kzTag)}` : k==="mc" ? `Yahoo, Lauf vom ${datum(kzTag)}`
       : k==="tr" || k==="vtop" ? `Yahoo, Schlusskurse, Lauf vom ${datum(kzStand)}` : k==="akmax" || k==="ak" ? r.akq ? `SEC, Quartalsbericht vom ${datum(r.akq)}` : gj && `Yahoo, ${gj}` : "";
   }
   function kProbe(k, r){  // {a: "ok" | "warn", t: Satz} oder null
+    const z = krit(r)?.zeilen.find(x => x.k===k), folge = v => { const g = KRIT?.[k], c = KDEF.find(x => x.k===k); return z?.ok!=null && z.ok!==!!c.ok(v, g) ? `, damit wäre das Kriterium ${z.ok ? "verfehlt" : "erfüllt"}` : ""; };  // anderes Ergebnis mit der anderen Zahl
+    if (k==="uq") { const v = r.kz?.uq, s = r.sp, y = r.uy?.[0], frisch = y && (new Date(r.kzv && r.kzv!=="fehlt" ? r.kzv : kzStand)-new Date(y[0]))/864e5<=105; if (v==null) return null;
+      if (s?.uq!=null) return s.uqab ? {a:"warn", t:`Quartalsbericht an die SEC bis ${datum(s.uqe)}: ${pz(s.uq)}${folge(s.uq)}`} : {a:"ok", t:`stimmt mit den Berichten an die SEC bis ${datum(s.uqe)} überein`};
+      return frisch && Math.abs(y[1]-v)>1 ? {a:"warn", t:`Yahoos eigene Quartalstabelle nennt bis ${datum(y[0])} ${pz(y[1])}${folge(y[1])}`} : null; }
     const p = r.sp, f = SPK[k]; if (!p || p[f]==null) return null;
     if (!p.ab?.includes(f)) return {a:"ok", t:"stimmt mit dem Jahresbericht an die SEC überein"};
     const w = f==="ni3" ? (p[f] ? "in jedem Jahr Gewinn" : "nicht in jedem Jahr Gewinn") : f==="ccs" ? (p[f] ? "im Plus" : "im Minus") : f==="ug" ? pz(p[f]) : `${num(p[f],1)} %`;
-    const c = KDEF.find(x => x.k===k), g = KRIT?.[k], z = krit(r)?.zeilen.find(x => x.k===k), kippt = z?.ok!=null && z.ok!==!!c.ok(p[f], g);  // anderes Ergebnis mit der amtlichen Zahl
-    return {a:"warn", t:`Jahresbericht an die SEC: ${w}${kippt ? `, damit wäre das Kriterium ${z.ok ? "verfehlt" : "erfüllt"}` : ""}${f==="ug" && p.um ? ". Yahoo hat die Vorjahre umgerechnet, meist nach dem Verkauf von Firmenteilen. Dann passt Yahoos Zahl besser zur heutigen Firma" : ""}`};
+    return {a:"warn", t:`Jahresbericht an die SEC: ${w}${folge(p[f])}${f==="ug" && p.um ? ". Yahoo hat die Vorjahre umgerechnet, meist nach dem Verkauf von Firmenteilen. Dann passt Yahoos Zahl besser zur heutigen Firma" : ""}`};
   }
   const secLink = r => `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(r.sp?.c ? String(r.sp.c[0]).padStart(10,"0") : r.t.replace(/\./g,"-"))}&type=${r.sp?.c?.[1] || "10-K"}&count=10`;
   function kProbeSatz(r){
     const p = r.sp; if (!p) return r.kz ? `<p class="note">Alle Zahlen kommen nur von Yahoo Finance.${r.m==="US" ? " Für die Gegenprobe mit dem Jahresbericht fehlt etwas Vergleichbares." : " Eine Gegenprobe gibt es nur für Firmen, die auch bei der US-Börsenaufsicht SEC berichten."} Prüfe die wichtigsten Zahlen vor einem Kauf im Geschäftsbericht.</p>` : "";
     const n = ["mg","ug","ni3","ccs"].filter(k => p[k]!=null).length, ab = p.ab?.length||0;
-    return `<p class="note">Gegenprobe: ${ab ? `${n-ab} von ${n} nachgerechneten Zahlen stimmen` : `Alle ${n} nachgerechneten Zahlen stimmen`} mit dem ${p.c ? "Jahresbericht an die US-Börsenaufsicht" : "Jahresbericht"} bis ${datum(p.e)} überein. <a href="${secLink(r)}" target="_blank" rel="noopener">Berichte bei der SEC</a>. Die übrigen Zahlen kommen nur von Yahoo Finance.</p>`;
+    return `<p class="note">Gegenprobe: ${ab ? `${n-ab} von ${n} nachgerechneten Zahlen stimmen` : `Alle ${n} nachgerechneten Zahlen stimmen`} mit dem ${p.c ? "Jahresbericht an die US-Börsenaufsicht" : "Jahresbericht"} bis ${datum(p.e)} überein. <a href="${secLink(r)}" target="_blank" rel="noopener">Berichte bei der SEC</a>.${p.uq!=null ? ` Auch das letzte Quartal ist verglichen.` : ""} Die übrigen Zahlen kommen nur von Yahoo Finance.</p>`;
   }
   const kHerkunft = (k, r) => { const q = kQuelle(k, r), p = kProbe(k, r); return (q ? `<small class="kq">${esc(q)}</small>` : "")+(p ? `<small class="kq ${p.a}">${p.a==="ok"?"✓":"!"} ${esc(p.t)}</small>` : ""); };
   function kritSatz(x){
@@ -6222,7 +6225,7 @@ Antworte nur mit JSON in genau dieser Form: {"kurz":"ein Satz","punkte":[{"g":"B
       <div class="r-card"><h3>Wie vollständig?</h3><ul class="kr">
         ${zeile(z(r => r.k==null || r.lk!=null)<n*.02?"ok":"warn", `${num(n-z(r => r.k==null || r.lk!=null),0)} von ${num(n,0)} Aktien mit aktuellem Kurs`, tot.length?`ohne: ${esc(tot.map(r => r.n).slice(0,14).join(", "))}${tot.length>14?" …":""}`:"alle da")}
         ${zeile(z(r => r.kzv)<n*.03?"ok":"warn", `${num(z(r => !r.kzv && r.kz),0)} mit frischen Kennzahlen`, `${num(z(r => r.kzv && r.kzv!=="fehlt"),0)} mit Werten aus einem früheren Lauf, ${num(z(r => r.kzv==="fehlt"),0)} ohne`)}
-        ${z(r => r.sp) ? zeile("ok", `${num(z(r => r.sp),0)} mit Jahresberichten nachgerechnet`, `${num(z(r => r.sp && !r.sp.ab),0)} davon stimmen in allem überein, die Abweichungen stehen unter „Kriterien“`) : ""}
+        ${z(r => r.sp) ? zeile("ok", `${num(z(r => r.sp),0)} mit Berichten an die SEC nachgerechnet`, `${num(z(r => r.sp && !r.sp.ab && !r.sp.uqab),0)} davon stimmen in allem überein, die Abweichungen stehen unter „Kriterien“`) : ""}
         ${zeile("ok", `${num(z(r => r.fe),0)} Aktien mit einem gestrichenen Wert`, "unmögliche Angaben von Yahoo werden gelöscht statt gezeigt")}
         ${zeile(z(r => r.isin)>n*.9?"ok":"warn", `${num(z(r => r.isin),0)} mit gesicherter ISIN`, "die übrigen zeigen keine, statt eine falsche")}
         ${zeile("ok", `${num(z(r => r.et),0)} mit bekanntem Termin für Zahlen`, `${num(z(r => r.et && r.ee),0)} davon geschätzt`)}</ul></div>

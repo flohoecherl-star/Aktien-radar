@@ -72,3 +72,31 @@ def test_fehlende_us_firmen_werden_nachgeholt(tmp_path, monkeypatch):
         assert {r["ticker"] for r in conn.execute("SELECT ticker FROM sec_jahre")} == {"NEU", "DA", "ALTE.B", "XOM"}
         monkeypatch.setattr(sec8k, "user_agent", lambda: None)
         assert zahlen.sec_nachholen(conn, ["NEU2"], heute) == 0
+
+
+def _q(*berichte):
+    """berichte: (eingereicht, {Ende: Umsatz})"""
+    return [[None, e, w, ein] for ein, b in berichte for e, w in b.items()]
+
+
+def test_neuestes_quartal_aus_demselben_bericht():
+    # Der Vergleichswert 90 aus dem neuen Bericht zählt, nicht die 100 von damals (Firmenteil verkauft)
+    d = {"g": {}, "q": {"Revenues": _q(("2025-11-01", {"2025-09-30": 100.0, "2024-09-30": 80.0}), ("2026-11-01", {"2026-09-30": 99.0, "2025-09-30": 90.0}))}}
+    assert zahlen.sec_quartal(d) == {"e": "2026-09-30", "w": [[10.0, 99.0]]}
+    assert zahlen.sec_quartal({"g": {}, "q": {}}) is None
+
+
+def test_viertes_quartal_aus_dem_jahr():
+    q = [(f"{j}-{m + 1:02d}-20", {f"{j}-{m:02d}-28": w}) for j, w in ((2024, 10.0), (2025, 20.0)) for m in (3, 6, 9)]
+    d = {"g": _g(Revenues={2024: 50, 2025: 90}), "q": {"Revenues": _q(*q)}}
+    assert zahlen.sec_quartal(d) == {"e": "2025-12-31", "w": [[50.0, 30.0]], "4": 1}
+
+
+def test_gegenprobe_des_quartals():
+    s = {"e": "2026-09-30", "w": [[12.0, 30.0], [10.4, 28.0]]}
+    assert gegenprobe.quartal(10.0, s, "2026-12-28", 100.0) == {"uq": 10.4, "uqe": "2026-09-30"}
+    assert gegenprobe.quartal(20.0, s, "2026-12-28", 100.0) == {"uq": 12.0, "uqe": "2026-09-30", "uqab": 1}
+    assert gegenprobe.quartal(20.0, s, "2027-01-25", 100.0) == {}  # Yahoo kann schon das nächste Quartal nennen
+    assert gegenprobe.quartal(20.0, {**s, "4": 1}, "2026-12-28", 100.0) == {}
+    assert gegenprobe.quartal(20.0, s, "2026-12-28", 1000.0) == {}  # nur ein Nebenposten
+    assert gegenprobe.quartal(None, s, "2026-12-28", 100.0) == {} == gegenprobe.quartal(1.0, None, "2026-12-28", 100.0)
