@@ -36,6 +36,9 @@ def pruefen(kz: dict, sec: dict[str, dict] | None, umsatz_yahoo: dict[str, float
         return None
     tage = sorted(sec)
     i, neu = tage.index(ende), sec[ende]
+    yahoo_neu = next((u for e, u in (umsatz_yahoo or {}).items() if u and _tage(e, ende) <= GLEICHES_ENDE), None)
+    if yahoo_neu and (neu.get("u") or 0) < 0.5 * yahoo_neu:  # nur ein kleiner Nebenposten gemeldet (Vermieter: Mieten stehen woanders)
+        neu = {k: v for k, v in neu.items() if k not in ("u", "v")}
     out: dict = {"e": ende}
     ab: list[str] = []
 
@@ -51,8 +54,8 @@ def pruefen(kz: dict, sec: dict[str, dict] | None, umsatz_yahoo: dict[str, float
     if kz.get("ug") is not None and i >= 3 and 1000 <= _tage(tage[i - 3], ende) <= 1200:
         alt = sec[tage[i - 3]]
         jahre = _tage(tage[i - 3], ende) / 365.25
-        werte = [round(((neu[k] / alt[k]) ** (1 / jahre) - 1) * 100, 1) for k in ("u", "v")
-                 if (neu.get(k) or 0) > 0 and (alt.get(k) or 0) > 0]
+        paare = [(neu.get("u"), alt.get("u")), (neu.get("v", neu.get("u")), alt.get("v", alt.get("u")))]  # ohne v sind beide Posten gleich
+        werte = [round(((n / a) ** (1 / jahre) - 1) * 100, 1) for n, a in paare if (n or 0) > 0 and (a or 0) > 0]
         if werte:
             soll = [w for w in (kz["ug"], kz.get("ug2")) if w is not None]
             out["ug"] = min(werte, key=lambda w: min(abs(w - s) for s in soll))

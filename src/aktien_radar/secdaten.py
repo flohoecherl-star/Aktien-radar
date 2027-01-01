@@ -24,7 +24,10 @@ FORMULARE = ("10-K", "20-F", "40-F")
 UMSATZ = ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet",
           "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet",
           "RevenuesNetOfInterestExpense", "SalesRevenueServicesNet")
+VERSORGER = ("RegulatedAndUnregulatedOperatingRevenue",)  # ganzer Umsatz bei Strom- und Gasfirmen (NextEra, DTE, Xcel)
 GEWINN = ("NetIncomeLoss", "ProfitLoss")
+MINDERHEIT = ("NetIncomeLossAttributableToNoncontrollingInterest", "MinorityInterestInNetIncomeLossOfConsolidatedEntities")
+STAMMGEWINN = ("NetIncomeLossAvailableToCommonStockholdersBasic",)
 BRUTTO = ("GrossProfit",)
 KOSTEN = ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold")
 OPERATIV = ("OperatingIncomeLoss",)
@@ -34,12 +37,13 @@ VERMOEGEN = ("Assets",)
 CASHFLOW = ("NetCashProvidedByUsedInOperatingActivities",
             "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations")
 INVEST = ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets")
+BAU = ("PaymentsForConstructionInProcess",)  # American Electric Power meldet den größten Teil der Investitionen nur hier
 AKTIEN = ("WeightedAverageNumberOfDilutedSharesOutstanding",)
 EIGENKAPITAL = ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")
 BARGELD = ("CashAndCashEquivalentsAtCarryingValue",)
 SCHULDEN = ("LongTermDebt", "LongTermDebtNoncurrent")
 ABSCHREIBUNG = ("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization")
-FELDER = (*EIGENKAPITAL, *BARGELD, *SCHULDEN, *ABSCHREIBUNG, *UMSATZ, *GEWINN, *BRUTTO, *KOSTEN, *OPERATIV, *STEUER, *FORSCHUNG, *VERMOEGEN, *CASHFLOW, *INVEST, *AKTIEN)
+FELDER = (*EIGENKAPITAL, *BARGELD, *SCHULDEN, *ABSCHREIBUNG, *UMSATZ, *VERSORGER, *GEWINN, *MINDERHEIT, *STAMMGEWINN, *BRUTTO, *KOSTEN, *OPERATIV, *STEUER, *FORSCHUNG, *VERMOEGEN, *CASHFLOW, *INVEST, *BAU, *AKTIEN)
 
 _tag = date.fromisoformat
 
@@ -91,6 +95,14 @@ def laden(ciks: list[int], threads: int = 5, lesen=None) -> dict[int, dict]:
         return {c: d for c, d in zip(ciks, pool.map(eine, ciks)) if d}
 
 
+def verbinden(neu: dict | None, alt: dict | None) -> dict | None:
+    """Berichte derselben Firma unter zwei Nummern zu einem Datensatz."""
+    if not neu or not alt:
+        return neu or alt
+    zwei = lambda a, b: {f: {w: a.get(f, {}).get(w, []) + b.get(f, {}).get(w, []) for w in {*a.get(f, {}), *b.get(f, {})}} for f in {*a, *b}}
+    return {**neu, "g": zwei(alt["g"], neu["g"]), "dei": zwei(alt.get("dei", {}), neu.get("dei", {}))}
+
+
 def jahreswerte(g: dict, felder: tuple[str, ...], bis: str | None = None, einheit: str = "USD") -> dict[str, tuple]:
     """{Jahresende: (Wert, eingereicht, Feld, Akte)}. Es zählt das erste passende Feld und darin die früheste
     Einreichung, also die Zahl, die damals bekannt war. bis: nur, was an diesem Tag schon veröffentlicht war."""
@@ -109,16 +121,33 @@ def jahreswerte(g: dict, felder: tuple[str, ...], bis: str | None = None, einhei
     return out
 
 
-def gesamtumsatz(g: dict, bis: str | None = None, einheit: str = "USD") -> dict[str, tuple]:
+def gesamtumsatz(g: dict, bis: str | None = None, einheit: str = "USD", felder: tuple[str, ...] = UMSATZ) -> dict[str, tuple]:
     """Wie jahreswerte, aber je Jahr der größte aller Umsatz-Posten. Viele Firmen melden Teilumsätze (etwa nur aus Kundenverträgen,
     ohne Mieten oder Zinsen) neben dem ganzen Umsatz; der ganze ist nie kleiner als ein Teil. Für die Jahreszahlen
     und den Regel-Check; die Tenbagger-Studie bleibt bei der Reihenfolge in UMSATZ."""
     out: dict[str, tuple] = {}
-    for feld in UMSATZ:
+    for feld in felder:
         for ende, v in jahreswerte(g, (feld,), bis, einheit).items():
             if ende not in out or v[0] > out[ende][0]:
                 out[ende] = v
     return out
+
+
+def gewinn_eigner(g: dict, einheit: str = "USD") -> dict[str, float]:
+    """{Jahresende: Gewinn, der den Aktionären gehört}. Firmen mit großen Minderheiten (Freeport, Simon Property, CF) melden statt
+    „NetIncomeLoss“ nur den Gewinn samt Anteil der Mitbesitzer. Dann wird deren Anteil abgezogen; sein Vorzeichen melden die Firmen
+    verschieden, der Gewinn der Stammaktionäre zeigt das richtige."""
+    eigen, alle, fremd, stamm = (jahreswerte(g, f, einheit=einheit) for f in (GEWINN[:1], GEWINN[1:], MINDERHEIT, STAMMGEWINN))
+    out = {e: v[0] for e, v in eigen.items()}
+    for e, (ganz, *_) in alle.items():
+        if e in out:
+            continue
+        if e in fremd:
+            wege = [ganz - fremd[e][0], ganz + fremd[e][0]]
+            out[e] = min(wege, key=lambda w: abs(w - stamm[e][0])) if e in stamm else wege[0]
+        else:
+            out[e] = stamm[e][0] if e in stamm else ganz
+    return {**{e: v[0] for e, v in stamm.items()}, **out}
 
 
 def nahe(reihe, ziel: date, tage: int = 45) -> str | None:

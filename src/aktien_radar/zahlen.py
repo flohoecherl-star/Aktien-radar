@@ -18,7 +18,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from . import db, fundamente, sec_ausland
+from . import db, fundamente, sec8k, sec_ausland
 from . import secdaten as sec
 from .config import DATA_DIR
 from .factors import MINOR_UNITS
@@ -36,6 +36,8 @@ MC_SPIEL = 0.35       # so weit darf Kurs × Aktienzahl vom Börsenwert abweiche
 PASST = 0.03          # so weit dürfen SEC und Yahoo im gemeinsamen Jahr auseinanderliegen
 FREI_PASST = 0.10     # beim freien Geld ist die Abgrenzung nie ganz gleich
 
+# Neue SEC-Nummer nach einem Umbau der Firma (2026): Die Jahre davor stehen unter der alten Nummer. Beide werden zusammengelegt
+VORGAENGER = {"XOM": 34088, "SYY": 96021}
 DECKBLATT_ALT = 200  # Tage, danach ist die Aktienzahl des Quartalsberichts nicht mehr aktuell
 
 SCHEMA = """
@@ -61,8 +63,12 @@ def _monat(e: str) -> str:
 
 def sec_jahre(g: dict, einheit: str = "USD") -> dict[str, dict]:
     """Umsatz, Gewinn, freies Geld und Aktienzahl (relativ zum letzten Jahr) je Geschäftsjahr aus den 10-K."""
-    u, enger = sec.gesamtumsatz(g, einheit=einheit), sec.jahreswerte(g, sec.UMSATZ, einheit=einheit)
-    n, c, i = (sec.jahreswerte(g, f, einheit=einheit) for f in (sec.GEWINN, sec.CASHFLOW, sec.INVEST))
+    u, enger = sec.gesamtumsatz(g, einheit=einheit, felder=sec.UMSATZ + sec.VERSORGER), sec.jahreswerte(g, sec.UMSATZ, einheit=einheit)
+    # „Revenues“ kleiner als der größte Posten: Umsatz nach Abzug durchgereichter Geschäfte (Williams). Den meint Yahoo
+    enger |= {e: v for e, v in sec.jahreswerte(g, ("Revenues",), einheit=einheit).items() if e in u and v[0] != u[e][0]}
+    n, c, i, bau = sec.gewinn_eigner(g, einheit), *(sec.jahreswerte(g, f, einheit=einheit) for f in (sec.CASHFLOW, sec.INVEST, sec.BAU))
+    # Bauausgaben zählen nur dazu, wenn sie größer sind als der Hauptposten: Dann können sie kein Teil davon sein
+    i = {e: v[0] + (b if (b := bau.get(e, (0,))[0]) > v[0] else 0) for e, v in i.items()}
     enden = sorted(u)[-(JAHRE + 1):]
     out = {}
     for e in enden:
@@ -70,8 +76,8 @@ def sec_jahre(g: dict, einheit: str = "USD") -> dict[str, dict]:
             continue  # umgestelltes Geschäftsjahr: kein volles Jahr Abstand
         x = 1.0 if e == enden[-1] else (1 / f if (f := sec.aktienfaktor(g, e, enden[-1])) else None)
         out[e] = {"u": u[e][0], **({"v": enger[e][0]} if e in enger and enger[e][0] != u[e][0] else {}),  # v: engerer Posten, falls Yahoo den meint
-                  "g": n[e][0] if e in n else None,
-                  "f": c[e][0] - i[e][0] if e in c and e in i else None, "x": x}
+                  "g": n.get(e),
+                  "f": c[e][0] - i[e] if e in c and e in i else None, "x": x}
     return out
 
 
@@ -109,6 +115,27 @@ def sec_ablegen(conn, daten: dict[str, dict], heute: date) -> None:
         j = sec_jahre(d["g"])
         if j:
             conn.execute("INSERT OR REPLACE INTO sec_jahre VALUES (?,?,?)", (t, heute.isoformat(), json.dumps(j, separators=(",", ":"))))
+
+
+def sec_nachholen(conn, radar: list[str], heute: date) -> int:
+    """US-Aktien der Rangliste, die in den S&P-Listen fehlen oder dort unter einer Nummer ohne alte Berichte stehen (reine Anzeige)."""
+    schon = {r["ticker"] for r in conn.execute("SELECT ticker FROM sec_jahre WHERE abgerufen = ?", (heute.isoformat(),))} - set(VORGAENGER)
+    offen = [t for t in radar if t not in schon]
+    ua = sec8k.user_agent()
+    if not offen or not ua:
+        return 0
+    try:
+        nummern = sec8k.SecClient(ua).ciks()
+    except Exception as e:  # Zusatz: Ohne das Verzeichnis bleibt der Stand des letzten Laufs
+        log.warning("SEC-Nummern nicht ladbar: %s", e)
+        return 0
+    je = {t: nummern[k] for t in offen if (k := t.upper().replace(".", "-")) in nummern}
+    daten = sec.laden([*je.values(), *(VORGAENGER[t] for t in je if t in VORGAENGER)])
+    fertig = {t: d for t, c in je.items() if (d := sec.verbinden(daten.get(c), daten.get(VORGAENGER.get(t))))}
+    sec_ablegen(conn, fertig, heute)
+    n = len(fertig)
+    log.info("Jahresberichte der SEC für weitere US-Aktien der Rangliste: %d von %d", n, len(offen))
+    return n
 
 
 # ------------------------------------------------------------------ Zusammenführen (reine Funktionen)

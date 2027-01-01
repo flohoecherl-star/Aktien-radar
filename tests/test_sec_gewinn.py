@@ -1,0 +1,74 @@
+"""Gewinn der Aktionäre, Umsatz der Versorger und Firmen mit neuer SEC-Nummer. Alle Werte erfunden."""
+from datetime import date
+
+from aktien_radar import db, gegenprobe, sec8k, zahlen
+from aktien_radar import secdaten as sec
+
+
+def _g(**felder):
+    """{Feld: {Jahr: Wert}} im Format von secdaten.kuerzen."""
+    return {k: {"USD": [[f"{j}-01-01", f"{j}-12-31", w, f"{j + 1}-02-10", "10-K", "a"] for j, w in v.items()]} for k, v in felder.items()}
+
+
+def test_anteil_der_mitbesitzer_zaehlt_nicht_zum_gewinn():
+    g = _g(ProfitLoss={2024: 400, 2025: 500}, NetIncomeLossAttributableToNoncontrollingInterest={2024: -150, 2025: 200},
+           NetIncomeLossAvailableToCommonStockholdersBasic={2024: 250, 2025: 290})
+    assert sec.gewinn_eigner(g) == {"2024-12-31": 250, "2025-12-31": 300}  # 2024 meldet die Firma den Anteil mit Minus; 2025 gehen 10 an Vorzugsaktien
+
+
+def test_gewinn_je_nach_dem_was_gemeldet_ist():
+    assert sec.gewinn_eigner(_g(NetIncomeLoss={2025: 7}, ProfitLoss={2025: 9})) == {"2025-12-31": 7}
+    assert sec.gewinn_eigner(_g(ProfitLoss={2025: 9})) == {"2025-12-31": 9}
+    assert sec.gewinn_eigner(_g(ProfitLoss={2025: 9}, NetIncomeLossAvailableToCommonStockholdersBasic={2025: 6})) == {"2025-12-31": 6}
+    assert sec.gewinn_eigner(_g(ProfitLoss={2025: 9}, MinorityInterestInNetIncomeLossOfConsolidatedEntities={2025: 2})) == {"2025-12-31": 7}
+    assert sec.gewinn_eigner(_g(NetIncomeLossAvailableToCommonStockholdersBasic={2025: 6})) == {"2025-12-31": 6}
+
+
+def test_umsatz_der_versorger_und_bauausgaben():
+    g = _g(RegulatedAndUnregulatedOperatingRevenue={2025: 1000}, RevenueFromContractWithCustomerExcludingAssessedTax={2025: 900}, NetIncomeLoss={2025: 100},
+           NetCashProvidedByUsedInOperatingActivities={2025: 300}, PaymentsToAcquireProductiveAssets={2025: 50}, PaymentsForConstructionInProcess={2025: 400})
+    assert zahlen.sec_jahre(g)["2025-12-31"] == {"u": 1000, "v": 900, "g": 100, "f": -150, "x": 1.0}
+    g["PaymentsForConstructionInProcess"]["USD"][0][2] = 40  # kleiner als der Hauptposten: kann ein Teil davon sein
+    assert zahlen.sec_jahre(g)["2025-12-31"]["f"] == 250
+
+
+def test_umsatz_nach_abzug_durchgereichter_geschaefte():
+    g = _g(RevenueFromContractWithCustomerExcludingAssessedTax={2025: 149}, Revenues={2025: 120}, NetIncomeLoss={2025: 24})
+    assert zahlen.sec_jahre(g)["2025-12-31"]["v"] == 120
+
+
+def test_zweiter_umsatzposten_nur_in_einem_jahr():
+    s = {f"{j}-12-31": {"u": 100.0, "g": 1.0, "f": 1.0} for j in (2022, 2023, 2024)} | {"2025-12-31": {"u": 120.0, "v": 100.0, "g": 1.0, "f": 1.0}}
+    x = gegenprobe.pruefen({"gj": "2025-12-31", "ug": 0.0}, s, {e: 100.0 for e in s})
+    assert x["ug"] == 0.0 and "ab" not in x
+
+
+def test_kleiner_nebenposten_ist_kein_umsatz():
+    s = {f"{j}-12-31": {"u": 2.0 + j - 2022, "g": 1.0, "f": 1.0} for j in range(2022, 2026)}
+    x = gegenprobe.pruefen({"gj": "2025-12-31", "ug": 3.0, "mg": 10.0, "ni3": 1}, s, {e: 1500.0 for e in s})
+    assert x == {"e": "2025-12-31", "ni3": 1}
+
+
+def test_zwei_nummern_einer_firma():
+    a, n = {"g": _g(Revenues={2023: 1, 2024: 2}), "dei": {}, "q": {}}, {"g": _g(Revenues={2025: 3}), "dei": {}, "q": {"x": 1}}
+    d = sec.verbinden(n, a)
+    assert [z[2] for z in d["g"]["Revenues"]["USD"]] == [1, 2, 3] and d["q"] == {"x": 1}
+    assert sec.verbinden(None, a) is a and sec.verbinden(n, None) is n and sec.verbinden(None, None) is None
+
+
+def test_fehlende_us_firmen_werden_nachgeholt(tmp_path, monkeypatch):
+    heute, gefragt = date(2026, 12, 28), []
+    def laden(ciks):
+        gefragt.extend(ciks)
+        return {c: {"g": _g(Revenues={2024: c, 2025: c}), "dei": {}} for c in ciks if c != 9}
+    monkeypatch.setattr(zahlen.sec, "laden", laden)
+    monkeypatch.setattr(sec8k, "user_agent", lambda: "Test test@beispiel.de")
+    monkeypatch.setattr(sec8k.SecClient, "ciks", lambda self: {"NEU": 5, "DA": 6, "ALTE-B": 7, "LEER": 9, "XOM": 8})
+    monkeypatch.setattr(zahlen, "DATA_DIR", tmp_path)
+    with db.connect(tmp_path / "t.db") as conn:
+        zahlen.sec_ablegen(conn, {"DA": {"g": _g(Revenues={2025: 1})}}, heute)
+        assert zahlen.sec_nachholen(conn, ["NEU", "DA", "ALTE.B", "LEER", "UNBEKANNT", "XOM"], heute) == 3
+        assert gefragt == [5, 7, 9, 8, 34088]
+        assert {r["ticker"] for r in conn.execute("SELECT ticker FROM sec_jahre")} == {"NEU", "DA", "ALTE.B", "XOM"}
+        monkeypatch.setattr(sec8k, "user_agent", lambda: None)
+        assert zahlen.sec_nachholen(conn, ["NEU2"], heute) == 0
