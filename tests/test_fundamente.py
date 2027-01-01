@@ -251,3 +251,24 @@ def test_altes_format_wird_einmal_erneuert(tmp_path, monkeypatch):
     monkeypatch.setattr(f, "holen", lambda uni, heute=None, nur=None, **k: rufe.append(nur) or 0)
     assert f.run(date(2026, 12, 28)) == 0
     assert rufe == [None, {("AAA", "US")}]  # erst Fälliges, dann das alte Format; WEG steht nicht mehr in der Liste
+
+
+def test_aeltere_jahre_bleiben_beim_neuen_abruf(tmp_path, monkeypatch):
+    alt = {"2021-12-31": {"TotalRevenue": 80.0}, "2022-12-31": {"TotalRevenue": 90.0, "NetIncome": 9.0}}
+    neu = {"2022-12-31": {"TotalRevenue": 90.0, "NetIncome": 9.0}, "2023-12-31": {"TotalRevenue": 100.0}}
+    assert sorted(f.mit_frueheren_jahren(neu, alt)) == ["2021-12-31", "2022-12-31", "2023-12-31"]
+    anders = {**neu, "2022-12-31": {"TotalRevenue": 70.0, "NetIncome": 9.0}}  # Firmenteil verkauft, Vorjahr umgerechnet
+    assert f.mit_frueheren_jahren(anders, alt) == anders
+    assert f.mit_frueheren_jahren({}, alt) == {} and f.mit_frueheren_jahren(neu, {}) == neu
+    viele = {f"{j}-12-31": {"TotalRevenue": 1.0} for j in range(2005, 2023)}
+    assert min(f.mit_frueheren_jahren({"2022-12-31": {"TotalRevenue": 1.0}}, viele)) == "2013-12-31"
+
+
+def test_zweiter_abruf_verliert_kein_jahr(tmp_path, monkeypatch):
+    verbinden = db.connect
+    monkeypatch.setattr(db, "connect", lambda path=tmp_path / "t.db": verbinden(path))
+    uni, j = [{"ticker": "AAA", "market": "EU"}], lambda *jahre: {f"{x}-12-31": {"TotalRevenue": float(x)} for x in jahre}
+    f.holen(uni, date(2025, 12, 1), abruf=lambda s: j(2021, 2022, 2023, 2024))
+    f.holen(uni, date(2026, 12, 1), abruf=lambda s: j(2022, 2023, 2024, 2025))
+    with db.connect() as conn:
+        assert sorted(f.laden(conn)[("AAA", "EU")]) == [f"{x}-12-31" for x in range(2021, 2026)]

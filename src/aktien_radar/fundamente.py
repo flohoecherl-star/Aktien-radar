@@ -39,6 +39,7 @@ FORMAT_AB = "2026-12-31"  # davor geholte Abschlüsse kennen Mitarbeiteraktien, 
 JAHR_SUCHE = 200   # so lange nach dem Geschäftsjahresende wird wöchentlich nach dem neuen Abschluss gefragt
 OHNE_TERMIN = 75   # ohne bekannten Zahlentermin gilt der Abschluss nach so vielen Tagen als erschienen
 LEER_NACH_TAGEN = 6
+JAHRE_MAX = 10  # so viele Geschäftsjahre je Aktie bleiben gespeichert
 JE_LAUF = int(os.getenv("FUNDAMENTE_JE_LAUF") or 2000)
 ABRUF_THREADS = 4
 GENUG = 0.6  # so viele Aktien müssen angekommen sein, sonst bleibt der Stand des letzten Laufs
@@ -179,6 +180,20 @@ def abrufen(symbol: str) -> dict | None:
     return out
 
 
+def mit_frueheren_jahren(neu: dict[str, dict], alt: dict[str, dict]) -> dict[str, dict]:
+    """Yahoo liefert nur vier bis fünf Jahre und lässt das älteste beim nächsten Abruf oft weg. Was schon da war, bleibt erhalten, wenn
+    beide im ältesten neuen Jahr denselben Umsatz oder Gewinn nennen (sonst hat die Firma umgerechnet oder die Währung gewechselt)."""
+    if not neu or not alt:
+        return neu
+    erstes = min(neu)
+    gleich = [abs(neu[erstes][f] / w - 1) <= 0.01 for f in ("TotalRevenue", "OperatingRevenue", "NetIncome")
+              if (w := alt.get(erstes, {}).get(f)) and neu[erstes].get(f) is not None]
+    if not gleich or not all(gleich):
+        return neu
+    frueher = sorted(e for e in alt if e < erstes)[-(JAHRE_MAX - len(neu)):] if len(neu) < JAHRE_MAX else []
+    return {**neu, **{e: alt[e] for e in frueher}}
+
+
 def neues_jahr_offen(voll: str | None, neuestes: str | None, abgerufen: str, heute: date, gemeldet: str | None = None) -> bool:
     """Gibt es wohl schon einen neueren Jahresabschluss als den gespeicherten? Dann jede Woche nachfragen statt erst nach 90 Tagen.
     voll: Ende des neuesten Jahres mit Gewinn, neuestes: Ende des neuesten Jahres überhaupt (Yahoo liefert nach der Meldung oft erst den
@@ -211,8 +226,9 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
         stand = {(r["ticker"], r["market"]): (r["abgerufen"], r["daten"] != "{}")
                  for r in conn.execute("SELECT * FROM jahreswerte_cache")}
         gemeldet, enden = meldetermine(conn), {}
+        vorher = {}
         for r in conn.execute("SELECT * FROM jahreswerte_cache WHERE daten != '{}'"):
-            d = json.loads(r["daten"])
+            d = vorher[(r["ticker"], r["market"])] = json.loads(r["daten"])
             enden[(r["ticker"], r["market"])] = (max((e for e, z in d.items() if z.get("NetIncome") is not None), default=None), max(d, default=None))
 
     def faellig(u):
@@ -234,6 +250,7 @@ def holen(universe: list[dict], heute: date | None = None, abruf=abrufen, max_ne
                 for u, d in zip(block, ergebnisse):
                     if d is None or (not d and stand.get((u["ticker"], u["market"]), ("", False))[1]):
                         continue  # keine Antwort oder plötzlich leer (Sperre): vorhandene Zahlen bleiben
+                    d = mit_frueheren_jahren(d, vorher.get((u["ticker"], u["market"]), {}))
                     conn.execute("INSERT OR REPLACE INTO jahreswerte_cache VALUES (?,?,?,?)",
                                  (u["ticker"], u["market"], heute.isoformat(), json.dumps(d, separators=(",", ":"))))
                     mit += bool(d)
