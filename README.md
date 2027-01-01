@@ -307,6 +307,8 @@ Zu jedem Favoriten lässt sich eine Kaufzone in Euro eintragen. Eine Aufgabe hol
 
 - Depot → Planung zeigt, was die Bank Anfang Januar höchstens abbucht. Basiszins je Jahr in `BASISZINS` (`web/index.html`), 2026: 3,20 % (BMF, 13. Januar 2026).
 - **Jedes Jahr im Januar ergänzen**, sobald das BMF den neuen Basiszins nennt. Ohne Eintrag steht die Karte nicht da.
+- **Altersvorsorgedepot** (`AVD`, ab 1. Januar 2027): Zulage und Gegenargumente, Werte aus Suchauszügen der Bundesregierung und der Verbraucherzentrale, nicht im Gesetz nachgelesen. Bei Gelegenheit gegenprüfen.
+- **Aktienverluste**: Der Hinweis im Steuerplan nennt BVerfG 2 BvL 3/21. Kommt die neue Regel, `freibetragStand` anpassen.
 
 ## Steuerplan
 
