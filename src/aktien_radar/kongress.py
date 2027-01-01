@@ -274,7 +274,15 @@ def neue_meldungen(conn, heute: date, session=None) -> list[dict]:
     jahre = sorted({heute.year, (heute - timedelta(days=FENSTER_TAGE)).year}, reverse=True)
     alle = []
     for jahr in jahre:
-        alle += ptr_liste(read_index_bytes(_get(INDEX_URL % jahr, session)))
+        try:
+            daten = _get(INDEX_URL % jahr, session)
+        except requests.HTTPError as e:
+            # Anfang Januar gibt es die Datei des neuen Jahres noch nicht: dann mit dem Vorjahr weitermachen
+            if jahr == heute.year and len(jahre) > 1 and e.response is not None and e.response.status_code == 404:
+                log.info("Kongress-Trades: Index %d noch nicht veröffentlicht", jahr)
+                continue
+            raise
+        alle += ptr_liste(read_index_bytes(daten))
     gelesen = {r["doc_id"] for r in conn.execute("SELECT doc_id FROM kongress_dokumente")}
     neu = [r for r in alle if (r["gemeldet"] or "") >= grenze and r["doc_id"] not in gelesen]
     return sorted(neu, key=lambda r: (r["gemeldet"] or "", r["doc_id"]), reverse=True)

@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
+import requests
 
 from aktien_radar import daily, db, kongress, pruefungen, quartale, sec8k
 from aktien_radar.briefing import build_markdown
@@ -258,6 +260,30 @@ def test_kongress_run_liest_neue_meldungen_einmal(tmp_path, monkeypatch):
     session.urls.clear()
     kongress.run(heute=HEUTE, session=session, to_text=to_text, pause=0)
     assert session.urls == [kongress.INDEX_URL % 2026]  # nichts doppelt gelesen
+
+
+def test_kongress_index_des_neuen_jahres_fehlt_noch(tmp_path, monkeypatch):
+    pfad = tmp_path / "k.db"
+    orig = db.connect
+    monkeypatch.setattr(db, "connect", lambda p=pfad: orig(p))
+
+    class Fehlt(FakeResp):
+        status_code = 404
+
+        def raise_for_status(self):
+            raise requests.HTTPError("404", response=self)
+
+    class Session(FakeSession):
+        def get(self, url, headers=None, timeout=None):
+            return Fehlt(b"") if url not in self.files else super().get(url)
+
+    with db.connect() as conn:
+        neu = kongress.neue_meldungen(conn, date(2027, 1, 1), Session({kongress.INDEX_URL % 2026: zip_index()}))
+        assert [m["doc_id"] for m in neu] == ["9116437", "20038015"]
+        # Fehlt auch das Vorjahr oder ist nur noch ein Jahr im Fenster, bleibt es ein Fehler
+        for heute in (date(2027, 1, 1), date(2027, 6, 1)):
+            with pytest.raises(requests.HTTPError):
+                kongress.neue_meldungen(conn, heute, Session({}))
 
 
 def test_kongress_ohne_pdftotext_bricht_nicht_ab(monkeypatch):
